@@ -25,6 +25,9 @@ async function finish(V) {   /* wait until the graphics card has finished the su
   if (gl) { const px = new Uint8Array(4); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); }
 }
 async function frameUntilDrawn(V, maxMs = 3000) { const t0 = performance.now(); while (performance.now() - t0 < maxMs) { if (V.perf.tickOnce() === 'drawn') { await finish(V); return performance.now() - t0; } await sleep(16); } return performance.now() - t0; }
+/* the background optimiser (lighter copies of heavy models) restarts when the quality level changes; timing frames while it
+   works gives noisy numbers, so wait for it to finish first */
+async function optimiserIdle(V, maxMs = 30000) { const t0 = performance.now(); while (V.perf.OPT.state === 'building' && performance.now() - t0 < maxMs) await sleep(250); return Math.round(performance.now() - t0); }
 async function timedFrames(V, n) {
   const ts = [], axis = new THREE.Vector3(0, 1, 0);
   for (let i = 0; i < n; i++) { V.camera.position.applyAxisAngle(axis, 0.04); V.controls.update(); const t = performance.now(); V.perf.draw(); await finish(V); ts.push(performance.now() - t); }
@@ -58,8 +61,8 @@ export async function runBench(V, opts = {}) {
   /* 4. frame time at each quality level (the user's setting is restored afterwards) */
   out.frame = {};
   for (const mode of ['light', 'balanced', 'quality']) {
-    V.setQuality(mode); await sleep(600); await frameUntilDrawn(V); await timedFrames(V, 5);
-    out.frame[mode] = await timedFrames(V, opts.frames || 30);
+    V.setQuality(mode); await sleep(600); const optMs = await optimiserIdle(V); await frameUntilDrawn(V); await timedFrames(V, 5);
+    out.frame[mode] = { ...(await timedFrames(V, opts.frames || 30)), optimiserMs: optMs, optimised: V.perf.OPT.state };
   }
   V.setQuality(q0); await sleep(300);
 
@@ -75,8 +78,9 @@ export async function runBench(V, opts = {}) {
   const heap = () => performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null;
   V.clearViewer(); await sleep(800); const h0 = heap();
   for (let i = 0; i < 5; i++) { V.testShow(testScene(), 'Speed check'); await frameUntilDrawn(V, 8000); V.clearViewer(); await sleep(300); }
-  await sleep(1500);
+  /* memory is cleaned up in the background, so take the lowest reading over ~10 s (a real leak stays high) */
+  let low = Infinity; for (let i = 0; i < 20; i++) { await sleep(500); const hv = heap(); if (hv != null) low = Math.min(low, hv); }
   const mem = (V.renderer.info && V.renderer.info.memory) || {};
-  out.memory = { heapStartMB: h0, heapEndMB: heap(), geometriesLeft: mem.geometries ?? null, texturesLeft: mem.textures ?? null };
+  out.memory = { heapStartMB: h0, heapEndMB: low === Infinity ? null : low, geometriesLeft: mem.geometries ?? null, texturesLeft: mem.textures ?? null };
   return out;
 }
