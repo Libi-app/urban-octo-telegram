@@ -1,0 +1,190 @@
+{
+ "runs": [
+  {
+   "release": "13.1.1",
+   "when": "2026-12-14T01:00:32.700Z",
+   "visible": "visible",
+   "env": {
+    "renderer": "WebGPU",
+    "canvas": [
+     1024,
+     768
+    ],
+    "pixelRatio": 1,
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Claude/19.9903.1 Chrome/156.0.8078.129 Safari/537.36 MSIX",
+    "threads": 16,
+    "gpu": "intel · gen-12lp"
+   },
+   "startup": {
+    "pageKB": 193,
+    "pageBytesUncompressed": 658029,
+    "readyMs": 624,
+    "filesFetched": 11,
+    "fetchedKB": 921
+   },
+   "open": {
+    "triangles": 1920000,
+    "showMs": 241,
+    "firstFrameMs": 203
+   },
+   "parse": {
+    "glbKB": 7024,
+    "ms": 7
+   },
+   "frame": {
+    "light": {
+     "medianMs": 5.8,
+     "p95Ms": 10.2,
+     "rounds": [
+      5.8,
+      13.2,
+      14.1
+     ]
+    },
+    "balanced": {
+     "medianMs": 11.8,
+     "p95Ms": 14.4,
+     "rounds": [
+      12.8,
+      14.4,
+      11.8
+     ]
+    },
+    "quality": {
+     "medianMs": 8.3,
+     "p95Ms": 17.9,
+     "rounds": [
+      8.3,
+      13.9,
+      10.1
+     ]
+    }
+   },
+   "freezes": {
+    "over50ms": 0,
+    "worstMs": 0,
+    "lightingSwitchMs": [
+     433,
+     339,
+     316,
+     399,
+     423
+    ],
+    "note": ""
+   },
+   "memory": {
+    "before": {
+     "geometries": 5,
+     "textures": 6,
+     "sceneObjects": 12,
+     "optimiserItems": 0,
+     "lodItems": 0
+    },
+    "after": {
+     "geometries": 5,
+     "textures": 6,
+     "sceneObjects": 12,
+     "optimiserItems": 0,
+     "lodItems": 0
+    },
+    "leaked": [],
+    "heapStartMB": 78,
+    "heapEndMB": 117,
+    "note": "heap figures are information only (browser clean-up timing varies)"
+   }
+  },
+  {
+   "release": "13.1.1",
+   "when": "2026-12-14T01:01:24.112Z",
+   "visible": "visible",
+   "env": {
+    "renderer": "WebGPU",
+    "canvas": [
+     1024,
+     768
+    ],
+    "pixelRatio": 1,
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Claude/19.9903.1 Chrome/156.0.8078.129 Safari/537.36 MSIX",
+    "threads": 16,
+    "gpu": "intel · gen-12lp"
+   },
+   "startup": {
+    "pageKB": 193,
+    "pageBytesUncompressed": 658029,
+    "readyMs": 624,
+    "filesFetched": 25,
+    "fetchedKB": 1065
+   },
+   "open": {
+    "triangles": 1920000,
+    "showMs": 165,
+    "firstFrameMs": 157
+   },
+   "parse": {
+    "glbKB": 7024,
+    "ms": 4
+   },
+   "frame": {
+    "light": {
+     "medianMs": 8.7,
+     "p95Ms": 12.4,
+     "rounds": [
+      8.7,
+      11,
+      10.2
+     ]
+    },
+    "balanced": {
+     "medianMs": 8.5,
+     "p95Ms": 10.3,
+     "rounds": [
+      10.3,
+      9.4,
+      8.5
+     ]
+    },
+    "quality": {
+     "medianMs": 10.1,
+     "p95Ms": 14.5,
+     "rounds": [
+      13.1,
+      16.5,
+      10.1
+     ]
+    }
+   },
+   "freezes": {
+    "over50ms": 0,
+    "worstMs": 0,
+    "lightingSwitchMs": [
+     189,
+     323,
+     297,
+     299,
+     281
+    ],
+    "note": ""
+   },
+   "memory": {
+    "before": {
+     "geometries": 5,
+     "textures": 6,
+     "sceneObjects": 12,
+     "optimiserItems": 0,
+     "lodItems": 0
+    },
+    "after": {
+     "geometries": 5,
+     "textures": 6,
+     "sceneObjects": 12,
+     "optimiserItems": 0,
+     "lodItems": 0
+    },
+    "leaked": [],
+    "heapStartMB": 76,
+    "heapEndMB": 204,
+    "note": "heap figures are information only (browser clean-up timing varies)"
+   }
+  }
+ ]
+}

@@ -9,6 +9,11 @@ Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 - **Speed check made steadier:**
   - it waits for the background optimiser to finish before timing frames (quality changes restart it, which made timings jump between 13 and 20 ms);
   - memory is read as the lowest value over about 10 seconds, so clean-up that hasn't happened yet isn't mistaken for a leak.
+- **Speed check results are now exact where they can be:**
+  - **leaks** are counted (graphics geometries and textures, scene objects, optimiser and LOD items must all return to their starting count after five heavy open/close cycles);
+  - the browser's memory figure is for information only, because a page can't force the browser's clean-up;
+  - **frame time** is the best of three interleaved rounds, measured twice per release, because the laptop's graphics speed varies by up to about 30% between runs.
+- **Baseline saved** in `docs/perf/v13.1.1.json` (owner's PC, Intel Iris Xe, WebGPU): Low 5.8 ms, Medium 8.5 ms, High 8.3 ms per frame on a 1.92M-triangle scene; no freezes over 50 ms; no leaks.
 - Tests: 63 per layout.
 
 ## v13.1 — Phase 1 · Part 0: speed check and "Copy diagnostics"

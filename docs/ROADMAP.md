@@ -103,7 +103,19 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
   - frame rate during a scripted camera orbit, at Low and High;
   - freezes longer than 50 ms;
   - memory after opening and closing models.
-- Results are saved with each release in `docs/perf/<release>.json` and compared with `tools/perf-compare.mjs`. Anything about 10% worse than the previous release blocks it until fixed.
+- Results are saved with each release in `docs/perf/<release>.json` (two runs; the best counts) and compared with `tools/perf-compare.mjs`.
+- **Limits that block a release:**
+  - frame time more than 25% *and* at least 2 ms worse. The owner's laptop graphics vary by up to about 30% between runs, so a 10% limit would block releases for no reason;
+  - opening, first-frame and file-read times more than 10% worse;
+  - startup size more than 5% bigger;
+  - any new freeze over 50 ms;
+  - any leak, meaning a geometry, texture, scene object or optimiser item that doesn't return to its starting count.
+- **Baseline (v13.1.1, owner's PC, Intel Iris Xe, WebGPU):**
+  - frame time on a 1.92M-triangle scene: Low 5.8 ms, Medium 8.5 ms, High 8.3 ms;
+  - opening it: 165 ms, with the first frame in 157 ms;
+  - no freezes over 50 ms;
+  - no leaks;
+  - startup page: 643 KB (193 KB compressed).
 - The test itself is `diag/bench.js`. It runs in the live app with a fixed 1.92M-triangle scene, adds nothing to the library, and works even when the browser pane is hidden.
 - Every few releases, a quick check on the baseline phone (a Galaxy A52, or a phone of similar speed) by the owner, because phone graphics can't be measured remotely.
 - **A "Copy diagnostics" button in Settings:** device, browser, graphics card, graphics level and recent errors in one block of text. Phone, Safari and Firefox problems can then be reported and fixed, even though Claude can't run those devices.
