@@ -32,6 +32,8 @@ async function storageFacts() {
   return out;
 }
 
+const ms = v => v == null ? '?' : v + ' ms';
+
 export async function collectDiagnostics(V) {
   const app = V.info(), gpu = await gpuFacts(V), st = await storageFacts();
   const nav = performance.getEntriesByType('navigation')[0];
@@ -40,17 +42,17 @@ export async function collectDiagnostics(V) {
   try { if (uaData && uaData.getHighEntropyValues) { const h = await uaData.getHighEntropyValues(['platformVersion', 'model', 'fullVersionList']); platform = `${uaData.platform} ${h.platformVersion || ''}${h.model ? ' · ' + h.model : ''}`; } } catch {}
   const lines = [
     `Libi diagnostics — ${new Date().toISOString()}`,
-    `App: release ${app.release} · ${location.host || 'local file'} · layout ${app.layout} · view ${app.view}`,
+    `App: release ${app.release} · three r${app.three} · ${app.inArtifact ? 'claude.ai artifact' : (location.host || 'local file')} · layout ${app.layout} · view ${app.view} · downloads ${app.downloads}`,
     `Browser: ${navigator.userAgent}`,
     `Platform: ${platform} · ${navigator.hardwareConcurrency || '?'} CPU threads · ${navigator.deviceMemory ? navigator.deviceMemory + ' GB memory (approx.)' : 'memory not reported'} · touch ${navigator.maxTouchPoints || 0}`,
     `Screen: ${screen.width}×${screen.height} · window ${innerWidth}×${innerHeight} · device pixel ratio ${devicePixelRatio}`,
     `Renderer: ${app.renderer}${app.rendererWhy ? ' (' + app.rendererWhy + ')' : ''} · canvas ${app.canvas.join('×')} at ${app.pixelRatio}x`,
-    `Graphics card: ${[gpu.vendor, gpu.architecture, gpu.device, gpu.description].filter(Boolean).join(' · ') || 'not reported by the browser'}${gpu.maxTexture ? ' · max texture ' + gpu.maxTexture : ''}${gpu.error ? ' · error: ' + gpu.error : ''}`,
+    `Graphics card: ${[gpu.vendor, gpu.architecture, gpu.device, gpu.description].filter(Boolean).join(' · ') || 'not reported by the browser'} · max texture ${app.maxTexture} · max render size ${app.maxRender}${gpu.error ? ' · error: ' + gpu.error : ''}`,
     `Quality: ${app.quality} · device tier ${app.tier} · adaptive ${app.adaptive ? 'on' : 'off'} · LOD ${app.lod ? 'on' : 'off'} · lighting ${app.lighting}`,
-    `Storage: ${app.storage} · ${app.libraryModels} models · ${st.usedMB != null ? st.usedMB + ' MB used of ' + st.quotaMB + ' MB' : 'size not reported'} · kept permanently: ${st.persisted == null ? 'unknown' : st.persisted ? 'yes' : 'no'}`,
+    `Storage: ${app.storage} · ${app.libraryModels} models, ${app.collections} collections · ${st.usedMB != null ? st.usedMB + ' MB used of ' + st.quotaMB + ' MB' : 'size not reported'} · kept permanently: ${st.persisted == null ? 'unknown' : st.persisted ? 'yes' : 'no'}`,
     `Open model: ${app.model ? `${app.model.format || '?'} · ${app.model.tris != null ? app.model.tris.toLocaleString('en-US') + ' triangles' : '?'} · ${app.model.meshes != null ? app.model.meshes + ' meshes' : ''}` : 'none'}`,
     `Offline support: ${navigator.serviceWorker && navigator.serviceWorker.controller ? 'active' : 'not active'} · online ${navigator.onLine ? 'yes' : 'no'}`,
-    `Startup: page ${nav ? Math.round(nav.transferSize / 1024) + ' KB, ready in ' + Math.round(nav.domContentLoadedEventEnd) + ' ms' : 'not measured'}${performance.memory ? ' · script memory ' + Math.round(performance.memory.usedJSHeapSize / 1048576) + ' MB' : ''}`,
+    `Startup: page ${nav ? Math.round(nav.transferSize / 1024) + ' KB, loaded in ' + Math.round(nav.domContentLoadedEventEnd) + ' ms' : 'not measured'} · app code started ${ms(app.marks.module)} · renderer ${ms(app.marks.renderer)} · environment ${ms(app.marks.environment)} · ready ${ms(app.marks.ready)}${performance.memory ? ' · script memory ' + Math.round(performance.memory.usedJSHeapSize / 1048576) + ' MB' : ''}`,
     '',
     app.errors.length ? `Recent errors (${app.errors.length}):` : 'Recent errors: none',
     ...app.errors.map(e => '  ' + String(e).slice(0, 400)),
@@ -58,19 +60,30 @@ export async function collectDiagnostics(V) {
   return lines.join('\n');
 }
 
-/* Copies the text; where the clipboard is blocked (some phones, embedded frames) it shows the text selected for manual copying. */
+function dialog(text, note) {
+  const ov = document.createElement('div'); ov.className = 'modal-ov';
+  const box = document.createElement('div'); box.className = 'modal wide'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
+  const h = document.createElement('h4'); h.textContent = 'Diagnostics';
+  const p = document.createElement('p'); p.className = 'hint'; p.textContent = note;
+  const ta = document.createElement('textarea'); ta.value = text; ta.readOnly = true; ta.style.cssText = 'width:100%;height:46vh;font:12px/1.4 ui-monospace,monospace';
+  const close = () => { ov.remove(); removeEventListener('keydown', onKey, true); };
+  const onKey = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+  const cp = document.createElement('button'); cp.className = 'btn'; cp.textContent = 'Copy';
+  cp.onclick = async () => { try { await navigator.clipboard.writeText(text); cp.textContent = 'Copied ✓'; } catch { ta.focus(); ta.select(); p.textContent = 'Copying was blocked here. The text is selected — copy it with Ctrl+C (or long-press on a phone).'; } };
+  const b = document.createElement('button'); b.className = 'btn primary'; b.textContent = 'Done'; b.onclick = close;
+  const row = document.createElement('div'); row.className = 'macts'; row.append(cp, b);
+  box.append(h, p, ta, row); ov.append(box); document.body.append(ov);
+  addEventListener('keydown', onKey, true); ov.addEventListener('pointerdown', e => { if (e.target === ov) close(); });
+  return ta;
+}
+
+/* Library footer "Diagnostics": show the report with a Copy button. */
+export async function showDiagnostics(V) { dialog(await collectDiagnostics(V), 'If something fails, copy this and send it over. It has no model files or model names.'); }
+
+/* Settings "Copy diagnostics": copy straight away; where the clipboard is blocked (some phones, embedded frames) show it selected. */
 export async function copyDiagnostics(V) {
   const text = await collectDiagnostics(V);
   try { await navigator.clipboard.writeText(text); return { copied: true, text }; } catch {}
-  const ov = document.createElement('div'); ov.className = 'modal-ov';
-  const box = document.createElement('div'); box.className = 'modal wide'; box.setAttribute('role', 'dialog');
-  const h = document.createElement('h4'); h.textContent = 'Diagnostics';
-  const p = document.createElement('p'); p.className = 'hint'; p.textContent = 'Copying was blocked here. Select all of the text below and copy it.';
-  const ta = document.createElement('textarea'); ta.value = text; ta.readOnly = true; ta.style.cssText = 'width:100%;height:46vh;font:12px/1.4 ui-monospace,monospace';
-  const b = document.createElement('button'); b.className = 'btn primary'; b.textContent = 'Done'; b.onclick = () => ov.remove();
-  const row = document.createElement('div'); row.className = 'macts'; row.append(b);
-  box.append(h, p, ta, row); ov.append(box); document.body.append(ov);
-  ov.addEventListener('pointerdown', e => { if (e.target === ov) ov.remove(); });
-  ta.focus(); ta.select();
+  const ta = dialog(text, 'Copying was blocked here. Select all of the text below and copy it.'); ta.focus(); ta.select();
   return { copied: false, text };
 }

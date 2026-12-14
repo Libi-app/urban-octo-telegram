@@ -4,6 +4,15 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v13.1.2 — one diagnostics report
+- The Library footer already had a "Diagnostics" button (missed in the Phase 0 audit), so there were two different reports. Both buttons now use the same one (`diag/diagnostics.js`). The footer button shows it with a Copy button; Settings copies straight away.
+- The report gained the older one's details:
+  - three.js version;
+  - max render size;
+  - startup steps (app code, renderer, environment, ready);
+  - downloads capability, collections count, and whether it's running inside the claude.ai artifact.
+- Tests: 64 per layout.
+
 ## v13.1.1 — fix found by the first speed check
 - **Closing a model now frees its memory.** The background optimiser kept the closed model's meshes, originals and light copies until another heavy model was opened. On the owner's PC that was the whole 1.92M-triangle test scene. Closing a model now runs the same clean-up as opening a new one, and the optimiser's full list is cleared too.
 - **Speed check made steadier:**
