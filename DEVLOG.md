@@ -4,6 +4,24 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v13.1 — Phase 1 · Part 0: speed check and "Copy diagnostics"
+- **Copy diagnostics (Settings → Help & diagnostics):** one button copies a plain-text report:
+  - device, browser, screen, renderer (WebGPU or WebGL and why) and graphics card;
+  - quality level, storage state, the open model's size;
+  - offline status, startup size and the last 20 errors.
+  It holds no model files or model names. Where the clipboard is blocked, the text is shown selected for manual copying. The code lives in `diag/diagnostics.js` and loads only when the button is pressed.
+- **Release speed check:** `diag/bench.js`, run in the live app on the owner's PC with every release. It measures:
+  - startup size;
+  - opening a fixed 1.92M-triangle scene and drawing its first frame;
+  - reading a 320K-triangle GLB;
+  - frame time at Low / Medium / High;
+  - freezes over 50 ms while switching lighting presets;
+  - memory after five open/close cycles.
+  It adds nothing to the library and restores the quality setting. Results go to `docs/perf/<release>.json`; `tools/perf-compare.mjs` compares two releases and flags anything more than 10% worse (startup size: 5%).
+- **App hooks used by both:** `__viewer.info()`, `__viewer.setQuality()` and `__viewer.perf.tickOnce()` (one frame through the same background-compile guard the app uses).
+- Roadmap "How we work": automated checks every update, manual Safari / Firefox / phone checks at the end of each stage.
+- Tests: 62 per layout.
+
 ## v13.0 — Phase 0 health check
 A full test run and diagnosis before the roadmap starts.
 - **Tested:**

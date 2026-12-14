@@ -1,6 +1,6 @@
 # Libi roadmap
 
-*Last updated 11 December 2026 · Current release v13.0 (Phase 0 health check done) · The owner adds to this plan over time*
+*Last updated 14 December 2026 · Current release v13.1 · The owner adds to this plan over time*
 
 How to read it: work goes in **phases**, and each phase is split into **parts** ("Phase 1 · Part 2"). A part is one release that can be tested on its own. Phases are grouped into **stages**.
 
@@ -20,7 +20,9 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
      - desktop and phone layouts;
      - the GitHub site and the claude.ai artifact copy;
      - Chrome on the owner's PC.
-   - Claude's test setup only has Chromium. Safari (iPhone, iPad, Mac) and Firefox can't be tested on Claude's side, so the owner checks those when a part could affect them.
+   - **Every update:** automated tests on desktop and phone layouts plus the live check on the owner's PC. When a part uses something not every browser has, its fallback is built in the same part (for example, a manual "reload" where folder watching isn't available).
+   - **Manual device checks only at the end of each stage** (A, B, C and D): Safari (iPhone, iPad, Mac), Firefox and a real phone, four checkpoints in total. Claude's test setup only has Chromium. *(Agreed 14 Dec 2026.)*
+   - The owner reports mobile issues as they come up, using "Copy diagnostics" in Settings.
 3. **Test run and diagnostics on every update.**
    - Run the automated tests (desktop and phone layouts) and a live run on the owner's PC.
    - Fix any bugs or related issues found before release, and report them.
@@ -94,14 +96,15 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 
 ## Phase 1: Speed, independence and structure ← next
 
-**Part 0: Speed check on every release**
+**Part 0: Speed check on every release** ✓ *done in v13.1*
 - A fixed speed test run on the owner's PC with each release:
   - startup size;
   - time to open the sample models;
   - frame rate during a scripted camera orbit, at Low and High;
   - freezes longer than 50 ms;
   - memory after opening and closing models.
-- Results are saved with each release. Anything about 10% worse than the previous release blocks it until fixed.
+- Results are saved with each release in `docs/perf/<release>.json` and compared with `tools/perf-compare.mjs`. Anything about 10% worse than the previous release blocks it until fixed.
+- The test itself is `diag/bench.js`. It runs in the live app with a fixed 1.92M-triangle scene, adds nothing to the library, and works even when the browser pane is hidden.
 - Every few releases, a quick check on the baseline phone (a Galaxy A52, or a phone of similar speed) by the owner, because phone graphics can't be measured remotely.
 - **A "Copy diagnostics" button in Settings:** device, browser, graphics card, graphics level and recent errors in one block of text. Phone, Safari and Firefox problems can then be reported and fixed, even though Claude can't run those devices.
 - **Starting numbers from the Phase 0 health check (owner's PC, WebGPU, 1024×768, 1.2M-triangle test scene):** about 21 ms per frame on High, 15.5 ms on Medium and 9.5 ms on Low. Startup page 655 KB, loaded in about 0.2 s. Memory stayed flat across 16 model opens.

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-UIJGzVAks4CCmwMf1hmwqsVVs5ScjuhsTnBhgY5D5T4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-3jwHBv9Ib2tqYEnDGU+GvuaOAv0BdPjSQnTiVPDDG4Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
-<meta name="release" content="13.0">
+<meta name="release" content="13.1">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Universal 3D Viewer</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -4606,6 +4606,9 @@ function openSettings() { let qh;
     sec('Graphics'),
     row('Quality', sel([['auto', 'Auto (' + PF_MODES[PERF.tier === 'low' ? 'light' : PERF.tier === 'high' ? 'quality' : 'balanced'].label + ')'], ['light', 'Low — older phones'], ['balanced', 'Medium'], ['quality', 'High']], PERF.mode, v => { perfSetMode(v); const pm = $('pfMode'); if (pm) pm.value = v; qh.textContent = gfxHint(); })),
     (qh = h('p', { class: 'hint', text: gfxHint() })),
+    sec('Help & diagnostics'),
+    h('p', { class: 'hint', text: 'If something looks wrong on a device or browser, copy this and paste it in your report. It lists the device, browser, graphics card, settings and recent errors — no model files or names of your models.' }),
+    h('div', { class: 'row' }, h('button', { class: 'btn', id: 'diagCopy', onclick: async e => { const b = e.currentTarget; b.disabled = true; try { const m = await import('./diag/diagnostics.js'); const r = await m.copyDiagnostics(window.__viewer); toast(r.copied ? 'Diagnostics copied — paste them in your report.' : 'Select the text and copy it.', 'ok', 4000); } catch (err) { logErr('diagnostics', err); toast('Could not collect diagnostics: ' + (err && err.message || err), 'err'); } b.disabled = false; } }, 'Copy diagnostics')),
     sec('Import'),
     row('Assume imported models are in', sel([['', 'By file type (default)'], ['mm', 'Millimeters'], ['cm', 'Centimeters'], ['m', 'Meters']], settings.defUnit, v => set('defUnit', v)), 'Applies to models imported from now on. Dimensions are always shown in centimeters.'),
     h('div', { class: 'macts', style: 'justify-content:space-between' },
@@ -6636,7 +6639,17 @@ LC.register({ id: 'meshcheck', group: 'Inspect', where: ['viewer'], kind: 'read'
     return { title: items.length ? 'Mesh problems found' : 'No mesh problems found', items, note: R.poly && !R.poly.info ? R.poly.why : 'Counts are measured on the triangles; n-gons come from the original file.' }; } });
 
 $('vtShot').onclick = () => { const b = $('shotBtn'); if (b) b.click(); };
-window.__viewer = { core: LC, mck: () => MCK, mckRun: () => mckRun(), loading, clearViewer: () => { clearViewer(); vEmptySync(); }, testShow: (o, name) => { showView('viewer'); const st = computeStats(o); show(o, [], name, 0, { id: null, name, ext: 'glb', fileCount: 1, size: 0, unit: 'm', importedAt: Date.now(), openCount: 0, tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size, test: true }); }, gpu: () => ({ IS_GPU, why: GPU.why }), fbx: { off: fbxOff, unpack: fbxUnpack }, ao: () => ao, setRigOn: o => setRigOn(o), loadLightPreset: k => loadLightPreset(k), errs: () => errLog.slice(), ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, applyRigAll, SHD, HUDP, renderer, sceneSel: () => scn.sel, ghostCount: () => GHOST.hidden.length, perf: { PERF, LOD, OPT, PF_MODES, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
+/* v13.1: facts for "Copy diagnostics" and the release speed check (diag/*.js, loaded only when used) */
+function appInfo() {
+  const pp = perfParams(); let nLib = 0; try { nLib = lib.assets.length; } catch {}
+  return { release: (document.querySelector('meta[name=release]') || {}).content || '?', renderer: IS_GPU ? 'WebGPU' : 'WebGL 2', rendererWhy: GPU.why || '',
+    quality: PERF.mode + (PERF.mode === 'auto' ? ' → ' + pp.label : ''), tier: PERF.tier, adaptive: !!PERF.adapt, lod: !!PERF.lod,
+    pixelRatio: +renderer.getPixelRatio().toFixed(2), canvas: [renderer.domElement.width, renderer.domElement.height],
+    storage: persistent ? 'saved on this device' : 'memory only — ' + storageWarn, libraryModels: nLib, layout: root.dataset.lay || 'desktop',
+    view: currentView, model: currentModel ? { tris: (currentAsset && currentAsset.tris) || null, meshes: (currentAsset && currentAsset.meshes) || null, format: (currentAsset && currentAsset.ext) || null } : null,
+    lighting: rig.on ? 'custom: ' + (rig.preset || 'edited') : 'studio light', errors: errLog.slice(-20) };
+}
+window.__viewer = { core: LC, info: appInfo, setQuality: m => perfSetMode(m), mck: () => MCK, mckRun: () => mckRun(), loading, clearViewer: () => { clearViewer(); vEmptySync(); }, testShow: (o, name) => { showView('viewer'); const st = computeStats(o); show(o, [], name, 0, { id: null, name, ext: 'glb', fileCount: 1, size: 0, unit: 'm', importedAt: Date.now(), openCount: 0, tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size, test: true }); }, gpu: () => ({ IS_GPU, why: GPU.why }), fbx: { off: fbxOff, unpack: fbxUnpack }, ao: () => ao, setRigOn: o => setRigOn(o), loadLightPreset: k => loadLightPreset(k), errs: () => errLog.slice(), ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, applyRigAll, SHD, HUDP, renderer, sceneSel: () => scn.sel, ghostCount: () => GHOST.hidden.length, perf: { PERF, LOD, OPT, PF_MODES, tickOnce: () => { if (lightCompileWait()) return 'wait'; drawScene(); needsRender = false; return 'drawn'; }, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
 
 
 /* ---------- v5.0: floating HUD windows (drag, minimise, remember position) ---------- */
