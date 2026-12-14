@@ -4,6 +4,13 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v13.1.1 — fix found by the first speed check
+- **Closing a model now frees its memory.** The background optimiser kept the closed model's meshes, originals and light copies until another heavy model was opened. On the owner's PC that was the whole 1.92M-triangle test scene. Closing a model now runs the same clean-up as opening a new one, and the optimiser's full list is cleared too.
+- **Speed check made steadier:**
+  - it waits for the background optimiser to finish before timing frames (quality changes restart it, which made timings jump between 13 and 20 ms);
+  - memory is read as the lowest value over about 10 seconds, so clean-up that hasn't happened yet isn't mistaken for a leak.
+- Tests: 63 per layout.
+
 ## v13.1 — Phase 1 · Part 0: speed check and "Copy diagnostics"
 - **Copy diagnostics (Settings → Help & diagnostics):** one button copies a plain-text report:
   - device, browser, screen, renderer (WebGPU or WebGL and why) and graphics card;
