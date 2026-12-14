@@ -58,12 +58,15 @@ export async function runBench(V, opts = {}) {
     t = performance.now(); await new GLTFLoader().parseAsync(glb, ''); out.parse = { glbKB: Math.round(glb.byteLength / 1024), ms: Math.round(performance.now() - t) };
   } catch (e) { out.parse = { error: String(e && e.message || e) }; }
 
-  /* 4. frame time at each quality level (the user's setting is restored afterwards) */
-  out.frame = {};
-  for (const mode of ['light', 'balanced', 'quality']) {
+  /* 4. frame time at each quality level (the user's setting is restored afterwards).
+     Laptop graphics change speed to save power, so one measurement can be twice as slow as the next. Each level is measured in
+     3 interleaved rounds and the best round counts; all rounds are kept for information. */
+  out.frame = {}; const rounds = opts.rounds || 3, modes = ['light', 'balanced', 'quality'], all = { light: [], balanced: [], quality: [] };
+  for (let rd = 0; rd < rounds; rd++) for (const mode of modes) {
     V.setQuality(mode); await sleep(600); const optMs = await optimiserIdle(V); await frameUntilDrawn(V); await timedFrames(V, 5);
-    out.frame[mode] = { ...(await timedFrames(V, opts.frames || 30)), optimiserMs: optMs, optimised: V.perf.OPT.state };
+    all[mode].push({ ...(await timedFrames(V, opts.frames || 30)), optimiserMs: optMs });
   }
+  for (const mode of modes) { const best = all[mode].reduce((a, b) => (b.medianMs < a.medianMs ? b : a)); out.frame[mode] = { medianMs: best.medianMs, p95Ms: best.p95Ms, rounds: all[mode].map(r => r.medianMs) }; }
   V.setQuality(q0); await sleep(300);
 
   /* 5. freezes: lighting changes that need new shaders, drawn the way the app draws (with the background-compile guard) */
