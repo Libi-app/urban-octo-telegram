@@ -21,7 +21,9 @@ for (const m of ['light', 'balanced', 'quality']) {
 }
 add('Freezes over 50 ms', a.freezes?.over50ms, b.freezes?.over50ms, { limit: 0, minAbs: 1, unit: '' });
 add('Worst freeze', a.freezes?.worstMs, b.freezes?.worstMs, { minAbs: 30 });
-add('Memory after 5 opens', a.memory?.heapEndMB, b.memory?.heapEndMB, { minAbs: 5, unit: 'MB' });
+// memory: things that must return to their starting count after closing models (a growing count is a leak)
+const leakA = (a.memory?.leaked || []).length, leakB = (b.memory?.leaked || []).length;
+rows.push(['Leaks after 5 opens', a.memory?.leaked ? (leakA ? a.memory.leaked.join(', ') : 'none') : '–', b.memory?.leaked ? (leakB ? b.memory.leaked.join(', ') : 'none') : '–', '', leakB ? 'WORSE' : 'ok']);
 const w = [28, 14, 14, 9, 6];
 console.log(['Measure', a.release, b.release, 'Change', ''].map((c, i) => String(c).padEnd(w[i])).join(' '));
 rows.forEach(r => console.log(r.map((c, i) => String(c).padEnd(w[i])).join(' ')));

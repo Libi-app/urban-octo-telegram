@@ -74,13 +74,14 @@ export async function runBench(V, opts = {}) {
   if (po) po.disconnect();
   out.freezes = { over50ms: long.length, worstMs: Math.round(Math.max(0, ...long)), lightingSwitchMs: waits, note: po ? '' : 'long-task timing not supported in this browser' };
 
-  /* 6. memory: open and close the heavy scene 5 times */
+  /* 6. memory: open and close the heavy scene 5 times. A web page can't force the browser's clean-up, so the browser's memory
+     figure is for information only. The pass/fail check counts things that must return to where they started. */
   const heap = () => performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null;
-  V.clearViewer(); await sleep(800); const h0 = heap();
-  for (let i = 0; i < 5; i++) { V.testShow(testScene(), 'Speed check'); await frameUntilDrawn(V, 8000); V.clearViewer(); await sleep(300); }
-  /* memory is cleaned up in the background, so take the lowest reading over ~10 s (a real leak stays high) */
-  let low = Infinity; for (let i = 0; i < 20; i++) { await sleep(500); const hv = heap(); if (hv != null) low = Math.min(low, hv); }
-  const mem = (V.renderer.info && V.renderer.info.memory) || {};
-  out.memory = { heapStartMB: h0, heapEndMB: low === Infinity ? null : low, geometriesLeft: mem.geometries ?? null, texturesLeft: mem.textures ?? null };
+  const counts = () => { const m = (V.renderer.info && V.renderer.info.memory) || {}; let objs = 0; V.scene.traverse(() => objs++); return { geometries: m.geometries ?? null, textures: m.textures ?? null, sceneObjects: objs, optimiserItems: (V.perf.OPT.entries || []).length + (V.perf.OPT.all || []).length, lodItems: (V.perf.LOD.entries || []).length }; };
+  V.clearViewer(); await sleep(800); await frameUntilDrawn(V); const c0 = counts(), h0 = heap();
+  for (let i = 0; i < 5; i++) { V.testShow(testScene(), 'Speed check'); await frameUntilDrawn(V, 8000); await optimiserIdle(V, 8000); V.clearViewer(); await sleep(300); }
+  await sleep(1000); await frameUntilDrawn(V); const c1 = counts();
+  const leaked = Object.keys(c0).filter(k => c0[k] != null && c1[k] != null && c1[k] > c0[k]);
+  out.memory = { before: c0, after: c1, leaked, heapStartMB: h0, heapEndMB: heap(), note: 'heap figures are information only (browser clean-up timing varies)' };
   return out;
 }
