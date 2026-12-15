@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-XOzqAAjWpCxBAV6JkFqnzpzv68WB3LN9AqK1k7gkXHs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-meeSjk0io02CszzEfU22PnXpCx0SdqESAruojIVFHx0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
-<meta name="release" content="13.8">
+<meta name="release" content="13.9">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Universal 3D Viewer</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -1056,6 +1056,32 @@ html[data-lay=phone] .vtools .btn.vt span{display:none}
 .dispdock[hidden]{display:none}
 html[data-lay=phone] .camdock{display:none!important}
 .ph-only{display:none}html[data-lay=phone] .ph-only{display:block}
+/* v13.9: lighting presets as picture tiles, and the mood strip */
+.lgplist{margin:6px 0 10px}
+.lgtabs{display:flex;gap:4px;margin-bottom:8px;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}.lgtabs::-webkit-scrollbar{display:none}.lgtab{flex:none}
+.lgtab{font:inherit;font-size:12px;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:transparent;color:inherit;opacity:.75;cursor:pointer}
+.lgtab.on{opacity:1;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25)}
+.lgtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px}
+.lgtile{position:relative}
+.lgtile-b{display:flex;flex-direction:column;width:100%;padding:0;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#0b0e14;color:inherit;font:inherit;cursor:pointer;text-align:left}
+.lgtile-b img{display:block;width:100%;height:auto;aspect-ratio:3/2}
+.lgtile-b span{font-size:11.5px;line-height:1.25;padding:4px 6px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lgtile-b:hover{border-color:rgba(255,255,255,.3)}.lgtile.on .lgtile-b{border-color:var(--accent,#66c0f4);box-shadow:0 0 0 1px var(--accent,#66c0f4)}
+.lgtile-f{position:absolute;top:3px;right:3px;width:24px;height:24px;border:0;border-radius:6px;background:rgba(0,0,0,.45);color:#fff;font-size:13px;line-height:1;cursor:pointer;opacity:.75}
+.lgtile-f.on{color:#ffd24d;opacity:1}.lgtile-f:hover{opacity:1}
+.lgtile-t{position:absolute;top:3px;left:3px;display:flex;gap:2px}.lgtile-t button{width:22px;height:22px;border:0;border-radius:6px;background:rgba(0,0,0,.45);color:#fff;font-size:11px;cursor:pointer}
+.lgms{margin-top:8px;font-size:13px}
+.lgadv{margin-top:10px}.lgadv>summary{cursor:pointer;font-size:12.5px;opacity:.8;padding:4px 0}
+.moodstrip{position:fixed;z-index:5;left:calc(var(--lo,0px) + 54px);bottom:max(16px,env(safe-area-inset-bottom));display:flex;gap:6px;padding:5px;border-radius:12px;background:rgba(15,18,24,.72);border:1px solid rgba(255,255,255,.08);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.mood{position:relative;width:46px;height:46px;padding:0;border:2px solid transparent;border-radius:50%;overflow:hidden;background:#0b0e14;cursor:pointer;color:#fff;flex:none}
+.mood img{width:150%;height:150%;object-fit:cover;margin:-25% 0 0 -25%;display:block;pointer-events:none}
+.mood span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.mood.on{border-color:var(--accent,#66c0f4)}.mood:hover{border-color:rgba(255,255,255,.45)}
+.mood.more{font-size:18px;line-height:1;background:rgba(255,255,255,.06)}
+@media (max-width:1500px){html:not([data-lay=phone]) .moodstrip{left:50%;transform:translateX(-50%);bottom:calc(max(16px,env(safe-area-inset-bottom)) + 58px)}}
+html[data-lay=phone] .moodstrip{left:50%;transform:translateX(-50%);bottom:calc(var(--bh,0px) + var(--bnav,0px) + 60px);gap:4px;padding:4px}
+html[data-lay=phone] .mood{width:38px;height:38px}
+html.orbiting .moodstrip{opacity:.32;pointer-events:none}
 /* v13.8: command search (the box itself is styled here so the module stays small) */
 .cmdk-ov{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.45);display:flex;justify-content:center;align-items:flex-start;padding:12vh 12px 12px}
 .cmdk{width:min(620px,100%);max-height:min(70vh,560px);display:flex;flex-direction:column;background:var(--panel,#171a21);border:1px solid var(--line,#2a2f3a);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.5);overflow:hidden}
@@ -1181,6 +1207,7 @@ html[data-lay=phone] .vtools .btn{min-height:30px;padding:3px 8px;font-size:11px
 
 <div id="pfHud" aria-label="Performance"><div class="ph" id="pfHudHead"><b>Perf</b><i id="pfHudSub">–</i><span class="fp" id="pfHudFps">– fps</span><span class="pk"><button id="pfHudX" title="Close (turn it back on in View → Performance)" aria-label="Close">×</button></span></div><div class="pb"><canvas id="pfHudGraph" width="440" height="76"></canvas><div id="pfHudRows"></div><div class="pbt"><button id="pfHudCopy">Copy numbers</button><button id="pfHudProbe">Test shadow cost</button></div><div class="ps" id="pfHudMsgBox" hidden><button id="pfHudMsgX" title="Close" aria-label="Close message">×</button><span id="pfHudMsg"></span></div></div><i class="pz pzr" id="pzR" title="Drag to resize · double-click to reset"></i><i class="pz pzb" id="pzB" title="Drag to resize · double-click to reset"></i><i class="pz pzc" id="pzC" title="Drag to resize · double-click to reset"></i></div>
 <button class="gear" id="gearBtn" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+<div class="moodstrip" id="moodStrip" hidden role="toolbar" aria-label="Lighting moods"></div>
 <div class="camdock" id="camDock" hidden>
   <div class="dispseg" id="dispSeg" role="group" aria-label="Display mode"><button class="btn" data-d="studio" aria-pressed="true">Studio</button><button class="btn" data-d="clay" aria-pressed="false">Clay</button><button class="btn" data-d="wire" aria-pressed="false">Wire</button><button class="btn" data-d="normals" aria-pressed="false">Normals</button></div><i class="cdiv"></i>
   <div class="views">
@@ -1332,21 +1359,27 @@ html[data-lay=phone] .vtools .btn{min-height:30px;padding:3px 8px;font-size:11px
       <div class="row"><label for="lgOn">Custom lighting</label><span class="sw2"><input type="checkbox" id="lgOn"><i></i></span></div>
       <p class="hint" style="margin:2px 0 8px">Replaces the studio light.</p>
     </div>
+    <div id="lgPre" hidden>
+      <div class="row lgprow"><button class="btn lgpbtn" id="lgPBtn" aria-expanded="true" title="Show or hide the preset tiles">Presets</button><button class="btn" id="lgHideBtn" title="Hide the light icons, gizmo and cards in the view. Lights still work; right-click one to edit.">Icons</button></div>
+      <div id="lgPList" class="lgplist"></div>
+    </div>
     <div id="lgBody" hidden>
-      <select id="lgPreset" hidden></select><div class="row lgprow"><button class="btn lgpbtn" id="lgPBtn" title="Open or close the preset list. It stays open while you try presets.">Presets</button><button class="btn" id="lgHideBtn" title="Hide the light icons, gizmo and cards in the view. Lights still work; right-click one to edit.">Icons</button></div><div id="lgPList" class="lgplist" hidden></div>
+      <select id="lgPreset" hidden></select>
       <div class="isub" id="lgNote" hidden></div>
       <div id="lgDockSlot"><div id="lgDock">
         <h3>Lights</h3>
         <div class="lglist" id="lgList"></div>
         <div class="presets" id="lgAdd"></div>
+        <div id="lgEdit"></div>
+        <details class="lgadv" id="lgAdv"><summary>Advanced</summary>
         <div class="presets"><button class="btn" id="lgDirsBtn" title="Show or hide the direction arrows, beams and cones of the lights">Directions: on</button></div>
         <div class="lgsub">Rotate whole rig</div>
         <div class="row lgrow"><label for="lgRotY">Yaw</label><input type="range" id="lgRotY" min="-180" max="180" step="1" value="0"><span class="lgv" id="lgRotYV">0°</span></div>
         <div class="row lgrow"><label for="lgRotX">Pitch</label><input type="range" id="lgRotX" min="-90" max="90" step="1" value="0"><span class="lgv" id="lgRotXV">0°</span></div>
         <div class="row lgrow"><label for="lgRotZ">Roll</label><input type="range" id="lgRotZ" min="-180" max="180" step="1" value="0"><span class="lgv" id="lgRotZV">0°</span></div>
         <div class="presets"><button class="btn" id="lgRotBtn" title="Show rotation rings in the viewport and drag them (E)">Rotate in view (E)</button><button class="btn" id="lgRotReset">Reset rotation</button></div>
-        <div id="lgEdit"></div>
         <p class="hint" id="lgKeys"><b>Del</b> delete · <b>Ctrl+D</b> copy · <b>H</b> hide · <b>Arrows</b> aim · <b>E</b> rotate rig · <b>Esc</b> off</p>
+        </details>
       </div></div>
     </div>
     <div id="lgComp" hidden>
@@ -3569,7 +3602,7 @@ const VIEW_HASH = { lib: 'library', viewer: 'viewer' };
 function showView(v) {
   if (!VIEW_HASH[v]) v = 'lib';
   closeMenu();   /* a menu from one destination never floats over another */
-  currentView = v;
+  currentView = v; setTimeout(() => { try { moodRender(); } catch {} }, 0);
   if (v === 'viewer') setTimeout(() => { try { fxCheckHomes(); } catch {} }, 0);
   document.body.classList.toggle('in-lib', v !== 'viewer');   /* the Library covers the 3D view, which then stops drawing */
   if (v === 'viewer') { resize(); needsRender = shDirty = true; }
@@ -5840,7 +5873,7 @@ function renderLightList() {
   if (!rig.lights.length) host.append(h('p', { class: 'hint', text: 'No lights yet. Add one below or pick a preset.' }));
 }
 function renderLighting() {
-  if (!$('lgBody')) return; $('lgOn').checked = rig.on; $('lgPreset').value = rig.preset || ''; try { lgPRender(); syncHideUI(); } catch {} $('lgBody').hidden = !rig.on; $('lgComp').hidden = !currentModel; $('lgScene').hidden = !rig.on; edInputs = {};
+  if (!$('lgBody')) return; $('lgOn').checked = rig.on; $('lgPreset').value = rig.preset || ''; try { lgPRender(); syncHideUI(); } catch {} $('lgBody').hidden = !rig.on; $('lgPre').hidden = !currentModel; try { moodRender(); } catch {} $('lgComp').hidden = !currentModel; $('lgScene').hidden = !rig.on; edInputs = {};
   const hasModel = !!currentModel; $('lgNone').hidden = hasModel; $('lgMaster').hidden = !hasModel;
   const mode = $('preset') ? $('preset').value : 'studio'; const hasRect = rig.on && rig.lights.some(x => x.type === 'rect' && x.on); let weak = false; if (hasRect && currentModel) currentModel.traverse(c => { if (c.isMesh && !isOv(c)) [].concat(c.material).forEach(m => { if (m && !(m.isMeshStandardMaterial)) weak = true; }); });
   $('lgNote').textContent = ['unlit', 'matcap', 'normals'].includes(mode) ? 'The current render mode (' + mode + ') ignores lights. Switch to Studio, Clay or Textured in the View tab.' : (weak && mode !== 'clay' && mode !== 'ao') ? 'Rect lights only affect standard (PBR) materials. This model has other material types: switch the View tab to Clay, or use Point/Spot/Directional lights.' : '';
@@ -5983,29 +6016,118 @@ const LGP = { open: false, view: 'list', custom: [] };
 try { LGP.open = localStorage.getItem('lg.plist') === '1'; LGP.custom = JSON.parse(localStorage.getItem('lg.custom') || '[]').filter(c => c && c.name && Array.isArray(c.lights)); } catch {}
 const lgCustomSave = () => { try { localStorage.setItem('lg.custom', JSON.stringify(LGP.custom)); } catch { toast('Could not store custom presets.', 'err'); } };
 function loadLightSet(lights, amb, key) { commitRig(); presetLoading = true; rig.preset = key || ''; rig.lights = lights.map(l => ({ ...l, id: uid() })); rig.amb = amb == null ? 0 : amb; rigSel = null; if (!rig.on) rig.on = true; applyRigAll(); renderLighting(); saveRigSoon(); presetLoading = false; commitRig(); lgPSync(); }
-/* (the AI-advised lighting set was removed in v12.6) */
-function lgPRender() {
-  const host = $('lgPList'); if (!host) return; host.hidden = !LGP.open; const btn = $('lgPBtn'); if (btn) { btn.classList.toggle('on', LGP.open); const cur = rig.preset && LPRESETS[rig.preset] ? LPRESETS[rig.preset].label : (rig.preset && rig.preset.startsWith('c:') ? ((LGP.custom.find(c => 'c:' + c.id === rig.preset) || {}).name || 'Custom') : 'Custom'); btn.textContent = (LGP.open ? '▾ ' : '▸ ') + 'Presets · ' + cur; }
-  if (!LGP.open) return; host.textContent = '';
-  const item = (label, key, extra) => h('div', { class: 'lgp' + (rig.preset === key ? ' on' : '') }, h('button', { class: 'lgp-b', onclick: () => extra.apply() }, label), ...(extra.tools || []));
-  Object.entries(LGROUPS).forEach(([g, gl]) => {
-    host.append(h('div', { class: 'lgp-h', text: gl }));
-    Object.entries(LPRESETS).filter(([, v]) => v.g === g).forEach(([k, v]) => host.append(item(v.label, k, { apply: () => loadLightPreset(k) })));
-    if (g === 'style') {
-      host.append(h('div', { class: 'lgp-s', text: 'Custom presets' }));
-      LGP.custom.forEach(c => host.append(item(c.name, 'c:' + c.id, { apply: () => loadLightSet(c.lights, c.amb, 'c:' + c.id), tools: [
-        h('button', { class: 'lgp-t', title: 'Rename', onclick: async () => { const n = await lgName('Rename preset', c.name); if (n) { c.name = n.slice(0, 40); lgCustomSave(); lgPRender(); } } }, '✎'),
-        h('button', { class: 'lgp-t', title: 'Delete', onclick: () => { LGP.custom = LGP.custom.filter(x => x !== c); lgCustomSave(); lgPRender(); } }, '✕')] })));
-      host.append(h('button', { class: 'btn lgp-add', onclick: async () => { if (!rig.lights.length) { toast('Add at least one light first.', 'info', 2500); return; } const n = await lgName('Name your preset', 'My lights ' + (LGP.custom.length + 1)); if (!n) return; commitRig(); const c = { id: uid(), name: n.slice(0, 40), amb: rig.amb, lights: JSON.parse(JSON.stringify(rig.lights)) }; LGP.custom.push(c); lgCustomSave(); rig.preset = ''; lgPRender(); toast('Saved “' + c.name + '”.', 'ok', 2200); } }, '＋ Save current lights as a preset'));
+/* v13.9: presets are picture tiles. Each tile is a small sphere lit by that preset, drawn on a 2D canvas from the preset's own
+   lights (direction, colour, strength, sky and ambient) — no 3D rendering, about 1 ms a tile, so it costs nothing on phones. */
+const LGP_SW = new Map();   /* preset key → data URL, made once per session */
+function lgSwatch(lights, amb, W = 144, H = 96) {
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'), img = g.createImageData(W, H), d = img.data;
+  const hex = c => { const n = parseInt(String(c || '#ffffff').slice(1), 16); return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255].map(v => v * v); };   /* roughly linear */
+  const dir = l => { const a = l.az * Math.PI / 180, e = Math.max(-89, Math.min(89, l.el)) * Math.PI / 180; return [Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a)]; };
+  /* camera: a little above, from the front-right, like the viewer's first view */
+  const ca = 30 * Math.PI / 180, ce = 18 * Math.PI / 180, V = [Math.cos(ce) * Math.sin(ca), Math.sin(ce), Math.cos(ce) * Math.cos(ca)];
+  const R = (() => { const r = [V[2], 0, -V[0]], n = Math.hypot(...r); return r.map(x => x / n); })(), U = [V[1] * R[2] - V[2] * R[1], V[2] * R[0] - V[0] * R[2], V[0] * R[1] - V[1] * R[0]];
+  const L = [], fill = [0, 0, 0]; let sky = null;
+  (lights || []).forEach(l => { if (l.on === false) return; const c = hex(l.color), I = +l.intensity || 0;
+    if (l.type === 'ambient') { for (let k = 0; k < 3; k++) fill[k] += c[k] * I; return; }
+    if (l.type === 'sky') { sky = { a: c, b: hex(l.color2), I }; return; }
+    const f = l.type === 'directional' ? 1 : l.type === 'rect' ? 0.55 : 0.7; L.push({ d: dir(l), c, I: I * f, soft: l.type === 'rect' }); });
+  const env = 0.12 + (+amb || 0) * 0.5, top = sky ? sky.a : [0.05, 0.06, 0.08], tint = sky ? sky.I : 0.3;
+  const cx = W / 2, cy = H * 0.47, rad = H * 0.36, exp = 0.55;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const o = (y * W + x) * 4, px = (x + 0.5 - cx) / rad, py = (cy - y - 0.5) / rad, q = px * px + py * py; let c;
+    if (q <= 1) {
+      const pz = Math.sqrt(1 - q), n = [0, 1, 2].map(k => px * R[k] + py * U[k] + pz * V[k]);
+      c = [0, 0, 0];
+      for (const l of L) { const nl = n[0] * l.d[0] + n[1] * l.d[1] + n[2] * l.d[2], w = l.soft ? Math.max(0, (nl + 0.35) / 1.35) : Math.max(0, nl);
+        const hx = l.d[0] + V[0], hy = l.d[1] + V[1], hz = l.d[2] + V[2], hn = Math.hypot(hx, hy, hz) || 1, sp = Math.pow(Math.max(0, (n[0] * hx + n[1] * hy + n[2] * hz) / hn), l.soft ? 12 : 48) * (nl > 0 ? 1 : 0);
+        for (let k = 0; k < 3; k++) c[k] += l.c[k] * l.I * (0.62 * w + 0.35 * sp); }
+      if (sky) { const t = 0.5 + 0.5 * n[1]; for (let k = 0; k < 3; k++) c[k] += (sky.a[k] * t + sky.b[k] * (1 - t)) * sky.I * 0.9; }
+      for (let k = 0; k < 3; k++) c[k] += fill[k] * 0.9 + env * 0.25 * (0.6 + 0.4 * top[k]);
+      for (let k = 0; k < 3; k++) c[k] *= 0.78;   /* light grey clay */
+    } else {   /* backdrop: dark, tinted by the sky, with a soft contact shadow under the ball */
+      const t = y / H; c = [0, 1, 2].map(k => (0.02 + 0.06 * (1 - t)) + top[k] * tint * 0.25 * (1 - t) + fill[k] * 0.08);
+      const sx = (x + 0.5 - cx) / (rad * 1.1), sy = (y + 0.5 - (cy + rad * 0.98)) / (rad * 0.22), s2 = sx * sx + sy * sy; if (s2 < 1) { const m = 0.45 + 0.55 * s2; c = c.map(v => v * m); }
     }
-  });
+    for (let k = 0; k < 3; k++) { const v = c[k] * exp * 2.2, t = v / (1 + v); d[o + k] = Math.round(255 * Math.pow(Math.min(1, t * 1.15), 1 / 2.2)); }
+    d[o + 3] = 255;
+  }
+  g.putImageData(img, 0, 0); return cv.toDataURL('image/png');
 }
-function lgPSync() { try { lgPRender(); } catch (e) { logErr('lgPRender', e); } }
+function lgPresetSwatch(key) {
+  if (LGP_SW.has(key)) return LGP_SW.get(key);
+  let url = '';
+  try { if (LPRESETS[key]) url = lgSwatch(LPRESETS[key].lights(), LPRESETS[key].amb); else { const c = LGP.custom.find(x => 'c:' + x.id === key); if (c) url = lgSwatch(c.lights, c.amb); } } catch (e) { logErr('lighting swatch', e); }
+  LGP_SW.set(key, url); return url;
+}
+const lgShort = t => String(t).replace(/\s*\(.*\)\s*$/, '');
+const LG_FAV_DEF = ['threepoint', 'softbox', 'mapgolden', 'mapovercast', 'moonlit', 'dramatic'];
+LGP.open = (() => { try { return localStorage.getItem('lg.plist') !== '0'; } catch { return true; } })();
+LGP.group = null;
+LGP.fav = (() => { try { const f = JSON.parse(localStorage.getItem('lg.fav') || 'null'); return Array.isArray(f) ? f.filter(k => LPRESETS[k] || String(k).startsWith('c:')).slice(0, 6) : LG_FAV_DEF.slice(); } catch { return LG_FAV_DEF.slice(); } })();
+const lgFavSave = () => { try { localStorage.setItem('lg.fav', JSON.stringify(LGP.fav)); } catch {} };
+function lgToggleFav(key) {
+  const i = LGP.fav.indexOf(key);
+  if (i >= 0) LGP.fav.splice(i, 1);
+  else { if (LGP.fav.length >= 6) { const out = LGP.fav.shift(); toast('The mood strip holds 6 — “' + lgShort(lgPresetName(out)) + '” made room.', 'info', 2600); } LGP.fav.push(key); }
+  lgFavSave(); lgPRender(); moodRender();
+}
+const lgPresetName = key => LPRESETS[key] ? LPRESETS[key].label : ((LGP.custom.find(c => 'c:' + c.id === key) || {}).name || 'Custom');
+const lgApply = key => { if (LPRESETS[key]) loadLightPreset(key); else { const c = LGP.custom.find(x => 'c:' + x.id === key); if (c) loadLightSet(c.lights, c.amb, key); } };
+function lgPRender() {
+  const host = $('lgPList'); if (!host) return; const btn = $('lgPBtn');
+  const cur = rig.preset ? lgPresetName(rig.preset) : 'Custom';
+  if (btn) { btn.classList.toggle('on', LGP.open); btn.setAttribute('aria-expanded', LGP.open ? 'true' : 'false'); btn.textContent = (LGP.open ? '▾ ' : '▸ ') + 'Presets · ' + (rig.on ? lgShort(cur) : 'off'); }
+  host.hidden = !LGP.open; if (!LGP.open) return; host.textContent = '';
+  const groups = { ...LGROUPS, mine: 'Mine' }; Object.keys(LGROUPS).forEach(g => { if (!Object.values(LPRESETS).some(v => v.g === g)) delete groups[g]; });
+  const gOf = k => (k && k.startsWith('c:')) ? 'mine' : (LPRESETS[k] ? LPRESETS[k].g : null);
+  if (!LGP.group || !groups[LGP.group]) LGP.group = (rig.on && gOf(rig.preset)) || 'studio';
+  const tabs = h('div', { class: 'lgtabs', role: 'tablist', 'aria-label': 'Preset groups' });
+  Object.entries(groups).forEach(([g, gl]) => tabs.append(h('button', { class: 'lgtab' + (g === LGP.group ? ' on' : ''), role: 'tab', 'aria-selected': g === LGP.group ? 'true' : 'false', onclick: () => { LGP.group = g; lgPRender(); } }, gl.replace(' & product', '').replace('Time of day', 'Time').replace('Seasons', 'Season').replace('Stylised', 'Style').replace('Scenes & maps', 'Scenes'))));
+  host.append(tabs);
+  const grid = h('div', { class: 'lgtiles' });
+  const tile = (key, label, tools) => {
+    const on = rig.on && rig.preset === key, fav = LGP.fav.includes(key);
+    return h('div', { class: 'lgtile' + (on ? ' on' : '') },
+      h('button', { class: 'lgtile-b', title: label + (on ? ' (in use)' : ''), 'aria-pressed': on ? 'true' : 'false', onclick: () => lgApply(key) },
+        h('img', { src: lgPresetSwatch(key), alt: '', width: 96, height: 64, draggable: 'false' }), h('span', null, lgShort(label))),
+      h('button', { class: 'lgtile-f' + (fav ? ' on' : ''), title: fav ? 'Remove from the mood strip' : 'Add to the mood strip (up to 6)', 'aria-label': (fav ? 'Remove ' : 'Add ') + lgShort(label) + (fav ? ' from' : ' to') + ' the mood strip', onclick: () => lgToggleFav(key) }, fav ? '★' : '☆'),
+      ...(tools || []));
+  };
+  if (LGP.group === 'mine') {
+    LGP.custom.forEach(c => grid.append(tile('c:' + c.id, c.name, [h('div', { class: 'lgtile-t' },
+      h('button', { title: 'Rename', 'aria-label': 'Rename ' + c.name, onclick: async () => { const n = await lgName('Rename preset', c.name); if (n) { c.name = n.slice(0, 40); lgCustomSave(); lgPRender(); moodRender(); } } }, '✎'),
+      h('button', { title: 'Delete', 'aria-label': 'Delete ' + c.name, onclick: () => { LGP.custom = LGP.custom.filter(x => x !== c); LGP.fav = LGP.fav.filter(k => k !== 'c:' + c.id); lgFavSave(); LGP_SW.delete('c:' + c.id); lgCustomSave(); lgPRender(); moodRender(); } }, '✕'))])));
+    host.append(grid);
+    if (!LGP.custom.length) host.append(h('p', { class: 'hint', text: 'Your own presets appear here. Set up the lights, then save them.' }));
+    host.append(h('button', { class: 'btn lgp-add', onclick: async () => { if (!rig.on || !rig.lights.length) { toast('Turn on custom lighting and add at least one light first.', 'info', 2800); return; } const n = await lgName('Name your preset', 'My lights ' + (LGP.custom.length + 1)); if (!n) return; commitRig(); const c = { id: uid(), name: n.slice(0, 40), amb: rig.amb, lights: JSON.parse(JSON.stringify(rig.lights)) }; LGP.custom.push(c); lgCustomSave(); rig.preset = 'c:' + c.id; saveRigSoon(); lgPRender(); moodRender(); toast('Saved “' + c.name + '”.', 'ok', 2200); } }, '＋ Save current lights as a preset'));
+  } else {
+    Object.entries(LPRESETS).filter(([, v]) => v.g === LGP.group).forEach(([k, v]) => grid.append(tile(k, v.label)));
+    host.append(grid);
+  }
+  const ms = h('label', { class: 'row lgms' }, h('span', null, 'Mood strip in the view'), h('span', { class: 'sw2' }, h('input', { type: 'checkbox', id: 'lgMood', onchange: e => moodSet(e.target.checked) }), h('i')));
+  ms.querySelector('input').checked = MOOD.on;
+  host.append(ms);
+}
+/* ---- the mood strip: up to 6 starred presets as round swatches along the bottom of the view ---- */
+var MOOD = { on: (() => { try { const v = localStorage.getItem('lg.mood'); return v == null ? root.dataset.lay !== 'phone' : v === '1'; } catch { return true; } })() };
+function moodSet(on) { MOOD.on = !!on; try { localStorage.setItem('lg.mood', MOOD.on ? '1' : '0'); } catch {} moodRender(); const c = $('lgMood'); if (c) c.checked = MOOD.on; }
+function moodRender() {
+  const el = $('moodStrip'); if (!el) return;
+  const show = MOOD.on && !!currentModel && currentView === 'viewer' && LGP.fav.length > 0;
+  el.hidden = !show; root.classList.toggle('has-mood', show); if (!show) return;
+  el.textContent = '';
+  LGP.fav.forEach(k => { const name = lgPresetName(k), on = rig.on && rig.preset === k;
+    el.append(h('button', { class: 'mood' + (on ? ' on' : ''), title: lgShort(name) + (on ? ' (in use)' : ''), 'aria-label': 'Lighting: ' + lgShort(name), 'aria-pressed': on ? 'true' : 'false', onclick: () => lgApply(k) },
+      h('img', { src: lgPresetSwatch(k), alt: '', width: 96, height: 64, draggable: 'false' }), h('span', null, lgShort(name)))); });
+  el.append(h('button', { class: 'mood more', title: 'All lighting presets', 'aria-label': 'All lighting presets', onclick: () => { LGP.open = true; try { localStorage.setItem('lg.plist', '1'); } catch {} railSelect('light'); if (panel.classList.contains('hidden')) railSelect('light'); lgPRender(); } }, '⋯'));
+}
+function lgPSync() { try { lgPRender(); moodRender(); } catch (e) { logErr('lgPRender', e); } }
 function initLightingUI() {
   const sel = $('lgPreset'); sel.append(h('option', { value: '', text: 'Custom' }), ...Object.entries(LGROUPS).map(([g, gl]) => h('optgroup', { label: gl }, ...Object.entries(LPRESETS).filter(([, v]) => v.g === g).map(([k, v]) => h('option', { value: k, text: v.label })))));
   sel.onchange = () => { if (sel.value) loadLightPreset(sel.value); };
   $('lgOn').onchange = e => setRigOn(e.target.checked);
-  $('lgPBtn').onclick = () => { LGP.open = !LGP.open; LGP.view = 'list'; try { localStorage.setItem('lg.plist', LGP.open ? '1' : '0'); } catch {} lgPRender(); };
+  $('lgPBtn').onclick = () => { LGP.open = !LGP.open; try { localStorage.setItem('lg.plist', LGP.open ? '1' : '0'); } catch {} lgPRender(); };
+  const adv = $('lgAdv'); try { adv.open = localStorage.getItem('lg.adv') === '1'; } catch {} adv.addEventListener('toggle', () => { try { localStorage.setItem('lg.adv', adv.open ? '1' : '0'); } catch {} });
   $('lgHideBtn').onclick = () => setLightIconsHidden(!rig.hide); $('lgHide').onchange = e => setLightIconsHidden(e.target.checked);
   const add = $('lgAdd'); Object.entries(LTYPES).forEach(([k, v]) => add.append(h('button', { class: 'btn', title: v.hint, onclick: () => { if (rig.lights.length >= 16) { toast('Maximum 16 lights.', 'info', 2500); return; } const l = newLight(k); if (rig.lights.some(x => x.name === l.name)) l.name = l.name + ' ' + (rig.lights.filter(x => x.type === k).length + 1); commitRig(); rig.lights.push(l); rigSel = l.id; applyRigAll(); renderLighting(); saveRigSoon(); commitRig(); } }, v.glyph + ' ' + v.label)));
   $('lgAmb').oninput = e => { rig.amb = +e.target.value; $('lgAmbV').textContent = Math.round(rig.amb * 100) + '%'; applyRigEnv(); saveRigSoon(); };
@@ -6628,6 +6750,7 @@ function vlayoutSync() {
   const seg = $('dispSeg'), dock = $('dispDock');
   if (ph && seg.parentElement !== dock) dock.append(seg); else if (!ph && seg.parentElement !== $('camDock')) $('camDock').prepend(seg);
   dock.hidden = !has || !ph;
+  try { moodRender(); } catch {}
 }
 $('triChip').onclick = () => { statsOpen = !statsOpen; try { localStorage.setItem('stats.open', statsOpen ? '1' : '0'); } catch {} vlayoutSync(); };
 setInterval(() => { const c = $('triChip'); if (c.hidden || document.hidden) return; const t = PERF.fps ? PERF.fps + ' fps' : ''; const f = $('triFps'); if (f.textContent !== t) f.textContent = t; }, 1000);
@@ -7015,6 +7138,7 @@ function cmdList() {
     add('q.' + m, 'Graphics quality: ' + t, 'Performance', () => { perfSetMode(m); toast('Graphics quality: ' + t, 'ok', 1800); }, { keywords: 'speed fps performance lag slow' }));
   /* lighting */
   add('light.on', 'Custom lighting on / off', 'Lighting', mv(cmdClick('#lgOn')), { ...M, keywords: 'lights rig' });
+  add('light.mood', 'Mood strip on / off', 'Lighting', () => moodSet(!MOOD.on), { keywords: 'lighting presets favourites bar quick' });
   Object.entries(LPRESETS).forEach(([k, p]) => add('light.' + k, 'Lighting: ' + p.label, 'Lighting', mv(() => loadLightPreset(k)), { ...M, keywords: 'light preset mood ' + (p.g || '') }));
   /* panel groups and sections: anything with a heading in the side panel */
   [['view', 'View'], ['scene', 'Scene'], ['mat', 'Material'], ['light', 'Light'], ['info', 'Info']].forEach(([s, t]) =>
@@ -7049,7 +7173,7 @@ window.addEventListener('keydown', e => {
   if (document.querySelector('.modal-ov') || recording) return;
   e.preventDefault(); e.stopPropagation(); cmdOpen();
 }, true);
-window.__viewer = { core: LC, ui: VUI, hist: HIST, commands: () => cmdList(), cmdk: q => cmdOpen(q), info: appInfo, offline: () => offlineStatus(), backupCheck: () => { renderStatus(); return { due: backupDue(), banner: !$('bkNag').hidden, bannerText: $('bkNag').textContent.slice(0, 120), footer: $('libStat').textContent }; }, setQuality: m => perfSetMode(m), features: FX, featureLoad, mck: () => { const a = FX.api.get('meshcheck'); return a ? a.state() : null; }, mckRun: async () => (await featureLoad('meshcheck')).run(), loading, clearViewer: () => { clearViewer(); vEmptySync(); }, testShow: (o, name) => { showView('viewer'); const st = computeStats(o); show(o, [], name, 0, { id: null, name, ext: 'glb', fileCount: 1, size: 0, unit: 'm', importedAt: Date.now(), openCount: 0, tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size, test: true }); }, gpu: () => ({ IS_GPU, why: GPU.why }), fbx: { off: fbxOff, unpack: fbxUnpack }, ao: () => ao, setRigOn: o => setRigOn(o), loadLightPreset: k => loadLightPreset(k), errs: () => errLog.slice(), ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, applyRigAll, SHD, HUDP, renderer, sceneSel: () => scn.sel, ghostCount: () => GHOST.hidden.length, perf: { PERF, LOD, OPT, PF_MODES, tickOnce: () => { if (lightCompileWait()) return 'wait'; drawScene(); needsRender = false; return 'drawn'; }, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
+window.__viewer = { core: LC, ui: VUI, hist: HIST, commands: () => cmdList(), cmdk: q => cmdOpen(q), lighting: { swatch: k => lgSwatch(LPRESETS[k].lights(), LPRESETS[k].amb), mood: on => moodSet(on), presets: () => Object.keys(LPRESETS) }, info: appInfo, offline: () => offlineStatus(), backupCheck: () => { renderStatus(); return { due: backupDue(), banner: !$('bkNag').hidden, bannerText: $('bkNag').textContent.slice(0, 120), footer: $('libStat').textContent }; }, setQuality: m => perfSetMode(m), features: FX, featureLoad, mck: () => { const a = FX.api.get('meshcheck'); return a ? a.state() : null; }, mckRun: async () => (await featureLoad('meshcheck')).run(), loading, clearViewer: () => { clearViewer(); vEmptySync(); }, testShow: (o, name) => { showView('viewer'); const st = computeStats(o); show(o, [], name, 0, { id: null, name, ext: 'glb', fileCount: 1, size: 0, unit: 'm', importedAt: Date.now(), openCount: 0, tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size, test: true }); }, gpu: () => ({ IS_GPU, why: GPU.why }), fbx: { off: fbxOff, unpack: fbxUnpack }, ao: () => ao, setRigOn: o => setRigOn(o), loadLightPreset: k => loadLightPreset(k), errs: () => errLog.slice(), ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, applyRigAll, SHD, HUDP, renderer, sceneSel: () => scn.sel, ghostCount: () => GHOST.hidden.length, perf: { PERF, LOD, OPT, PF_MODES, tickOnce: () => { if (lightCompileWait()) return 'wait'; drawScene(); needsRender = false; return 'drawn'; }, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
 
 
 /* ---------- v5.0: floating HUD windows (drag, minimise, remember position) ---------- */

@@ -4,6 +4,24 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v13.9 — Phase 2 · Part 4: lighting UI
+- **Presets are now picture tiles.** Each tile shows a small grey ball lit the way that preset lights a model, so the mood shows at a glance: warm and low for Golden hour, blue for Blue hour, dark for Night.
+  - Group tabs along the top (Studio · Time · Season · Weather · Night · Style · Scenes · Mine) keep it to a few tiles at a time.
+  - Your own saved presets get pictures too, under Mine.
+  - The tiles show as soon as a model is open, even with custom lighting off; tapping one turns it on.
+- **Mood strip:** up to 6 favourite presets as round swatches along the bottom of the viewer.
+  - One click switches the mood, and the one in use is ringed. ⋯ opens the full tile list.
+  - The ☆ on any tile adds it to the strip; past 6, the oldest drops out (with a note). The starting set is Three-point, Softbox, Golden hour, Overcast, Moonlit and Dramatic.
+  - It's on by default on desktop and off on phones (where space is tight). Switch it under the tiles ("Mood strip in the view") or with Ctrl+K "mood strip".
+  - It only shows in the viewer with a model open.
+- **Simpler Lighting panel:**
+  - Order: presets, then lights, then the selected light's settings.
+  - Directions, Rotate whole rig, Rotate in view and the keyboard hints moved into a closed "Advanced" section, which remembers whether you opened it.
+- **Built to stay light:** the pictures are drawn on a plain 2D canvas from each preset's light directions and colours. There's no 3D rendering, and each takes about 1–2 ms on a normal device (5–9 ms in the slow software test browser). They're made only when a group is shown, then kept for the session.
+- Switching moods from tiles or the strip can be undone with Ctrl+Z.
+- **Fixed before release:** the tile view first left out the one preset in "Scenes & maps"; every preset now has a tile.
+- **Tests:** a new lighting-UI test with 22 checks on desktop and 23 on phone (45 in total, all passing). The two smoke checks for the old preset list were updated for the tiles. Smoke (71 per layout), undo (64) and command search (42) all pass, plus the click-through sweep on both layouts.
+
 ## v13.8 — Phase 2 · Part 3: command search (Ctrl+K)
 - **Ctrl+K (⌘K on a Mac) opens a search box for everything.** The new 🔍 button in both top bars opens it on phones. Type a few letters and press Enter:
   - "clay" or "wireframe" (render modes, grid, axes, auto-rotate, stats);

@@ -170,7 +170,7 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 - Type "wireframe", "golden hour" or "health" to jump to anything.
 - Feature modules (Phase 1 Part 1) add their own commands automatically.
 
-**Part 4: Lighting UI**
+**Part 4: Lighting UI** ✓ *done in v13.9*
 - Presets as picture tiles showing a preview of each mood, instead of a text list.
 - A quick mood strip of 5–6 favourite presets along the bottom of the viewer.
 - A simpler Lighting panel: presets and lights first, with Rotate whole rig, Directions and the keyboard hints under "Advanced".
