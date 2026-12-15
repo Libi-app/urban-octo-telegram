@@ -17,6 +17,8 @@ Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 - Diagnostics report how many offline files are saved.
 - **Fixed for good: the Wikipedia permissions were back.** The seal tool builds the security policy from its own template, which still listed them, so the v13.0 removal was undone at the next seal. The template is fixed, and a new test fails if any outside website is ever allowed again.
 - The service worker also runs on localhost, so the tests cover it.
+- **Known limit:** the Claude desktop app's built-in browser refuses to register the offline worker ("unknown error when fetching the script", although the file downloads fine). It worked there in earlier versions, so the browser may have changed. Offline works in Chromium in testing, and the owner will confirm in Chrome / Edge. Settings shows "Partly saved" in such a browser instead of claiming offline is ready.
+- Speed check passes against v13.2 (`docs/perf/v13.3.json`).
 - Tests: 68 per layout.
 
 ## v13.2 — Phase 1 · Part 1: feature modules
