@@ -4,6 +4,20 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v13.2 — Phase 1 · Part 1: feature modules
+- **New structure for features:** each feature lives in its own file under `features/` and is loaded the first time it's needed:
+  - when its panel group is open and on screen;
+  - when its own setting asks for it;
+  - or when ✦ Libi runs its tool.
+  The startup page no longer grows with every feature. A feature reaches the app only through one context object (`FX_CTX`), and is declared with `defineFeature()`. Its ✦ Libi tool and its commands (ready for Ctrl+K in Phase 2) are listed straight away without loading it. The guide is `docs/FEATURES.md`.
+- **Mesh check moved out** to `features/meshcheck.js` (17.6 KB) as the first feature, with the same behaviour:
+  - it loads in about 23 ms when View → Mesh check comes on screen with a model open;
+  - with "check every model automatically" on, it loads and runs as soon as a model opens, even with the panel closed;
+  - its ✦ Libi tool still works.
+- The startup page is about 13 KB smaller (645 KB).
+- Offline: the new files are added to the service worker's install list (cache `app-v3`), so Mesh check works offline as before.
+- Tests: 66 per layout (2 new: on-demand loading and the ✦ Libi tool).
+
 ## v13.1.2 — one diagnostics report
 - The Library footer already had a "Diagnostics" button (missed in the Phase 0 audit), so there were two different reports. Both buttons now use the same one (`diag/diagnostics.js`). The footer button shows it with a Copy button; Settings copies straight away.
 - The report gained the older one's details:

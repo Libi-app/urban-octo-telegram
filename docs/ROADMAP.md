@@ -1,6 +1,6 @@
 # Libi roadmap
 
-*Last updated 14 December 2026 · Current release v13.1 · The owner adds to this plan over time*
+*Last updated 15 December 2026 · Current release v13.2 · The owner adds to this plan over time*
 
 How to read it: work goes in **phases**, and each phase is split into **parts** ("Phase 1 · Part 2"). A part is one release that can be tested on its own. Phases are grouped into **stages**.
 
@@ -121,7 +121,7 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 - **A "Copy diagnostics" button in Settings:** device, browser, graphics card, graphics level and recent errors in one block of text. Phone, Safari and Firefox problems can then be reported and fixed, even though Claude can't run those devices.
 - **Starting numbers from the Phase 0 health check (owner's PC, WebGPU, 1024×768, 1.2M-triangle test scene):** about 21 ms per frame on High, 15.5 ms on Medium and 9.5 ms on Low. Startup page 655 KB, loaded in about 0.2 s. Memory stayed flat across 16 model opens.
 
-**Part 1: Feature modules (load on demand)**
+**Part 1: Feature modules (load on demand)** ✓ *done in v13.2: see `docs/FEATURES.md`*
 - Set up the structure every future feature uses:
   - each feature is its own file, loaded the first time it's opened;
   - it registers its button, panel and keyboard shortcut in one place.
