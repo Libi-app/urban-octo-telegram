@@ -1,6 +1,6 @@
 # Libi roadmap
 
-*Last updated 15 December 2026 · Current release v13.2 · The owner adds to this plan over time*
+*Last updated 15 December 2026 · Current release v13.3 · The owner adds to this plan over time*
 
 How to read it: work goes in **phases**, and each phase is split into **parts** ("Phase 1 · Part 2"). A part is one release that can be tested on its own. Phases are grouped into **stages**.
 
@@ -128,12 +128,12 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 - Move one existing tool, such as Mesh check, into this structure to prove it works.
 - *Why first:* without it, every new feature makes startup slower. Moving features over later would mean rework.
 
-**Part 2: Fully offline**
+**Part 2: Fully offline** ✓ *done in v13.3*
 - Save every loader, worker and feature module the first time Libi opens. Today a format's loader is only saved the first time that format is opened, so a never-opened format fails offline.
 - Show an "Offline ready ✓" mark in Settings.
 - *Needs:* Part 1, so the list of modules to save is known.
 
-**Part 3: Remove unused outside permissions** ✓ *done early in v13.0 (Phase 0 health check)*
+**Part 3: Remove unused outside permissions** ✓ *done in v13.0; made permanent in v13.3 (the seal tool's template had put them back), with a test that fails if any outside website is ever allowed again*
 - The leftover Wikipedia, Wiktionary and Wikidata permissions are removed. The app makes no outside requests.
 
 **Part 4: Run without the website**

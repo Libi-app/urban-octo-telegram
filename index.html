@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-bPBjsOkBRPbtaQkzmzAV3o2zcB6J8y/ZSaEOhxA/2D8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-9i5kpMCpl5S1rOzHCFj5V+XZAzRyjYul/rK6qOIr6co='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
-<meta name="release" content="13.2">
+<meta name="release" content="13.3">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Universal 3D Viewer</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -1029,6 +1029,7 @@ html[data-lay=phone] #dnav .dn-libi{flex:1;flex-direction:column;gap:2px;font-si
 html[data-lay=phone] #dnav .dn-libi.on{background:transparent;color:#66c0f4}
 html[data-lay=phone] .lc{top:auto;left:0;right:0;bottom:var(--bnav);width:auto;height:min(78vh,640px);border-radius:16px 16px 0 0}
 
+.off-ok{color:#8fe3b0;font-size:12.5px;margin:2px 0 8px}
 .mck-sum{margin:2px 0 8px;font-size:12px;color:var(--muted)}
 .mck-r{display:flex;align-items:center;gap:8px;margin-top:6px}.mck-r i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--c)}.mck-r span{flex:1;min-width:0;font-size:12.5px}.mck-r b{font-variant-numeric:tabular-nums}
 .mck-r .btn{min-height:26px;padding:2px 8px;font-size:11.5px}.mck-r em{font-style:normal;color:var(--muted);font-size:11.5px}.mck-na span{color:var(--muted)}
@@ -4608,6 +4609,9 @@ function openSettings() { let qh;
     sec('Graphics'),
     row('Quality', sel([['auto', 'Auto (' + PF_MODES[PERF.tier === 'low' ? 'light' : PERF.tier === 'high' ? 'quality' : 'balanced'].label + ')'], ['light', 'Low — older phones'], ['balanced', 'Medium'], ['quality', 'High']], PERF.mode, v => { perfSetMode(v); const pm = $('pfMode'); if (pm) pm.value = v; qh.textContent = gfxHint(); })),
     (qh = h('p', { class: 'hint', text: gfxHint() })),
+    sec('Offline'),
+    h('p', { id: 'offStat', class: 'hint', text: 'Checking…' }),
+    h('div', { class: 'row' }, h('button', { class: 'btn', id: 'offSave', onclick: offlineSaveNow }, 'Save for offline now')),
     sec('Help & diagnostics'),
     h('p', { class: 'hint', text: 'If something looks wrong on a device or browser, copy this and paste it in your report. It lists the device, browser, graphics card, settings and recent errors — no model files or names of your models.' }),
     h('div', { class: 'row' }, h('button', { class: 'btn', id: 'diagCopy', onclick: async e => { const b = e.currentTarget; b.disabled = true; try { const m = await import('./diag/diagnostics.js'); const r = await m.copyDiagnostics(window.__viewer); toast(r.copied ? 'Diagnostics copied — paste them in your report.' : 'Select the text and copy it.', 'ok', 4000); } catch (err) { logErr('diagnostics', err); toast('Could not collect diagnostics: ' + (err && err.message || err), 'err'); } b.disabled = false; } }, 'Copy diagnostics')),
@@ -4616,7 +4620,7 @@ function openSettings() { let qh;
     h('div', { class: 'macts', style: 'justify-content:space-between' },
       h('button', { class: 'btn', onclick: () => { settings = { ...DEFAULT_SETTINGS }; saveSettings(); applySettings(); close(); openSettings(); } }, 'Reset to defaults'),
       h('button', { class: 'btn primary', onclick: close }, 'Done')));
-  ov.append(box); document.body.append(ov);
+  ov.append(box); document.body.append(ov); offlineRender();
 }
 $('setBtn').onclick = openSettings; $('gearBtn').onclick = openSettings;
 { // remember which panel groups are open
@@ -6554,6 +6558,36 @@ defineFeature({ id: 'meshcheck', title: 'Mesh check', file: './features/meshchec
 
 
 $('vtShot').onclick = () => { const b = $('shotBtn'); if (b) b.click(); };
+/* ===================== v13.3: fully offline (roadmap Phase 1 · Part 2) =====================
+   The service worker saves every file in precache.json on first open (app, loaders, workers, feature modules, three.js).
+   Settings → Offline shows how much is saved and can ask for a fresh save. */
+const OFFLINE = { done: 0, total: 0, failed: 0, ready: false, error: '' };
+async function offlineStatus() {
+  if (!SW_OK) return { state: 'unavailable', text: (window.claude && window.claude.use) ? 'Offline use isn’t available inside the claude.ai artifact. Open Libi from its website to use it without internet.' : 'This browser or address doesn’t allow offline use.' };
+  let list = null; try { list = await (await fetch('precache.json', { cache: 'no-cache' })).json(); } catch {}
+  if (!list) { try { const st = await caches.match('offline-state.json'); if (st) { const j = await st.json(); return { state: 'ready', files: j.files, total: j.files, bytes: j.bytes, offline: true }; } } catch {} return { state: 'none' }; }
+  const names = [...list.app, ...list.lib]; let have = 0;
+  await Promise.all(names.map(async f => { try { if (await caches.match(f, { ignoreSearch: true })) have++; } catch {} }));
+  return { state: have === names.length ? 'ready' : OFFLINE.total && OFFLINE.done < OFFLINE.total ? 'saving' : have ? 'partial' : 'none', files: have, total: names.length, bytes: list.bytes };
+}
+let offTimer = 0;
+async function offlineRender() {
+  const el = $('offStat'); if (!el) return; clearTimeout(offTimer);
+  const st = await offlineStatus(), mb = b => (b / 1048576).toFixed(1) + ' MB', btn = $('offSave');
+  if (OFFLINE.total && OFFLINE.done < OFFLINE.total && st.state !== 'ready') { el.textContent = `Saving for offline… ${OFFLINE.done} of ${OFFLINE.total} files`; el.className = 'hint'; if (btn) btn.disabled = true; return; }
+  if (btn) { btn.disabled = false; btn.hidden = st.state === 'unavailable'; }
+  if (st.state === 'ready') { el.textContent = `✓ Offline ready — all ${st.total} files${st.bytes ? ' (' + mb(st.bytes) + ')' : ''} are saved on this device. Every file format and tool works without internet.`; el.className = 'off-ok'; }
+  else if (st.state === 'unavailable') { el.textContent = st.text; el.className = 'hint'; }
+  else if (st.state === 'none') { el.textContent = 'Not saved for offline yet. Press “Save for offline now” while online.'; el.className = 'hint'; }
+  else if (navigator.connection && navigator.connection.saveData && st.files < st.total) { el.textContent = `Data saver is on, so only the app itself (${st.files} of ${st.total} files) was saved automatically. Press “Save for offline now” to save the rest (${mb(st.bytes)} in total).`; el.className = 'hint'; }
+  else { el.textContent = `Partly saved: ${st.files} of ${st.total} files. Press “Save for offline now” while online to finish.`; el.className = 'hint warn'; }
+}
+async function offlineSaveNow() {
+  if (!SW_OK) return; if (!navigator.onLine) { toast('Connect to the internet first, then save for offline.', 'info'); return; }
+  const reg = await navigator.serviceWorker.ready; Object.assign(OFFLINE, { done: 0, total: 1, failed: 0, ready: false });
+  (reg.active || reg.waiting || reg.installing).postMessage({ type: 'offline-save' }); offlineRender();
+}
+
 /* v13.1: facts for "Copy diagnostics" and the release speed check (diag/*.js, loaded only when used) */
 function appInfo() {
   const pp = perfParams(); let nLib = 0; try { nLib = lib.assets.length; } catch {}
@@ -6567,7 +6601,7 @@ function appInfo() {
     collections: (lib.cols || []).length, inArtifact: !!(window.claude && window.claude.use),
     marks: (() => { const m = n => { const e = performance.getEntriesByName(n)[0]; return e ? Math.round(e.startTime) : null; }; return { module: m('libi-module-start'), renderer: m('libi-renderer'), environment: m('libi-env'), ready: m('libi-ready') }; })() };
 }
-window.__viewer = { core: LC, info: appInfo, setQuality: m => perfSetMode(m), features: FX, featureLoad, mck: () => { const a = FX.api.get('meshcheck'); return a ? a.state() : null; }, mckRun: async () => (await featureLoad('meshcheck')).run(), loading, clearViewer: () => { clearViewer(); vEmptySync(); }, testShow: (o, name) => { showView('viewer'); const st = computeStats(o); show(o, [], name, 0, { id: null, name, ext: 'glb', fileCount: 1, size: 0, unit: 'm', importedAt: Date.now(), openCount: 0, tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size, test: true }); }, gpu: () => ({ IS_GPU, why: GPU.why }), fbx: { off: fbxOff, unpack: fbxUnpack }, ao: () => ao, setRigOn: o => setRigOn(o), loadLightPreset: k => loadLightPreset(k), errs: () => errLog.slice(), ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, applyRigAll, SHD, HUDP, renderer, sceneSel: () => scn.sel, ghostCount: () => GHOST.hidden.length, perf: { PERF, LOD, OPT, PF_MODES, tickOnce: () => { if (lightCompileWait()) return 'wait'; drawScene(); needsRender = false; return 'drawn'; }, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
+window.__viewer = { core: LC, info: appInfo, offline: () => offlineStatus(), setQuality: m => perfSetMode(m), features: FX, featureLoad, mck: () => { const a = FX.api.get('meshcheck'); return a ? a.state() : null; }, mckRun: async () => (await featureLoad('meshcheck')).run(), loading, clearViewer: () => { clearViewer(); vEmptySync(); }, testShow: (o, name) => { showView('viewer'); const st = computeStats(o); show(o, [], name, 0, { id: null, name, ext: 'glb', fileCount: 1, size: 0, unit: 'm', importedAt: Date.now(), openCount: 0, tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size, test: true }); }, gpu: () => ({ IS_GPU, why: GPU.why }), fbx: { off: fbxOff, unpack: fbxUnpack }, ao: () => ao, setRigOn: o => setRigOn(o), loadLightPreset: k => loadLightPreset(k), errs: () => errLog.slice(), ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, applyRigAll, SHD, HUDP, renderer, sceneSel: () => scn.sel, ghostCount: () => GHOST.hidden.length, perf: { PERF, LOD, OPT, PF_MODES, tickOnce: () => { if (lightCompileWait()) return 'wait'; drawScene(); needsRender = false; return 'drawn'; }, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
 
 
 /* ---------- v5.0: floating HUD windows (drag, minimise, remember position) ---------- */
@@ -7109,7 +7143,9 @@ function aiLookApply(target) {
   return out;
 }
 /* ---------- installable app: service worker (only on a real https site such as GitHub Pages) ---------- */
-if ('serviceWorker' in navigator && location.protocol === 'https:' && /github\.io$/.test(location.hostname)) {
+const SW_OK = 'serviceWorker' in navigator && ((location.protocol === 'https:' && /github\.io$/.test(location.hostname)) || location.hostname === 'localhost');
+if (SW_OK) {
+  navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'offline') { Object.assign(OFFLINE, e.data); offlineRender(); } });
   navigator.serviceWorker.register('sw.js').then(reg => {
     const bump = () => { reg.update().catch(() => {}); };
     setInterval(bump, 30 * 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) bump(); });

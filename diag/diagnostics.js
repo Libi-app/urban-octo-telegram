@@ -35,7 +35,7 @@ async function storageFacts() {
 const ms = v => v == null ? '?' : v + ' ms';
 
 export async function collectDiagnostics(V) {
-  const app = V.info(), gpu = await gpuFacts(V), st = await storageFacts();
+  const app = V.info(), gpu = await gpuFacts(V), st = await storageFacts(); let off = {}; try { off = await V.offline(); } catch {}
   const nav = performance.getEntriesByType('navigation')[0];
   const uaData = navigator.userAgentData;
   let platform = navigator.platform || '';
@@ -51,7 +51,7 @@ export async function collectDiagnostics(V) {
     `Quality: ${app.quality} · device tier ${app.tier} · adaptive ${app.adaptive ? 'on' : 'off'} · LOD ${app.lod ? 'on' : 'off'} · lighting ${app.lighting}`,
     `Storage: ${app.storage} · ${app.libraryModels} models, ${app.collections} collections · ${st.usedMB != null ? st.usedMB + ' MB used of ' + st.quotaMB + ' MB' : 'size not reported'} · kept permanently: ${st.persisted == null ? 'unknown' : st.persisted ? 'yes' : 'no'}`,
     `Open model: ${app.model ? `${app.model.format || '?'} · ${app.model.tris != null ? app.model.tris.toLocaleString('en-US') + ' triangles' : '?'} · ${app.model.meshes != null ? app.model.meshes + ' meshes' : ''}` : 'none'}`,
-    `Offline support: ${navigator.serviceWorker && navigator.serviceWorker.controller ? 'active' : 'not active'} · online ${navigator.onLine ? 'yes' : 'no'}`,
+    `Offline support: ${navigator.serviceWorker && navigator.serviceWorker.controller ? 'active' : 'not active'} · ${off.state === 'ready' ? 'all ' + off.total + ' files saved' : off.state === 'unavailable' ? 'not available here' : (off.files || 0) + ' of ' + (off.total || '?') + ' files saved'} · online ${navigator.onLine ? 'yes' : 'no'}`,
     `Startup: page ${nav ? Math.round(nav.transferSize / 1024) + ' KB, loaded in ' + Math.round(nav.domContentLoadedEventEnd) + ' ms' : 'not measured'} · app code started ${ms(app.marks.module)} · renderer ${ms(app.marks.renderer)} · environment ${ms(app.marks.environment)} · ready ${ms(app.marks.ready)}${performance.memory ? ' · script memory ' + Math.round(performance.memory.usedJSHeapSize / 1048576) + ' MB' : ''}`,
     '',
     app.errors.length ? `Recent errors (${app.errors.length}):` : 'Recent errors: none',
