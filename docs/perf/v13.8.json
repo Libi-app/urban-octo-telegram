@@ -1,0 +1,171 @@
+{
+ "runs": [
+  {
+   "release": "13.8",
+   "when": "2026-12-15T06:48:13.216Z",
+   "env": {
+    "renderer": "WebGPU",
+    "canvas": [
+     1024,
+     768
+    ],
+    "pixelRatio": 1,
+    "threads": 16,
+    "gpu": "intel \u00b7 gen-12lp"
+   },
+   "startup": {
+    "pageKB": 204,
+    "pageBytesUncompressed": 695839,
+    "readyMs": 83,
+    "filesFetched": 15,
+    "fetchedKB": 4
+   },
+   "open": {
+    "triangles": 1920000,
+    "showMs": 211,
+    "firstFrameMs": 118,
+    "firstFrameSamples": [
+     478,
+     122,
+     191,
+     263,
+     118,
+     228
+    ]
+   },
+   "parse": {
+    "glbKB": 7024,
+    "ms": 9
+   },
+   "frame": {
+    "light": {
+     "medianMs": 6,
+     "p95Ms": 9.1,
+     "rounds": [
+      6,
+      8.1,
+      7
+     ]
+    },
+    "balanced": {
+     "medianMs": 8.4,
+     "p95Ms": 13.1,
+     "rounds": [
+      12.1,
+      8.4,
+      13.1
+     ]
+    },
+    "quality": {
+     "medianMs": 8.4,
+     "p95Ms": 16.5,
+     "rounds": [
+      8.4,
+      18.2,
+      11.8
+     ]
+    }
+   },
+   "freezes": {
+    "over50ms": 0,
+    "worstMs": 0,
+    "lightingSwitchMs": [
+     328,
+     304,
+     323,
+     304,
+     387
+    ]
+   },
+   "memory": {
+    "leaked": [],
+    "heapStartMB": 79,
+    "heapEndMB": 169
+   }
+  },
+  {
+   "release": "13.8",
+   "when": "2026-12-15T06:49:02.513Z",
+   "env": {
+    "renderer": "WebGPU",
+    "canvas": [
+     1024,
+     768
+    ],
+    "pixelRatio": 1,
+    "threads": 16,
+    "gpu": "intel \u00b7 gen-12lp"
+   },
+   "startup": {
+    "pageKB": 204,
+    "pageBytesUncompressed": 695839,
+    "readyMs": 83,
+    "filesFetched": 25,
+    "fetchedKB": 94
+   },
+   "open": {
+    "triangles": 1920000,
+    "showMs": 183,
+    "firstFrameMs": 99,
+    "firstFrameSamples": [
+     121,
+     99,
+     167,
+     124,
+     148,
+     130
+    ]
+   },
+   "parse": {
+    "glbKB": 7024,
+    "ms": 7
+   },
+   "frame": {
+    "light": {
+     "medianMs": 5.8,
+     "p95Ms": 10.7,
+     "rounds": [
+      5.8,
+      7.1,
+      10.9
+     ]
+    },
+    "balanced": {
+     "medianMs": 10.1,
+     "p95Ms": 12,
+     "rounds": [
+      10.1,
+      13.1,
+      14.4
+     ]
+    },
+    "quality": {
+     "medianMs": 8.4,
+     "p95Ms": 12.3,
+     "rounds": [
+      8.4,
+      12,
+      10
+     ]
+    }
+   },
+   "freezes": {
+    "over50ms": 0,
+    "worstMs": 0,
+    "lightingSwitchMs": [
+     252,
+     286,
+     299,
+     173,
+     300
+    ]
+   },
+   "memory": {
+    "leaked": [],
+    "heapStartMB": 77,
+    "heapEndMB": 163
+   }
+  }
+ ],
+ "note": "Measured live on the owner's laptop (Intel Iris Xe, WebGPU), fresh page after one warm-up visit so the offline copy was up to date. Ready time 83 ms: the page came from the offline cache this time."
+}

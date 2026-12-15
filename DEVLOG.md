@@ -27,6 +27,7 @@ Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
   - Feature modules add their own commands (documented in `docs/FEATURES.md`).
 - Commands run through the normal buttons, so anything they change can be undone with Ctrl+Z.
 - **Fixed before release:** a gibberish search showed your recent commands instead of "nothing matches".
+- **Speed check:** passed with nothing flagged. Startup +1.6% (11 KB); opening, first frame and frame times the same or better; no freezes, no leaks.
 - **Tests:** a new command-search test with 21 checks per layout (42 in total, all passing), plus the undo test (64), smoke (71 per layout) and the click-through sweep on desktop and phone.
 
 ## v13.7 — Phase 2 · Part 2: undo and redo for everything
