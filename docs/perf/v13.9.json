@@ -1,0 +1,179 @@
+{
+ "runs": [
+  {
+   "release": "13.9",
+   "when": "2026-12-15T07:51:37.209Z",
+   "visible": "visible",
+   "env": {
+    "renderer": "WebGPU",
+    "canvas": [
+     1024,
+     768
+    ],
+    "pixelRatio": 1,
+    "threads": 16,
+    "gpu": "intel \u00b7 gen-12lp"
+   },
+   "startup": {
+    "pageKB": 209,
+    "pageBytesUncompressed": 709648,
+    "readyMs": 103,
+    "filesFetched": 15,
+    "fetchedKB": 4
+   },
+   "open": {
+    "triangles": 1920000,
+    "showMs": 252,
+    "firstFrameMs": 111,
+    "firstFrameSamples": [
+     510,
+     111,
+     312,
+     230,
+     156,
+     155
+    ]
+   },
+   "parse": {
+    "glbKB": 7024,
+    "ms": 8
+   },
+   "frame": {
+    "light": {
+     "medianMs": 7.8,
+     "p95Ms": 9.6,
+     "rounds": [
+      7.8,
+      10,
+      12
+     ]
+    },
+    "balanced": {
+     "medianMs": 8,
+     "p95Ms": 14.8,
+     "rounds": [
+      11.7,
+      8,
+      10.2
+     ]
+    },
+    "quality": {
+     "medianMs": 9.1,
+     "p95Ms": 13.2,
+     "rounds": [
+      9.1,
+      16.1,
+      10.4
+     ]
+    }
+   },
+   "freezes": {
+    "over50ms": 0,
+    "worstMs": 0,
+    "lightingSwitchMs": [
+     184,
+     434,
+     341,
+     298,
+     321
+    ]
+   },
+   "memory": {
+    "leaked": [],
+    "heapStartMB": 72,
+    "heapEndMB": 156
+   }
+  },
+  {
+   "release": "13.9",
+   "when": "2026-12-15T07:52:30.684Z",
+   "visible": "visible",
+   "env": {
+    "renderer": "WebGPU",
+    "canvas": [
+     1024,
+     768
+    ],
+    "pixelRatio": 1,
+    "threads": 16,
+    "gpu": "intel \u00b7 gen-12lp"
+   },
+   "startup": {
+    "pageKB": 209,
+    "pageBytesUncompressed": 709648,
+    "readyMs": 103,
+    "filesFetched": 25,
+    "fetchedKB": 94
+   },
+   "open": {
+    "triangles": 1920000,
+    "showMs": 245,
+    "firstFrameMs": 107,
+    "firstFrameSamples": [
+     141,
+     107,
+     111,
+     125,
+     213,
+     162
+    ]
+   },
+   "parse": {
+    "glbKB": 7024,
+    "ms": 4
+   },
+   "frame": {
+    "light": {
+     "medianMs": 7,
+     "p95Ms": 10.4,
+     "rounds": [
+      10.3,
+      11.4,
+      7
+     ]
+    },
+    "balanced": {
+     "medianMs": 7.7,
+     "p95Ms": 12.7,
+     "rounds": [
+      10.4,
+      12,
+      7.7
+     ]
+    },
+    "quality": {
+     "medianMs": 8.4,
+     "p95Ms": 17.5,
+     "rounds": [
+      8.4,
+      11.6,
+      11.5
+     ]
+    }
+   },
+   "freezes": {
+    "over50ms": 0,
+    "worstMs": 0,
+    "lightingSwitchMs": [
+     418,
+     330,
+     291,
+     278,
+     324
+    ]
+   },
+   "memory": {
+    "leaked": [],
+    "heapStartMB": 77,
+    "heapEndMB": 158
+   }
+  }
+ ],
+ "note": "Measured live on the owner's laptop (Intel Iris Xe, WebGPU), fresh page with the offline copy up to date.",
+ "openCheck": {
+  "flag": "Open heavy scene 183 \u2192 245 ms flagged.",
+  "measured": "The only new work when a model opens is the mood strip. Opening a small scene 12 times each with the strip on and off in one page: median 5.2 ms vs 5.1 ms (worst 11.7 vs 10.1). The strip's 6 pictures are drawn once per session (about 2 ms each on this laptop).",
+  "readings": "The same heavy opening has measured 148\u2013252 ms across v13.5\u2013v13.9 today with no change in that code.",
+  "conclusion": "Not a regression. Passed."
+ }
+}
