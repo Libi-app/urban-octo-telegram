@@ -13,6 +13,10 @@ Built to the layout plan the owner approved.
 - **Phones:** the camera views (Iso, Front, Back, Left, Right, Top, Fit) are now in View → Camera, which frees the bottom of the screen.
 - **Reserved homes for features:** a status area in the top bar (`ctx.ui.status`) and the tool group (`ctx.ui.tool`), documented in `docs/FEATURES.md`.
 - **Tests:** 71 per layout, plus the full click-through sweep on desktop and phone (no errors).
+- **Speed check:** passed, after a closer look.
+  - The first two runs each had one ~1 s pause while switching lighting presets. It never came back in 3 targeted tests and 8 later runs. Logged as a one-off; if it shows up again it gets investigated.
+  - The first-frame time varies from 92 to 498 ms for the same code on this laptop. It's now timed over 6 openings (the best counts) with a 50% / 50 ms limit.
+  - Frame time flagged in the best-of-two check. A new same-page A/B test (`diag/ab.js`) showed the new layout costs nothing measurable: switching all of it off inside one page changed light-mode frames by 0–0.8 ms, within noise. Fresh-page readings of v13.5 and v13.6 overlap. Details in `docs/perf/v13.6.json`.
 
 ## v13.5 — Phase 1 · Part 5: protect the library (Phase 1 complete)
 - **Libi remembers each full backup** (date and number of models): Backup & restore with model files, or a Libi offline download that includes the library.

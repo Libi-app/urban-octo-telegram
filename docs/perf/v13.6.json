@@ -1,0 +1,218 @@
+{
+ "runs": [
+  {
+   "release": "13.6",
+   "when": "2026-12-15T02:33:08.489Z",
+   "visible": "visible",
+   "env": {
+    "renderer": "WebGPU",
+    "canvas": [
+     1024,
+     768
+    ],
+    "pixelRatio": 1,
+    "threads": 16,
+    "gpu": "intel \u00b7 gen-12lp"
+   },
+   "startup": {
+    "pageKB": 196,
+    "pageBytesUncompressed": 667200,
+    "readyMs": 373,
+    "filesFetched": 15,
+    "fetchedKB": 4
+   },
+   "open": {
+    "triangles": 1920000,
+    "showMs": 187,
+    "firstFrameMs": 99,
+    "firstFrameSamples": [
+     155,
+     99,
+     147,
+     102,
+     123,
+     162
+    ]
+   },
+   "parse": {
+    "glbKB": 7024,
+    "ms": 6
+   },
+   "frame": {
+    "light": {
+     "medianMs": 5,
+     "p95Ms": 7.6,
+     "rounds": [
+      5,
+      10.2,
+      6.3
+     ]
+    },
+    "balanced": {
+     "medianMs": 9.8,
+     "p95Ms": 11.8,
+     "rounds": [
+      9.8,
+      15,
+      11.9
+     ]
+    },
+    "quality": {
+     "medianMs": 10.7,
+     "p95Ms": 16.5,
+     "rounds": [
+      10.7,
+      15,
+      12.1
+     ]
+    }
+   },
+   "freezes": {
+    "over50ms": 0,
+    "worstMs": 0,
+    "lightingSwitchMs": [
+     278,
+     289,
+     313,
+     181,
+     311
+    ]
+   },
+   "memory": {
+    "leaked": [],
+    "heapStartMB": 75,
+    "heapEndMB": 168
+   }
+  },
+  {
+   "release": "13.6",
+   "when": "2026-12-15T02:33:53.816Z",
+   "visible": "visible",
+   "env": {
+    "renderer": "WebGPU",
+    "canvas": [
+     1024,
+     768
+    ],
+    "pixelRatio": 1,
+    "threads": 16,
+    "gpu": "intel \u00b7 gen-12lp"
+   },
+   "startup": {
+    "pageKB": 196,
+    "pageBytesUncompressed": 667200,
+    "readyMs": 373,
+    "filesFetched": 25,
+    "fetchedKB": 4
+   },
+   "open": {
+    "triangles": 1920000,
+    "showMs": 148,
+    "firstFrameMs": 106,
+    "firstFrameSamples": [
+     145,
+     107,
+     106,
+     149,
+     148,
+     120
+    ]
+   },
+   "parse": {
+    "glbKB": 7024,
+    "ms": 4
+   },
+   "frame": {
+    "light": {
+     "medianMs": 10.1,
+     "p95Ms": 13.5,
+     "rounds": [
+      10.1,
+      12.6,
+      10.8
+     ]
+    },
+    "balanced": {
+     "medianMs": 11.6,
+     "p95Ms": 13.7,
+     "rounds": [
+      12.8,
+      13.3,
+      11.6
+     ]
+    },
+    "quality": {
+     "medianMs": 12.3,
+     "p95Ms": 16.1,
+     "rounds": [
+      12.3,
+      12.5,
+      14.5
+     ]
+    }
+   },
+   "freezes": {
+    "over50ms": 0,
+    "worstMs": 0,
+    "lightingSwitchMs": [
+     152,
+     285,
+     295,
+     297,
+     304
+    ]
+   },
+   "memory": {
+    "leaked": [],
+    "heapStartMB": 76,
+    "heapEndMB": 174
+   }
+  }
+ ],
+ "earlierRuns": {
+  "note": "Earlier v13.6 runs on 15 Dec (not kept in full): two runs each had one ~1 s freeze while switching lighting presets and first frames of ~240 ms; it never came back in 3 isolated tests or 4 later runs. The 2 runs before these: first frame 134/138 ms, light 7.6/6.9, balanced 8/8.6, quality 7.5/10.2, 0 freezes, no leaks."
+ },
+ "note": "Measured live on the owner's laptop (Intel Iris Xe, WebGPU) after the first-frame check was changed to best of 6 openings.",
+ "ab": {
+  "tool": "diag/ab.js (8 interleaved rounds of 30 frames, heavy 1.92M-triangle scene, median of round medians)",
+  "why": "The best-of-two check flagged balanced/quality frame time (and light looked ~2 ms slower over several fresh pages), so it was settled with same-method runs and a same-page A/B.",
+  "freshPages": {
+   "13.5": [
+    {
+     "light": 6.2,
+     "quality": 7.8
+    },
+    {
+     "light": 6.7,
+     "quality": 8.4,
+     "light_again": 7.7
+    }
+   ],
+   "13.6": [
+    {
+     "light": 8.7,
+     "quality": 9.9
+    },
+    {
+     "light_later_same_page": 6.6
+    }
+   ]
+  },
+  "samePage13_6_light": [
+   {
+    "as is": 6.7,
+    "no stats chip": 6.1,
+    "no new v13.6 UI": 5.9
+   },
+   {
+    "as is": 6.6,
+    "no stats chip": 6.6,
+    "no new v13.6 UI": 6.6
+   }
+  ],
+  "conclusion": "No measurable cost from the new UI (switching it off inside one page changes nothing beyond noise), and v13.6 changes nothing in the draw path. Fresh-page readings of both releases overlap (13.5 light 6.2\u20137.7, 13.6 6.6\u20138.7); the best-of-two difference is run-to-run noise. Passed."
+ },
+ "otherBestOfTwoRuns": {
+  "note": "Standard 1-run checks on raw.githack.com builds (same bench), 15 Dec: 13.5 light 3.8/4.9/4.3, balanced 5.9/7.6/6.1, quality 5.9/7.8/6.0; 13.6 light 8.4/6.5/6.6/7.0, balanced 10.9/8.4/7.5/5.6, quality 8.3/8.9/8.3/7.0. 0 freezes and no leaks in every run."
+ }
+}

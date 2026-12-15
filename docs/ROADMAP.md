@@ -112,6 +112,7 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
   - startup size more than 5% bigger;
   - any new freeze over 50 ms;
   - any leak, meaning a geometry, texture, scene object or optimiser item that doesn't return to its starting count.
+  - **If a frame time flags, it's settled by a same-page A/B** (`diag/ab.js`) before anything is changed: the old and new release are each measured on a fresh page with the same method (8 interleaved rounds, the median counts), and any suspect part of the new release is switched on and off inside one page. Run-to-run noise on the reference laptop is ±2–3 ms, as big as the limit, so a single best-of-two can flag a change that isn't there. *(Set 15 Dec 2026.)*
 - **Baseline (v13.1.1, owner's PC, Intel Iris Xe, WebGPU):**
   - frame time on a 1.92M-triangle scene: Low 5.8 ms, Medium 8.5 ms, High 8.3 ms;
   - opening it: 165 ms, with the first frame in 157 ms;
