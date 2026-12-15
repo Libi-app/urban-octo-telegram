@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-9i5kpMCpl5S1rOzHCFj5V+XZAzRyjYul/rK6qOIr6co='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-QSwttYW+xjITO0tleloXJOd5381J0BkTF2w0Usdrsgw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
-<meta name="release" content="13.3">
+<meta name="release" content="13.4">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Universal 3D Viewer</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -1819,7 +1819,8 @@ const db = {
     /* a record without a usable id (e.g. a model shown but never added to the library) is skipped. It used to make the whole
        write fail, which then switched every later save to memory-only for the session. */
     const okKey = v => v && (typeof v.id === 'string' ? v.id.length > 0 : typeof v.id === 'number' && isFinite(v.id));
-    if (entries.some(([, v]) => !okKey(v))) { entries = entries.filter(([, v]) => okKey(v)); if (!entries.length) return true; }
+    if (entries.some(([, v]) => !okKey(v))) entries = entries.filter(([, v]) => okKey(v));
+    if (!entries.length) return true;
     if (idb) {
       try {
         const t = idb.transaction([...new Set(entries.map(e => e[0]))], 'readwrite');
@@ -1835,6 +1836,7 @@ const db = {
     entries.forEach(([n, v]) => mem[n].set(v.id, v)); return false;
   },
   async delMany(entries) {
+    if (!entries.length) return;   /* an empty list made an empty transaction, which the database rejects (broke Restore → Replace with no collections) */
     entries.forEach(([n, id]) => mem[n].delete(id));
     if (!idb) return;
     const t = idb.transaction([...new Set(entries.map(e => e[0]))], 'readwrite');
@@ -4612,6 +4614,9 @@ function openSettings() { let qh;
     sec('Offline'),
     h('p', { id: 'offStat', class: 'hint', text: 'Checking…' }),
     h('div', { class: 'row' }, h('button', { class: 'btn', id: 'offSave', onclick: offlineSaveNow }, 'Save for offline now')),
+    h('p', { class: 'hint', text: 'Libi offline: a folder that runs Libi on this computer with no website or internet at all. Unzip it and double-click “Start Libi”.' }),
+    h('label', { class: 'row', style: 'gap:8px' }, h('input', { type: 'checkbox', id: 'offZipLib', checked: lib.assets.length > 0 }), `Include my library (${lib.assets.length} model${lib.assets.length === 1 ? '' : 's'})`),
+    h('div', { class: 'row' }, h('button', { class: 'btn', id: 'offZip', onclick: offlineZip }, 'Download Libi offline (.zip)')),
     sec('Help & diagnostics'),
     h('p', { class: 'hint', text: 'If something looks wrong on a device or browser, copy this and paste it in your report. It lists the device, browser, graphics card, settings and recent errors — no model files or names of your models.' }),
     h('div', { class: 'row' }, h('button', { class: 'btn', id: 'diagCopy', onclick: async e => { const b = e.currentTarget; b.disabled = true; try { const m = await import('./diag/diagnostics.js'); const r = await m.copyDiagnostics(window.__viewer); toast(r.copied ? 'Diagnostics copied — paste them in your report.' : 'Select the text and copy it.', 'ok', 4000); } catch (err) { logErr('diagnostics', err); toast('Could not collect diagnostics: ' + (err && err.message || err), 'err'); } b.disabled = false; } }, 'Copy diagnostics')),
@@ -4901,7 +4906,7 @@ $('diagBtn').onclick = async () => { try { const m = await import('./diag/diagno
     const run = async (i, fn) => { lis[i].className = 'run'; try { await Promise.all([fn ? fn() : 0, new Promise(r => setTimeout(r, 420))]); lis[i].className = 'done'; } catch (err) { lis[i].className = 'fail'; throw err; } prog(i + 1); };
     try { await run(0); await run(1, () => startLibrary()); await run(2); }
     catch (err) { logErr('launcher', err); toast('Library could not be opened: ' + (err && err.message || err)); }
-    bar.style.width = '100%';
+    bar.style.width = '100%'; setTimeout(() => { offlineFirstRun().catch(() => {}); }, 1200);
     setTimeout(() => { L.classList.add('gone'); cancelAnimationFrame(raf); setTimeout(() => { L.style.display = 'none'; }, 700); }, 300);
   }
   $('lbStart').onclick = enter;
@@ -6503,6 +6508,12 @@ window.addEventListener('keydown', e => {
 LC.on(w => { if (LCP.open && (w === 'history' || w === 'tools')) lcRender(); });
 window.addEventListener('online', () => LCP.open && lcRender()); window.addEventListener('offline', () => LCP.open && lcRender());
 
+/* v13.4: one way to hand the user a file — the claude.ai downloads capability inside the artifact, a normal download elsewhere */
+async function downloadBlob(name, blob) {
+  if (downloads) { try { await downloads.save({ filename: name, data: blob }); return name; } catch (e) { if (e && e.code === 'declined') return null; logErr('download', e); } }
+  const url = URL.createObjectURL(blob), a = h('a', { href: url, download: name }); document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 120000); return name;
+}
 /* ===================== v13.2: feature modules (roadmap Phase 1 · Part 1) =====================
    Every feature added from now on lives in its own file under features/ and is loaded the first time it is needed, so the
    startup page doesn't grow with each feature. A feature is declared here with defineFeature(); its file exports mount(ctx).
@@ -6520,6 +6531,8 @@ const FX_CTX = {
   $: id => $(id), h: (...a) => h(...a), esc: x => aiEsc(x), fmtN: n => fmtN(n), plural: (n, w) => plural(n, w),
   toast: (...a) => toast(...a), logErr: (w, e) => logErr(w, e), db, core: LC, libiRefresh: () => { try { lcRender(); } catch {} },
   on: (ev, fn) => { if (!FX.on.has(ev)) FX.on.set(ev, []); FX.on.get(ev).push(fn); },
+  backupBlob: async includeFiles => { let out = null; await createBackup(includeFiles, { write: async b => { out = b; return 'library.a3dlib'; } }); return out; },
+  download: (name, blob) => downloadBlob(name, blob),
 };
 function fxEmit(ev, ...a) { (FX.on.get(ev) || []).forEach(fn => { try { fn(...a); } catch (e) { logErr('feature ' + ev, e); } }); }
 function defineFeature(def) {
@@ -6550,6 +6563,8 @@ function fxModelChanged() {
 }
 
 document.addEventListener('toggle', e => { if (e.target && e.target.matches && e.target.matches('details.grp') && e.target.open) fxCheckHomes(); }, true);
+/* ---- "Libi offline" download (features/offline-download.js), from Settings → Offline ---- */
+defineFeature({ id: 'offlinezip', title: 'Libi offline download', file: './features/offline-download.js' });
 /* ---- Mesh check (features/meshcheck.js) ---- */
 defineFeature({ id: 'meshcheck', title: 'Mesh check', file: './features/meshcheck.js', home: 'mcheck', needsModel: true,
   autoLoad: () => { try { return localStorage.getItem('mck.auto') === '1'; } catch { return false; } },
@@ -6581,6 +6596,33 @@ async function offlineRender() {
   else if (st.state === 'none') { el.textContent = 'Not saved for offline yet. Press “Save for offline now” while online.'; el.className = 'hint'; }
   else if (navigator.connection && navigator.connection.saveData && st.files < st.total) { el.textContent = `Data saver is on, so only the app itself (${st.files} of ${st.total} files) was saved automatically. Press “Save for offline now” to save the rest (${mb(st.bytes)} in total).`; el.className = 'hint'; }
   else { el.textContent = `Partly saved: ${st.files} of ${st.total} files. Press “Save for offline now” while online to finish.`; el.className = 'hint warn'; }
+}
+async function offlineZip(e) {
+  const b = e && e.currentTarget; if (b) b.disabled = true;
+  try {
+    const api = await featureLoad('offlinezip'), incl = !!($('offZipLib') && $('offZipLib').checked);
+    loading(true, 'Preparing Libi offline…');
+    const r = await api.build({ includeLibrary: incl, progress: t => loading(true, t) });
+    loading(false);
+    await downloadBlob('Libi offline.zip', r.blob);
+    toast(`Libi offline is ready (${(r.zipBytes / 1048576).toFixed(1)} MB). Unzip it and double-click “Start Libi”.`, 'ok', 7000);
+  } catch (err) { loading(false); logErr('offline zip', err); toast('Could not build Libi offline: ' + (err && err.message || err), 'err'); }
+  if (b) b.disabled = false;
+}
+/* The offline copy (localhost) has its own, empty library at first; if the download included the library, offer to restore it once. */
+async function offlineFirstRun() {
+  if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;
+  /* the launchers open ?offline=1, which marks this address as a Libi offline copy (other local servers never look for a library file) */
+  try { if (/[?&]offline=1\b/.test(location.search)) localStorage.setItem('offline.copy', '1'); if (localStorage.getItem('offline.copy') !== '1') return; } catch { return; }
+  if (lib.assets.some(a => !/^Sample - /.test(a.name))) return;   /* only the automatic sample counts as empty */
+  try { if (localStorage.getItem('offline.libAsked') === '1') return; } catch {}
+  let blob = null; try { const r = await fetch('library.a3dlib', { cache: 'no-cache' }); if (r.ok) blob = await r.blob(); } catch {}
+  if (!blob || !blob.size) return;
+  try { localStorage.setItem('offline.libAsked', '1'); } catch {}
+  let bk; try { bk = await unpackContainer(blob); } catch (err) { logErr('offline library', err); return; }
+  if (!(await confirmBox('Restore your library?', `This offline copy of Libi came with your library (${bk.hdr.assets.length} model${bk.hdr.assets.length === 1 ? '' : 's'}). Restore it here?`, 'Restore'))) return;
+  try { const o = await restoreBackup(bk, 'replace'); /* the local library only holds the automatic sample here */ toast(`Library restored: ${o.added} model${o.added === 1 ? '' : 's'} added.`, o.failed ? 'err' : 'ok', 6000); }
+  catch (err) { logErr('offline restore', err); toast('Restore failed: ' + (err && err.message || err), 'err'); }
 }
 async function offlineSaveNow() {
   if (!SW_OK) return; if (!navigator.onLine) { toast('Connect to the internet first, then save for offline.', 'info'); return; }
@@ -7143,7 +7185,7 @@ function aiLookApply(target) {
   return out;
 }
 /* ---------- installable app: service worker (only on a real https site such as GitHub Pages) ---------- */
-const SW_OK = 'serviceWorker' in navigator && ((location.protocol === 'https:' && /github\.io$/.test(location.hostname)) || location.hostname === 'localhost');
+const SW_OK = 'serviceWorker' in navigator && ((location.protocol === 'https:' && /github\.io$/.test(location.hostname)) || location.hostname === 'localhost' || location.hostname === '127.0.0.1');
 if (SW_OK) {
   navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'offline') { Object.assign(OFFLINE, e.data); offlineRender(); } });
   navigator.serviceWorker.register('sw.js').then(reg => {

@@ -1,6 +1,6 @@
 # Libi roadmap
 
-*Last updated 15 December 2026 · Current release v13.3 · The owner adds to this plan over time*
+*Last updated 15 December 2026 · Current release v13.4 · The owner adds to this plan over time*
 
 How to read it: work goes in **phases**, and each phase is split into **parts** ("Phase 1 · Part 2"). A part is one release that can be tested on its own. Phases are grouped into **stages**.
 
@@ -136,7 +136,7 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 **Part 3: Remove unused outside permissions** ✓ *done in v13.0; made permanent in v13.3 (the seal tool's template had put them back), with a test that fails if any outside website is ever allowed again*
 - The leftover Wikipedia, Wiktionary and Wikidata permissions are removed. The app makes no outside requests.
 
-**Part 4: Run without the website**
+**Part 4: Run without the website** ✓ *done in v13.4*
 - A one-click "Libi offline" download that opens from a folder on the owner's PC, with no need for GitHub or the internet.
 
 **Part 5: Protect the library**

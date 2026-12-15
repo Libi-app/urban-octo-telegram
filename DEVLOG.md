@@ -4,6 +4,24 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v13.4 — Phase 1 · Part 4: run without the website
+- **Settings → Offline → "Download Libi offline (.zip)"** builds a zip in the browser from Libi's own files (about 3 MB packed): the app, every loader, worker and feature module and the three.js engine, plus:
+  - **Start Libi (Windows).bat** and **libi-server.ps1**: a tiny local server written in PowerShell, which is built into Windows. It serves the folder at `http://localhost:8737/` (reachable only from this computer) and opens the browser. Close its window to stop Libi. It needs no installs; the script is plain text and readable in Notepad.
+  - **Start Libi (Mac).command**: the same with Python 3, PHP or Ruby, whichever the Mac or Linux computer has. It's marked executable in the zip.
+  - **README.txt**: how to start it, why a launcher is needed, and what to do about Windows / macOS security prompts.
+- Browsers block Libi's modules, workers and engine files when a page is opened straight from a folder (`file://`), which is why the launcher is needed.
+- **"Include my library":** adds the library backup (`library.a3dlib`). The offline copy has its own, separate library, so the first time it opens (the launchers add `?offline=1` to mark it) it offers once to restore it. A new, empty copy only holds the automatic sample, so the restore replaces it rather than adding a duplicate sample.
+- **Tested end to end on Linux:**
+  1. build the zip with the library;
+  2. unzip it and run the Mac/Linux launcher;
+  3. open it in a fresh browser and accept the restore offer;
+  4. open the model and run Mesh check;
+  5. reload: it isn't offered again.
+- The Windows launcher can't be run here (no PowerShell). It was reviewed by hand, and it's plain ASCII with Windows line endings.
+- **Fixed (existing bug):** Library backup → Restore → **Replace** failed with "The storeNames parameter was empty" whenever a store was empty, for example a library with no collections. Deleting or saving an empty list is now a no-op.
+- New shared `downloadBlob()` (the claude.ai downloads capability inside the artifact, a normal download elsewhere), also offered to features as `ctx.download`. The zip builder is a feature module (`features/offline-download.js`) and costs nothing until used.
+- Tests: 69 per layout. The smoke test now prints any page error it sees.
+
 ## v13.3 — Phase 1 · Part 2: fully offline
 - **Everything is saved for offline on the first visit.** The service worker now saves every file in `precache.json`: the app, every loader, worker and feature module, and the three.js engine (77 files, 7.6 MB). Every file format works without internet, not only the ones already opened.
   - **Tested with the network cut** after one online visit: FBX (two files), GLB, OBJ, PLY, text and binary STL, Collada and 3MF all opened, none of them opened before, and Mesh check ran.
