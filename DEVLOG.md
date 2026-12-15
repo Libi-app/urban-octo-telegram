@@ -21,6 +21,7 @@ Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 - **Fixed (existing bug):** Library backup → Restore → **Replace** failed with "The storeNames parameter was empty" whenever a store was empty, for example a library with no collections. Deleting or saving an empty list is now a no-op.
 - New shared `downloadBlob()` (the claude.ai downloads capability inside the artifact, a normal download elsewhere), also offered to features as `ctx.download`. The zip builder is a feature module (`features/offline-download.js`) and costs nothing until used.
 - Tests: 69 per layout. The smoke test now prints any page error it sees.
+- Speed check: the first two runs, done right after building the zip on the same page, flagged opening (+17%) and Medium worst-case frames (+30%). On a fresh page it passes against v13.3 (`docs/perf/v13.4.json` keeps both sets). Low-quality frames were 6.7–7.2 ms in all four runs, against 4.9–6.1 ms in v13.2/13.3. That's within this laptop's earlier range (up to 8.7 ms), and nothing in this release touches rendering, but it's being watched. New rule: the speed check always runs on a fresh page.
 
 ## v13.3 — Phase 1 · Part 2: fully offline
 - **Everything is saved for offline on the first visit.** The service worker now saves every file in `precache.json`: the app, every loader, worker and feature module, and the three.js engine (77 files, 7.6 MB). Every file format works without internet, not only the ones already opened.

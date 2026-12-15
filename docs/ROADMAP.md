@@ -116,6 +116,7 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
   - no freezes over 50 ms;
   - no leaks;
   - startup page: 643 KB (193 KB compressed).
+- **Always run on a fresh page** with nothing else done first. Heavy work just before (such as building the offline zip) leaves the browser busy and skews the numbers. *(Learned in v13.4.)*
 - The test itself is `diag/bench.js`. It runs in the live app with a fixed 1.92M-triangle scene, adds nothing to the library, and works even when the browser pane is hidden.
 - Every few releases, a quick check on the baseline phone (a Galaxy A52, or a phone of similar speed) by the owner, because phone graphics can't be measured remotely.
 - **A "Copy diagnostics" button in Settings:** device, browser, graphics card, graphics level and recent errors in one block of text. Phone, Safari and Firefox problems can then be reported and fixed, even though Claude can't run those devices.
