@@ -4,6 +4,17 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v13.5 — Phase 1 · Part 5: protect the library (Phase 1 complete)
+- **Libi remembers each full backup** (date and number of models): Backup & restore with model files, or a Libi offline download that includes the library.
+- **The last backup is shown:**
+  - in the Library footer ("backed up 3 days ago" / "not backed up yet");
+  - at the top of Backup & restore ("Last full backup: 15 Dec 2026 (today) · 12 models");
+  - in the diagnostics report.
+- **Gentle reminder:** when the last full backup is more than 14 days old **and** the library changed since (or there's never been one and the oldest model is 14+ days old), a banner appears at the top of the Library, never in the 3D view. Its buttons are **Back up now**, **Remind me next week** and **Don't remind me** (switch it back on in Backup & restore). The automatic sample model never triggers it.
+- "Changed" means models, their files or collections were saved or deleted (noted by the database, at most every 5 seconds).
+- **Tested in nine situations:** only the sample; a new model today; never backed up after 15 days; snoozed; Back up now → dialog → backup; a 20-day-old backup with nothing changed; a 20-day-old backup with changes; reminders off. Banner checked on desktop and phone layouts.
+- Tests: 70 per layout.
+
 ## v13.4 — Phase 1 · Part 4: run without the website
 - **Settings → Offline → "Download Libi offline (.zip)"** builds a zip in the browser from Libi's own files (about 3 MB packed): the app, every loader, worker and feature module and the three.js engine, plus:
   - **Start Libi (Windows).bat** and **libi-server.ps1**: a tiny local server written in PowerShell, which is built into Windows. It serves the folder at `http://localhost:8737/` (reachable only from this computer) and opens the browser. Close its window to stop Libi. It needs no installs; the script is plain text and readable in Notepad.

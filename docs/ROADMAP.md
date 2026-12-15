@@ -1,6 +1,6 @@
 # Libi roadmap
 
-*Last updated 15 December 2026 · Current release v13.4 · The owner adds to this plan over time*
+*Last updated 15 December 2026 · Current release v13.5 (Phase 1 complete) · The owner adds to this plan over time*
 
 How to read it: work goes in **phases**, and each phase is split into **parts** ("Phase 1 · Part 2"). A part is one release that can be tested on its own. Phases are grouped into **stages**.
 
@@ -94,7 +94,7 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 
 ---
 
-## Phase 1: Speed, independence and structure ← next
+## Phase 1: Speed, independence and structure ✓ (done, v13.1–v13.5)
 
 **Part 0: Speed check on every release** ✓ *done in v13.1*
 - A fixed speed test run on the owner's PC with each release:
@@ -140,13 +140,13 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 **Part 4: Run without the website** ✓ *done in v13.4*
 - A one-click "Libi offline" download that opens from a folder on the owner's PC, with no need for GitHub or the internet.
 
-**Part 5: Protect the library**
+**Part 5: Protect the library** ✓ *done in v13.5*
 - A gentle reminder every couple of weeks to save a library backup (`.a3dlib`), because clearing browser data would erase the library.
 - Show when the last backup was made.
 
 ---
 
-## Phase 2: UI foundation
+## Phase 2: UI foundation ← next
 *Decides where every future feature lives, so later parts slot in instead of reshuffling the screen.*
 
 **Part 1: Layout plan and viewer controls**

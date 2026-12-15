@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-QSwttYW+xjITO0tleloXJOd5381J0BkTF2w0Usdrsgw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-oBIA7aY584Zo9AIymdQZyDC6/bYSZTrneChDQ2oRnrY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
-<meta name="release" content="13.4">
+<meta name="release" content="13.5">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Universal 3D Viewer</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -1029,6 +1029,9 @@ html[data-lay=phone] #dnav .dn-libi{flex:1;flex-direction:column;gap:2px;font-si
 html[data-lay=phone] #dnav .dn-libi.on{background:transparent;color:#66c0f4}
 html[data-lay=phone] .lc{top:auto;left:0;right:0;bottom:var(--bnav);width:auto;height:min(78vh,640px);border-radius:16px 16px 0 0}
 
+.bk-nag{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 16px 4px;padding:10px 14px;border:1px solid rgba(255,210,138,.35);border-radius:var(--r-md,10px);background:rgba(255,210,138,.07);font-size:12.5px;color:var(--text)}
+.bk-nag[hidden]{display:none}.bk-nag span{flex:1 1 260px}.bk-nag .btn{min-height:28px;padding:3px 12px;font-size:12px}
+.bk-last{font-size:12.5px;margin:0 0 10px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.04)}.bk-last.old{color:#ffd28a}
 .off-ok{color:#8fe3b0;font-size:12.5px;margin:2px 0 8px}
 .mck-sum{margin:2px 0 8px;font-size:12px;color:var(--muted)}
 .mck-r{display:flex;align-items:center;gap:8px;margin-top:6px}.mck-r i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--c)}.mck-r span{flex:1;min-width:0;font-size:12.5px}.mck-r b{font-variant-numeric:tabular-nums}
@@ -1091,6 +1094,7 @@ html[data-lay=phone] .vtools .btn{min-height:30px;padding:3px 8px;font-size:11px
     <nav class="side" id="side"></nav>
     <div class="lib-main">
       <div class="bulk" id="bulk" hidden></div>
+      <div id="bkNag" class="bk-nag" role="status" hidden></div>
       <div class="lib-scroll" id="libScroll"><div id="libGrid"></div></div>
       <div class="lib-foot"><span id="libStat"></span><span id="libWarn" class="warn"></span><button class="linkbtn" id="setBtn">Settings</button><button class="linkbtn" id="storBtn" style="margin-left:14px">Storage</button><button class="linkbtn" id="bkBtn" style="margin-left:14px">Backup &amp; restore</button><button class="linkbtn" id="diagBtn" style="margin-left:14px">Diagnostics</button></div>
     </div>
@@ -1798,6 +1802,13 @@ const reqP = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result);
 const txDone = t => new Promise((res, rej) => {
   t.oncomplete = () => res(); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('Storage transaction aborted (quota?)'));
 });
+/* v13.5: when library data last changed (models, their files, collections) — the backup reminder only asks when something changed */
+let libChangeT = 0;
+function libTouched(entries) {
+  if (!entries.some(e => e[0] === 'assets' || e[0] === 'blobs' || e[0] === 'collections')) return;
+  const now = Date.now(); if (now - libChangeT < 5000) return; libChangeT = now;
+  try { localStorage.setItem('lib.changedAt', String(now)); } catch {}
+}
 const db = {
   async all(n) {
     let a = [];
@@ -1821,6 +1832,7 @@ const db = {
     const okKey = v => v && (typeof v.id === 'string' ? v.id.length > 0 : typeof v.id === 'number' && isFinite(v.id));
     if (entries.some(([, v]) => !okKey(v))) entries = entries.filter(([, v]) => okKey(v));
     if (!entries.length) return true;
+    libTouched(entries);
     if (idb) {
       try {
         const t = idb.transaction([...new Set(entries.map(e => e[0]))], 'readwrite');
@@ -1836,7 +1848,7 @@ const db = {
     entries.forEach(([n, v]) => mem[n].set(v.id, v)); return false;
   },
   async delMany(entries) {
-    if (!entries.length) return;   /* an empty list made an empty transaction, which the database rejects (broke Restore → Replace with no collections) */
+    if (!entries.length) return; libTouched(entries);   /* an empty list made an empty transaction, which the database rejects (broke Restore → Replace with no collections) */
     entries.forEach(([n, id]) => mem[n].delete(id));
     if (!idb) return;
     const t = idb.transaction([...new Set(entries.map(e => e[0]))], 'readwrite');
@@ -4259,8 +4271,10 @@ function renderGrid() {
 }
 function renderStatus() {
   const total = lib.assets.reduce((s, a) => s + a.size, 0), n = lib.assets.length, shown = lib.cur ? lib.cur.length : n;
-  $('libStat').textContent = `${plural(n, 'asset')} · ${fmtBytes(total)} stored` + (lib.col !== 'cols' && shown !== n ? ` · ${fmtN(shown)} shown` : '');
+  const bkf = bkLastFull(), bkTxt = realAssets().length ? ' · ' + (bkf ? 'backed up ' + backupAgo(bkf.at).text : 'not backed up yet') : '';
+  $('libStat').textContent = `${plural(n, 'asset')} · ${fmtBytes(total)} stored` + (lib.col !== 'cols' && shown !== n ? ` · ${fmtN(shown)} shown` : '') + bkTxt;
   $('libWarn').textContent = persistent ? '' : '⚠ ' + storageWarn;
+  backupNagSync();
 }
 function renderLibrary() {
   if (lib.col.startsWith('tag:') && !allTags().some(t => 'tag:' + t.key === lib.col)) lib.col = 'all';
@@ -4648,6 +4662,42 @@ loadSettings(); applySettings();
   ['shotRes', 'shotAlpha', 'shotHelpers', 'preset'].forEach(id => $(id).addEventListener('change', keep));
 }
 
+/* ===================== v13.5: protect the library (roadmap Phase 1 · Part 5) =====================
+   The library lives in the browser's storage, so clearing browser data erases it. Libi remembers each full backup (date, models)
+   and, when a full backup is more than 2 weeks old AND the library changed since, shows a gentle banner in the Library
+   (never in the 3D view). "Remind me next week" snoozes it; "Don't remind me" turns it off (back on in Backup & restore). */
+const BK_EVERY_DAYS = 14, DAY_MS = 864e5;
+const bkRead = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
+const bkLastFull = () => bkRead('backup.lastFull');
+const realAssets = () => lib.assets.filter(a => !/^Sample - /.test(a.name));   /* the automatic sample doesn't need a backup */
+function backupRecord(full, assets, how) {
+  const st = { at: Date.now(), full: !!full, assets, how };
+  try { localStorage.setItem('backup.last', JSON.stringify(st)); if (full) { localStorage.setItem('backup.lastFull', JSON.stringify(st)); localStorage.removeItem('backup.snooze'); } } catch {}
+  try { renderStatus(); backupNagSync(); } catch {}
+}
+function backupAgo(t) { const d = Math.floor((Date.now() - t) / DAY_MS); return { days: d, text: d <= 0 ? 'today' : d === 1 ? 'yesterday' : d + ' days ago' }; }
+function backupRemindOn() { try { return localStorage.getItem('backup.remind') !== '0'; } catch { return true; } }
+function backupDue() {
+  if (!backupRemindOn()) return false;
+  try { if (+localStorage.getItem('backup.snooze') > Date.now()) return false; } catch {}
+  const real = realAssets(); if (!real.length) return false;
+  const f = bkLastFull(); let changed = 0; try { changed = +localStorage.getItem('lib.changedAt') || 0; } catch {}
+  if (f && changed && changed <= f.at) return false;   /* nothing changed since the last full backup */
+  const since = f ? f.at : Math.min(...real.map(a => a.importedAt || Date.now()));
+  return Date.now() - since >= BK_EVERY_DAYS * DAY_MS;
+}
+function backupNagSync() {
+  const el = $('bkNag'); if (!el) return;
+  if (!backupDue()) { el.hidden = true; el.textContent = ''; return; }
+  const f = bkLastFull(), n = realAssets().length;
+  el.textContent = '';
+  el.append(h('span', { text: `💾 ${f ? `Your library was last backed up ${backupAgo(f.at).text}, and it has changed since.` : `Your library (${plural(n, 'model')}) hasn’t been backed up yet.`} Clearing browser data would erase it — a backup file keeps it safe.` }),
+    h('button', { class: 'btn primary', onclick: () => openBackupDialog() }, 'Back up now'),
+    h('button', { class: 'btn', onclick: () => { try { localStorage.setItem('backup.snooze', String(Date.now() + 7 * DAY_MS)); } catch {} backupNagSync(); } }, 'Remind me next week'),
+    h('button', { class: 'btn', onclick: () => { try { localStorage.setItem('backup.remind', '0'); } catch {} backupNagSync(); toast('Backup reminders are off. Turn them back on in Backup & restore.', 'info', 5000); } }, 'Don’t remind me'));
+  el.hidden = false;
+}
+
 /* ---------- V3: library backup & restore (.a3dlib container: JSON header + binary payload) ---------- */
 const APP_VERSION = 'v0.6';
 const BK_MAGIC = 'A3DLIB01', BK_SETTING_KEYS = ['lib.view', 'lib.sort', 'dispUnit', 'viewer.settings'];
@@ -4711,6 +4761,7 @@ async function createBackup(includeFiles, sink) {
     loading(true, 'Writing file…'); await nextFrame();
     const blob = packContainer(hdr, new Blob(parts));
     const saved = await sink.write(blob);
+    if (saved && sink.real !== false) backupRecord(includeFiles, hdr.assets.length, 'file');
     return saved ? { name: saved, bytes: blob.size, assets: hdr.assets.length } : null;
   } finally { loading(false); }
 }
@@ -4829,6 +4880,8 @@ function openBackupDialog() {
   };
   const box = h('div', { class: 'modal wide', role: 'dialog', 'aria-modal': 'true' },
     h('h4', { text: 'Backup & restore' }),
+    (() => { const f = bkLastFull(), ago = f && backupAgo(f.at); return h('div', { class: 'bk-last' + (!f || ago.days >= BK_EVERY_DAYS ? ' old' : ''), id: 'bkLast', text: f ? `Last full backup: ${fmtDateTime(f.at)} (${ago.text}) · ${plural(f.assets, 'model')}${f.how === 'offline copy' ? ' · inside a Libi offline download' : ''}` : 'No full backup made on this device yet.' }); })(),
+    h('label', { class: 'chk', style: 'display:flex;gap:8px;align-items:center;margin:0 0 10px' }, h('input', { type: 'checkbox', id: 'bkRemind', checked: backupRemindOn(), onchange: e => { try { localStorage.setItem('backup.remind', e.target.checked ? '1' : '0'); } catch {} backupNagSync(); } }), `Remind me when a backup is more than ${BK_EVERY_DAYS} days old and the library has changed`),
     h('p', { class: 'hint', style: 'margin:0 0 6px', text: 'A backup is one file holding your asset records, collections, tags, notes, favorites, thumbnails and settings.' }),
     h('label', { class: 'chk', style: 'display:flex;gap:8px;align-items:center' }, incl, `Include model files and imported textures (about ${fmtBytes(total)})`),
     h('p', { class: 'hint', style: 'margin:6px 0 0', text: 'Needed to rebuild a library from scratch. Without it the backup only updates assets that already exist here.' }),
@@ -6531,7 +6584,7 @@ const FX_CTX = {
   $: id => $(id), h: (...a) => h(...a), esc: x => aiEsc(x), fmtN: n => fmtN(n), plural: (n, w) => plural(n, w),
   toast: (...a) => toast(...a), logErr: (w, e) => logErr(w, e), db, core: LC, libiRefresh: () => { try { lcRender(); } catch {} },
   on: (ev, fn) => { if (!FX.on.has(ev)) FX.on.set(ev, []); FX.on.get(ev).push(fn); },
-  backupBlob: async includeFiles => { let out = null; await createBackup(includeFiles, { write: async b => { out = b; return 'library.a3dlib'; } }); return out; },
+  backupBlob: async includeFiles => { let out = null; await createBackup(includeFiles, { real: false, write: async b => { out = b; return 'library.a3dlib'; } }); return out; },
   download: (name, blob) => downloadBlob(name, blob),
 };
 function fxEmit(ev, ...a) { (FX.on.get(ev) || []).forEach(fn => { try { fn(...a); } catch (e) { logErr('feature ' + ev, e); } }); }
@@ -6604,7 +6657,7 @@ async function offlineZip(e) {
     loading(true, 'Preparing Libi offline…');
     const r = await api.build({ includeLibrary: incl, progress: t => loading(true, t) });
     loading(false);
-    await downloadBlob('Libi offline.zip', r.blob);
+    const saved = await downloadBlob('Libi offline.zip', r.blob); if (saved && incl) backupRecord(true, lib.assets.length, 'offline copy');
     toast(`Libi offline is ready (${(r.zipBytes / 1048576).toFixed(1)} MB). Unzip it and double-click “Start Libi”.`, 'ok', 7000);
   } catch (err) { loading(false); logErr('offline zip', err); toast('Could not build Libi offline: ' + (err && err.message || err), 'err'); }
   if (b) b.disabled = false;
@@ -6640,10 +6693,10 @@ function appInfo() {
     view: currentView, model: currentModel ? { tris: (currentAsset && currentAsset.tris) || null, meshes: (currentAsset && currentAsset.meshes) || null, format: (currentAsset && currentAsset.ext) || null } : null,
     lighting: rig.on ? 'custom: ' + (rig.preset || 'edited') : 'studio light', errors: errLog.slice(-20),
     three: THREE.REVISION, maxTexture: gpuCaps().maxTex, maxRender: gpuCaps().maxView, downloads: downloads ? 'available' : 'not available',
-    collections: (lib.cols || []).length, inArtifact: !!(window.claude && window.claude.use),
+    collections: (lib.cols || []).length, lastBackup: (() => { const f = bkLastFull(); return f ? backupAgo(f.at).text + ' (' + f.assets + ' models)' : 'never'; })(), inArtifact: !!(window.claude && window.claude.use),
     marks: (() => { const m = n => { const e = performance.getEntriesByName(n)[0]; return e ? Math.round(e.startTime) : null; }; return { module: m('libi-module-start'), renderer: m('libi-renderer'), environment: m('libi-env'), ready: m('libi-ready') }; })() };
 }
-window.__viewer = { core: LC, info: appInfo, offline: () => offlineStatus(), setQuality: m => perfSetMode(m), features: FX, featureLoad, mck: () => { const a = FX.api.get('meshcheck'); return a ? a.state() : null; }, mckRun: async () => (await featureLoad('meshcheck')).run(), loading, clearViewer: () => { clearViewer(); vEmptySync(); }, testShow: (o, name) => { showView('viewer'); const st = computeStats(o); show(o, [], name, 0, { id: null, name, ext: 'glb', fileCount: 1, size: 0, unit: 'm', importedAt: Date.now(), openCount: 0, tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size, test: true }); }, gpu: () => ({ IS_GPU, why: GPU.why }), fbx: { off: fbxOff, unpack: fbxUnpack }, ao: () => ao, setRigOn: o => setRigOn(o), loadLightPreset: k => loadLightPreset(k), errs: () => errLog.slice(), ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, applyRigAll, SHD, HUDP, renderer, sceneSel: () => scn.sel, ghostCount: () => GHOST.hidden.length, perf: { PERF, LOD, OPT, PF_MODES, tickOnce: () => { if (lightCompileWait()) return 'wait'; drawScene(); needsRender = false; return 'drawn'; }, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
+window.__viewer = { core: LC, info: appInfo, offline: () => offlineStatus(), backupCheck: () => { renderStatus(); return { due: backupDue(), banner: !$('bkNag').hidden, bannerText: $('bkNag').textContent.slice(0, 120), footer: $('libStat').textContent }; }, setQuality: m => perfSetMode(m), features: FX, featureLoad, mck: () => { const a = FX.api.get('meshcheck'); return a ? a.state() : null; }, mckRun: async () => (await featureLoad('meshcheck')).run(), loading, clearViewer: () => { clearViewer(); vEmptySync(); }, testShow: (o, name) => { showView('viewer'); const st = computeStats(o); show(o, [], name, 0, { id: null, name, ext: 'glb', fileCount: 1, size: 0, unit: 'm', importedAt: Date.now(), openCount: 0, tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size, test: true }); }, gpu: () => ({ IS_GPU, why: GPU.why }), fbx: { off: fbxOff, unpack: fbxUnpack }, ao: () => ao, setRigOn: o => setRigOn(o), loadLightPreset: k => loadLightPreset(k), errs: () => errLog.slice(), ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, applyRigAll, SHD, HUDP, renderer, sceneSel: () => scn.sel, ghostCount: () => GHOST.hidden.length, perf: { PERF, LOD, OPT, PF_MODES, tickOnce: () => { if (lightCompileWait()) return 'wait'; drawScene(); needsRender = false; return 'drawn'; }, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
 
 
 /* ---------- v5.0: floating HUD windows (drag, minimise, remember position) ---------- */
