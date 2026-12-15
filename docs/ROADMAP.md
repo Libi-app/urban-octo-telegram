@@ -27,7 +27,8 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
    - Run the automated tests (desktop and phone layouts) and a live run on the owner's PC.
    - Fix any bugs or related issues found before release, and report them.
    - **Every report ends with a short "What you need to do" list** of checks only the owner can do, such as a phone check, a Maya test, Safari or Firefox, or approving an account.
-4. **Release routine:**
+4. **End of each phase:** the report ends with a reminder of what the next phase contains (its parts, in one line each). *(Asked 15 Dec 2026.)*
+5. **Release routine:**
    1. seal;
    2. tests;
    3. speed check;
