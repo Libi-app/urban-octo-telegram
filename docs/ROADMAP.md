@@ -166,7 +166,7 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 - One shared history that every change goes through: materials, lights, pins, visibility, and later explode and variants.
 - *Why early:* every later editing feature plugs into it. Adding undo afterwards means touching every feature again.
 
-**Part 3: Command search (Ctrl+K)**
+**Part 3: Command search (Ctrl+K)** ✓ *done in v13.8*
 - Type "wireframe", "golden hour" or "health" to jump to anything.
 - Feature modules (Phase 1 Part 1) add their own commands automatically.
 

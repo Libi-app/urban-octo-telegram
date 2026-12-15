@@ -30,6 +30,7 @@ export function mount(ctx) {
 - **Screen homes (`ui`):**
   - `ui.tool({ id, label, title, icon, onClick })` adds a button to the reserved group under the viewer's tool column (Explode, Section cut and so on); `ui.removeTool(id)` takes it away. The group hides itself when empty.
   - `ui.status(id, text, { title, onClick })` shows a small pill in the top bar's status area (Live link, sync and so on); `ui.status(id, null)` removes it.
+- **Commands** (v13.8): each entry in `commands` shows up in command search (Ctrl+K) under the feature's title. Give it `{ id, label, run, keywords }`; `keywords` are extra words people might type ("explode", "spread parts"). If the feature has `needsModel`, its commands say "open a model first" when no model is open. `ctx.commands()` returns the whole current list.
 - **`history`** (v13.7): every change a feature makes must be undoable with Ctrl+Z / the ↶ buttons.
   - `history.area(name, { get, set, label, scope })` registers something the feature changes. `get()` returns its state as a string; `set(state)` puts a state back (it may be async); `label(before, after)` names the step ("Explode view", "Move section plane"). `scope` is `'model'` (the default: the step is dropped when another model opens), `'lib'` or `'app'`.
   - `history.commit(name)` after each change (`commit(name, true)` waits 0.4 s, for sliders and drags, so one drag is one step). If nothing changed, no step is added.

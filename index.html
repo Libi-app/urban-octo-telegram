@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-7C9X7Shy7pcFxKgceqfn5YMG4Wx0zJrzxjO0Pbsv/fM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-XOzqAAjWpCxBAV6JkFqnzpzv68WB3LN9AqK1k7gkXHs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
-<meta name="release" content="13.7">
+<meta name="release" content="13.8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Universal 3D Viewer</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -1056,9 +1056,23 @@ html[data-lay=phone] .vtools .btn.vt span{display:none}
 .dispdock[hidden]{display:none}
 html[data-lay=phone] .camdock{display:none!important}
 .ph-only{display:none}html[data-lay=phone] .ph-only{display:block}
+/* v13.8: command search (the box itself is styled here so the module stays small) */
+.cmdk-ov{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.45);display:flex;justify-content:center;align-items:flex-start;padding:12vh 12px 12px}
+.cmdk{width:min(620px,100%);max-height:min(70vh,560px);display:flex;flex-direction:column;background:var(--panel,#171a21);border:1px solid var(--line,#2a2f3a);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.5);overflow:hidden}
+.cmdk-in{font:inherit;font-size:16px;padding:14px 16px;border:0;border-bottom:1px solid var(--line,#2a2f3a);background:transparent;color:inherit;outline:none}
+.cmdk-list{overflow:auto;padding:6px;flex:1;overscroll-behavior:contain}
+.cmdk-g{font-size:11px;text-transform:uppercase;letter-spacing:.06em;opacity:.55;padding:10px 10px 4px}
+.cmdk-i{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer;min-height:40px}
+.cmdk-i.on{background:var(--acc-soft,rgba(80,140,255,.18))}.cmdk-i.off{opacity:.5}
+.cmdk-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmdk-h{font:inherit;font-size:11.5px;opacity:.65;border:1px solid var(--line,#2a2f3a);border-radius:5px;padding:1px 6px;white-space:nowrap}span.cmdk-h{border:0}
+.cmdk-empty{padding:18px;opacity:.65;text-align:center}
+.cmdk-foot{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;opacity:.55;padding:7px 12px;border-top:1px solid var(--line,#2a2f3a)}
+html[data-lay=phone] .cmdk-ov{padding:8px 8px 0;align-items:flex-start}html[data-lay=phone] .cmdk{max-height:62vh}html[data-lay=phone] .cmdk-foot span:first-child{display:none}
+details.grp.cmdk-flash > summary{animation:cmdkFlash 1.2s ease}@keyframes cmdkFlash{0%,40%{background:var(--acc-soft,rgba(80,140,255,.3))}100%{background:transparent}}
 /* v13.7: undo / redo buttons */
 .undogrp{display:flex;gap:2px;align-items:center;flex:none}.undogrp .btn.ub{min-height:0;padding:6px 8px;gap:0}.undogrp .btn.ub svg{width:17px;height:17px}.undogrp .btn.ub:disabled{opacity:.35;cursor:default}
-.topbar .undogrp{margin-left:auto}.topbar .undogrp + .vstatus{margin-left:6px}
+.topbar .cmdkBtn{margin-left:auto}.btn.ub.cmdkBtn svg{width:17px;height:17px}.lib-head .cmdkBtn{padding:6px 8px;min-height:0}.topbar .undogrp + .vstatus{margin-left:6px}
 html[data-lay=phone] .undogrp .btn.ub{padding:6px}
 .views2{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 6px}.views2 .btn{min-height:32px;padding:4px 11px;font-size:12px}
 .off-ok{color:#8fe3b0;font-size:12.5px;margin:2px 0 8px}
@@ -1108,7 +1122,7 @@ html[data-lay=phone] .vtools .btn{min-height:30px;padding:3px 8px;font-size:11px
       <option value="new">Newest</option><option value="old">Oldest</option><option value="name">Name A–Z</option>
       <option value="size">Largest file</option><option value="tris">Most faces</option>
     </select>
-    <div class="undogrp" role="group" aria-label="Undo and redo"><button class="btn ub" data-u aria-label="Undo" disabled></button><button class="btn ub" data-r aria-label="Redo" disabled></button></div>
+    <button class="btn ub cmdkBtn" aria-label="Search commands"></button><div class="undogrp" role="group" aria-label="Undo and redo"><button class="btn ub" data-u aria-label="Undo" disabled></button><button class="btn ub" data-r aria-label="Redo" disabled></button></div>
     <button class="btn" id="fltBtn" title="Filters">Filters<span class="cnt" id="fltCount" hidden></span></button>
     <div class="seg">
       <button id="vGrid" title="Grid view" aria-label="Grid view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/></svg></button>
@@ -1147,7 +1161,7 @@ html[data-lay=phone] .vtools .btn{min-height:30px;padding:3px 8px;font-size:11px
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
     <span class="lbl">Library</span>
   </button>
-  <div class="title">Universal 3D Viewer<small id="subtitle">No model loaded</small><button class="trichip" id="triChip" hidden aria-expanded="false" aria-controls="statBar" title="Show faces, edges and vertices"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><b id="triN">0</b><span>tris</span><i id="triFps"></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div><div class="undogrp" role="group" aria-label="Undo and redo"><button class="btn ub" data-u aria-label="Undo" disabled></button><button class="btn ub" data-r aria-label="Redo" disabled></button></div><div class="vstatus" id="vStatus" aria-live="polite"></div>
+  <div class="title">Universal 3D Viewer<small id="subtitle">No model loaded</small><button class="trichip" id="triChip" hidden aria-expanded="false" aria-controls="statBar" title="Show faces, edges and vertices"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><b id="triN">0</b><span>tris</span><i id="triFps"></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div><button class="btn ub cmdkBtn" aria-label="Search commands"></button><div class="undogrp" role="group" aria-label="Undo and redo"><button class="btn ub" data-u aria-label="Undo" disabled></button><button class="btn ub" data-r aria-label="Redo" disabled></button></div><div class="vstatus" id="vStatus" aria-live="polite"></div>
   <label class="btn primary" id="openBtn" for="fileInput">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
     <span class="lbl">Import</span>
@@ -1281,7 +1295,7 @@ html[data-lay=phone] .vtools .btn{min-height:30px;padding:3px 8px;font-size:11px
     <div class="row"><button class="btn primary" id="shotBtn" style="flex:1;justify-content:center">Save PNG</button></div>
   </details>
   <details class="grp" data-g="help"><summary>Help &amp; shortcuts</summary>
-    <p class="hint"><b>GLB, glTF, OBJ, STL, PLY, FBX, DAE, 3MF.</b> Drop textures with the model.<br>Touch: 1 finger rotate · 2 pan/zoom · double-tap fit.<br>Keys: F fit · W wire · G grid · Space spin.</p>
+    <p class="hint"><b>GLB, glTF, OBJ, STL, PLY, FBX, DAE, 3MF.</b> Drop textures with the model.<br>Touch: 1 finger rotate · 2 pan/zoom · double-tap fit.<br>Keys: Ctrl+K search everything · F fit · W wire · G grid · Space spin.</p>
   </details>
   </div>
   <div class="tab" id="tab-scene">
@@ -6660,6 +6674,7 @@ const FX_CTX = {
   download: (name, blob) => downloadBlob(name, blob),
   ui: VUI,
   /* v13.7: a feature that changes something registers it here so Ctrl+Z covers it (see docs/FEATURES.md) */
+  commands: () => cmdList(),
   history: { area: (name, def) => HIST.area(name, def), commit: (name, soon) => histCommit(name, soon), push: step => HIST.push(step) },
 };
 function fxEmit(ev, ...a) { (FX.on.get(ev) || []).forEach(fn => { try { fn(...a); } catch (e) { logErr('feature ' + ev, e); } }); }
@@ -6960,7 +6975,81 @@ window.addEventListener('keydown', e => {
   e.preventDefault(); e.stopPropagation();
   if (k === 'y' || e.shiftKey) HIST.redo(); else HIST.undo();
 }, true);
-window.__viewer = { core: LC, ui: VUI, hist: HIST, info: appInfo, offline: () => offlineStatus(), backupCheck: () => { renderStatus(); return { due: backupDue(), banner: !$('bkNag').hidden, bannerText: $('bkNag').textContent.slice(0, 120), footer: $('libStat').textContent }; }, setQuality: m => perfSetMode(m), features: FX, featureLoad, mck: () => { const a = FX.api.get('meshcheck'); return a ? a.state() : null; }, mckRun: async () => (await featureLoad('meshcheck')).run(), loading, clearViewer: () => { clearViewer(); vEmptySync(); }, testShow: (o, name) => { showView('viewer'); const st = computeStats(o); show(o, [], name, 0, { id: null, name, ext: 'glb', fileCount: 1, size: 0, unit: 'm', importedAt: Date.now(), openCount: 0, tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size, test: true }); }, gpu: () => ({ IS_GPU, why: GPU.why }), fbx: { off: fbxOff, unpack: fbxUnpack }, ao: () => ao, setRigOn: o => setRigOn(o), loadLightPreset: k => loadLightPreset(k), errs: () => errLog.slice(), ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, applyRigAll, SHD, HUDP, renderer, sceneSel: () => scn.sel, ghostCount: () => GHOST.hidden.length, perf: { PERF, LOD, OPT, PF_MODES, tickOnce: () => { if (lightCompileWait()) return 'wait'; drawScene(); needsRender = false; return 'drawn'; }, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
+/* ===================== v13.8: command search (roadmap Phase 2 · Part 3) =====================
+   Ctrl+K / ⌘K (or the search button in either top bar) opens a box that finds any command, model, collection, lighting preset
+   or panel group by typing. The box itself is a feature module (features/command-search.js) loaded the first time it's
+   opened. The command list is built here, fresh each time it opens, from what's on screen and in the library.
+   Feature modules add commands through `commands` in defineFeature(), and ✦ Libi tools are listed too. */
+defineFeature({ id: 'cmdk', title: 'Command search', file: './features/command-search.js' });
+const cmdClick = sel => () => { const e = typeof sel === 'string' ? document.querySelector(sel) : sel; if (!e) throw new Error('not available here'); e.click(); };
+const cmdToViewer = () => { if (currentView !== 'viewer' && currentModel) showView('viewer'); };
+function cmdGoto(det) {   /* open the section a panel group lives in, open the group and show it */
+  const tab = det.closest('.tab'); const sec = tab && tab.id.replace(/^tab-/, '');
+  cmdToViewer(); if (sec && tabBtn(sec)) { tabBtn(sec).click(); setPanel(true); railSync(); }
+  det.open = true; setTimeout(() => { det.scrollIntoView({ block: 'start', behavior: 'smooth' }); det.classList.remove('cmdk-flash'); void det.offsetWidth; det.classList.add('cmdk-flash'); }, 60);
+}
+function cmdList() {
+  const C = [], add = (id, title, group, run, o = {}) => C.push({ id, title, group, run, ...o });
+  const M = { need: 'model' }, mv = fn => async () => { cmdToViewer(); await fn(); };
+  /* view */
+  [['studio', 'Studio'], ['clay', 'Clay'], ['wire', 'Wireframe only'], ['normals', 'Normals']].forEach(([d, t]) =>
+    add('look.' + d, 'Render mode: ' + t, 'View', mv(cmdClick(`#dispSeg [data-d="${d}"]`)), { ...M, keywords: 'display shading look', top: d === 'clay' }));
+  add('look.wire', 'Wireframe on / off', 'View', mv(cmdClick('#wire')), { ...M, hint: 'W', keywords: 'wireframe overlay edges', top: true });
+  add('look.grid', 'Grid on / off', 'View', mv(cmdClick('#grid')), { hint: 'G', keywords: 'floor' });
+  add('look.axes', 'Axes on / off', 'View', mv(cmdClick('#axes')), { keywords: 'xyz gizmo' });
+  add('look.rotate', 'Auto-rotate on / off', 'View', mv(cmdClick('#rotate')), { ...M, keywords: 'spin turntable' });
+  add('look.stats', 'Show faces, edges and vertices', 'View', mv(cmdClick('#triChip')), { ...M, keywords: 'stats triangles polycount topology' });
+  add('cam.fit', 'Fit to screen', 'Camera', mv(cmdClick('#fitBtn')), { ...M, hint: 'F', keywords: 'frame zoom reset view', top: true });
+  [['front', 'Front'], ['back', 'Back'], ['left', 'Left'], ['right', 'Right'], ['top', 'Top'], ['iso', 'Iso (3/4)']].forEach(([v, t]) =>
+    add('cam.' + v, 'Camera: ' + t, 'Camera', mv(cmdClick(`[data-v="${v}"]`)), { ...M, keywords: 'view angle' }));
+  add('cam.fs', 'Fullscreen', 'Camera', mv(cmdClick('#fsBtn')), { keywords: 'full screen' });
+  /* tools */
+  add('tool.measure', 'Measure distances', 'Tools', mv(cmdClick('#measBtn')), { ...M, keywords: 'ruler distance size length', top: true });
+  add('tool.pin', 'Add a pin with a note', 'Tools', mv(cmdClick('#pinBtn')), { ...M, keywords: 'annotate comment marker note', top: true });
+  add('tool.clear', 'Remove all measurements', 'Tools', mv(cmdClick('#toolClear')), { ...M, keywords: 'clear delete' });
+  add('tool.shot', 'Save a screenshot', 'Tools', mv(cmdClick('#vtShot')), { ...M, keywords: 'image png capture picture render' });
+  add('hist.undo', 'Undo' + (HIST.state().undo ? ': ' + HIST.state().undo : ''), 'Edit', () => HIST.undo(), { hint: IS_MAC ? '⌘Z' : 'Ctrl+Z', keywords: 'back revert' });
+  add('hist.redo', 'Redo' + (HIST.state().redo ? ': ' + HIST.state().redo : ''), 'Edit', () => HIST.redo(), { hint: IS_MAC ? '⇧⌘Z' : 'Ctrl+Y', keywords: 'again' });
+  /* quality */
+  [['auto', 'Auto'], ['light', 'Light (fastest)'], ['balanced', 'Balanced'], ['quality', 'Quality (best looking)']].forEach(([m, t]) =>
+    add('q.' + m, 'Graphics quality: ' + t, 'Performance', () => { perfSetMode(m); toast('Graphics quality: ' + t, 'ok', 1800); }, { keywords: 'speed fps performance lag slow' }));
+  /* lighting */
+  add('light.on', 'Custom lighting on / off', 'Lighting', mv(cmdClick('#lgOn')), { ...M, keywords: 'lights rig' });
+  Object.entries(LPRESETS).forEach(([k, p]) => add('light.' + k, 'Lighting: ' + p.label, 'Lighting', mv(() => loadLightPreset(k)), { ...M, keywords: 'light preset mood ' + (p.g || '') }));
+  /* panel groups and sections: anything with a heading in the side panel */
+  [['view', 'View'], ['scene', 'Scene'], ['mat', 'Material'], ['light', 'Light'], ['info', 'Info']].forEach(([s, t]) =>
+    add('sec.' + s, 'Open the ' + t + ' panel', 'Go to', () => { cmdToViewer(); railSelect(s); if (panel.classList.contains('hidden')) railSelect(s); }, { keywords: 'section tab side' }));
+  document.querySelectorAll('#panel details.grp > summary').forEach(su => { const d = su.parentElement, t = su.textContent.trim(); if (!t || (d.classList.contains('ph-only') && !matchMedia('(max-width: 760px)').matches)) return;
+    add('grp.' + (d.dataset.g || t), 'Go to ' + t, 'Go to', () => cmdGoto(d), { keywords: 'panel section ' + (d.dataset.g === 'mcheck' ? 'health errors topology' : d.dataset.g === 'turn' ? 'video spin mp4 webm' : d.dataset.g === 'perf' ? 'speed fps quality lod' : '') }); });
+  /* library */
+  add('lib.show', 'Go to the library', 'Library', () => showView('library'), { keywords: 'home models assets back' });
+  add('lib.import', 'Import models', 'Library', () => $('fileInput').click(), { keywords: 'open add upload file glb fbx obj', top: true });
+  add('lib.newcol', 'New collection', 'Library', () => { showView('library'); newCollection(); }, { keywords: 'folder group' });
+  add('lib.fav', 'Show favourites', 'Library', () => { lib.col = 'fav'; showView('library'); renderLibrary(); }, { keywords: 'favorites starred' });
+  add('lib.all', 'Show all models', 'Library', () => { lib.col = 'all'; showView('library'); renderLibrary(); }, { keywords: 'assets everything' });
+  add('lib.backup', 'Back up or restore the library', 'Library', () => openBackupDialog(), { keywords: 'export save restore a3dlib' });
+  add('app.settings', 'Settings', 'App', () => openSettings(), { keywords: 'preferences options' });
+  add('app.diag', 'Copy diagnostics', 'App', async () => { const d = await import('./diag/diagnostics.js'); await d.copyDiagnostics(window.__viewer); }, { keywords: 'report bug support debug' });
+  add('app.libi', 'Open ✦ Libi', 'App', cmdClick('#libiBtn'), { hint: 'L', keywords: 'assistant tools core' });
+  lib.cols.forEach(c => add('col.' + c.id, 'Collection: ' + c.name, 'Collections', () => { lib.col = c.id; showView('library'); renderLibrary(); }, { keywords: 'show folder' }));
+  lib.assets.forEach(a => add('open.' + a.id, 'Open ' + a.name, 'Models', () => openAsset(a.id), { keywords: 'model asset ' + (a.ext || a.format || '') + ' ' + (a.tags || []).join(' ') }));
+  /* feature modules and ✦ Libi tools */
+  FX.commands.forEach(c => add('fx.' + c.id, c.label, FX.defs.get(c.feature) ? FX.defs.get(c.feature).title : 'Features', mv(c.run), { need: FX.defs.get(c.feature) && FX.defs.get(c.feature).needsModel ? 'model' : null, keywords: c.keywords || 'health check' }));
+  /* ✦ Libi tools that work here: running one opens the Libi panel with its result or its plan to confirm */
+  try { const have = new Set(C.map(c => c.title.toLowerCase()));
+    LC.tools().forEach(({ tool: t, ok }) => { if (!ok || !t.title || have.has(String(t.title).toLowerCase())) return;
+      add('lc.' + t.id, t.title, '✦ Libi', () => { lcToggle(true); return lcRun(t); }, { keywords: (t.group || '') + ' ' + (t.summary || '') }); }); } catch (e) { logErr('command list (Libi)', e); }
+  return C;
+}
+async function cmdOpen(q) { try { (await featureLoad('cmdk')).open(q); } catch (e) { /* featureLoad already reported it */ } }
+const SEARCH_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
+document.querySelectorAll('.cmdkBtn').forEach(b => { b.innerHTML = SEARCH_SVG; b.title = `Search commands (${IS_MAC ? '⌘K' : 'Ctrl+K'})`; b.onclick = () => cmdOpen(); });
+window.addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || (e.key || '').toLowerCase() !== 'k') return;
+  if (document.querySelector('.modal-ov') || recording) return;
+  e.preventDefault(); e.stopPropagation(); cmdOpen();
+}, true);
+window.__viewer = { core: LC, ui: VUI, hist: HIST, commands: () => cmdList(), cmdk: q => cmdOpen(q), info: appInfo, offline: () => offlineStatus(), backupCheck: () => { renderStatus(); return { due: backupDue(), banner: !$('bkNag').hidden, bannerText: $('bkNag').textContent.slice(0, 120), footer: $('libStat').textContent }; }, setQuality: m => perfSetMode(m), features: FX, featureLoad, mck: () => { const a = FX.api.get('meshcheck'); return a ? a.state() : null; }, mckRun: async () => (await featureLoad('meshcheck')).run(), loading, clearViewer: () => { clearViewer(); vEmptySync(); }, testShow: (o, name) => { showView('viewer'); const st = computeStats(o); show(o, [], name, 0, { id: null, name, ext: 'glb', fileCount: 1, size: 0, unit: 'm', importedAt: Date.now(), openCount: 0, tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size, test: true }); }, gpu: () => ({ IS_GPU, why: GPU.why }), fbx: { off: fbxOff, unpack: fbxUnpack }, ao: () => ao, setRigOn: o => setRigOn(o), loadLightPreset: k => loadLightPreset(k), errs: () => errLog.slice(), ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, applyRigAll, SHD, HUDP, renderer, sceneSel: () => scn.sel, ghostCount: () => GHOST.hidden.length, perf: { PERF, LOD, OPT, PF_MODES, tickOnce: () => { if (lightCompileWait()) return 'wait'; drawScene(); needsRender = false; return 'drawn'; }, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
 
 
 /* ---------- v5.0: floating HUD windows (drag, minimise, remember position) ---------- */

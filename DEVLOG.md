@@ -4,6 +4,31 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v13.8 — Phase 2 · Part 3: command search (Ctrl+K)
+- **Ctrl+K (⌘K on a Mac) opens a search box for everything.** The new 🔍 button in both top bars opens it on phones. Type a few letters and press Enter:
+  - "clay" or "wireframe" (render modes, grid, axes, auto-rotate, stats);
+  - "golden hour" (all 26 lighting presets);
+  - "front" (camera views), "fit", "fullscreen";
+  - "measure", "pin", "screenshot", "undo";
+  - "quality" (graphics level);
+  - "health" (Mesh check);
+  - "turntable" (jumps to that panel group and opens it);
+  - a model's name to open it, and a collection's name to show it;
+  - import, backup, settings, Copy diagnostics;
+  - every ✦ Libi tool that works on the current screen.
+- **How it finds things:**
+  - Word starts count most, then any part of a word, then letters in order, so "wirefrm" still finds Wireframe.
+  - Typing nothing shows your last 8 commands, then the most-used ones.
+  - Arrow keys choose, Enter runs, Esc closes.
+  - Commands that need a model are greyed out with "open a model first".
+- **Built to stay light:**
+  - The box is a feature module (`features/command-search.js`, 7 KB), loaded the first time you open it.
+  - The list is rebuilt each time it opens, so new models, collections and features appear by themselves.
+  - Feature modules add their own commands (documented in `docs/FEATURES.md`).
+- Commands run through the normal buttons, so anything they change can be undone with Ctrl+Z.
+- **Fixed before release:** a gibberish search showed your recent commands instead of "nothing matches".
+- **Tests:** a new command-search test with 21 checks per layout (42 in total, all passing), plus the undo test (64), smoke (71 per layout) and the click-through sweep on desktop and phone.
+
 ## v13.7 — Phase 2 · Part 2: undo and redo for everything
 - **One history for the whole app.** Ctrl+Z undoes, and Ctrl+Shift+Z or Ctrl+Y redoes (⌘ on a Mac). The new ↶ ↷ buttons sit in the viewer's top bar and in the Library header, so phones can undo too. Hovering a button shows what it will undo ("Undo: Add pin"), and every undo shows a short note ("Undone: Rename “Stork”").
 - **What it covers:**
