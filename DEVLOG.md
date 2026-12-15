@@ -17,7 +17,9 @@ Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 - **Simpler Lighting panel:**
   - Order: presets, then lights, then the selected light's settings.
   - Directions, Rotate whole rig, Rotate in view and the keyboard hints moved into a closed "Advanced" section, which remembers whether you opened it.
-- **Built to stay light:** the pictures are drawn on a plain 2D canvas from each preset's light directions and colours. There's no 3D rendering, and each takes about 1–2 ms on a normal device (5–9 ms in the slow software test browser). They're made only when a group is shown, then kept for the session.
+- **Built to stay light:** the pictures are drawn on a plain 2D canvas from each preset's light directions and colours, with no 3D rendering. They're made only when a group is shown, then kept for the session.
+  - The first live check on the reference laptop measured 6.8 ms per picture, too close to the 50 ms freeze limit when a group or the strip draws 6 at once.
+  - The drawing loop was rewritten without per-pixel arrays and with a lookup table for the tone curve: now about 1 ms per picture, even in the slow software test browser.
 - Switching moods from tiles or the strip can be undone with Ctrl+Z.
 - **Fixed before release:** the tile view first left out the one preset in "Scenes & maps"; every preset now has a tile.
 - **Tests:** a new lighting-UI test with 22 checks on desktop and 23 on phone (45 in total, all passing). The two smoke checks for the old preset list were updated for the tiles. Smoke (71 per layout), undo (64) and command search (42) all pass, plus the click-through sweep on both layouts.

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-meeSjk0io02CszzEfU22PnXpCx0SdqESAruojIVFHx0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-9rAcAd1geKa7GlM2Gmls9LpnwFT4yPkTstUq0Wi07XE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="13.9">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -6032,24 +6032,35 @@ function lgSwatch(lights, amb, W = 144, H = 96) {
     if (l.type === 'sky') { sky = { a: c, b: hex(l.color2), I }; return; }
     const f = l.type === 'directional' ? 1 : l.type === 'rect' ? 0.55 : 0.7; L.push({ d: dir(l), c, I: I * f, soft: l.type === 'rect' }); });
   const env = 0.12 + (+amb || 0) * 0.5, top = sky ? sky.a : [0.05, 0.06, 0.08], tint = sky ? sky.I : 0.3;
-  const cx = W / 2, cy = H * 0.47, rad = H * 0.36, exp = 0.55;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const o = (y * W + x) * 4, px = (x + 0.5 - cx) / rad, py = (cy - y - 0.5) / rad, q = px * px + py * py; let c;
-    if (q <= 1) {
-      const pz = Math.sqrt(1 - q), n = [0, 1, 2].map(k => px * R[k] + py * U[k] + pz * V[k]);
-      c = [0, 0, 0];
-      for (const l of L) { const nl = n[0] * l.d[0] + n[1] * l.d[1] + n[2] * l.d[2], w = l.soft ? Math.max(0, (nl + 0.35) / 1.35) : Math.max(0, nl);
-        const hx = l.d[0] + V[0], hy = l.d[1] + V[1], hz = l.d[2] + V[2], hn = Math.hypot(hx, hy, hz) || 1, sp = Math.pow(Math.max(0, (n[0] * hx + n[1] * hy + n[2] * hz) / hn), l.soft ? 12 : 48) * (nl > 0 ? 1 : 0);
-        for (let k = 0; k < 3; k++) c[k] += l.c[k] * l.I * (0.62 * w + 0.35 * sp); }
-      if (sky) { const t = 0.5 + 0.5 * n[1]; for (let k = 0; k < 3; k++) c[k] += (sky.a[k] * t + sky.b[k] * (1 - t)) * sky.I * 0.9; }
-      for (let k = 0; k < 3; k++) c[k] += fill[k] * 0.9 + env * 0.25 * (0.6 + 0.4 * top[k]);
-      for (let k = 0; k < 3; k++) c[k] *= 0.78;   /* light grey clay */
-    } else {   /* backdrop: dark, tinted by the sky, with a soft contact shadow under the ball */
-      const t = y / H; c = [0, 1, 2].map(k => (0.02 + 0.06 * (1 - t)) + top[k] * tint * 0.25 * (1 - t) + fill[k] * 0.08);
-      const sx = (x + 0.5 - cx) / (rad * 1.1), sy = (y + 0.5 - (cy + rad * 0.98)) / (rad * 0.22), s2 = sx * sx + sy * sy; if (s2 < 1) { const m = 0.45 + 0.55 * s2; c = c.map(v => v * m); }
+  const cx = W / 2, cy = H * 0.47, rad = H * 0.36, k2 = 0.55 * 2.2, nL = L.length;
+  /* flat numbers instead of small arrays: this loop runs ~14 000 times per picture */
+  const Ld = new Float32Array(nL * 3), Lc = new Float32Array(nL * 3), LI = new Float32Array(nL), Ls = new Uint8Array(nL), Hd = new Float32Array(nL * 3);
+  L.forEach((l, i) => { for (let k = 0; k < 3; k++) { Ld[i * 3 + k] = l.d[k]; Lc[i * 3 + k] = l.c[k]; } LI[i] = l.I; Ls[i] = l.soft ? 1 : 0;
+    const hx = l.d[0] + V[0], hy = l.d[1] + V[1], hz = l.d[2] + V[2], hn = Math.hypot(hx, hy, hz) || 1; Hd[i * 3] = hx / hn; Hd[i * 3 + 1] = hy / hn; Hd[i * 3 + 2] = hz / hn; });
+  const sA = sky ? sky.a : [0, 0, 0], sB = sky ? sky.b : [0, 0, 0], sI = sky ? sky.I * 0.9 : 0;
+  const amb0 = fill[0] * 0.9 + env * 0.25 * (0.6 + 0.4 * top[0]), amb1 = fill[1] * 0.9 + env * 0.25 * (0.6 + 0.4 * top[1]), amb2 = fill[2] * 0.9 + env * 0.25 * (0.6 + 0.4 * top[2]);
+  const out = v => { const x = v * k2, t = x / (1 + x) * 1.15; return t >= 1 ? 255 : Math.round(255 * Math.pow(t, 1 / 2.2)); };
+  const LUT = new Uint8Array(1024); for (let i = 0; i < 1024; i++) LUT[i] = out(i / 1024 * 4);   /* tone curve looked up, not computed per pixel */
+  const tm = v => LUT[v >= 4 ? 1023 : (v * 256) | 0];
+  for (let y = 0; y < H; y++) {
+    const py = (cy - y - 0.5) / rad, t = y / H, bg = 0.02 + 0.06 * (1 - t), bt = tint * 0.25 * (1 - t);
+    for (let x = 0; x < W; x++) {
+      const o = (y * W + x) * 4, px = (x + 0.5 - cx) / rad, q = px * px + py * py; let r, gg, bb;
+      if (q <= 1) {
+        const pz = Math.sqrt(1 - q), n0 = px * R[0] + py * U[0] + pz * V[0], n1 = px * R[1] + py * U[1] + pz * V[1], n2 = px * R[2] + py * U[2] + pz * V[2];
+        r = amb0; gg = amb1; bb = amb2;
+        for (let i = 0; i < nL; i++) { const a = i * 3, nl = n0 * Ld[a] + n1 * Ld[a + 1] + n2 * Ld[a + 2];
+          const w = Ls[i] ? Math.max(0, (nl + 0.35) / 1.35) : (nl > 0 ? nl : 0);
+          let sp = 0; if (nl > 0) { const hh = n0 * Hd[a] + n1 * Hd[a + 1] + n2 * Hd[a + 2]; if (hh > 0) { let p2 = hh * hh; p2 *= p2; p2 *= p2; sp = Ls[i] ? p2 * hh * hh * hh * hh : (p2 *= p2, p2 * p2 * p2); } }   /* hh^12 soft, hh^48 sharp */
+          const f = LI[i] * (0.62 * w + 0.35 * sp); r += Lc[a] * f; gg += Lc[a + 1] * f; bb += Lc[a + 2] * f; }
+        if (sI) { const u = 0.5 + 0.5 * n1; r += (sA[0] * u + sB[0] * (1 - u)) * sI; gg += (sA[1] * u + sB[1] * (1 - u)) * sI; bb += (sA[2] * u + sB[2] * (1 - u)) * sI; }
+        r *= 0.78; gg *= 0.78; bb *= 0.78;
+      } else {
+        r = bg + top[0] * bt + fill[0] * 0.08; gg = bg + top[1] * bt + fill[1] * 0.08; bb = bg + top[2] * bt + fill[2] * 0.08;
+        const sx = (x + 0.5 - cx) / (rad * 1.1), sy = (y + 0.5 - (cy + rad * 0.98)) / (rad * 0.22), s2 = sx * sx + sy * sy; if (s2 < 1) { const m = 0.45 + 0.55 * s2; r *= m; gg *= m; bb *= m; }
+      }
+      d[o] = tm(r); d[o + 1] = tm(gg); d[o + 2] = tm(bb); d[o + 3] = 255;
     }
-    for (let k = 0; k < 3; k++) { const v = c[k] * exp * 2.2, t = v / (1 + v); d[o + k] = Math.round(255 * Math.pow(Math.min(1, t * 1.15), 1 / 2.2)); }
-    d[o + 3] = 255;
   }
   g.putImageData(img, 0, 0); return cv.toDataURL('image/png');
 }
