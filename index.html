@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-i9Mn5GgKBiHgETuXLCrCUYPOz12VLuOU13MERjo83Uo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-7C9X7Shy7pcFxKgceqfn5YMG4Wx0zJrzxjO0Pbsv/fM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
-<meta name="release" content="13.6">
+<meta name="release" content="13.7">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Universal 3D Viewer</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -1056,6 +1056,10 @@ html[data-lay=phone] .vtools .btn.vt span{display:none}
 .dispdock[hidden]{display:none}
 html[data-lay=phone] .camdock{display:none!important}
 .ph-only{display:none}html[data-lay=phone] .ph-only{display:block}
+/* v13.7: undo / redo buttons */
+.undogrp{display:flex;gap:2px;align-items:center;flex:none}.undogrp .btn.ub{min-height:0;padding:6px 8px;gap:0}.undogrp .btn.ub svg{width:17px;height:17px}.undogrp .btn.ub:disabled{opacity:.35;cursor:default}
+.topbar .undogrp{margin-left:auto}.topbar .undogrp + .vstatus{margin-left:6px}
+html[data-lay=phone] .undogrp .btn.ub{padding:6px}
 .views2{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 6px}.views2 .btn{min-height:32px;padding:4px 11px;font-size:12px}
 .off-ok{color:#8fe3b0;font-size:12.5px;margin:2px 0 8px}
 .mck-sum{margin:2px 0 8px;font-size:12px;color:var(--muted)}
@@ -1104,6 +1108,7 @@ html[data-lay=phone] .vtools .btn{min-height:30px;padding:3px 8px;font-size:11px
       <option value="new">Newest</option><option value="old">Oldest</option><option value="name">Name A–Z</option>
       <option value="size">Largest file</option><option value="tris">Most faces</option>
     </select>
+    <div class="undogrp" role="group" aria-label="Undo and redo"><button class="btn ub" data-u aria-label="Undo" disabled></button><button class="btn ub" data-r aria-label="Redo" disabled></button></div>
     <button class="btn" id="fltBtn" title="Filters">Filters<span class="cnt" id="fltCount" hidden></span></button>
     <div class="seg">
       <button id="vGrid" title="Grid view" aria-label="Grid view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/></svg></button>
@@ -1142,7 +1147,7 @@ html[data-lay=phone] .vtools .btn{min-height:30px;padding:3px 8px;font-size:11px
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
     <span class="lbl">Library</span>
   </button>
-  <div class="title">Universal 3D Viewer<small id="subtitle">No model loaded</small><button class="trichip" id="triChip" hidden aria-expanded="false" aria-controls="statBar" title="Show faces, edges and vertices"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><b id="triN">0</b><span>tris</span><i id="triFps"></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div><div class="vstatus" id="vStatus" aria-live="polite"></div>
+  <div class="title">Universal 3D Viewer<small id="subtitle">No model loaded</small><button class="trichip" id="triChip" hidden aria-expanded="false" aria-controls="statBar" title="Show faces, edges and vertices"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><b id="triN">0</b><span>tris</span><i id="triFps"></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div><div class="undogrp" role="group" aria-label="Undo and redo"><button class="btn ub" data-u aria-label="Undo" disabled></button><button class="btn ub" data-r aria-label="Redo" disabled></button></div><div class="vstatus" id="vStatus" aria-live="polite"></div>
   <label class="btn primary" id="openBtn" for="fileInput">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
     <span class="lbl">Import</span>
@@ -1860,7 +1865,7 @@ const db = {
     const okKey = v => v && (typeof v.id === 'string' ? v.id.length > 0 : typeof v.id === 'number' && isFinite(v.id));
     if (entries.some(([, v]) => !okKey(v))) entries = entries.filter(([, v]) => okKey(v));
     if (!entries.length) return true;
-    libTouched(entries);
+    libTouched(entries); if (entries.some(([n]) => n === 'assets' || n === 'collections')) histCommit('lib', true);
     if (idb) {
       try {
         const t = idb.transaction([...new Set(entries.map(e => e[0]))], 'readwrite');
@@ -2105,7 +2110,9 @@ async function importFiles(fileList) {
 
 /* ---------- show a model ---------- */
 let currentAsset = null;
-function show(obj, anims, name, bytes, asset = null) {
+/* v13.7: a model change is one quiet step for undo: what show() resets is not an undo step, and steps that belong to another model are dropped */
+function show(obj, anims, name, bytes, asset = null) { histBegin(); try { return showModel(obj, anims, name, bytes, asset); } finally { histModel(asset ? asset.id : null); } }
+function showModel(obj, anims, name, bytes, asset = null) {
   shDirty = true;
   perfReset();
   if (currentModel) { holder.remove(currentModel); disposeObject(currentModel); }
@@ -2174,7 +2181,8 @@ function renderThumbStrip(asset) {
     box.append(im);
   });
 }
-function clearViewer() {
+function clearViewer() { histBegin(); try { clearViewerNow(); } finally { histModel(null); } }
+function clearViewerNow() {
   if (currentModel) { holder.remove(currentModel); disposeObject(currentModel); currentModel = null; }
   try { perfReset(); } catch {}   /* v13.1: the optimiser and LOD lists held the closed model (meshes, originals and light copies) until the next model */
   toolsReset(); if (typeof rig !== 'undefined') lightsReset(); resetOverlays(); buildInspectors(new THREE.Group()); buildScene(null);
@@ -2894,7 +2902,7 @@ function renderScene() {
       h('span', { class: 'tname', text: nodeName(o), title: nodeName(o) + (o.isMesh ? ' (mesh)' : '') }),
       h('span', { class: 'tcnt', text: info.tris ? fmtN(faceN(info.tris)) : '' }),
       h('button', { class: 'tbtn' + (scn.iso && scn.iso.node === o ? ' on' : ''), title: 'Isolate — show only this', onclick: e => { e.stopPropagation(); toggleIsolate(o); } }),
-      h('button', { class: 'tbtn' + (o.visible ? '' : ' on'), title: o.visible ? 'Hide' : 'Show', onclick: e => { e.stopPropagation(); o.visible = !o.visible; needsRender = shDirty = true; renderScene(); } }));
+      h('button', { class: 'tbtn' + (o.visible ? '' : ' on'), title: o.visible ? 'Hide' : 'Show', onclick: e => { e.stopPropagation(); o.visible = !o.visible; needsRender = shDirty = true; renderScene(); histCommit('vis'); } }));
     row.children[row.children.length - 2].innerHTML = ICON_ISO;
     row.children[row.children.length - 1].innerHTML = o.visible ? ICON_EYE : ICON_EYE_OFF;
     host.append(row);
@@ -2972,21 +2980,21 @@ function focusNode(o) {
 }
 function exitIsolate() { if (!scn.iso) return; scn.iso.prev.forEach((v, d) => { d.visible = v; }); scn.iso = null; needsRender = shDirty = true; }
 function toggleIsolate(o) {
-  if (scn.iso && scn.iso.node === o) { exitIsolate(); renderScene(); return; }
+  if (scn.iso && scn.iso.node === o) { exitIsolate(); renderScene(); histCommit('vis'); return; }
   exitIsolate();
   const keep = new Set(); for (let p = o; p; p = p.parent) keep.add(p); o.traverse(d => keep.add(d));
   const prev = new Map();
   currentModel.traverse(d => { if (isOv(d)) return; prev.set(d, d.visible); d.visible = keep.has(d); });
-  scn.iso = { node: o, prev }; needsRender = shDirty = true; renderScene();
+  scn.iso = { node: o, prev }; needsRender = shDirty = true; renderScene(); histCommit('vis');
 }
-function showAllNodes() { exitIsolate(); if (currentModel) currentModel.traverse(c => { c.visible = true; }); needsRender = shDirty = true; renderScene(); }
+function showAllNodes() { exitIsolate(); if (currentModel) currentModel.traverse(c => { c.visible = true; }); needsRender = shDirty = true; renderScene(); histCommit('vis'); }
 /** Run fn with every node visible (thumbnails always show the whole asset), then restore. */
 function withAllVisible(fn) {
   const hid = []; if (currentModel) currentModel.traverse(c => { if (!c.visible && !isOv(c)) { hid.push(c); c.visible = true; } });
   try { return fn(); } finally { hid.forEach(c => { c.visible = false; }); }
 }
 $('scnFocus').onclick = () => { if (scn.sel) focusNode(scn.sel); };
-$('scnIso').onclick = () => { if (scn.sel) toggleIsolate(scn.sel); else { exitIsolate(); renderScene(); } };
+$('scnIso').onclick = () => { if (scn.sel) toggleIsolate(scn.sel); else { exitIsolate(); renderScene(); histCommit('vis'); } };
 $('scnAll').onclick = showAllNodes;
 $('scnExp').onclick = () => { scn.info.forEach((_, o) => scn.open.add(o.uuid)); renderScene(); };
 $('scnCol').onclick = () => { scn.open.clear(); if (currentModel) scn.open.add(currentModel.uuid); renderScene(); };
@@ -3059,8 +3067,8 @@ const vtxMat = new THREE.PointsMaterial({ color: 0xffd633, size: 3, sizeAttenuat
 const edgeMatThin = new THREE.LineBasicMaterial({ color: 0xff9f1a, toneMapped: false });
 const edgeMatSoft = new THREE.LineBasicMaterial({ color: 0x8fb4e8, transparent: true, opacity: 0.6, toneMapped: false });   // edges shown behind vertices (like Maya's vertex mode)
 var edgeMatThick = null, LineMod = null, edgeSeq = 0, edgeIsThick = false, currentTris = 0;   // var: read by resize() before this line runs
-const bgCP = colorPicker($('bgSw'), '#0f1115', c => setBg(c), BG_SWATCHES);
-const wireCP = colorPicker($('wireColor'), '#2ecc71', () => syncOvStyle());
+const bgCP = colorPicker($('bgSw'), '#0f1115', c => { setBg(c); histCommit('look', true); }, BG_SWATCHES);
+const wireCP = colorPicker($('wireColor'), '#2ecc71', () => { syncOvStyle(); histCommit('look', true); });
 const vtxCP = colorPicker($('vtxColor'), '#ffd633', () => syncOvStyle());
 const edgCP = colorPicker($('edgColor'), '#ff9f1a', () => syncOvStyle());
 
@@ -3359,9 +3367,10 @@ async function restoreExtras(a) {
   try {
     const rec = await db.get('extras', a.id);
     if (rec && rec.items && rec.items.length) { extrasItems = rec.items.slice(); await applyItems(extrasItems); }
+    histResync('mat');
   } catch (err) { logErr('restoreExtras', err); toast('Some imported textures could not be restored: ' + (err && err.message ? err.message : err)); }
 }
-const saveExtras = () => db.put('extras', { id: currentAsset.id, items: extrasItems });
+const saveExtras = () => { const p = db.put('extras', { id: currentAsset.id, items: extrasItems }); histCommit('mat'); return p; };
 
 async function startImport(mode, fileList) {
   const files = [...fileList].filter(f => (f.type && f.type.startsWith('image/')) || IMG_EXT.includes(ext(f.name)));
@@ -3668,7 +3677,7 @@ async function deleteCollection(id) {
     await db.putMany(touched.map(a => ['assets', a]));
     await db.delMany([['collections', id]]);
   } catch (e) { toast('Delete failed: ' + e.message); return; }
-  lib.cols = lib.cols.filter(x => x.id !== id); if (lib.col === id) lib.col = 'all'; renderLibrary();
+  lib.cols = lib.cols.filter(x => x.id !== id); if (lib.col === id) lib.col = 'all'; renderLibrary(); histCommit('lib');
 }
 async function addStarterCollections() {
   for (const n of ['Characters', 'Vehicles', 'Weapons', 'Environment', 'Props']) await createCollection(n);
@@ -3704,15 +3713,22 @@ async function renameAsset(a) {
 }
 async function deleteAsset(a) {
   const ok = await confirmBox('Delete asset?',
-    `“${a.name}” will be permanently removed from the library, including its stored file(s), metadata, thumbnails and cached information. This cannot be undone.`, 'Delete', true);
+    `“${a.name}” will be removed from the library, including its stored file(s), thumbnails and imported textures. You can undo this until you close Libi.`, 'Delete', true);
   if (!ok) return;
-  try { await db.delMany([['assets', a.id], ['blobs', a.id], ['thumbs', a.id], ['extras', a.id], ['extras', 'opt:' + a.id], ['extras', 'optshot:' + a.id]]); }
-  catch (e) { toast('Delete failed: ' + e.message); return; }
-  lib.assets = lib.assets.filter(x => x.id !== a.id);
-  const t = thumbURLs.get(a.id); if (t) Object.values(t).forEach(u => URL.revokeObjectURL(u));
-  thumbURLs.delete(a.id); newIds.delete(a.id);
-  if (currentAsset && currentAsset.id === a.id) clearViewer();
-  renderLibrary(); toast(`Deleted “${a.name}”`, 'info', 2500);
+  const keep = await histKeepAssets([a]);
+  try { await removeAssets([a]); } catch (e) { toast('Delete failed: ' + e.message); return; }
+  histDeleted(keep, `Delete “${a.name}”`);
+  renderLibrary(); toast(`Deleted “${a.name}” — Ctrl+Z or ↶ brings it back.`, 'info', 3500);
+}
+/* v13.7: removing models is one function, so a delete can be undone and redone */
+async function removeAssets(list) {
+  for (let i = 0; i < list.length; i += 25) {
+    const part = list.slice(i, i + 25);
+    await db.delMany(part.flatMap(a => [['assets', a.id], ['blobs', a.id], ['thumbs', a.id], ['extras', a.id], ['extras', 'opt:' + a.id], ['extras', 'optshot:' + a.id]]));
+    part.forEach(a => { const t = thumbURLs.get(a.id); if (t) Object.values(t).forEach(u => URL.revokeObjectURL(u)); thumbURLs.delete(a.id); newIds.delete(a.id); lib.sel.delete(a.id); });
+  }
+  const gone = new Set(list.map(a => a.id)); lib.assets = lib.assets.filter(a => !gone.has(a.id));
+  if (currentAsset && gone.has(currentAsset.id)) clearViewer();
 }
 
 /* ---- rendering ---- */
@@ -4094,18 +4110,13 @@ async function bulkTags(list) {
   for (const t of r.split(',').map(x => x.trim().slice(0, 30)).filter(Boolean)) await addTagTo(list, t);
 }
 async function bulkDelete(list) {
-  const ok = await confirmBox(`Delete ${plural(list.length, 'asset')}?`, 'They will be permanently removed from the library with their files, thumbnails and imported textures. This cannot be undone.', 'Delete', true);
+  const ok = await confirmBox(`Delete ${plural(list.length, 'asset')}?`, 'They will be removed from the library with their files, thumbnails and imported textures. You can undo this until you close Libi.', 'Delete', true);
   if (!ok) return;
   loading(true, 'Deleting…'); await nextFrame();
   try {
-    for (let i = 0; i < list.length; i += 25) {
-      const part = list.slice(i, i + 25);
-      await db.delMany(part.flatMap(a => [['assets', a.id], ['blobs', a.id], ['thumbs', a.id], ['extras', a.id], ['extras', 'opt:' + a.id], ['extras', 'optshot:' + a.id]]));
-      part.forEach(a => { const t = thumbURLs.get(a.id); if (t) Object.values(t).forEach(u => URL.revokeObjectURL(u)); thumbURLs.delete(a.id); newIds.delete(a.id); lib.sel.delete(a.id); });
-    }
-    const gone = new Set(list.map(a => a.id)); lib.assets = lib.assets.filter(a => !gone.has(a.id));
-    if (currentAsset && gone.has(currentAsset.id)) clearViewer();
-    renderLibrary(); toast(`Deleted ${plural(list.length, 'asset')}.`, 'info', 2500);
+    const keep = await histKeepAssets(list);
+    await removeAssets(list); histDeleted(keep, `Delete ${plural(list.length, 'asset')}`);
+    renderLibrary(); toast(`Deleted ${plural(list.length, 'asset')} — Ctrl+Z or ↶ brings them back.`, 'info', 3500);
   } catch (err) { logErr('bulkDelete', err); toast('Delete failed: ' + (err && err.message ? err.message : err)); renderLibrary(); }
   finally { loading(false); }
 }
@@ -4897,7 +4908,7 @@ function openBackupDialog() {
         if (mode === 'replace' && !(await confirmBox('Replace the whole library?', 'Everything currently in this library will be erased and replaced by the backup. This cannot be undone.', 'Replace', true))) return;
         close();
         try {
-          const o = await restoreBackup(bk, mode);
+          const o = await histQuietRun(() => restoreBackup(bk, mode)); if (mode === 'replace' && HIST) HIST.clear();
           const bits = [`${o.added} added`, `${o.merged} updated`]; if (o.cols) bits.push(`${o.cols} collection${o.cols === 1 ? '' : 's'}`);
           if (o.skipped) bits.push(`${o.skipped} skipped (no files in backup)`); if (o.failed) bits.push(`${o.failed} failed`);
           toast('Restore finished: ' + bits.join(', ') + '.', o.failed ? 'err' : 'info', 7000);
@@ -5002,7 +5013,7 @@ async function startLibrary() {
     lib.assets = assets.map(a => ({ collectionIds: [], ...a }));
     lib.cols = cols.sort((p, q) => p.createdAt - q.createdAt);
   } catch (err) { logErr('initLibrary', err); toast('Could not read the saved library: ' + err.message); }
-  renderLibrary();
+  renderLibrary(); histResync('lib');
   setTimeout(() => backfillPalettes(), 2000);
   if (lib.assets.some(x => x.ext === 'fbx')) setTimeout(() => fbxWorker(), 2500);   // warm up the FBX worker (it loads three.js on its own thread) so the first FBX opens fast
   // first run: put the sample model in so there is something to test with
@@ -5249,16 +5260,16 @@ function mkMeasure(a, b) {
   const pts = markOv(new THREE.Points(new THREE.BufferGeometry().setFromPoints([a, b]), measPtMat), true);
   [line, pts].forEach(o => { o.renderOrder = 999; scene.add(o); ov.meas.push(o); });
   const cm = a.distanceTo(b) * UNIT_M[curUnit()] * 100, mid = a.clone().add(b).multiplyScalar(0.5);
-  meas.push({ a, b, cm, objs: [line, pts], L: addLabel('vlab meas', fmtCm(cm), v => v.copy(mid)) }); renderToolLists();
+  meas.push({ a, b, cm, objs: [line, pts], L: addLabel('vlab meas', fmtCm(cm), v => v.copy(mid)) }); renderToolLists(); histCommit('meas');
 }
 function removeMeasure(m) {
   m.objs.forEach(o => { scene.remove(o); o.geometry.dispose(); const i = ov.meas.indexOf(o); if (i >= 0) ov.meas.splice(i, 1); });
-  dropLabel(m.L); const i = meas.indexOf(m); if (i >= 0) meas.splice(i, 1); renderToolLists(); needsRender = shDirty = true;
+  dropLabel(m.L); const i = meas.indexOf(m); if (i >= 0) meas.splice(i, 1); renderToolLists(); needsRender = shDirty = true; histCommit('meas');
 }
 
 /* 3D pins: notes stored on the asset in model-local coordinates */
 const pinsOf = () => (currentAsset ? (currentAsset.pins || (currentAsset.pins = [])) : []);
-const savePins = () => { if (currentAsset) db.put('assets', currentAsset).catch(err => toast('Could not save pins: ' + err.message)); };
+const savePins = () => { if (currentAsset) db.put('assets', currentAsset).catch(err => toast('Could not save pins: ' + err.message)); histCommit('pins'); };
 function pinHidden(pin) {
   if (!currentModel) return true;
   _nv.fromArray(pin.n).transformDirection(currentModel.matrixWorld); currentModel.localToWorld(_pv.fromArray(pin.p));
@@ -5333,7 +5344,7 @@ function setTool(m) {
   if (toolMode === 'pin') { setLPanel(false); if (!isDesk()) { setPanel(false); toast('Tap the model to drop a pin', 'info', 2500); } }       // clear the view so the pin can be placed precisely
 }
 $('measBtn').onclick = () => setTool('measure'); $('pinBtn').onclick = () => setTool('pin');
-$('toolClear').onclick = () => { removePend(); [...meas].forEach(removeMeasure); };
+$('toolClear').onclick = () => { removePend(); histGroup('meas', () => [...meas].forEach(removeMeasure)); };
 window.addEventListener('keydown', e => { if (e.key === 'Escape' && toolMode && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) setTool(null); });
 renderer.domElement.addEventListener('pointerup', e => {
   if (!toolMode || e.button !== 0 || !currentModel) return;
@@ -5766,19 +5777,16 @@ const DEFAULT_RIG_KEY = 'light.default';
 var presetLoading = false, undoSt = [], redoSt = [], rigCommitted = '', undoPending = false;
 function saveRigSoon(keepPreset) {
   if (rig.preset && !presetLoading && !keepPreset) { rig.preset = ''; const sp = $('lgPreset'); if (sp) sp.value = ''; }
-  if (!undoPending) { undoSt.push(rigCommitted); if (undoSt.length > 60) undoSt.shift(); redoSt.length = 0; undoPending = true; }   // one undo step per burst of edits
-  clearTimeout(rigSaveT); rigSaveT = setTimeout(() => { rigCommitted = JSON.stringify(rig); undoPending = false; if (!currentAsset) return; currentAsset.lighting = JSON.parse(rigCommitted); saveAsset(currentAsset); }, 500);
+  undoPending = true;   // one undo step per burst of edits (v13.7: kept in the shared history)
+  clearTimeout(rigSaveT); rigSaveT = setTimeout(() => { rigCommitted = JSON.stringify(rig); undoPending = false; histCommit('light'); if (!currentAsset) return; currentAsset.lighting = JSON.parse(rigCommitted); saveAsset(currentAsset); }, 500);
 }
 function applyRigState(js) {
   const keep = rigSel; rig = cleanRig(JSON.parse(js)); rigSel = rig.lights.some(l => l.id === keep) ? keep : null; rigCommitted = js;
   applyRigAll(); renderLighting(); if (currentAsset) { currentAsset.lighting = JSON.parse(js); saveAsset(currentAsset); }
 }
-function stepUndo(dir) {
-  const from = dir < 0 ? undoSt : redoSt, to = dir < 0 ? redoSt : undoSt; if (!from.length) return;
-  clearTimeout(rigSaveT); undoPending = false; to.push(JSON.stringify(rig)); applyRigState(from.pop());
-}
+function stepUndo(dir) { if (HIST) (dir < 0 ? HIST.undo() : HIST.redo()); }
 /** closes the current burst of edits so the next change becomes its own undo step */
-function commitRig() { clearTimeout(rigSaveT); rigCommitted = JSON.stringify(rig); undoPending = false; if (currentAsset) { currentAsset.lighting = JSON.parse(rigCommitted); saveAsset(currentAsset); } }
+function commitRig() { clearTimeout(rigSaveT); rigCommitted = JSON.stringify(rig); undoPending = false; histCommit('light'); if (currentAsset) { currentAsset.lighting = JSON.parse(rigCommitted); saveAsset(currentAsset); } }
 function deleteLight(id) { const l = rig.lights.find(x => x.id === id); if (!l) return; commitRig(); rig.lights = rig.lights.filter(x => x !== l); rigSel = null; applyRigAll(); renderLighting(); saveRigSoon(); commitRig(); }
 function duplicateLight(id) {
   const l = rig.lights.find(x => x.id === id); if (!l) return; if (rig.lights.length >= 16) { toast('Maximum 16 lights.', 'info', 2500); return; }
@@ -5858,9 +5866,7 @@ window.addEventListener('keydown', e => {
   if (!rig || !rig.on || currentView !== 'viewer' || recording || !lightTabActive() || document.querySelector('.modal-ov,.dgv')) return;
   const t = e.target; if ((/INPUT|SELECT|TEXTAREA/.test(t.tagName) && t.type !== 'checkbox') || t.isContentEditable) return;
   const mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase(), l = rig.lights.find(x => x.id === rigSel), eat = () => { e.preventDefault(); e.stopPropagation(); };
-  if (mod && k === 'z') { eat(); stepUndo(e.shiftKey ? 1 : -1); }
-  else if (mod && k === 'y') { eat(); stepUndo(1); }
-  else if (mod && k === 'd') { eat(); if (l) duplicateLight(l.id); }
+  if (mod && k === 'd') { eat(); if (l) duplicateLight(l.id); }
   else if (!mod && (k === 'delete' || k === 'backspace')) { if (l) { eat(); deleteLight(l.id); } }
   else if (k === 'escape') { if (rotGizmo) { e.stopPropagation(); setRotGizmo(false); } else if (rigSel) { e.stopPropagation(); selectLight(null); } }
   else if (!mod && k === 'e') { eat(); setRotGizmo(!rotGizmo); }
@@ -6572,13 +6578,13 @@ async function lcRun(tool) {
 }
 async function lcConfirm() {
   const P = LCP.plan; if (!P) return; LCP.busy = true; LCP.err = ''; lcRender();
-  try { LC._pendingModel = P.model || null; await LC.confirm(P); toast('Done — you can undo it in ✦ Libi.', 'ok', 3000); LCP.plan = null; }
+  try { LC._pendingModel = P.model || null; const n0 = LC.history().length; await histQuietRun(() => LC.confirm(P)); const top = LC.history()[0]; if (top && LC.history().length > n0) histPushCore(top, !!P.model); toast('Done — Ctrl+Z or ↶ undoes it.', 'ok', 3000); LCP.plan = null; }
   catch (e) { logErr('Libi Core apply ' + P.tool, e); LCP.err = 'Could not apply: ' + (e.message || e); }
   LCP.busy = false; lcRender();
 }
 async function lcUndo(id) {
   LCP.busy = true; LCP.err = ''; lcRender();
-  try { const t = await LC.undo(id); if (t) toast('Undone: ' + t, 'ok', 2500); } catch (e) { logErr('Libi Core undo', e); LCP.err = 'Could not undo: ' + (e.message || e); }
+  try { const t = await histQuietRun(() => LC.undo(id)); if (HIST) HIST.drop(x => x.lcId === id); if (t) toast('Undone: ' + t, 'ok', 2500); } catch (e) { logErr('Libi Core undo', e); LCP.err = 'Could not undo: ' + (e.message || e); }
   LCP.busy = false; lcRender();
 }
 $('libiBtn').onclick = () => lcToggle();
@@ -6653,6 +6659,8 @@ const FX_CTX = {
   backupBlob: async includeFiles => { let out = null; await createBackup(includeFiles, { real: false, write: async b => { out = b; return 'library.a3dlib'; } }); return out; },
   download: (name, blob) => downloadBlob(name, blob),
   ui: VUI,
+  /* v13.7: a feature that changes something registers it here so Ctrl+Z covers it (see docs/FEATURES.md) */
+  history: { area: (name, def) => HIST.area(name, def), commit: (name, soon) => histCommit(name, soon), push: step => HIST.push(step) },
 };
 function fxEmit(ev, ...a) { (FX.on.get(ev) || []).forEach(fn => { try { fn(...a); } catch (e) { logErr('feature ' + ev, e); } }); }
 function defineFeature(def) {
@@ -6759,11 +6767,200 @@ function appInfo() {
     storage: persistent ? 'saved on this device' : 'memory only — ' + storageWarn, libraryModels: nLib, layout: root.dataset.lay || 'desktop',
     view: currentView, model: currentModel ? { tris: (currentAsset && currentAsset.tris) || null, meshes: (currentAsset && currentAsset.meshes) || null, format: (currentAsset && currentAsset.ext) || null } : null,
     lighting: rig.on ? 'custom: ' + (rig.preset || 'edited') : 'studio light', errors: errLog.slice(-20),
-    three: THREE.REVISION, maxTexture: gpuCaps().maxTex, maxRender: gpuCaps().maxView, downloads: downloads ? 'available' : 'not available',
+    three: THREE.REVISION, maxTexture: gpuCaps().maxTex, maxRender: gpuCaps().maxView, downloads: downloads ? 'claude.ai saver' : 'normal browser downloads',
     collections: (lib.cols || []).length, lastBackup: (() => { const f = bkLastFull(); return f ? backupAgo(f.at).text + ' (' + f.assets + ' models)' : 'never'; })(), inArtifact: !!(window.claude && window.claude.use),
     marks: (() => { const m = n => { const e = performance.getEntriesByName(n)[0]; return e ? Math.round(e.startTime) : null; }; return { module: m('libi-module-start'), renderer: m('libi-renderer'), environment: m('libi-env'), ready: m('libi-ready') }; })() };
 }
-window.__viewer = { core: LC, ui: VUI, info: appInfo, offline: () => offlineStatus(), backupCheck: () => { renderStatus(); return { due: backupDue(), banner: !$('bkNag').hidden, bannerText: $('bkNag').textContent.slice(0, 120), footer: $('libStat').textContent }; }, setQuality: m => perfSetMode(m), features: FX, featureLoad, mck: () => { const a = FX.api.get('meshcheck'); return a ? a.state() : null; }, mckRun: async () => (await featureLoad('meshcheck')).run(), loading, clearViewer: () => { clearViewer(); vEmptySync(); }, testShow: (o, name) => { showView('viewer'); const st = computeStats(o); show(o, [], name, 0, { id: null, name, ext: 'glb', fileCount: 1, size: 0, unit: 'm', importedAt: Date.now(), openCount: 0, tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size, test: true }); }, gpu: () => ({ IS_GPU, why: GPU.why }), fbx: { off: fbxOff, unpack: fbxUnpack }, ao: () => ao, setRigOn: o => setRigOn(o), loadLightPreset: k => loadLightPreset(k), errs: () => errLog.slice(), ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, applyRigAll, SHD, HUDP, renderer, sceneSel: () => scn.sel, ghostCount: () => GHOST.hidden.length, perf: { PERF, LOD, OPT, PF_MODES, tickOnce: () => { if (lightCompileWait()) return 'wait'; drawScene(); needsRender = false; return 'drawn'; }, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
+/* ===================== v13.7: undo / redo for everything (roadmap Phase 2 · Part 2) =====================
+   One history for the whole app. Most of what can be changed is an "area" with a get() that returns its state as a string and
+   a set() that puts a state back; after any change the area is committed, and if its state differs from the last one, the
+   before/after pair becomes an undo step. Deleting models and Libi Core edits add their own undo/redo steps.
+   Steps that belong to a model are dropped when a different model opens. Shortcuts: Ctrl+Z, Ctrl+Shift+Z / Ctrl+Y (⌘ on Mac). */
+var HIST = null;
+function histCommit(area, soon) { if (HIST) HIST.commit(area, soon); }
+function histResync(area) { if (HIST) HIST.resync(area); }
+function histBegin() { if (HIST) HIST.quiet++; }
+function histModel(key) { if (HIST) HIST.modelOpened(key); }
+function histGroup(area, fn) { if (!HIST) return fn(); HIST.quiet++; try { return fn(); } finally { HIST.quiet--; HIST.commit(area); } }
+async function histQuietRun(fn) { if (!HIST) return fn(); HIST.quiet++; try { return await fn(); } finally { HIST.quiet--; HIST.resync(); } }
+async function histKeepAssets(list) {   /* what a delete needs to bring the models back: every stored row */
+  const rows = [];
+  for (const a of list) {
+    rows.push(['assets', a]);
+    for (const [st, id] of [['blobs', a.id], ['thumbs', a.id], ['extras', a.id], ['extras', 'opt:' + a.id], ['extras', 'optshot:' + a.id]]) {
+      try { const r = await db.get(st, id); if (r) rows.push([st, r]); } catch (e) { logErr('undo keep ' + st, e); }
+    }
+  }
+  return { list: list.slice(), rows };
+}
+function histDeleted(keep, label) {
+  if (!HIST) return;
+  HIST.push({ label, scope: 'lib',
+    undo: async () => { await db.putMany(keep.rows); const have = new Set(lib.assets.map(a => a.id)); keep.list.forEach(a => { if (!have.has(a.id)) lib.assets.push(a); }); HIST.resync('lib'); renderLibrary(); },
+    redo: async () => { await removeAssets(keep.list.filter(a => lib.assets.includes(a))); HIST.resync('lib'); renderLibrary(); } });
+}
+function histPushCore(top, forModel) {
+  if (!HIST) return;
+  HIST.push({ label: top.title, lcId: top.id, scope: forModel ? 'model' : 'lib', undo: () => histQuietRun(() => LC.undo(top.id)), redo: null });
+}
+HIST = (() => {
+  const MAX = 100, areas = new Map(), past = [], future = [], timers = {}, listeners = new Set();
+  let busy = false, gen = 0, key = undefined;
+  const H = {
+    quiet: 0,
+    area(name, def) { const a = { scope: 'model', ...def, snap: null }; areas.set(name, a); try { a.snap = a.get(); } catch {} },
+    resync(name) { (name ? [name] : [...areas.keys()]).forEach(n => { const a = areas.get(n); clearTimeout(timers[n]); delete timers[n]; try { a.snap = a.get(); } catch { a.snap = null; } }); },
+    commit(name, soon) {
+      if (busy || H.quiet) return;
+      if (soon) { clearTimeout(timers[name]); timers[name] = setTimeout(() => { delete timers[name]; H.commit(name); }, 400); return; }
+      clearTimeout(timers[name]); delete timers[name];
+      const a = areas.get(name); if (!a) return; let now; try { now = a.get(); } catch (e) { logErr('undo ' + name, e); return; }
+      const before = a.snap; a.snap = now;
+      if (now === before || before == null) return;
+      if (a.same && a.same(before, now)) return;
+      H.push({ label: a.label(before, now), area: name, before, after: now, scope: a.scope });
+    },
+    push(e) { if (e.scope === 'model') e.gen = gen; past.push(e); if (past.length > MAX) past.shift(); future.length = 0; emit(); },
+    flush() { Object.keys(timers).forEach(n => H.commit(n)); areas.forEach((a, n) => { if (a.flush) { try { a.flush(); } catch {} } }); },
+    async undo() { return step(past, future, true); },
+    async redo() { return step(future, past, false); },
+    modelOpened(k) {
+      H.quiet = Math.max(0, H.quiet - 1);
+      if (k !== key || k == null) { key = k; gen++; const keepIt = e => e.scope !== 'model' || e.gen === gen; filt(past, keepIt); filt(future, keepIt); }
+      H.resync(); emit();
+    },
+    drop(pred) { filt(past, e => !pred(e)); filt(future, e => !pred(e)); emit(); },
+    clear() { past.length = future.length = 0; H.resync(); emit(); },
+    state: () => ({ undo: past.length ? past[past.length - 1].label : null, redo: future.length ? future[future.length - 1].label : null, past: past.map(e => e.label), future: future.map(e => e.label).reverse(), busy }),
+    on(fn) { listeners.add(fn); return () => listeners.delete(fn); },
+  };
+  const filt = (arr, keepIt) => { const k = arr.filter(keepIt); arr.length = 0; arr.push(...k); };
+  const emit = () => listeners.forEach(fn => { try { fn(H.state()); } catch (e) { logErr('undo listener', e); } });
+  async function step(from, to, isUndo) {
+    if (busy) return false;
+    H.flush();
+    const e = from.pop(); if (!e) { toast(isUndo ? 'Nothing to undo.' : 'Nothing to redo.', 'info', 1600); emit(); return false; }
+    busy = true; emit();
+    try {
+      if (e.area) { const a = areas.get(e.area); await a.set(isUndo ? e.before : e.after); a.snap = a.get(); }
+      else await (isUndo ? e.undo() : e.redo());
+      if (isUndo ? e.redo !== null : true) to.push(e);
+      toast((isUndo ? 'Undone: ' : 'Redone: ') + e.label + (isUndo && e.redo === null ? ' (this one can’t be redone)' : ''), 'ok', 2200);
+      return true;
+    } catch (err) { logErr(isUndo ? 'undo' : 'redo', err); toast('Could not ' + (isUndo ? 'undo' : 'redo') + ' “' + e.label + '”: ' + (err && err.message ? err.message : err)); return false; }
+    finally { busy = false; emit(); }
+  }
+  return H;
+})();
+/* ---- the areas ---- */
+const histCount = (b, a, one) => { const x = JSON.parse(b).length, y = JSON.parse(a).length; return y > x ? 'Add ' + one : y < x ? 'Delete ' + one : null; };
+HIST.area('pins', {
+  get: () => JSON.stringify(currentAsset ? currentAsset.pins || [] : []),
+  set: js => { if (!currentAsset) throw new Error('Open that model again to undo this.'); closePinEditor(); currentAsset.pins = JSON.parse(js); db.put('assets', currentAsset).catch(err => toast('Could not save pins: ' + err.message)); rebuildPins(); renderToolLists(); },
+  label: (b, a) => { const c = histCount(b, a, 'pin'); if (c) return c; const B = JSON.parse(b), A = JSON.parse(a);
+    return A.some((p, i) => B[i] && String(p.p) !== String(B[i].p)) ? 'Move pin' : A.some((p, i) => B[i] && !!p.k !== !!B[i].k) ? 'Lock pin' : 'Edit pin note'; } });
+HIST.area('meas', {
+  get: () => JSON.stringify(meas.map(m => [m.a.toArray().map(v => +v.toFixed(6)), m.b.toArray().map(v => +v.toFixed(6))])),
+  set: js => { removePend(); [...meas].forEach(removeMeasure); JSON.parse(js).forEach(([a, b]) => mkMeasure(new THREE.Vector3(...a), new THREE.Vector3(...b))); },
+  label: (b, a) => { const x = JSON.parse(b).length, y = JSON.parse(a).length; return y > x ? 'Add measurement' : y === 0 && x > 1 ? 'Clear measurements' : 'Remove measurement'; } });
+const histNodes = () => { const out = []; if (currentModel) currentModel.traverse(d => { if (!isOv(d)) out.push(d); }); return out; };
+HIST.area('vis', {
+  get: () => { const n = histNodes(), hid = [], ip = []; n.forEach((d, i) => { if (!d.visible) hid.push(i); if (scn.iso && scn.iso.prev.get(d) === false) ip.push(i); });
+    return JSON.stringify({ h: hid, iso: scn.iso ? n.indexOf(scn.iso.node) : -1, ip }); },
+  set: js => { const s = JSON.parse(js), n = histNodes(), hid = new Set(s.h), ip = new Set(s.ip); scn.iso = null;
+    n.forEach((d, i) => { d.visible = !hid.has(i); });
+    if (s.iso >= 0 && n[s.iso]) scn.iso = { node: n[s.iso], prev: new Map(n.map((d, i) => [d, !ip.has(i)])) };
+    needsRender = shDirty = true; renderScene(); },
+  label: (b, a) => { const B = JSON.parse(b), A = JSON.parse(a); if (A.iso !== B.iso) return A.iso >= 0 ? 'Isolate part' : 'Show all parts';
+    return A.h.length > B.h.length ? 'Hide part' : A.h.length === 0 && B.h.length > 1 ? 'Show all parts' : 'Show part'; } });
+const histSeen = new Map();
+HIST.area('mat', {
+  get: () => { extrasItems.forEach(x => histSeen.set(x.id, x)); return extrasItems.map(x => x.id).join(','); },
+  set: async ids => { if (!currentAsset) throw new Error('Open that model again to undo this.');
+    extrasItems = ids ? ids.split(',').map(id => histSeen.get(id)).filter(Boolean) : []; await db.put('extras', { id: currentAsset.id, items: extrasItems }); await lcReopen(); },
+  label: (b, a) => { const B = b ? b.split(',') : [], A = a ? a.split(',') : [];
+    if (A.length > B.length) { const it = histSeen.get(A[A.length - 1]); return 'Material change' + (it && LC_EXTRA[it.kind] ? ' (' + LC_EXTRA[it.kind] + ')' : ''); }
+    return 'Remove material change'; } });
+HIST.area('light', {
+  get: () => rigCommitted,
+  set: js => { clearTimeout(rigSaveT); undoPending = false; applyRigState(js); },
+  flush: () => { if (undoPending) commitRig(); },
+  label: (b, a) => { const B = JSON.parse(b), A = JSON.parse(a), nb = (B.lights || []).length, na = (A.lights || []).length;
+    if (A.on !== B.on) return A.on ? 'Turn lighting on' : 'Turn lighting off';
+    if (A.preset && A.preset !== B.preset) return 'Lighting preset'; return na > nb ? 'Add light' : na < nb ? 'Delete light' : 'Lighting change'; } });
+const LOOK_IDS = [['preset', 'Render mode'], ['wire', 'Wireframe'], ['wireBright', 'Wireframe brightness'], ['expo', 'Brightness'], ['grid', 'Grid'], ['axes', 'Axes'], ['rotate', 'Auto-rotate'], ['rotSpeed', 'Rotation speed']];
+HIST.area('look', { scope: 'app',
+  get: () => JSON.stringify([...LOOK_IDS.map(([id]) => { const el = $(id); return el.type === 'checkbox' ? el.checked : el.value; }), wireCP.get(), bgCP.get()]),
+  set: js => { const v = JSON.parse(js);
+    LOOK_IDS.forEach(([id], i) => { const el = $(id), cur = el.type === 'checkbox' ? el.checked : el.value; if (cur === v[i]) return;
+      if (el.type === 'checkbox') el.checked = v[i]; else el.value = v[i];
+      el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); });
+    if (wireCP.get() !== v[LOOK_IDS.length]) wireCP.set(v[LOOK_IDS.length]);
+    if (bgCP.get() !== v[LOOK_IDS.length + 1]) bgCP.set(v[LOOK_IDS.length + 1]);
+    try { dispSync(); } catch {} },
+  label: (b, a) => { const B = JSON.parse(b), A = JSON.parse(a), i = A.findIndex((x, j) => x !== B[j]);
+    return i < 0 ? 'View change' : i < LOOK_IDS.length ? LOOK_IDS[i][1] : i === LOOK_IDS.length ? 'Wireframe colour' : 'Background'; } });
+['display', 'scene'].forEach(g => { const el = document.querySelector(`details[data-g="${g}"]`); if (el) el.addEventListener('change', e => { if (e.target.closest('[id]') && LOOK_IDS.some(([id]) => id === e.target.id)) histCommit('look'); }); });
+const libState = () => { lib.cols.forEach(c => histColSeen.set(c.id, c)); return JSON.stringify({
+  a: lib.assets.map(x => [x.id, x.name, !!x.favorite, (x.tags || []).join('\u0001'), (x.collectionIds || []).slice().sort().join(',')]),
+  c: lib.cols.map(c => [c.id, c.name, c.cover || '']) }); };
+HIST.area('lib', { scope: 'lib',
+  get: libState,
+  /* a model being added or removed is not an edit here (deletes have their own step; imports are undone by deleting) */
+  same: (b, a) => { const B = JSON.parse(b), A = JSON.parse(a), bm = new Map(B.a.map(x => [x[0], JSON.stringify(x)]));
+    if (A.a.some(x => bm.has(x[0]) && bm.get(x[0]) !== JSON.stringify(x))) return false;
+    return JSON.stringify(A.c) === JSON.stringify(B.c); },
+  set: async js => { const S = JSON.parse(js), byId = new Map(lib.assets.map(x => [x.id, x])), puts = [];
+    S.a.forEach(([id, name, fav, tags, cols]) => { const x = byId.get(id); if (!x) return;
+      const t = tags ? tags.split('\u0001') : [], c = cols ? cols.split(',') : [];
+      if (x.name !== name || !!x.favorite !== fav || (x.tags || []).join('\u0001') !== tags || (x.collectionIds || []).slice().sort().join(',') !== cols) {
+        x.name = name; x.favorite = fav; x.tags = t; x.collectionIds = c; puts.push(['assets', x]); } });
+    const want = new Map(S.c.map(c => [c[0], c])), have = new Map(lib.cols.map(c => [c.id, c])), dels = [];
+    lib.cols.forEach(c => { if (!want.has(c.id)) dels.push(['collections', c.id]); });
+    S.c.forEach(([id, name, cover]) => { let c = have.get(id);
+      if (!c) { c = (histColSeen.get(id) || { id, createdAt: Date.now() }); c.name = name; c.cover = cover || undefined; puts.push(['collections', c]); }
+      else if (c.name !== name || (c.cover || '') !== cover) { c.name = name; c.cover = cover || undefined; puts.push(['collections', c]); } });
+    if (puts.length) await db.putMany(puts); if (dels.length) await db.delMany(dels);
+    lib.cols = S.c.map(([id]) => have.get(id) || puts.find(p => p[0] === 'collections' && p[1].id === id)[1]);
+    if (have.has(lib.col) && !want.has(lib.col)) lib.col = 'all';
+    if (currentAsset) $('subtitle').textContent = currentAsset.name;
+    renderLibrary(); try { renderInfo(); } catch {} },
+  label: (b, a) => { const B = JSON.parse(b), A = JSON.parse(a), bm = new Map(B.a.map(x => [x[0], x])), ch = A.a.filter(x => bm.has(x[0]) && JSON.stringify(bm.get(x[0])) !== JSON.stringify(x));
+    const bc = new Map(B.c.map(c => [c[0], c])), ac = new Map(A.c.map(c => [c[0], c]));
+    if (A.c.length > B.c.length && !ch.length) return 'New collection';
+    if (A.c.length < B.c.length) return 'Delete collection';
+    if (!ch.length) { const c = A.c.find(c => bc.has(c[0]) && JSON.stringify(bc.get(c[0])) !== JSON.stringify(c)); return c && c[1] !== bc.get(c[0])[1] ? 'Rename collection' : 'Collection cover'; }
+    if (ch.length > 1) return 'Edit ' + plural(ch.length, 'model');
+    const x = ch[0], o = bm.get(x[0]);
+    return x[1] !== o[1] ? `Rename “${o[1]}”` : x[2] !== o[2] ? (x[2] ? 'Favorite' : 'Unfavorite') : x[3] !== o[3] ? 'Edit tags' : 'Change collections'; } });
+const histColSeen = new Map();
+HIST.resync();
+/* ---- buttons and shortcuts ---- */
+const UNDO_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
+const REDO_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>';
+const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+const histKeys = { u: IS_MAC ? '⌘Z' : 'Ctrl+Z', r: IS_MAC ? '⇧⌘Z' : 'Ctrl+Y' };
+document.querySelectorAll('.undogrp').forEach(g => {
+  g.querySelector('[data-u]').innerHTML = UNDO_SVG; g.querySelector('[data-r]').innerHTML = REDO_SVG;
+  g.querySelector('[data-u]').onclick = () => HIST.undo(); g.querySelector('[data-r]').onclick = () => HIST.redo();
+});
+function histUI(st) {
+  document.querySelectorAll('.undogrp').forEach(g => {
+    const u = g.querySelector('[data-u]'), r = g.querySelector('[data-r]');
+    u.disabled = !st.undo || st.busy; r.disabled = !st.redo || st.busy;
+    u.title = st.undo ? `Undo: ${st.undo} (${histKeys.u})` : `Nothing to undo (${histKeys.u})`; u.setAttribute('aria-label', st.undo ? 'Undo ' + st.undo : 'Undo');
+    r.title = st.redo ? `Redo: ${st.redo} (${histKeys.r})` : `Nothing to redo (${histKeys.r})`; r.setAttribute('aria-label', st.redo ? 'Redo ' + st.redo : 'Redo');
+  });
+}
+HIST.on(histUI); histUI(HIST.state());
+window.addEventListener('keydown', e => {
+  const mod = e.ctrlKey || e.metaKey, k = (e.key || '').toLowerCase(); if (!mod || e.altKey || (k !== 'z' && k !== 'y')) return;
+  const t = e.target; if ((t && /INPUT|SELECT|TEXTAREA/.test(t.tagName) && t.type !== 'checkbox' && t.type !== 'range' && t.type !== 'radio') || (t && t.isContentEditable)) return;   /* text boxes keep their own undo */
+  if (document.querySelector('.modal-ov,.dgv') || recording) return;
+  e.preventDefault(); e.stopPropagation();
+  if (k === 'y' || e.shiftKey) HIST.redo(); else HIST.undo();
+}, true);
+window.__viewer = { core: LC, ui: VUI, hist: HIST, info: appInfo, offline: () => offlineStatus(), backupCheck: () => { renderStatus(); return { due: backupDue(), banner: !$('bkNag').hidden, bannerText: $('bkNag').textContent.slice(0, 120), footer: $('libStat').textContent }; }, setQuality: m => perfSetMode(m), features: FX, featureLoad, mck: () => { const a = FX.api.get('meshcheck'); return a ? a.state() : null; }, mckRun: async () => (await featureLoad('meshcheck')).run(), loading, clearViewer: () => { clearViewer(); vEmptySync(); }, testShow: (o, name) => { showView('viewer'); const st = computeStats(o); show(o, [], name, 0, { id: null, name, ext: 'glb', fileCount: 1, size: 0, unit: 'm', importedAt: Date.now(), openCount: 0, tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size, test: true }); }, gpu: () => ({ IS_GPU, why: GPU.why }), fbx: { off: fbxOff, unpack: fbxUnpack }, ao: () => ao, setRigOn: o => setRigOn(o), loadLightPreset: k => loadLightPreset(k), errs: () => errLog.slice(), ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, applyRigAll, SHD, HUDP, renderer, sceneSel: () => scn.sel, ghostCount: () => GHOST.hidden.length, perf: { PERF, LOD, OPT, PF_MODES, tickOnce: () => { if (lightCompileWait()) return 'wait'; drawScene(); needsRender = false; return 'drawn'; }, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
 
 
 /* ---------- v5.0: floating HUD windows (drag, minimise, remember position) ---------- */

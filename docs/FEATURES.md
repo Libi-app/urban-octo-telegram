@@ -30,6 +30,10 @@ export function mount(ctx) {
 - **Screen homes (`ui`):**
   - `ui.tool({ id, label, title, icon, onClick })` adds a button to the reserved group under the viewer's tool column (Explode, Section cut and so on); `ui.removeTool(id)` takes it away. The group hides itself when empty.
   - `ui.status(id, text, { title, onClick })` shows a small pill in the top bar's status area (Live link, sync and so on); `ui.status(id, null)` removes it.
+- **`history`** (v13.7): every change a feature makes must be undoable with Ctrl+Z / the ↶ buttons.
+  - `history.area(name, { get, set, label, scope })` registers something the feature changes. `get()` returns its state as a string; `set(state)` puts a state back (it may be async); `label(before, after)` names the step ("Explode view", "Move section plane"). `scope` is `'model'` (the default: the step is dropped when another model opens), `'lib'` or `'app'`.
+  - `history.commit(name)` after each change (`commit(name, true)` waits 0.4 s, for sliders and drags, so one drag is one step). If nothing changed, no step is added.
+  - `history.push({ label, undo, redo, scope })` for one-off steps that aren't a simple state, like deleting something.
   - Other homes are set by the layout and need no call: the View / Scene / Material / Light / Info panels hold feature groups (`home`), the stats chip is under the model name, and display modes sit in the camera strip.
 
 If a feature needs something more from the app, add it to `FX_CTX` in `index.html`. Don't reach for app internals directly.

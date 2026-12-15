@@ -162,7 +162,7 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 - Display modes (Studio, Clay, Wireframe, Normals) become one-tap buttons instead of a dropdown.
 - A slimmer stats bar: one small "16K tris" chip that expands on tap.
 
-**Part 2: Undo and redo for everything**
+**Part 2: Undo and redo for everything** ✓ *done in v13.7*
 - One shared history that every change goes through: materials, lights, pins, visibility, and later explode and variants.
 - *Why early:* every later editing feature plugs into it. Adding undo afterwards means touching every feature again.
 

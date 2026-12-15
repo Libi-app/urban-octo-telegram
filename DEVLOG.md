@@ -4,6 +4,22 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v13.7 — Phase 2 · Part 2: undo and redo for everything
+- **One history for the whole app.** Ctrl+Z undoes, and Ctrl+Shift+Z or Ctrl+Y redoes (⌘ on a Mac). The new ↶ ↷ buttons sit in the viewer's top bar and in the Library header, so phones can undo too. Hovering a button shows what it will undo ("Undo: Add pin"), and every undo shows a short note ("Undone: Rename “Stork”").
+- **What it covers:**
+  - **Viewer:** pins (add, move, note, lock, delete); measurements (add, remove, clear); hiding and isolating parts; material and texture changes (imported textures, removed textures, texture links, material settings); lighting (it had its own undo before, now part of the shared history); view settings (render mode, wireframe and its colour, brightness, background, grid, axes, auto-rotate).
+  - **Library:** rename, favourite, tags, collections (new, rename, delete, cover, which models are in them) and **deleting models**. A deleted model can be brought back until Libi is closed, so the delete message now says that instead of "This cannot be undone".
+  - **Libi Core edits** (✦ Libi panel) join the same history.
+- **How it behaves:**
+  - One drag of a slider or a light is one step.
+  - Opening a different model drops that model's steps, but library and view steps stay. Reloading the same model (for example after a material undo) keeps them.
+  - Text boxes (search, notes, pin notes) keep their own Ctrl+Z.
+  - The history holds 100 steps and lasts until Libi is closed.
+- **Not covered yet:** importing (delete the model instead); restoring a backup (Replace clears the history); "Delete the original" after optimising (it stays permanent and still asks first); notes (the notes box has its own undo).
+- **For features:** `ctx.history` lets later features (Explode, Section cut, variants) add their own undo steps; documented in `docs/FEATURES.md`.
+- **Small fix:** the diagnostics line "downloads not available" was misleading on the website. It now reads "saving files: normal browser downloads".
+- **Tests:** a new undo test with 32 checks per layout (64 in total, all passing), the 71 smoke checks on both layouts, and the click-through sweep on desktop and phone (no errors).
+
 ## v13.6 — Phase 2 · Part 1: viewer layout and controls
 Built to the layout plan the owner approved.
 - **Stats chip:** the big faces / edges / verts bar is replaced by a small "16K tris · 45 fps" chip under the model name. Tapping it opens the full stats bar (with its show-faces / edges / verts switches), and Libi remembers whether it's open. It starts collapsed.

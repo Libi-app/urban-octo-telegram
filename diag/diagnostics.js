@@ -42,7 +42,7 @@ export async function collectDiagnostics(V) {
   try { if (uaData && uaData.getHighEntropyValues) { const h = await uaData.getHighEntropyValues(['platformVersion', 'model', 'fullVersionList']); platform = `${uaData.platform} ${h.platformVersion || ''}${h.model ? ' · ' + h.model : ''}`; } } catch {}
   const lines = [
     `Libi diagnostics — ${new Date().toISOString()}`,
-    `App: release ${app.release} · three r${app.three} · ${app.inArtifact ? 'claude.ai artifact' : (location.host || 'local file')} · layout ${app.layout} · view ${app.view} · downloads ${app.downloads}`,
+    `App: release ${app.release} · three r${app.three} · ${app.inArtifact ? 'claude.ai artifact' : (location.host || 'local file')} · layout ${app.layout} · view ${app.view} · saving files: ${app.downloads}`,
     `Browser: ${navigator.userAgent}`,
     `Platform: ${platform} · ${navigator.hardwareConcurrency || '?'} CPU threads · ${navigator.deviceMemory ? navigator.deviceMemory + ' GB memory (approx.)' : 'memory not reported'} · touch ${navigator.maxTouchPoints || 0}`,
     `Screen: ${screen.width}×${screen.height} · window ${innerWidth}×${innerHeight} · device pixel ratio ${devicePixelRatio}`,
