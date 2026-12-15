@@ -107,7 +107,8 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 - Results are saved with each release in `docs/perf/<release>.json` (two runs; the best counts) and compared with `tools/perf-compare.mjs`.
 - **Limits that block a release:**
   - frame time more than 25% *and* at least 2 ms worse. The owner's laptop graphics vary by up to about 30% between runs, so a 10% limit would block releases for no reason;
-  - opening, first-frame and file-read times more than 10% worse;
+  - opening and file-read times more than 10% worse;
+  - the first frame after opening (best of 6 openings) more than 50% *and* at least 50 ms worse. A single reading ranged from 92 to 498 ms for the same code, so it's sampled 6 times and given a wider limit. *(Set 15 Dec 2026.)*
   - startup size more than 5% bigger;
   - any new freeze over 50 ms;
   - any leak, meaning a geometry, texture, scene object or optimiser item that doesn't return to its starting count.

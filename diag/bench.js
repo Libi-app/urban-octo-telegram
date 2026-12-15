@@ -82,7 +82,10 @@ export async function runBench(V, opts = {}) {
   const heap = () => performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null;
   const counts = () => { const m = (V.renderer.info && V.renderer.info.memory) || {}; let objs = 0; V.scene.traverse(() => objs++); return { geometries: m.geometries ?? null, textures: m.textures ?? null, sceneObjects: objs, optimiserItems: (V.perf.OPT.entries || []).length + (V.perf.OPT.all || []).length, lodItems: (V.perf.LOD.entries || []).length }; };
   V.clearViewer(); await sleep(800); await frameUntilDrawn(V); const c0 = counts(), h0 = heap();
-  for (let i = 0; i < 5; i++) { V.testShow(testScene(), 'Speed check'); await frameUntilDrawn(V, 8000); await optimiserIdle(V, 8000); V.clearViewer(); await sleep(300); }
+  const ff = [out.open.firstFrameMs];
+  for (let i = 0; i < 5; i++) { V.testShow(testScene(), 'Speed check'); ff.push(Math.round(await frameUntilDrawn(V, 8000))); await optimiserIdle(V, 8000); V.clearViewer(); await sleep(300); }
+  /* the first frame after opening varies a lot on this laptop (92–498 ms for the same code), so 6 openings are timed and the best counts */
+  out.open.firstFrameSamples = ff; out.open.firstFrameMs = Math.min(...ff);
   await sleep(1000); await frameUntilDrawn(V); const c1 = counts();
   const leaked = Object.keys(c0).filter(k => c0[k] != null && c1[k] != null && c1[k] > c0[k]);
   out.memory = { before: c0, after: c1, leaked, heapStartMB: h0, heapEndMB: heap(), note: 'heap figures are information only (browser clean-up timing varies)' };

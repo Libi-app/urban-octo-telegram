@@ -2,7 +2,8 @@
 //   node tools/perf-compare.mjs docs/perf/v13.1.1.json docs/perf/v13.2.json
 // A result file holds { runs: [ ... ] } — each release is measured twice and the best of the runs counts.
 // Limits (set 14 Dec 2026 after measuring the owner's laptop, whose built-in graphics vary by up to ~30% between runs):
-//   frame time: worse by more than 25% AND at least 2 ms · open / first frame / file read: 10% and at least 20 ms
+//   frame time: worse by more than 25% AND at least 2 ms · open / file read: 10% and at least 20 ms
+//   first frame after opening: best of 6 openings (v13.6 on), worse by more than 50% AND at least 50 ms
 //   startup page size: 5% and at least 5 KB · freezes over 50 ms: any new one · leaks: any count that doesn't return to its start
 import fs from 'fs';
 const best = f => {
@@ -24,7 +25,7 @@ const add = (name, x, y, { limit = 0.10, minAbs = 20, unit = 'ms', lowerIsBetter
 };
 add('Startup page size', a.startup?.pageBytesUncompressed && Math.round(a.startup.pageBytesUncompressed / 1024), b.startup?.pageBytesUncompressed && Math.round(b.startup.pageBytesUncompressed / 1024), { limit: 0.05, minAbs: 5, unit: 'KB' });
 add('Open heavy scene', a.open?.showMs, b.open?.showMs);
-add('First frame', a.open?.firstFrameMs, b.open?.firstFrameMs);
+add('First frame (best of 6 opens)', a.open?.firstFrameMs, b.open?.firstFrameMs, { limit: 0.5, minAbs: 50 });   /* set 15 Dec 2026: one reading ranged 92–498 ms for the same code */
 add('Read 320K-tri GLB', a.parse?.ms, b.parse?.ms);
 for (const m of ['light', 'balanced', 'quality']) {
   add(`Frame time ${m} (median)`, a.frame?.[m]?.medianMs, b.frame?.[m]?.medianMs, { limit: 0.25, minAbs: 2 });
