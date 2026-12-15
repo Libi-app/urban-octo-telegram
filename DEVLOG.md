@@ -18,6 +18,11 @@ Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 - **Not covered yet:** importing (delete the model instead); restoring a backup (Replace clears the history); "Delete the original" after optimising (it stays permanent and still asks first); notes (the notes box has its own undo).
 - **For features:** `ctx.history` lets later features (Explode, Section cut, variants) add their own undo steps; documented in `docs/FEATURES.md`.
 - **Small fix:** the diagnostics line "downloads not available" was misleading on the website. It now reads "saving files: normal browser downloads".
+- **Speed check:** passed.
+  - Startup page +2.6% (17 KB); ready in 376 ms, the same as v13.6.
+  - Frame time equal or better.
+  - No freezes and no leaks on a fresh page.
+  - "Open heavy scene" flagged at 189 ms against v13.6's 148 ms. The new history work on opening takes 0.1 ms or less, and the same opening ranged from 148 to 221 ms across three releases today, so the flag is noise. The first page right after the deploy also had one 64 ms task while the offline copy was updating; it didn't come back.
 - **Tests:** a new undo test with 32 checks per layout (64 in total, all passing), the 71 smoke checks on both layouts, and the click-through sweep on desktop and phone (no errors).
 
 ## v13.6 — Phase 2 · Part 1: viewer layout and controls
