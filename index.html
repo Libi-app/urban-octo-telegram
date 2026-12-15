@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-oBIA7aY584Zo9AIymdQZyDC6/bYSZTrneChDQ2oRnrY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-i9Mn5GgKBiHgETuXLCrCUYPOz12VLuOU13MERjo83Uo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
-<meta name="release" content="13.5">
+<meta name="release" content="13.6">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Universal 3D Viewer</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -1032,6 +1032,31 @@ html[data-lay=phone] .lc{top:auto;left:0;right:0;bottom:var(--bnav);width:auto;h
 .bk-nag{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 16px 4px;padding:10px 14px;border:1px solid rgba(255,210,138,.35);border-radius:var(--r-md,10px);background:rgba(255,210,138,.07);font-size:12.5px;color:var(--text)}
 .bk-nag[hidden]{display:none}.bk-nag span{flex:1 1 260px}.bk-nag .btn{min-height:28px;padding:3px 12px;font-size:12px}
 .bk-last{font-size:12.5px;margin:0 0 10px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.04)}.bk-last.old{color:#ffd28a}
+/* v13.6: viewer layout (Phase 2 · Part 1) — icon tool column, stats chip, one-tap display modes, reserved homes */
+.vtools{gap:2px;padding:5px}
+.vtools .btn.vt{flex-direction:column;justify-content:center;gap:2px;min-height:0;width:52px;padding:6px 2px;font-size:10.5px;line-height:1.1;border:0;background:transparent}
+.vtools .btn.vt svg{width:19px;height:19px}
+.vtools .btn.vt:hover{background:rgba(255,255,255,.07)}
+.vtools .btn.vt.on{background:#66c0f4;color:#0b1a26}
+.vt-later{display:flex;flex-direction:column;gap:2px;margin-top:4px;padding-top:6px;border-top:1px solid var(--line)}
+.vt-later[hidden]{display:none}
+html[data-lay=phone] .vtools{padding:3px}
+html[data-lay=phone] .vtools .btn.vt{width:40px;padding:7px 2px}
+html[data-lay=phone] .vtools .btn.vt span{display:none}
+.title .trichip{display:inline-flex;align-items:center;gap:4px;margin-top:3px;padding:2px 7px 2px 6px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);font:500 11px/1.4 inherit;cursor:pointer}
+.title .trichip[hidden]{display:none}
+.title .trichip b{color:var(--text);font-weight:600}.title .trichip svg{width:12px;height:12px}
+.title .trichip i{font-style:normal}.title .trichip i:not(:empty)::before{content:'· '}
+.title .trichip[aria-expanded=true]{border-color:#66c0f4;color:var(--text)}.title .trichip[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+.vstatus{display:flex;gap:6px;align-items:center;margin-left:auto;margin-right:6px}.vstatus:empty{display:none}
+.dispseg{display:flex;gap:2px}
+.dispseg .btn{min-height:28px;padding:3px 9px;font-size:12px;border-color:transparent;background:transparent}
+.dispseg .btn[aria-pressed=true]{background:rgba(102,192,244,.16);color:#9fd6ff;border-color:rgba(102,192,244,.45)}
+.dispdock{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(var(--bh,0px) + var(--bnav,0px) + 8px);padding:3px;border-radius:10px;background:rgba(16,20,27,.86);border:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.dispdock[hidden]{display:none}
+html[data-lay=phone] .camdock{display:none!important}
+.ph-only{display:none}html[data-lay=phone] .ph-only{display:block}
+.views2{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 6px}.views2 .btn{min-height:32px;padding:4px 11px;font-size:12px}
 .off-ok{color:#8fe3b0;font-size:12.5px;margin:2px 0 8px}
 .mck-sum{margin:2px 0 8px;font-size:12px;color:var(--muted)}
 .mck-r{display:flex;align-items:center;gap:8px;margin-top:6px}.mck-r i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--c)}.mck-r span{flex:1;min-width:0;font-size:12.5px}.mck-r b{font-variant-numeric:tabular-nums}
@@ -1110,14 +1135,14 @@ html[data-lay=phone] .vtools .btn{min-height:30px;padding:3px 8px;font-size:11px
   <button id="libiBtn" class="dn-libi" aria-label="Libi assistant (L)" title="Libi — what Libi knows and can do here (L)" aria-expanded="false" aria-controls="lcPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span>Libi</span></button>
 </nav>
 <aside id="lcPanel" class="lc" role="dialog" aria-label="Libi assistant" hidden></aside>
-<div class="vtools" id="vtools" role="toolbar" aria-label="Model tools"><button class="btn" id="measBtn">Measure</button><button class="btn" id="pinBtn">Add pin</button><button class="btn" id="toolClear" title="Remove all measurements">Clear</button><button class="btn" id="vtShot" title="Save a screenshot (View → Screenshot has the options)">Screenshot</button></div>
+<div class="vtools" id="vtools" role="toolbar" aria-label="Model tools"><button class="btn vt" id="measBtn" aria-label="Measure" title="Measure distances (click two points)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l14-14 4 4-14 14z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg><span>Measure</span></button><button class="btn vt" id="pinBtn" aria-label="Add pin" title="Add a pin with a note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.2-6-11a6 6 0 0 1 12 0c0 5.8-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg><span>Pin</span></button><button class="btn vt" id="vtShot" aria-label="Screenshot" title="Save a screenshot (View → Screenshot has the options)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Shot</span></button><button class="btn vt" id="toolClear" aria-label="Clear measurements" title="Remove all measurements"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 20H8l-4-4 10-10 7 7-6 6"/><path d="M9 11l6 6"/></svg><span>Clear</span></button><div class="vt-later" id="vtLater" hidden></div></div>
 
 <div class="topbar">
   <button class="btn" id="backBtn" title="Back to library">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
     <span class="lbl">Library</span>
   </button>
-  <div class="title">Universal 3D Viewer<small id="subtitle">No model loaded</small></div>
+  <div class="title">Universal 3D Viewer<small id="subtitle">No model loaded</small><button class="trichip" id="triChip" hidden aria-expanded="false" aria-controls="statBar" title="Show faces, edges and vertices"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><b id="triN">0</b><span>tris</span><i id="triFps"></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div><div class="vstatus" id="vStatus" aria-live="polite"></div>
   <label class="btn primary" id="openBtn" for="fileInput">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
     <span class="lbl">Import</span>
@@ -1138,11 +1163,13 @@ html[data-lay=phone] .vtools .btn{min-height:30px;padding:3px 8px;font-size:11px
 <div id="pfHud" aria-label="Performance"><div class="ph" id="pfHudHead"><b>Perf</b><i id="pfHudSub">–</i><span class="fp" id="pfHudFps">– fps</span><span class="pk"><button id="pfHudX" title="Close (turn it back on in View → Performance)" aria-label="Close">×</button></span></div><div class="pb"><canvas id="pfHudGraph" width="440" height="76"></canvas><div id="pfHudRows"></div><div class="pbt"><button id="pfHudCopy">Copy numbers</button><button id="pfHudProbe">Test shadow cost</button></div><div class="ps" id="pfHudMsgBox" hidden><button id="pfHudMsgX" title="Close" aria-label="Close message">×</button><span id="pfHudMsg"></span></div></div><i class="pz pzr" id="pzR" title="Drag to resize · double-click to reset"></i><i class="pz pzb" id="pzB" title="Drag to resize · double-click to reset"></i><i class="pz pzc" id="pzC" title="Drag to resize · double-click to reset"></i></div>
 <button class="gear" id="gearBtn" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 <div class="camdock" id="camDock" hidden>
+  <div class="dispseg" id="dispSeg" role="group" aria-label="Display mode"><button class="btn" data-d="studio" aria-pressed="true">Studio</button><button class="btn" data-d="clay" aria-pressed="false">Clay</button><button class="btn" data-d="wire" aria-pressed="false">Wire</button><button class="btn" data-d="normals" aria-pressed="false">Normals</button></div><i class="cdiv"></i>
   <div class="views">
     <button class="btn" data-v="iso">Iso</button><button class="btn" data-v="front">Front</button><button class="btn" data-v="back">Back</button>
     <button class="btn" data-v="left">Left</button><button class="btn" data-v="right">Right</button><button class="btn" data-v="top">Top</button>
   </div><i class="cdiv"></i><button class="btn" id="fitBtn" title="Fit to screen (F)">Fit</button>
 </div>
+<div class="dispdock" id="dispDock" hidden></div>
 <div class="statbar" id="statBar" hidden>
   <button class="sbchip on" id="sbFace" data-t="surf" title="Faces: show / hide the surface"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><b id="sbF">0</b><span>Faces</span></button>
   <button class="sbchip" id="sbEdge" data-t="edg" title="Edges (about one per face): show / hide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20L20 4"/><circle cx="4" cy="20" r="1.6"/><circle cx="20" cy="4" r="1.6"/></svg><b id="sbE">0</b><span>Edges</span></button>
@@ -1190,6 +1217,7 @@ html[data-lay=phone] .vtools .btn{min-height:30px;padding:3px 8px;font-size:11px
       <button class="btn" id="playBtn" style="min-height:36px;padding:6px 12px">Pause</button></div>
     <div class="row"><label for="speed">Speed</label><input type="range" id="speed" min="0.1" max="3" step="0.1" value="1"></div>
   </div>
+  <details class="grp ph-only" data-g="cams" open><summary>Camera</summary><div class="views2" id="views2"><button class="btn" data-v2="iso">Iso</button><button class="btn" data-v2="front">Front</button><button class="btn" data-v2="back">Back</button><button class="btn" data-v2="left">Left</button><button class="btn" data-v2="right">Right</button><button class="btn" data-v2="top">Top</button><button class="btn" data-v2="fit">Fit</button></div></details>
   <details class="grp" data-g="display" open><summary>Display</summary>
     <div class="row"><label for="preset">Render mode</label>
       <select id="preset"><option value="studio">Studio</option><option value="clay">Clay</option><option value="textured">Textured</option><option value="unlit">Unlit</option><option value="matcap">Matcap</option><option value="normals">Normals</option><option value="ao">Ambient occlusion</option><optgroup label="Texture maps"><option value="tm:map">Base Color</option><option value="tm:normalMap">Normal</option><option value="tm:roughnessMap">Roughness</option><option value="tm:metalnessMap">Metallic</option><option value="tm:aoMap">AO</option><option value="tm:emissiveMap">Emissive</option><option value="tm:alphaMap">Opacity</option><option value="tm:bumpMap">Height</option></optgroup></select></div>
@@ -1392,7 +1420,7 @@ function perfDetect() {
   return { tier, gpu, mem, cores, mobile };
 }
 const SHQ = { mode: 'auto', fast: false, bad: 0, limit: false, keep: '', off: false };   // shadow filtering: soft (nicest) or fast (about 2x cheaper per pixel); auto switches to fast when frames stay slow with shadows on
-const HUDP = { open: false, on: true, hist: new Float32Array(90), hn: 0, snap: '', probing: false };
+const HUDP = { open: false, on: false, hist: new Float32Array(90), hn: 0, snap: '', probing: false };
 const PERF = Object.assign(perfDetect(), { mode: 'auto', lod: true, adapt: false, opt: true, keep: 0.15, view: 'opt', scale: 1, fps: 0, drawn: 0, total: 0, simplified: 0, cpuMs: 0 });
 try { const sv = JSON.parse(localStorage.getItem('perf.set') || '{}') || {}; if (['auto', 'light', 'balanced', 'quality'].includes(sv.mode)) PERF.mode = sv.mode; if (sv.lod === false) PERF.lod = false; if (sv.adapt === true && sv.av2 === 1) PERF.adapt = true; if (sv.opt === false) PERF.opt = false; if (sv.keep >= 0.1 && sv.keep <= 0.3) PERF.keep = sv.keep; } catch {}
 const perfSave = () => { try { localStorage.setItem('perf.set', JSON.stringify({ av2: 1, mode: PERF.mode, lod: PERF.lod, adapt: PERF.adapt, opt: PERF.opt, keep: PERF.keep })); } catch {} };
@@ -2118,9 +2146,9 @@ const curUnit = () => (currentAsset && currentAsset.unit) || tmpUnit;
 const fmtLen = x => Math.abs(x) >= 1e5 ? Math.round(x).toLocaleString() : String(+x.toPrecision(4));
 function renderStats() {
   const dl = $('stats'); dl.textContent = '';
-  $('statBar').hidden = $('camDock').hidden = !curStats; $('rail').hidden = !curStats; $('railShow').hidden = !curStats || !RAIL.off; if (typeof railSync === 'function') railSync();
+  $('camDock').hidden = !curStats; vlayoutSync(); $('rail').hidden = !curStats; $('railShow').hidden = !curStats || !RAIL.off; if (typeof railSync === 'function') railSync();
   if (!curStats) return;
-  const shownT = perfShowing() ? OPT.shown : curStats.st.tris; $('sbF').textContent = faceN(shownT).toLocaleString('en-US'); $('sbE').textContent = faceN(shownT).toLocaleString('en-US'); $('sbV').textContent = Number(curStats.st.verts).toLocaleString('en-US');
+  const shownT = perfShowing() ? OPT.shown : curStats.st.tris; $('sbF').textContent = faceN(shownT).toLocaleString('en-US'); $('triN').textContent = fmtCompact(faceN(shownT)); $('sbE').textContent = faceN(shownT).toLocaleString('en-US'); $('sbV').textContent = Number(curStats.st.verts).toLocaleString('en-US');
   const { name, bytes, st, size } = curStats;
   const disp = dispUnit;
   const dim = v => `${fmtLen(v * UNIT_M[curUnit()] / UNIT_M[disp])} ${disp}`;
@@ -2152,7 +2180,7 @@ function clearViewer() {
   toolsReset(); if (typeof rig !== 'undefined') lightsReset(); resetOverlays(); buildInspectors(new THREE.Group()); buildScene(null);
   if (mixer) { mixer.stopAllAction(); mixer = null; }
   currentAsset = null; clips = []; $('animBox').hidden = true;
-  curStats = null; $('stats').textContent = ''; $('statBar').hidden = $('camDock').hidden = true; $('tstrip').textContent = ''; renderInfo(); $('subtitle').textContent = 'No model loaded'; try { vEmptySync(); } catch {} fxModelChanged();
+  curStats = null; $('stats').textContent = ''; $('camDock').hidden = true; vlayoutSync(); $('tstrip').textContent = ''; renderInfo(); $('subtitle').textContent = 'No model loaded'; try { vEmptySync(); } catch {} fxModelChanged();
   needsRender = shDirty = true;
 }
 
@@ -6291,7 +6319,7 @@ function tick() {
 tick();
 
 /* ---------- v9.1: performance panel (bottom left) ---------- */
-try { const hv = JSON.parse(localStorage.getItem('perf.hud') || '{}') || {}; if (hv.on === false) HUDP.on = false; if (['auto', 'soft', 'fast'].includes(hv.shq)) SHQ.mode = hv.shq; if (hv.every === true) SHD.every = true; } catch {}
+try { const hv = JSON.parse(localStorage.getItem('perf.hud') || '{}') || {}; if (typeof hv.on === 'boolean') HUDP.on = hv.on; if (['auto', 'soft', 'fast'].includes(hv.shq)) SHQ.mode = hv.shq; if (hv.every === true) SHD.every = true; } catch {}
 const hudPSave = () => { try { localStorage.setItem('perf.hud', JSON.stringify({ on: HUDP.on, every: SHD.every, shq: SHQ.mode })); } catch {} };
 if (PERF.tier === 'low' && SHQ.mode === 'auto') SHQ.fast = true; perfApplyShadowType();
 $('pfHud').hidden = !HUDP.on; $('pfHudOn').checked = HUDP.on; $('pfShEvery').checked = SHD.every;
@@ -6567,6 +6595,44 @@ async function downloadBlob(name, blob) {
   const url = URL.createObjectURL(blob), a = h('a', { href: url, download: name }); document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 120000); return name;
 }
+/* ===================== v13.6: viewer layout (roadmap Phase 2 · Part 1) =====================
+   Fixed homes: the stats chip under the model name (opens the full stats bar), the icon tool column (with a reserved group for
+   later tools), one-tap display modes in the camera strip (their own strip on phones), camera views in View → Camera on phones,
+   and a status area in the top bar. Features reach the homes through FX_CTX.ui. */
+function fmtCompact(n) { return n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$/, '') + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'K' : n >= 1e3 ? (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K' : String(n); }
+var statsOpen = (() => { try { return localStorage.getItem('stats.open') === '1'; } catch { return false; } })();   /* var: read by show() / clearViewer, which can run earlier */
+function vlayoutSync() {
+  const has = !!curStats, ph = root.dataset.lay === 'phone', chip = $('triChip');
+  chip.hidden = !has; chip.setAttribute('aria-expanded', String(has && statsOpen));
+  $('statBar').hidden = !has || !statsOpen;
+  const seg = $('dispSeg'), dock = $('dispDock');
+  if (ph && seg.parentElement !== dock) dock.append(seg); else if (!ph && seg.parentElement !== $('camDock')) $('camDock').prepend(seg);
+  dock.hidden = !has || !ph;
+}
+$('triChip').onclick = () => { statsOpen = !statsOpen; try { localStorage.setItem('stats.open', statsOpen ? '1' : '0'); } catch {} vlayoutSync(); };
+setInterval(() => { const c = $('triChip'); if (c.hidden || document.hidden) return; const t = PERF.fps ? PERF.fps + ' fps' : ''; const f = $('triFps'); if (f.textContent !== t) f.textContent = t; }, 1000);
+new MutationObserver(() => vlayoutSync()).observe(root, { attributes: true, attributeFilter: ['data-lay'] });
+/* one-tap display modes: Studio / Clay / Normals pick the look, Wire is an on/off overlay; kept in step with View → Display */
+function dispSync() {
+  const p = $('preset').value, w = $('wire').checked;
+  $('dispSeg').querySelectorAll('[data-d]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.d === 'wire' ? w : b.dataset.d === p)));
+}
+$('dispSeg').addEventListener('click', e => {
+  const b = e.target.closest('[data-d]'); if (!b) return;
+  if (b.dataset.d === 'wire') { const w = $('wire'); w.checked = !w.checked; w.dispatchEvent(new Event('change', { bubbles: true })); }
+  else { const sel = $('preset'); sel.value = b.dataset.d; sel.dispatchEvent(new Event('change', { bubbles: true })); }
+  dispSync();
+});
+$('preset').addEventListener('change', dispSync); $('wire').addEventListener('change', dispSync);
+/* phones: camera views live in View → Camera and use the same buttons as the desktop strip */
+$('views2').addEventListener('click', e => { const b = e.target.closest('[data-v2]'); if (!b) return; const v = b.dataset.v2; (v === 'fit' ? $('fitBtn') : document.querySelector(`#camDock [data-v="${v}"]`)).click(); });
+/* homes for features (FX_CTX.ui): a tool button in the reserved group, and a status pill in the top bar */
+const VUI = {
+  tool({ id, label, title, icon, onClick }) { const box = $('vtLater'); let b = document.getElementById(id); if (!b) { b = h('button', { class: 'btn vt', id, title: title || label, 'aria-label': label }); b.innerHTML = (icon || '') + `<span>${aiEsc(label)}</span>`; b.onclick = onClick; box.append(b); } box.hidden = !box.children.length; return b; },
+  removeTool(id) { const b = document.getElementById(id); if (b) b.remove(); const box = $('vtLater'); box.hidden = !box.children.length; },
+  status(id, text, opts = {}) { const host = $('vStatus'); let el = document.getElementById(id); if (text == null) { if (el) el.remove(); return null; } if (!el) { el = h('button', { class: 'btn vpill', id }); host.append(el); } el.textContent = text; el.title = opts.title || text; el.onclick = opts.onClick || null; return el; },
+};
+
 /* ===================== v13.2: feature modules (roadmap Phase 1 · Part 1) =====================
    Every feature added from now on lives in its own file under features/ and is loaded the first time it is needed, so the
    startup page doesn't grow with each feature. A feature is declared here with defineFeature(); its file exports mount(ctx).
@@ -6586,6 +6652,7 @@ const FX_CTX = {
   on: (ev, fn) => { if (!FX.on.has(ev)) FX.on.set(ev, []); FX.on.get(ev).push(fn); },
   backupBlob: async includeFiles => { let out = null; await createBackup(includeFiles, { real: false, write: async b => { out = b; return 'library.a3dlib'; } }); return out; },
   download: (name, blob) => downloadBlob(name, blob),
+  ui: VUI,
 };
 function fxEmit(ev, ...a) { (FX.on.get(ev) || []).forEach(fn => { try { fn(...a); } catch (e) { logErr('feature ' + ev, e); } }); }
 function defineFeature(def) {
@@ -6696,7 +6763,7 @@ function appInfo() {
     collections: (lib.cols || []).length, lastBackup: (() => { const f = bkLastFull(); return f ? backupAgo(f.at).text + ' (' + f.assets + ' models)' : 'never'; })(), inArtifact: !!(window.claude && window.claude.use),
     marks: (() => { const m = n => { const e = performance.getEntriesByName(n)[0]; return e ? Math.round(e.startTime) : null; }; return { module: m('libi-module-start'), renderer: m('libi-renderer'), environment: m('libi-env'), ready: m('libi-ready') }; })() };
 }
-window.__viewer = { core: LC, info: appInfo, offline: () => offlineStatus(), backupCheck: () => { renderStatus(); return { due: backupDue(), banner: !$('bkNag').hidden, bannerText: $('bkNag').textContent.slice(0, 120), footer: $('libStat').textContent }; }, setQuality: m => perfSetMode(m), features: FX, featureLoad, mck: () => { const a = FX.api.get('meshcheck'); return a ? a.state() : null; }, mckRun: async () => (await featureLoad('meshcheck')).run(), loading, clearViewer: () => { clearViewer(); vEmptySync(); }, testShow: (o, name) => { showView('viewer'); const st = computeStats(o); show(o, [], name, 0, { id: null, name, ext: 'glb', fileCount: 1, size: 0, unit: 'm', importedAt: Date.now(), openCount: 0, tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size, test: true }); }, gpu: () => ({ IS_GPU, why: GPU.why }), fbx: { off: fbxOff, unpack: fbxUnpack }, ao: () => ao, setRigOn: o => setRigOn(o), loadLightPreset: k => loadLightPreset(k), errs: () => errLog.slice(), ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, applyRigAll, SHD, HUDP, renderer, sceneSel: () => scn.sel, ghostCount: () => GHOST.hidden.length, perf: { PERF, LOD, OPT, PF_MODES, tickOnce: () => { if (lightCompileWait()) return 'wait'; drawScene(); needsRender = false; return 'drawn'; }, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
+window.__viewer = { core: LC, ui: VUI, info: appInfo, offline: () => offlineStatus(), backupCheck: () => { renderStatus(); return { due: backupDue(), banner: !$('bkNag').hidden, bannerText: $('bkNag').textContent.slice(0, 120), footer: $('libStat').textContent }; }, setQuality: m => perfSetMode(m), features: FX, featureLoad, mck: () => { const a = FX.api.get('meshcheck'); return a ? a.state() : null; }, mckRun: async () => (await featureLoad('meshcheck')).run(), loading, clearViewer: () => { clearViewer(); vEmptySync(); }, testShow: (o, name) => { showView('viewer'); const st = computeStats(o); show(o, [], name, 0, { id: null, name, ext: 'glb', fileCount: 1, size: 0, unit: 'm', importedAt: Date.now(), openCount: 0, tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size, test: true }); }, gpu: () => ({ IS_GPU, why: GPU.why }), fbx: { off: fbxOff, unpack: fbxUnpack }, ao: () => ao, setRigOn: o => setRigOn(o), loadLightPreset: k => loadLightPreset(k), errs: () => errLog.slice(), ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, applyRigAll, SHD, HUDP, renderer, sceneSel: () => scn.sel, ghostCount: () => GHOST.hidden.length, perf: { PERF, LOD, OPT, PF_MODES, tickOnce: () => { if (lightCompileWait()) return 'wait'; drawScene(); needsRender = false; return 'drawn'; }, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
 
 
 /* ---------- v5.0: floating HUD windows (drag, minimise, remember position) ---------- */

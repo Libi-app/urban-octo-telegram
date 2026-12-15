@@ -4,6 +4,16 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v13.6 — Phase 2 · Part 1: viewer layout and controls
+Built to the layout plan the owner approved.
+- **Stats chip:** the big faces / edges / verts bar is replaced by a small "16K tris · 45 fps" chip under the model name. Tapping it opens the full stats bar (with its show-faces / edges / verts switches), and Libi remembers whether it's open. It starts collapsed.
+- **Performance panel** (the old bottom-left fps tag) is now off by default, since the chip shows fps. Anyone who turned it on or off themselves keeps their choice.
+- **Tool column:** Measure, Pin, Shot and Clear are icon buttons with short labels on desktop, and icons only on phones (screen readers still get the full names). A reserved group below the column is filled by future tools (Explode, Section cut).
+- **One-tap display modes:** Studio · Clay · Wire · Normals sit in the camera strip on desktop, and in their own small strip above the section bar on phones. Wire is an on/off overlay; the other three pick the look. They stay in step with View → Display.
+- **Phones:** the camera views (Iso, Front, Back, Left, Right, Top, Fit) are now in View → Camera, which frees the bottom of the screen.
+- **Reserved homes for features:** a status area in the top bar (`ctx.ui.status`) and the tool group (`ctx.ui.tool`), documented in `docs/FEATURES.md`.
+- **Tests:** 71 per layout, plus the full click-through sweep on desktop and phone (no errors).
+
 ## v13.5 — Phase 1 · Part 5: protect the library (Phase 1 complete)
 - **Libi remembers each full backup** (date and number of models): Backup & restore with model files, or a Libi offline download that includes the library.
 - **The last backup is shown:**

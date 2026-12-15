@@ -1,6 +1,6 @@
 # Libi roadmap
 
-*Last updated 15 December 2026 · Current release v13.5 (Phase 1 complete) · The owner adds to this plan over time*
+*Last updated 15 December 2026 · Current release v13.6 · The owner adds to this plan over time*
 
 How to read it: work goes in **phases**, and each phase is split into **parts** ("Phase 1 · Part 2"). A part is one release that can be tested on its own. Phases are grouped into **stages**.
 
@@ -150,7 +150,7 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 ## Phase 2: UI foundation ← next
 *Decides where every future feature lives, so later parts slot in instead of reshuffling the screen.*
 
-**Part 1: Layout plan and viewer controls**
+**Part 1: Layout plan and viewer controls** ✓ *done in v13.6 (plan approved 15 Dec 2026)*
 - Fixed homes for future tools:
   - the left tool bar: measure, pins, explode, section cut;
   - right-panel sections;
