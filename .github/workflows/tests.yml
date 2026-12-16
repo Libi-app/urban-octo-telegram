@@ -1,0 +1,69 @@
+# Libi — security and regression tests (security checklist, Priority 5).
+# Runs on every push to main, on pull requests (including Dependabot's), weekly (dependency scan), and by hand.
+# Supply-chain choices: no third-party actions at all (the code is fetched with plain git, tools come from the runner image or
+# are pinned to exact versions), and the token can only read the repository.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '23 2 * * 1'        # Mondays 02:23 UTC: dependency scan and full test run
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PLAYWRIGHT_VERSION: '1.63.0'
+
+jobs:
+  release-checks:
+    name: Release checks and dependency scan
+    if: github.repository == 'Libi-app/urban-octo-telegram'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Get the code
+        run: |
+          git init -q . && git remote add origin "https://github.com/${GITHUB_REPOSITORY}"
+          git fetch -q --depth 1 origin "${GITHUB_SHA}" && git checkout -q FETCH_HEAD
+      - name: Third-party files match deps.lock.json
+        run: node tools/deps.mjs
+      - name: Release is sealed (security policy, module fingerprints, offline list)
+        run: node tools/seal.mjs --check
+      - name: Known vulnerabilities (OSV / GitHub advisory database)
+        run: node tools/osv-scan.mjs
+
+  tests:
+    name: Tests (${{ matrix.browser }}, ${{ matrix.part }})
+    needs: release-checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { browser: chromium, part: security,  suites: 'security imports integrity protect storage' }
+          - { browser: chromium, part: app,       suites: 'smoke move fixes undo cmdk' }
+          - { browser: chromium, part: interface, suites: 'lgui welcome sweep fmts' }
+          - { browser: msedge,   part: security,  suites: 'smoke security imports protect storage' }
+    steps:
+      - name: Get the code
+        run: |
+          git init -q . && git remote add origin "https://github.com/${GITHUB_REPOSITORY}"
+          git fetch -q --depth 1 origin "${GITHUB_SHA}" && git checkout -q FETCH_HEAD
+      - name: Install the test browser (Playwright ${{ env.PLAYWRIGHT_VERSION }})
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv" && echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet "playwright==${PLAYWRIGHT_VERSION}"
+          "$RUNNER_TEMP/venv/bin/python" -m playwright install --with-deps ${{ matrix.browser }}
+      - name: Run the suites
+        env:
+          LIBI_CHANNEL: ${{ matrix.browser == 'msedge' && 'msedge' || '' }}
+        run: bash tests/run.sh ${{ matrix.suites }}

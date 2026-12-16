@@ -33,11 +33,18 @@ export function seal(html) {
 }
 export const strip = html => html.replace(RE_META, '');
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  if (process.argv[2] === '--check') {   /* CI: fail if a release was not sealed (policy, fingerprints and offline list must match the files) */
+    const bad = [];
+    if (!checkDeps().ok) bad.push('third-party files differ from deps.lock.json');
+    for (const f of ['index.html', 'app/index.html']) { const a = fs.readFileSync(path.join(root, f), 'utf8'); if (seal(a) !== a) bad.push(f + ' is not sealed (run node tools/seal.mjs)'); }
+    if (!buildPrecache(true).same) bad.push('precache.json is out of date (run node tools/seal.mjs)');
+    console.log(bad.length ? 'SEAL CHECK FAILED\n  ' + bad.join('\n  ') : 'seal check: index.html, app/index.html and precache.json match the files'); process.exit(bad.length ? 1 : 0);
+  }
   if (process.argv[2] === '--strip') fs.writeFileSync(process.argv[4], strip(fs.readFileSync(process.argv[3], 'utf8')));
   else if (!checkDeps().ok) { console.error('Not sealed: a third-party file differs from deps.lock.json. Check it, then run node tools/deps.mjs --approve if the change is intended.'); process.exit(1); }
   else for (const f of ['index.html', 'app/index.html']) {
     const p = path.join(root, f), a = fs.readFileSync(p, 'utf8'), b = seal(a);
     if (a !== b) { fs.writeFileSync(p, b); console.log('sealed', f); } else console.log('already sealed', f);
   }
-  if (process.argv[2] !== '--strip') buildPrecache();   /* the offline file list always matches what is in the repository */
+  if (process.argv[2] !== '--strip' && process.argv[2] !== '--check') buildPrecache();   /* the offline file list always matches what is in the repository */
 }
