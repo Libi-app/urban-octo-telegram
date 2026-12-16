@@ -149,7 +149,7 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 
 ---
 
-## Phase 2: UI foundation ← next
+## Phase 2: UI foundation ✓ *done (v13.6–v14.0)*
 *Decides where every future feature lives, so later parts slot in instead of reshuffling the screen.*
 
 **Part 1: Layout plan and viewer controls** ✓ *done in v13.6 (plan approved 15 Dec 2026)*
@@ -175,14 +175,14 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 - A quick mood strip of 5–6 favourite presets along the bottom of the viewer.
 - A simpler Lighting panel: presets and lights first, with Rotate whole rig, Directions and the keyboard hints under "Advanced".
 
-**Part 5: Consistency, first run, keyboard and phone polish**
+**Part 5: Consistency, first run, keyboard and phone polish** ✓ *done in v14.0*
 - One name everywhere: the viewer header still says "Universal 3D Viewer".
 - A first-run welcome: a 3-step tour, plus "Try a sample model" in the empty library.
 - Keyboard and phone polish left over from earlier to-do lists.
 
 ---
 
-## Phase 3: Library foundation
+## Phase 3: Library foundation ← next
 *How models are stored, so the Live link, versions, cloud sync and licences all build on the same base.*
 
 **Part 1: Versions in the library (local)**

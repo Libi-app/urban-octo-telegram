@@ -1,6 +1,6 @@
 {
- "name": "Universal 3D Viewer",
- "short_name": "3D Viewer",
+ "name": "Libi — 3D asset library",
+ "short_name": "Libi",
  "description": "Personal 3D asset library and viewer",
  "start_url": "./",
  "scope": "./",

@@ -1,5 +1,5 @@
 {
- "version": "2d0d7780dfb9",
+ "version": "806e40df403f",
  "app": [
   "./",
   "index.html",
@@ -10,6 +10,7 @@
   "features/command-search.js",
   "features/meshcheck.js",
   "features/offline-download.js",
+  "features/welcome.js",
   "workers/fbx.js",
   "workers/geo.js",
   "workers/loaders/BufferGeometryUtils.js",
@@ -83,6 +84,6 @@
   "vendor/three/examples/jsm/utils/SkeletonUtils.js",
   "vendor/three/examples/jsm/utils/WorkerPool.js"
  ],
- "bytes": 8036404,
- "files": 79
+ "bytes": 8047891,
+ "files": 80
 }

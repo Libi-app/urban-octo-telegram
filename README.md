@@ -1,4 +1,4 @@
-# Universal 3D Viewer
+# Libi — 3D asset library
 
 A personal, private 3D asset library and viewer that runs entirely in the browser.
 

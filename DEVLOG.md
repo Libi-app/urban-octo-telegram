@@ -4,6 +4,28 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.0 — Phase 2 · Part 5: one name, first-run welcome, keyboard and phone polish (Phase 2 complete)
+- **One name everywhere: Libi.**
+  - The browser tab reads "Libi — 3D asset library"; the installed-app name and the home-screen label read "Libi".
+  - The viewer header no longer says "Universal 3D Viewer": the open model's name is now the heading.
+  - The README title changed too.
+- **First-run welcome**, shown once after the first "Tap to start". It's 3 short steps, each with a ring around the thing it describes:
+  1. Your library (Import);
+  2. Look around (the controls; it opens the sample model);
+  3. Find anything, undo anything (search and undo).
+  - Next / Back, arrow keys, Esc or "Skip tour" all work. Finishing or skipping is remembered.
+  - Desktop and phone get their own wording: mouse controls on desktop, touch on phones.
+  - Show it again from Settings → Help, or Ctrl+K "welcome tour".
+  - It lives in its own small file (`features/welcome.js`, 7 KB) that only loads when it's shown.
+  - Automated test browsers skip it, so tests aren't blocked.
+- **Empty library:** the button now says "Try a sample model", and it adds the sample and opens it straight away.
+- **Keyboard:**
+  - **?** opens a keyboard-shortcuts sheet (Anywhere · Library · Viewer · Lighting). It's also in Settings → Help and Ctrl+K.
+  - **W**, **G** and **Space** now go through the real controls, so the display strip updates and **Ctrl+Z undoes them**; before, they bypassed both.
+  - Clear focus rings on buttons, tiles and strip swatches when using Tab.
+- **Phone:** tool buttons and the undo, redo and search buttons are at least 42 px for easier tapping, with bigger stars on tiles and bigger strip swatches.
+- **Tests:** a new welcome test with 18 checks on desktop and 17 on phone (35 in total, all passing). The smoke test (71 per layout) passes, and the lighting (67), command search (42) and undo (64) tests plus the sweep on both layouts are in the release check.
+
 ## v13.9.3 — preset box changes asked for by the owner
 - **Group tabs (Studio · Time · Season …) glide when scrolled.** The mouse wheel now eases the row along instead of jumping; touch swipes as before. The ‹ › arrows are gone; a soft fade at the edge shows there's more.
 - **Preset tiles are a 2 × 2 box again, never scrolled sideways.** Four presets are always visible. Groups with more than four scroll down inside the box, with a thin scrollbar at the side, and the preset in use is scrolled into view.
