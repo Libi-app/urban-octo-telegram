@@ -236,6 +236,21 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 
 ---
 
+## Phase 4: Move models between devices (added 16 Dec 2026, replaces the removed Maya Live Link)
+*Until the full cloud (Phase 10, Later), these move models between your own devices with no account and no Libi server.*
+
+**Part 1: Send file**
+- Select models, then "Send to another device" packs them into one file, with textures, pins, notes and lighting.
+- Send it any way you like: email, Drive, USB, or the phone's share sheet.
+- Opening the file on the other device adds the models, without duplicates.
+
+**Part 2: Sync folder (computers, Chrome or Edge)**
+- Pick a folder inside OneDrive, Google Drive, Dropbox or iCloud Drive.
+- Libi keeps your models there and picks up models added by your other computers.
+- Phones can't watch a folder, so they use Part 1.
+
+---
+
 # Stage B: Core workflow
 *What a 3D artist uses every day.*
 
