@@ -3,6 +3,19 @@ import os as _os
 FIX = _os.environ.get('LIBI_FIX', '/home/claude/work/diag').rstrip('/') + '/'
 ROOT_DIR = _os.environ.get('LIBI_ROOT', '/home/claude/viewer')
 CHANNEL = _os.environ.get('LIBI_CHANNEL') or None
+# on slower machines (GitHub's runners) fixed waits are scaled, and pressing Start waits until Libi says it is ready
+import playwright.async_api as _pa
+_TS = float(_os.environ.get('LIBI_TIME_SCALE', '1'))
+if not getattr(_pa.Page, '_libi_patched', False):
+    _wt, _ev = _pa.Page.wait_for_timeout, _pa.Page.evaluate
+    async def _wait(self, ms): return await _wt(self, ms * _TS)
+    async def _evaluate(self, expression, *a, **k):
+        r = await _ev(self, expression, *a, **k)
+        if isinstance(expression, str) and 'lbStart' in expression and 'click()' in expression:
+            try: await self.wait_for_function("window.__libiReady === true || !!document.querySelector('.modal')", timeout=45000)
+            except Exception: pass
+        return r
+    _pa.Page.wait_for_timeout, _pa.Page.evaluate, _pa.Page._libi_patched = _wait, _evaluate, True
 import asyncio
 from playwright.async_api import async_playwright
 

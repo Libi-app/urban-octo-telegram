@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-d1DiSHIeWSF9VHF7gUArNiqk9K4aNdxD525iTcoRWzo=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-l8dfGnalw7sZtJKZHMFMxWliQ1g1ab2PEOKmTsJ10g0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-d1DiSHIeWSF9VHF7gUArNiqk9K4aNdxD525iTcoRWzo=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-PCv8z0vBSSn+PbcNTTtKDEs/VAYXWmCT3bkOqhY5ZMM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
 <meta charset="utf-8">
-<meta name="release" content="14.9">
+<meta name="release" content="14.9.1">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Libi — 3D asset library</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -5608,6 +5608,7 @@ $('diagBtn').onclick = async () => { try { const m = await import('./diag/diagno
     catch (err) { logErr('launcher', err); toast('Library could not be opened: ' + (err && err.message || err)); }
     bar.style.width = '100%';
     if (!currentModel) { try { showView('viewer'); } catch {} }   /* v14.3: start in the viewer, with 'Insert model here' when nothing is open */
+    window.__libiReady = true;   /* tests wait for this instead of guessing how long starting takes */
     setTimeout(() => { L.classList.add('gone'); cancelAnimationFrame(raf); setTimeout(() => { L.style.display = 'none'; }, 700); }, 300);
     setTimeout(() => { try { welcomeMaybe(); } catch {} }, 1400);   /* v14.0: first run only */
     try { moveNotice(); } catch (e) { logErr('move notice', e); }

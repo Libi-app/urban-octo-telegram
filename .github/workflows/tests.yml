@@ -49,10 +49,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { browser: chromium, part: security,  suites: 'security imports integrity protect storage' }
-          - { browser: chromium, part: app,       suites: 'smoke move fixes undo cmdk' }
+          - { browser: chromium, part: files,     suites: 'security imports integrity' }
+          - { browser: chromium, part: storage,   suites: 'protect storage move' }
+          - { browser: chromium, part: app,       suites: 'smoke fixes undo cmdk' }
           - { browser: chromium, part: interface, suites: 'lgui welcome sweep fmts' }
-          - { browser: msedge,   part: security,  suites: 'smoke security imports protect storage' }
+          - { browser: msedge,   part: files,     suites: 'smoke security imports' }
+          - { browser: msedge,   part: storage,   suites: 'protect storage' }
     steps:
       - name: Get the code
         run: |
@@ -66,4 +68,5 @@ jobs:
       - name: Run the suites
         env:
           LIBI_CHANNEL: ${{ matrix.browser == 'msedge' && 'msedge' || '' }}
+          LIBI_TIME_SCALE: '1.6'
         run: bash tests/run.sh ${{ matrix.suites }}

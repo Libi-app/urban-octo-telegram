@@ -27,8 +27,8 @@ for s in $SUITES; do
   echo "::group::$s"
   LOG=$(mktemp); timeout 1500 python3 "tests/$s.py" >"$LOG" 2>&1; rc=$?
   cat "$LOG"; echo "::endgroup::"
-  pass=$(grep -c -E '^PASS' "$LOG"); fail=$(grep -c -E '^FAIL' "$LOG")
-  if [ $rc -ne 0 ] || [ "$fail" -gt 0 ]; then FAILED+=("$s"); r="FAILED ($pass passed, $fail failed, exit $rc)"; grep -E '^FAIL' "$LOG" | head -5; else r="passed${pass:+ ($pass checks)}"; fi
+  pass=$(grep -c -E '(^|[[:space:]])PASS[[:space:]]' "$LOG"); fail=$(grep -c -E '(^|[[:space:]])FAIL[[:space:]]' "$LOG")
+  if [ $rc -ne 0 ] || [ "$fail" -gt 0 ]; then FAILED+=("$s"); r="FAILED ($pass passed, $fail failed, exit $rc)"; grep -E '(^|[[:space:]])FAIL[[:space:]]' "$LOG" | head -5; else r="passed${pass:+ ($pass checks)}"; fi
   echo "== $s: $r"; SUMMARY+="| $s | $r |\n"; rm -f "$LOG"
 done
 [ -n "${GITHUB_STEP_SUMMARY:-}" ] && printf "### Tests (%s)\n$SUMMARY" "${LIBI_CHANNEL:-chromium}" >> "$GITHUB_STEP_SUMMARY"
