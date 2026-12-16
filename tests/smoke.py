@@ -12,10 +12,31 @@ if not getattr(_pa.Page, '_libi_patched', False):
     async def _evaluate(self, expression, *a, **k):
         r = await _ev(self, expression, *a, **k)
         if isinstance(expression, str) and 'lbStart' in expression and 'click()' in expression:
-            try: await self.wait_for_function("window.__libiReady === true || !!document.querySelector('.modal')", timeout=45000)
-            except Exception: pass
+            for _ in range(180):   # polled from the test side: Libi's security policy (rightly) blocks in-page string evaluation
+                try:
+                    if await _ev(self, "window.__libiReady === true || !!document.querySelector('.modal')"): break
+                except Exception: pass
+                await _wt(self, 250)
         return r
     _pa.Page.wait_for_timeout, _pa.Page.evaluate, _pa.Page._libi_patched = _wait, _evaluate, True
+    _goto = _pa.Page.goto
+    async def _goto2(self, url, **k):
+        k.setdefault('timeout', 120000); return await _goto(self, url, **k)
+    _pa.Page.goto = _goto2
+
+async def import_and_wait(pg, files, limit=120):
+    """import through the file picker and wait until Libi has finished (model added and opened, or a problem reported)"""
+    before = await pg.evaluate("(() => { const t = document.querySelector('.toast'); return [window.__viewer ? window.__viewer.lib.assets.length : 0, t ? t.textContent : ''] })()")
+    await pg.set_input_files('#fileInput', files)
+    probe = """([n, t]) => { const tt = document.querySelector('.toast'), txt = tt ? tt.textContent : '';
+        const done = (window.__viewer && window.__viewer.lib.assets.length > n) || (txt !== t && /Import problem|Import cancelled|No supported|already running/.test(txt));
+        return done && !document.getElementById('loading').classList.contains('show'); }"""
+    for _ in range(limit * 4):   # polled from the test side (see above)
+        try:
+            if await pg.evaluate(probe, before): break
+        except Exception: pass
+        await _wt(pg, 250)
+    await pg.wait_for_timeout(800)
 import asyncio, json, sys
 from playwright.async_api import async_playwright
 W, H, MOB = (393, 873, True) if len(sys.argv) > 1 and sys.argv[1] == 'phone' else (1280, 800, False)
@@ -41,7 +62,7 @@ async def main():
     # ---------------- Library ----------------
     await chk('Library', 'opens, sample model present', "(() => { document.querySelector('#dnav [data-d=lib]').click(); return window.__viewer.lib.assets.length > 0 ? window.__viewer.lib.assets.length + ' models' : 'FAIL empty'; })()")
     for f in [FIX + 'smoke/duck.glb', FIX + 'smoke/duck copy.glb', FIX + 'smoke/helicopter_mug.glb']:
-      await pg.set_input_files('#fileInput', f); await pg.wait_for_timeout(4500)
+      await import_and_wait(pg, f)
     await chk('Library', 'import 3 GLB files', "(() => { document.querySelector('#dnav [data-d=lib]').click(); const n = window.__viewer.lib.assets.length; return n >= 4 ? n + ' models' : 'FAIL ' + n; })()", wait=800)
     await chk('Library', 'thumbnails rendered', "(() => { const im = [...document.querySelectorAll('#library .card img')].filter(i => i.complete && i.naturalWidth > 0).length; return im ? im + ' thumbnails' : 'FAIL none'; })()")
     await chk('Library', 'search filters cards', "(async () => { const q = document.getElementById('q'); q.value = 'duck'; q.dispatchEvent(new Event('input', { bubbles: true })); await %s; const n = document.querySelectorAll('#library .card').length; q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true })); return n === 2 ? '2 ducks' : 'FAIL ' + n; })()" % (T % 500))

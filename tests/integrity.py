@@ -14,10 +14,31 @@ if not getattr(_pa.Page, '_libi_patched', False):
     async def _evaluate(self, expression, *a, **k):
         r = await _ev(self, expression, *a, **k)
         if isinstance(expression, str) and 'lbStart' in expression and 'click()' in expression:
-            try: await self.wait_for_function("window.__libiReady === true || !!document.querySelector('.modal')", timeout=45000)
-            except Exception: pass
+            for _ in range(180):   # polled from the test side: Libi's security policy (rightly) blocks in-page string evaluation
+                try:
+                    if await _ev(self, "window.__libiReady === true || !!document.querySelector('.modal')"): break
+                except Exception: pass
+                await _wt(self, 250)
         return r
     _pa.Page.wait_for_timeout, _pa.Page.evaluate, _pa.Page._libi_patched = _wait, _evaluate, True
+    _goto = _pa.Page.goto
+    async def _goto2(self, url, **k):
+        k.setdefault('timeout', 120000); return await _goto(self, url, **k)
+    _pa.Page.goto = _goto2
+
+async def import_and_wait(pg, files, limit=120):
+    """import through the file picker and wait until Libi has finished (model added and opened, or a problem reported)"""
+    before = await pg.evaluate("(() => { const t = document.querySelector('.toast'); return [window.__viewer ? window.__viewer.lib.assets.length : 0, t ? t.textContent : ''] })()")
+    await pg.set_input_files('#fileInput', files)
+    probe = """([n, t]) => { const tt = document.querySelector('.toast'), txt = tt ? tt.textContent : '';
+        const done = (window.__viewer && window.__viewer.lib.assets.length > n) || (txt !== t && /Import problem|Import cancelled|No supported|already running/.test(txt));
+        return done && !document.getElementById('loading').classList.contains('show'); }"""
+    for _ in range(limit * 4):   # polled from the test side (see above)
+        try:
+            if await pg.evaluate(probe, before): break
+        except Exception: pass
+        await _wt(pg, 250)
+    await pg.wait_for_timeout(800)
 import asyncio, sys, subprocess, shutil, os
 from playwright.async_api import async_playwright
 SRC, TAM = ROOT_DIR, '/tmp/tam'
