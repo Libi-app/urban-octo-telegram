@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-VRcM18PVEIh8nWKn/drdHegIcfjNQ9Uuxj9TmyRQbuw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-sZ4fQC7wTG2Q3XFTv7jkyqLsNFyl7DzWYprr0ZVj6Hg=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-VRcM18PVEIh8nWKn/drdHegIcfjNQ9Uuxj9TmyRQbuw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
-<meta name="release" content="14.6">
+<meta name="release" content="14.7">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Libi — 3D asset library</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -22,14 +22,89 @@
   "three/webgpu": "./vendor/three/build/three.webgpu.js",
   "three/tsl": "./vendor/three/build/three.tsl.js",
   "three/addons/": "./vendor/three/examples/jsm/"
+}, "integrity": {
+  "./core/libi-core.js": "sha256-yoTFBX8lun00hn8IQscEJjijH1bLCcMakWljH8bTZeU=",
+  "./diag/ab.js": "sha256-YvwYXClCLheOzjOav2pAFBuYOKCFbG42IKaOkAK5WSk=",
+  "./diag/bench.js": "sha256-7G4w+FZM5R2D5ER/ySQQHEYVGUaeZjOjYcL9Noe6Zgk=",
+  "./diag/diagnostics.js": "sha256-W/sUffvrm5cQhIOxVk8oolY5Dt2ULwkhvpCwrtrHgpE=",
+  "./features/command-search.js": "sha256-qTTf2TeKAZE5Pph3/UliTSgwz+GGhc/dmS8qrkEllFE=",
+  "./features/meshcheck.js": "sha256-zQGoIzJi02q2tl6r8N3EDn3yluXnVkgHLQDkTapo/0k=",
+  "./features/welcome.js": "sha256-D3CaDevZbQqR0ZAHPi7KOd8A0iaTq2zVKpBhCjdGuEU=",
+  "./vendor/three/build/three.core.js": "sha256-YT43D3Zjj974OSZkK/JW3JYVaEki3hzh9jqFg+XXhXg=",
+  "./vendor/three/build/three.module.js": "sha256-EE9WFFiZciCUVWSQ14eq4GF8wvwzgvMd8C1yTqGu40E=",
+  "./vendor/three/build/three.tsl.js": "sha256-2PPNuLhbeZpWMb2ajXfhhdiM4esbsFH0izMnKKVCPj8=",
+  "./vendor/three/build/three.webgpu.js": "sha256-6v6tMVTsBgk/MQi93OqzYPBIpvzr18CF1argq1QEvSU=",
+  "./vendor/three/examples/jsm/controls/OrbitControls.js": "sha256-5/yi/p52cKgor5soCEZppZCURbfzbx8mzum/jylhwyw=",
+  "./vendor/three/examples/jsm/controls/TransformControls.js": "sha256-FRvv4luw1oYm+aawM2Jbewz2hI45unFiO3vtjj31ZdY=",
+  "./vendor/three/examples/jsm/curves/NURBSCurve.js": "sha256-9arv8+2bZZw9nFmYeO3jEG2TZl4yQ+UCoJN18u2u1/o=",
+  "./vendor/three/examples/jsm/curves/NURBSUtils.js": "sha256-xr18QTfVhQmJI/GJaHiY6j6HYuo+y+JV10mlY1OJQ3k=",
+  "./vendor/three/examples/jsm/environments/RoomEnvironment.js": "sha256-VfRmGSzIQph1WkJMXgQDRQBrLuFFVYmztUEmwupBI/Q=",
+  "./vendor/three/examples/jsm/exporters/GLTFExporter.js": "sha256-VpeTuuumK660qws2GbaxSVtF1LK6lpBDBJettYMHvfI=",
+  "./vendor/three/examples/jsm/libs/basis/basis_transcoder.js": "sha256-hHi1tta3Tn0wgrifZBcyHY0dwDB/KzDUSEuxG0QWlqE=",
+  "./vendor/three/examples/jsm/libs/basis/ktx2_worker.js": "sha256-B7zeeqYM/8KryF4+cmuq6Bvnx1/RVrMqCCYJ9lunruE=",
+  "./vendor/three/examples/jsm/libs/draco/draco_wasm_wrapper.js": "sha256-6ASZBu8/j3XTRWwio/Mb/f5bW1vQnM3sYTuemknVVNg=",
+  "./vendor/three/examples/jsm/libs/fflate.module.js": "sha256-SrmCjPNhqACbcQlOolHgdhaN4g9y6qHnRdqKuojHJaw=",
+  "./vendor/three/examples/jsm/libs/ktx-parse.module.js": "sha256-9AxJH2xE3eURJoEh93igBQ5zsaFf2ETBrix4xzIT6vw=",
+  "./vendor/three/examples/jsm/libs/meshopt_decoder.module.js": "sha256-1CjnOgAAV8bJS/ztw0EtDC3BTKiADohVOqsFETrSvxk=",
+  "./vendor/three/examples/jsm/libs/meshopt_simplifier.module.js": "sha256-YUQC/6wFyKQHEfDZpdmpBNrcPuLn7VbUVodR29f8jDU=",
+  "./vendor/three/examples/jsm/libs/zstddec.module.js": "sha256-XL+BjoQmKKRGTnSFlKberhjO3do8L1QeezoP9fx2EeI=",
+  "./vendor/three/examples/jsm/lights/RectAreaLightTexturesLib.js": "sha256-bdQEO7BSWUNXpe7/E9wFGfCoCxALl+yAwSgI+IeJe8E=",
+  "./vendor/three/examples/jsm/lights/RectAreaLightUniformsLib.js": "sha256-SU/vLXMf8WiQUMxgQK142SfCK5EloS9TK+sDdMKBHG4=",
+  "./vendor/three/examples/jsm/lines/LineMaterial.js": "sha256-X0uiKJHFTVClHourbGSDmekZ5oMsDQMGD74ex8dxqT8=",
+  "./vendor/three/examples/jsm/lines/LineSegments2.js": "sha256-/Lwg9Xbog0POoSEx9JtwA9erRO3kIvy2lOVnRWAi96A=",
+  "./vendor/three/examples/jsm/lines/LineSegmentsGeometry.js": "sha256-Rx8KlUoMnFnT0VE5L0JBQqkWSnIoAvY7NxlxN4qEobE=",
+  "./vendor/three/examples/jsm/lines/webgpu/LineSegments2.js": "sha256-ufhOksl8I+vWuf4ha1oZRqLU+WXvgXpFmvp/OMJcptI=",
+  "./vendor/three/examples/jsm/loaders/3MFLoader.js": "sha256-FU18tD+f0/k2NQIJyZ5ZH02+L2HwFIYgQ/nhUbBH4cY=",
+  "./vendor/three/examples/jsm/loaders/ColladaLoader.js": "sha256-U5QG9VqLeqr+ywBnLQp2+fOTuBwerLYTG47pQx8NFKw=",
+  "./vendor/three/examples/jsm/loaders/DRACOLoader.js": "sha256-NEaEVCaQtzgdhpcLvEKKh8iSk3MPnp7IvlkrnlsyY6k=",
+  "./vendor/three/examples/jsm/loaders/FBXLoader.js": "sha256-BNqppwVPF4OLeKEU59QAwF0I1yr6e2Ly/B1QiQmm3zw=",
+  "./vendor/three/examples/jsm/loaders/GLTFLoader.js": "sha256-UyrHJuEgA5rLzWz1QyjFesv3tDgXavqmlRJXEm0Rv/E=",
+  "./vendor/three/examples/jsm/loaders/KTX2Loader.js": "sha256-RoFDxeXmoxA+smKWPIChnA4aZJDfS2zfODQgtZxFCUI=",
+  "./vendor/three/examples/jsm/loaders/MTLLoader.js": "sha256-GepVY9IV1LK7SsL42EpvLLII0O9WDHxJRuCaxsKakZ4=",
+  "./vendor/three/examples/jsm/loaders/OBJLoader.js": "sha256-NVSEAmrBY/3s7s7KqUOwRzouFpREAVzSIJzH0ntbiU0=",
+  "./vendor/three/examples/jsm/loaders/PLYLoader.js": "sha256-dR/4ZveTuh/JGBQldI2It/kjTG6Zgzhv2vLmZCITQPI=",
+  "./vendor/three/examples/jsm/loaders/STLLoader.js": "sha256-oHRBuM2BL6+ASXQf5elTc7GVR+QDhpR1Pf7Cb+Iwp+s=",
+  "./vendor/three/examples/jsm/loaders/TGALoader.js": "sha256-A0yV8KJzgOws4Uqgpesqk3RE/ZDMyV9r5YxM88KDorQ=",
+  "./vendor/three/examples/jsm/loaders/collada/ColladaComposer.js": "sha256-6yYtJieQpZ0+OzxQq8VtVl9tl6NKOXkVEyHac6uYRqE=",
+  "./vendor/three/examples/jsm/loaders/collada/ColladaParser.js": "sha256-2VMqsX8dnikZ3rqAKddZ1dyu0vIRld7Z4pSR9xmxoMY=",
+  "./vendor/three/examples/jsm/math/ColorSpaces.js": "sha256-zDXAHHk80XzN7XvIFCq//Tzg1g3W3o1dIWmDvQWu4mI=",
+  "./vendor/three/examples/jsm/math/SimplexNoise.js": "sha256-SxRVYXE15rR33nYkTeB1R9lVcGQzebcvR1jlAWGwYHI=",
+  "./vendor/three/examples/jsm/postprocessing/EffectComposer.js": "sha256-TgeaWIYVLX5Smlmu9kTpaKtNMsajPOAWs2vymy6sJvc=",
+  "./vendor/three/examples/jsm/postprocessing/MaskPass.js": "sha256-fNCO7p1db1V4vq3b3L6cOE9oc4EK8n8iq32zzusSeqM=",
+  "./vendor/three/examples/jsm/postprocessing/OutputPass.js": "sha256-AuSiYa803nEzgYXp6H8Mvly6kRVgjZhDY+EmnewdInI=",
+  "./vendor/three/examples/jsm/postprocessing/Pass.js": "sha256-REtAnCNerZhok8Ry5yDaG3eaVphcfRCyeceUS1K9YcU=",
+  "./vendor/three/examples/jsm/postprocessing/RenderPass.js": "sha256-gX9sPNzQ/UFRXREjWeoFMlaO77WqvTszkDlX68obimo=",
+  "./vendor/three/examples/jsm/postprocessing/SSAOPass.js": "sha256-L5wCpT4JkX0DnAfFvXoRDxzjm8WrKv+jFuqU9RmOxYY=",
+  "./vendor/three/examples/jsm/postprocessing/ShaderPass.js": "sha256-4lAKWROya79RSM6q5kTG7c/wahiwFJTuN7+FY1PSq50=",
+  "./vendor/three/examples/jsm/shaders/CopyShader.js": "sha256-ozBX1ayRxDMEwYasDogW5iuy7UcdOgD/MBjf1cA4lxg=",
+  "./vendor/three/examples/jsm/shaders/OutputShader.js": "sha256-NTR593qNfiYp1JzKyfwvXb/dpUQuCt+GewA3ei/LDLI=",
+  "./vendor/three/examples/jsm/shaders/SSAOShader.js": "sha256-A02tmJJ+2PJnehnOVtTaEhLOUHDtJmYVcQYCXcJgu1U=",
+  "./vendor/three/examples/jsm/tsl/display/SSAONode.js": "sha256-+02LQG1PIt5aXx6rT09WWpvIsmpJgn0uGKpeYfJcn1k=",
+  "./vendor/three/examples/jsm/tsl/display/depthAwareBlur.js": "sha256-Y63PIFuQPKICoKLDsO1NIw3awedhtYDnbiOrPtGM+A4=",
+  "./vendor/three/examples/jsm/utils/BufferGeometryUtils.js": "sha256-e9oqi6g2srz2fLk41Lnhu10bG8YWgXED7YWMC1gpbOc=",
+  "./vendor/three/examples/jsm/utils/SkeletonUtils.js": "sha256-sWMqcDIGw9gw3p/L5RVpZ3DQS3GhXua1CvptLDKYyG8=",
+  "./vendor/three/examples/jsm/utils/WorkerPool.js": "sha256-WscJX9VmvJrkg3YFX9Zu3yfLnrv54Sadwga/1JM66es=",
+  "./workers/fbx.js": "sha256-7w2XG0PQtnUc5SF3koRiNugQuGNrJd1G7h8XsWy80Bw=",
+  "./workers/geo.js": "sha256-20wW5yb65CXh7u3KfY3IqOkpV90jL/lGQIAlsgglggs=",
+  "./workers/loaders/BufferGeometryUtils.js": "sha256-XDc8X1BiUULXTg4Kjxy4raqOQT0bVd5szzSbg/vS2YI=",
+  "./workers/loaders/FBXLoader.js": "sha256-o9iw/4SsCQ/ilGGxMOyn+iSOMd+0pfhwTQr+GBZR4hU=",
+  "./workers/loaders/NURBSCurve.js": "sha256-UVsdhk5XpTq0dM0NkIYm0K626yckQO+b3wTJkUO6GHA=",
+  "./workers/loaders/NURBSUtils.js": "sha256-f0cBt7aZ+Kl7j2isgjwLmKYDZlPJo00fVASjUxBQM04=",
+  "./workers/loaders/OBJLoader.js": "sha256-ZCI3bPdLQtESId/Uo8m95wF7VLVY+x97GFuKyjeM4qo=",
+  "./workers/loaders/PLYLoader.js": "sha256-7CNr8GKBt2dagyfeMvySSL+EaRO+hgX8KPfYdpFbDmU=",
+  "./workers/loaders/STLLoader.js": "sha256-b6LEvtpRw1cMFmDinuGvaf2xRp/pBTcVF7ICUO/BIog=",
+  "./workers/meshcheck.js": "sha256-lNkFw3owK4EQeCO/3CHSYaarXlxRXFil/+nQTzFUB44=",
+  "./workers/opt-core.js": "sha256-ChXwkEvcgFEcWW0e5uY+u1ysbfhukj1W+uqcCnjq4ls=",
+  "./workers/opt.js": "sha256-cEDq90H8MpjIGmjDvldWXTUvQ8x8H5APyA6Auiq44Wo=",
+  "./workers/parse.js": "sha256-vWX/45udmvJ3gg4nAF2qwM4tPP+nm9S3p30vtxAq7zk="
 } }
 </script>
 <!-- start every three.js download at once instead of one after another (the browser only finds three.core.js after parsing three.module.js,
      and the WebGPU build only after the app code starts) -->
-<link rel="modulepreload" href="./vendor/three/build/three.module.js">
-<link rel="modulepreload" href="./vendor/three/build/three.core.js">
-<link rel="modulepreload" href="./vendor/three/examples/jsm/controls/OrbitControls.js">
-<link rel="modulepreload" href="./vendor/three/examples/jsm/environments/RoomEnvironment.js">
+<link rel="modulepreload" href="./vendor/three/build/three.module.js" integrity="sha256-EE9WFFiZciCUVWSQ14eq4GF8wvwzgvMd8C1yTqGu40E=">
+<link rel="modulepreload" href="./vendor/three/build/three.core.js" integrity="sha256-YT43D3Zjj974OSZkK/JW3JYVaEki3hzh9jqFg+XXhXg=">
+<link rel="modulepreload" href="./vendor/three/examples/jsm/controls/OrbitControls.js" integrity="sha256-5/yi/p52cKgor5soCEZppZCURbfzbx8mzum/jylhwyw=">
+<link rel="modulepreload" href="./vendor/three/examples/jsm/environments/RoomEnvironment.js" integrity="sha256-VfRmGSzIQph1WkJMXgQDRQBrLuFFVYmztUEmwupBI/Q=">
 <script>try { if (navigator.gpu && localStorage.getItem('render.api') !== 'webgl' && !/[?&]engine=webgl/.test(location.search)) for (const f of ['three.webgpu.js', 'three.tsl.js']) { const l = document.createElement('link'); l.rel = 'modulepreload'; l.href = './vendor/three/build/' + f; document.head.appendChild(l); } } catch (e) {}</script>
 <style>
   :root{

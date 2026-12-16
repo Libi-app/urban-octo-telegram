@@ -12,8 +12,9 @@ export function buildPrecache() {
     ...['core', 'features', 'workers'].flatMap(walk), 'diag/diagnostics.js'].map(rel).filter(f => !SKIP.test(f) && fs.existsSync(path.join(root, f)));
   const lib = walk('vendor').map(rel).filter(f => !SKIP.test(f));
   const size = f => fs.statSync(path.join(root, f)).size;
-  const h = crypto.createHash('sha256'); [...app, ...lib].forEach(f => h.update(f + ':' + fs.readFileSync(path.join(root, f)).length + '\n'));
-  const out = { version: h.digest('hex').slice(0, 12), app: ['./', ...app], lib, bytes: [...app, ...lib].reduce((s, f) => s + size(f), 0), files: app.length + lib.length + 1 };
+  const h = crypto.createHash('sha256'); [...app, ...lib].forEach(f => h.update(f + ':' + crypto.createHash('sha256').update(fs.readFileSync(path.join(root, f))).digest('hex') + '\n'));
+  const sha = {}; [...app, ...lib].forEach(f => { sha[f] = 'sha256-' + crypto.createHash('sha256').update(fs.readFileSync(path.join(root, f))).digest('base64'); });   /* v14.7: the offline cache stores a file only if it matches */
+  const out = { version: h.digest('hex').slice(0, 12), app: ['./', ...app], lib, sha, bytes: [...app, ...lib].reduce((s, f) => s + size(f), 0), files: app.length + lib.length + 1 };
   const p = path.join(root, 'precache.json'), txt = JSON.stringify(out, null, 1) + '\n';
   if (!fs.existsSync(p) || fs.readFileSync(p, 'utf8') !== txt) { fs.writeFileSync(p, txt); console.log(`precache.json: ${out.files} files, ${(out.bytes / 1048576).toFixed(1)} MB`); }
   return out;

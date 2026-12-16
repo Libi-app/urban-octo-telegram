@@ -247,7 +247,7 @@ Reference: Paradigm 3D Viewer. Rules: keep every feature and format, never weake
   - failed imports leave nothing behind;
   - storage check before an import.
   - Tests: diag/imports.py (30 checks).
-- **S3 — Priority 2, dependency security:**
+- **S3 ✓ (v14.7) — Priority 2, dependency security:**
   - SHA-256 for every vendor file, with a list of approved versions and hashes, checked by the seal tool on every release;
   - remove unused vendor files;
   - check three.js for updates and known vulnerabilities;

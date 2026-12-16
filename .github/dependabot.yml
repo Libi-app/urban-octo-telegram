@@ -1,0 +1,11 @@
+# Dependabot watches the three.js version named in package.json (Libi's vendored copy, see vendor/README.md).
+# A pull request from Dependabot is a reminder to update vendor/three with tools/vendor-three.mjs, run the tests,
+# then approve the new files with node tools/deps.mjs --approve. Merging the pull request alone changes nothing that Libi runs.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 2
+    labels: ["dependencies"]

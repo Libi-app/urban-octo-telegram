@@ -1,0 +1,802 @@
+{
+ "bomFormat": "CycloneDX",
+ "specVersion": "1.5",
+ "version": 1,
+ "metadata": {
+  "timestamp": "2026-12-16T13:35:41.904Z",
+  "component": {
+   "type": "application",
+   "name": "Libi",
+   "description": "Browser-based 3D asset library and viewer",
+   "licenses": [
+    {
+     "license": {
+      "name": "Proprietary"
+     }
+    }
+   ]
+  }
+ },
+ "components": [
+  {
+   "type": "library",
+   "bom-ref": "fflate",
+   "name": "fflate",
+   "version": "0.8.3",
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "purl": "pkg:npm/fflate@0.8.3",
+   "externalReferences": [
+    {
+     "type": "vcs",
+     "url": "https://github.com/101arrowz/fflate"
+    }
+   ],
+   "components": [
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/libs/fflate.module.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "4ab9828cf361a8009b71094ea251e076168de20f72eaa1e745da8aba88c725ac"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "meshoptimizer",
+   "name": "meshoptimizer (decoder, simplifier)",
+   "version": "1.1",
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "purl": "pkg:github/zeux/meshoptimizer@v1.1",
+   "externalReferences": [
+    {
+     "type": "vcs",
+     "url": "https://github.com/zeux/meshoptimizer"
+    }
+   ],
+   "components": [
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/libs/meshopt_decoder.module.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "d428e73a000057c6c94bfcedc3412d0c2dc14ca8800e88553aab05113ad2bf19"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/libs/meshopt_simplifier.module.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "614402ffac05c8a40711f0d9a5d9a904dadc3ee2e7ed56d4568751dbd7fc8c35"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "draco",
+   "name": "Draco 3D decoder",
+   "version": "as bundled with three.js r187",
+   "licenses": [
+    {
+     "expression": "Apache-2.0"
+    }
+   ],
+   "purl": "pkg:github/google/draco",
+   "externalReferences": [
+    {
+     "type": "vcs",
+     "url": "https://github.com/google/draco"
+    }
+   ],
+   "components": [
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/libs/draco/draco_decoder.wasm",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "c55a594e8ffd18426d36b27fea9618af3df5e173640a3e56d46f09d76f0574f2"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/libs/draco/draco_wasm_wrapper.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "e8049906ef3f8f75d3456c22a3f31bfdfe5b5b5bd09ccdec613b9e9a49d554d8"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "basis",
+   "name": "Basis Universal transcoder",
+   "version": "as bundled with three.js r187",
+   "licenses": [
+    {
+     "expression": "Apache-2.0"
+    }
+   ],
+   "purl": "pkg:github/BinomialLLC/basis_universal",
+   "externalReferences": [
+    {
+     "type": "vcs",
+     "url": "https://github.com/BinomialLLC/basis_universal"
+    }
+   ],
+   "components": [
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/libs/basis/basis_transcoder.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "8478b5b6d6b74e7d3082b89f6417321d8d1dc0307f2b30d4484bb11b441696a1"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/libs/basis/basis_transcoder.wasm",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "6cf17dc889352c42e9acf8897107978d127005fe3386c36a0e3845e27967630a"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/libs/basis/ktx2_worker.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "07bcde7aa60cffc2abc85e3e726baae81be7c75fd156b32a082609f65ba7aee1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "ktx-parse",
+   "name": "ktx-parse",
+   "version": "as bundled with three.js r187",
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "purl": "pkg:npm/ktx-parse",
+   "externalReferences": [
+    {
+     "type": "vcs",
+     "url": "https://github.com/donmccurdy/KTX-Parse"
+    }
+   ],
+   "components": [
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/libs/ktx-parse.module.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "f40c491f6c44dde511268121f778a0050e73b1a15fd844c1ae2c78c73213eafc"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "zstddec",
+   "name": "zstddec",
+   "version": "as bundled with three.js r187",
+   "licenses": [
+    {
+     "expression": "MIT AND BSD-3-Clause"
+    }
+   ],
+   "purl": "pkg:npm/zstddec",
+   "externalReferences": [
+    {
+     "type": "vcs",
+     "url": "https://github.com/donmccurdy/zstddec"
+    }
+   ],
+   "components": [
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/libs/zstddec.module.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "5cbf818e842628a4464e748594a6deae18ceddda3c2f541e7b3a0ff5fc7611e2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "three",
+   "name": "three.js",
+   "version": "0.187.0 (r187)",
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "purl": "pkg:npm/three@0.187.0",
+   "externalReferences": [
+    {
+     "type": "vcs",
+     "url": "https://github.com/mrdoob/three.js/tree/r187"
+    }
+   ],
+   "components": [
+    {
+     "type": "file",
+     "name": "vendor/three/LICENSE",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/build/three.core.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "613e370f76638fdef83926642bf256dc9615684922de1ce1f63a8583e5d78578"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/build/three.module.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "104f56145899722094556490d787aae0617cc2fc3382f31df02d724ea1aee341"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/build/three.tsl.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "d8f3cdb8b85b799a5631bd9a8d77e185d88ce1eb1bb051f48b332728a5423e3f"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/build/three.webgpu.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "eafead3154ec06093f3108bddceab360f048a6fcebd7c085d5aae0ab5404bd25"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/controls/OrbitControls.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "e7fca2fe9e7670a828af9b28084669a5909445b7f36f1f26cee9bf8f2961c32c"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/controls/TransformControls.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "151befe25bb0d68626f9a6b033625b7b0cf6848e39ba71623b7bed8e3df565d6"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/curves/NURBSCurve.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "f5aaeff3ed9b659c3d9c599878ede3106d93665e3243e502a09375f2edaed7fa"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/curves/NURBSUtils.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "c6bd7c4137d585098923f189687898ea3e8762ea3ecbe255d749a56353894379"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/environments/RoomEnvironment.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "55f466192cc84298755a424c5e040345006b2ee1455589b3b54126c2ea4123f4"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/exporters/GLTFExporter.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "569793baeba62baeb4ab0b3619b6b1495b45d4b2ba9690430497adb58307bdf2"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/lights/RectAreaLightTexturesLib.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "6dd4043bb052594357a5eeff13dc0519f0a80b100b97ec80c12808f887897bc1"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/lights/RectAreaLightUniformsLib.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "494fef2d731ff1689050cc6040ad78d927c22b9125a12f532beb0374c2811c6e"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/lines/LineMaterial.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "5f4ba22891c54d50a51e8bab6c648399e919e6832c0d03060fbe1ec7c771a93f"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/lines/LineSegments2.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "fcbc20f576e88343cea12131f49b7003d7ab44ede422fcb694e567456022f7a0"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/lines/LineSegmentsGeometry.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "471f0a954a0c9c59d3d151392f424142a9164a722802f63b371971378a84a1b1"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/lines/webgpu/LineSegments2.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "b9f84e92c97c23ebd6b9fe216b5a1946a2d4f965ef817a459afa7f38c25ca6d2"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/loaders/3MFLoader.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "154d7cb43f9fd3f936350209c99e591f4dbe2f61f014862043f9e151b047e1c6"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/loaders/ColladaLoader.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "539406f55a8b7aaafecb00672d0a76f9f393b81c1eacb6131b8ee9431f0d14ac"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/loaders/DRACOLoader.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "344684542690b7381d86970bbc428a87c89293730f9e9ec8be592b9e5b3263a9"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/loaders/FBXLoader.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "04daa9a7054f17838b78a114e7d400c05d08d72afa7b62f2fc1d508909a6df3c"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/loaders/GLTFLoader.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "532ac726e120039acbcd6cf54328c57acbf7b438176afaa6951257126d11bff1"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/loaders/KTX2Loader.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "468143c5e5e6a3103eb262963c80a19c0e1a6490df4b6cdf383420b59c450942"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/loaders/MTLLoader.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "19ea5563d215d4b2bb4ac2f8d84a6f2cb208d0ef560c7c4946e09ac6c29a919e"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/loaders/OBJLoader.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "355484026ac163fdeceececaa943b0473a2e169444015cd2209cc7d27b5b894d"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/loaders/PLYLoader.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "751ff866f793ba1fc9181425748d88b7f9234c6e9983386fdaf2e664221340f2"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/loaders/STLLoader.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "a07441b8cd812faf8049741fe5e95373b19547e4038694753dfec26fe230a7eb"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/loaders/TGALoader.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "034c95f0a27380ec2ce14aa0a5eb2a937444fd90ccc95f6be58c4cf3c283a2b4"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/loaders/collada/ColladaComposer.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "eb262d262790a59d3e3b3c50abc56d565f6d97a34a3979151321da73ab9846a1"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/loaders/collada/ColladaParser.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "d9532ab17f1d9e2919deba8029d759d5dcaed2f21195ded9e29491f719b1a0c6"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/math/ColorSpaces.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "cc35c01c793cd17ccded7bc8142abffd3ce0d60dd6de8d5d216983bd05aee262"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/math/SimplexNoise.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "4b1455617135e6b477de76244de07547d95570643379b72f4758e50161b06072"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/postprocessing/EffectComposer.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "4e079a5886152d7e529a59aef644e968ab4d32c6a33ce016b36bf29b2eac26f7"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/postprocessing/MaskPass.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "7cd08eee9d5d6f5578beaddbdcbe9c384f6873810af27f22ab7db3ceeb127aa3"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/postprocessing/OutputPass.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "02e4a261af34de71338185e9e87f0cbe5cba9115608d984363e1269dec1d2272"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/postprocessing/Pass.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "444b409c235ead986893c472e720da1b779a56985c7d10b279c7944b52bd61c5"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/postprocessing/RenderPass.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "817f6c3cdcd0fd41515d112359ea0532568eefb5aabd3b33903957ebca1b8a6a"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/postprocessing/SSAOPass.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "2f9c02a53e09917d039c07c5bd7a110f1ce39bc5ab2affa316ea94f5198ec586"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/postprocessing/ShaderPass.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "e2500a5913b26bbf5148ceaae644c6edcff06a18b01494ee37bf856353d2ab9d"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/shaders/CopyShader.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "a33057d5ac91c43304c186ac0e8816e62bb2ed471d3a00ff3018dfd5c0389718"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/shaders/OutputShader.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "353479f77a8d7e2629d49ccac9fc2f5dbfdda5442e0adf867b00377a2fcb0cb2"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/shaders/SSAOShader.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "034dad98927ed8f2677a19ce56d4da1212ce5070ed2666157106025dc260bb55"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/tsl/display/SSAONode.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "fb4d8b406d4f22de5a5f1eab4f4f565a9bc8b26a49827d2e18aa5e61f25c9f59"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/tsl/display/depthAwareBlur.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "63adcf205b903ca202a0a2c3b0ed4d230ddac1e761b580e76e23ab3ed18cf80e"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/utils/BufferGeometryUtils.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "7bda2a8ba836b2bcf67cb938d4b9e1bb5d1b1bc616817103ed858c0b58296ce7"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/utils/SkeletonUtils.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "b1632a703206c3d830de9fcbe515696770d04b71a15ee6b50afa6d2c3298c86f"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "vendor/three/examples/jsm/utils/WorkerPool.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "5ac7095fd566bc9ae48376055fd66edf27cb9ebbf9e1269dc206bfd4933ae9eb"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "workers/loaders/BufferGeometryUtils.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "5c373c5f50625142d74e0e0a8f1cb8adaa8e413d1b55de6ccf349b83fbd2d982"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "workers/loaders/FBXLoader.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "a3d8b0ff84ac090fe29461b130eca7fa248e31dfb4a5f8704d0afe181651e215"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "workers/loaders/NURBSCurve.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "515b1d864e57a53ab474cd0d908626d0aeb6eb272440ef9bdf04c99143ba1870"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "workers/loaders/NURBSUtils.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "7f4701b7b699f8a97b8f68ac823c0b98a6036653c9a34d1f5404a3531050334e"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "workers/loaders/OBJLoader.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "6422376cf74b42d11221dfd4a3c9bde7017b54b558fb1f7b185b8aca378ce2aa"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "workers/loaders/PLYLoader.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "ec236bf06281b7675a8327de32fc9248bf846913be8605fc28f7d876915b0e65"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "name": "workers/loaders/STLLoader.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "6fa2c4beda51c3570c1660e29ee1af69fdb1469fe905371517b20250efc12288"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

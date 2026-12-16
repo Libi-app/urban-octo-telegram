@@ -4,6 +4,30 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.7 — Security S3: dependency security (owner's checklist, Priority 2)
+- **Approved list.** `deps.lock.json` lists all 64 third-party files (three.js r187 and the libraries it bundles) with their SHA-256.
+  - `node tools/deps.mjs` checks them, and `tools/seal.mjs` refuses to release if any file has changed, gone missing or isn't approved.
+  - Approving a deliberate update is one command: `node tools/deps.mjs --approve`.
+- **Checked against the original.** 56 of the 57 vendored three.js files are byte-for-byte identical to the r187 tag. `ktx2_worker.js` is generated from three.js's own code.
+- **The browser checks every module.** The import map now carries the SHA-256 of every module the page can load: three.js, the loaders, Libi's feature, core, diagnostics and worker modules. The preloaded modules carry the same check. A browser that supports import-map integrity (Chrome/Edge 127+, Safari 18+, Firefox 138+) refuses a module whose bytes differ. Older browsers ignore the check and load as before.
+- **The offline cache checks every file.** precache.json now lists each file's SHA-256, and the service worker:
+  - stores a file only if it matches, asking the server once more before giving up;
+  - answers a non-matching engine file with an error instead of the file.
+
+  The cache names changed (app-v5, three-r187-v2), so copies saved before these checks are dropped and saved again, checked, once.
+- **Unused libraries:** none. Every vendored file is used. Ambient shading on the WebGL path loads four post-processing files by a computed name, which is why a plain text search misses them.
+- **Updates and vulnerabilities.**
+  - three.js 0.187.0 was the newest release in late October; nothing newer could be confirmed from here.
+  - The only published three.js vulnerability (CVE-2020-28496, a slow colour-parsing bug) was fixed in 0.125.0.
+  - **Dependabot:** package.json names three.js 0.187.0 and .github/dependabot.yml checks weekly. A Dependabot pull request is a reminder; the update is still done with tools/vendor-three.mjs and approved with deps.mjs.
+- **SBOM:** sbom.cdx.json (CycloneDX 1.5) lists three.js, fflate 0.8.3, meshoptimizer 1.1, Draco, Basis Universal, ktx-parse and zstddec, with licences and every file's SHA-256.
+- **Tests: diag/integrity.py, 12 checks.**
+  - the release check catches a changed three.js file, and seal refuses;
+  - on a copy with a changed three.js file and a changed Libi feature file, the browser refuses both (integrity error) and neither runs;
+  - the offline cache stores neither but keeps the unchanged ones, and the service worker answers with an error;
+  - the real site starts with every module checked and caches 81 checked files.
+  - All earlier suites pass: smoke 71, imports 30, security 36, move 14, fixes 43, undo 64, command search 42, lighting 67, welcome 35; all 9 test formats load cleanly.
+
 ## v14.6 — Security S2: imported file protection (owner's checklist, Priority 1)
 - **Real file type.** Libi reads the first bytes of a file, not just its name:
   - GLB `glTF`, 3MF zip `PK`, PLY `ply`, binary FBX `Kaydara`, ASCII FBX, STL binary (size must match the triangle count) or `solid`, DAE XML, glTF JSON, OBJ text;

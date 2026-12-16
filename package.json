@@ -1,0 +1,8 @@
+{
+  "name": "libi",
+  "private": true,
+  "description": "Libi does not install packages: three.js is copied into vendor/three (see vendor/README.md). This file only tells Dependabot which version Libi uses, so it can report updates and security advisories.",
+  "dependencies": {
+    "three": "0.187.0"
+  }
+}
