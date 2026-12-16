@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-7SZRTH8mIuf8gRbgHBHLEHa4PdQCM4PtC1XyhsvrBC8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-Qlf8RGDolK6Kd83GlallTOJA0tSd9B8LwJNg6Aqn/UI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
-<meta name="release" content="13.9.1">
+<meta name="release" content="13.9.2">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Universal 3D Viewer</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -1058,10 +1058,13 @@ html[data-lay=phone] .camdock{display:none!important}
 .ph-only{display:none}html[data-lay=phone] .ph-only{display:block}
 /* v13.9: lighting presets as picture tiles, and the mood strip */
 .lgplist{margin:6px 0 10px}
-.lgtabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}.lgtab{flex:none}
+.hsx{position:relative}.hsx>.hsx-in{display:flex;overflow-x:auto;scroll-behavior:smooth;scrollbar-width:thin;overscroll-behavior-x:contain}
+.hsx-a{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:rgba(20,24,31,.92);color:inherit;cursor:pointer;font-size:15px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
+.hsx-a.l{left:-4px}.hsx-a.r{right:-4px}.hsx-a[hidden]{display:none}
+.lgtabs{gap:4px;padding-bottom:4px;margin-bottom:6px}.lgtab{flex:none}
 .lgtab{font:inherit;font-size:12px;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:transparent;color:inherit;opacity:.75;cursor:pointer}
 .lgtab.on{opacity:1;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25)}
-.lgtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px}
+.lgtiles{gap:6px;padding-bottom:6px}.lgtiles .lgtile{flex:0 0 104px}
 .lgtile{position:relative}
 .lgtile-b{display:flex;flex-direction:column;width:100%;padding:0;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#0b0e14;color:inherit;font:inherit;cursor:pointer;text-align:left}
 .lgtile-b img{display:block;width:100%;height:auto;aspect-ratio:3/2}
@@ -1077,7 +1080,12 @@ html[data-lay=phone] .camdock{display:none!important}
 .mood img{width:150%;height:150%;object-fit:cover;margin:-25% 0 0 -25%;display:block;pointer-events:none}
 .mood span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .mood.on{border-color:var(--accent,#66c0f4)}.mood:hover{border-color:rgba(255,255,255,.45)}
-.mood.more{font-size:18px;line-height:1;background:rgba(255,255,255,.06)}
+.mood.more{font-size:18px;line-height:1;background:rgba(255,255,255,.06)}.mood.more{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}.mood.more b{font-size:10px;font-weight:600;opacity:.8;line-height:1}
+.moodpop{position:fixed;z-index:60;width:230px;max-height:min(60vh,420px);overflow:auto;padding:6px;border-radius:12px;background:rgba(20,24,31,.97);border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.5)}
+.moodpop .mp-h{font-size:11px;text-transform:uppercase;letter-spacing:.06em;opacity:.55;padding:6px 8px 4px}
+.moodpop button{display:flex;align-items:center;gap:9px;width:100%;padding:5px 8px;border:0;border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:13px;text-align:left;cursor:pointer}
+.moodpop button:hover,.moodpop button:focus-visible{background:rgba(255,255,255,.08)}.moodpop button.on{background:var(--acc-soft,rgba(80,140,255,.18))}
+.moodpop img{width:30px;height:30px;border-radius:50%;object-fit:cover}.moodpop .mp-all{margin-top:4px;border-top:1px solid var(--line);border-radius:0 0 8px 8px;padding-top:8px;opacity:.85}
 @media (max-width:1500px){html:not([data-lay=phone]) .moodstrip{left:50%;transform:translateX(-50%);bottom:calc(max(16px,env(safe-area-inset-bottom)) + 58px)}}
 html[data-lay=phone] .moodstrip{left:50%;transform:translateX(-50%);bottom:calc(var(--bh,0px) + var(--bnav,0px) + 60px);gap:4px;padding:4px}
 html[data-lay=phone] .mood{width:38px;height:38px}
@@ -2306,7 +2314,8 @@ function drawScene() {
   if (shDirty || SHD.every) { renderer.shadowMap.needsUpdate = true; SHD.n++; if (IS_GPU) gpuShadowsDirty(); } shDirty = false;
   if (IS_GPU) { gpuPointsSync(scene); const nf = renderer._nodes && renderer._nodes.nodeFrame; if (nf) nf.update(); }   // WebGPU: per-frame nodes (SSAO) only refresh when the frame counter moves; three advances it only in its own animation loop, which this app doesn't use
   const bg0 = scene.background; if (IS_GPU && bg0 && bg0.isColor) scene.background = gpuBgComp(bg0);
-  perfSwapIn(); try { drawScene0(); } finally { perfSwapOut(); scene.background = bg0; }
+  const dt0 = dragRec ? performance.now() : 0;
+  perfSwapIn(); try { drawScene0(); } finally { perfSwapOut(); scene.background = bg0; if (dragRec) dragRec.draw.push(performance.now() - dt0); }
 }
 /* WebGPU tone-maps the background colour along with the scene (WebGL clears to it untouched). To keep the same backdrop, draw with a colour
    that ACES maps back onto the chosen one: invert three's ACES fit (same constants as its TSL acesFilmicToneMapping; row-major, checked against measured pixels) by fixed-point iteration. */
@@ -6074,16 +6083,32 @@ const lgShort = t => String(t).replace(/\s*\(.*\)\s*$/, '');
 const LG_FAV_DEF = ['threepoint', 'softbox', 'mapgolden', 'mapovercast', 'moonlit', 'dramatic'];
 LGP.open = (() => { try { return localStorage.getItem('lg.plist') !== '0'; } catch { return true; } })();
 LGP.group = null;
-LGP.fav = (() => { try { const f = JSON.parse(localStorage.getItem('lg.fav') || 'null'); return Array.isArray(f) ? f.filter(k => LPRESETS[k] || String(k).startsWith('c:')).slice(0, 6) : LG_FAV_DEF.slice(); } catch { return LG_FAV_DEF.slice(); } })();
+LGP.fav = (() => { try { const f = JSON.parse(localStorage.getItem('lg.fav') || 'null'); return Array.isArray(f) ? f.filter(k => LPRESETS[k] || String(k).startsWith('c:')).slice(0, 40) : LG_FAV_DEF.slice(); } catch { return LG_FAV_DEF.slice(); } })();
+const moodShown = () => root.dataset.lay === 'phone' ? 4 : 6;
 const lgFavSave = () => { try { localStorage.setItem('lg.fav', JSON.stringify(LGP.fav)); } catch {} };
 function lgToggleFav(key) {
   const i = LGP.fav.indexOf(key);
   if (i >= 0) LGP.fav.splice(i, 1);
-  else { if (LGP.fav.length >= 6) { const out = LGP.fav.shift(); toast('The mood strip holds 6 — “' + lgShort(lgPresetName(out)) + '” made room.', 'info', 2600); } LGP.fav.push(key); }
+  else { LGP.fav.push(key); if (LGP.fav.length > moodShown()) toast('Added — it’s under ⋯ on the mood strip (the first ' + moodShown() + ' show as buttons).', 'info', 2800); }
   lgFavSave(); lgPRender(); moodRender();
 }
 const lgPresetName = key => LPRESETS[key] ? LPRESETS[key].label : ((LGP.custom.find(c => 'c:' + c.id === key) || {}).name || 'Custom');
 const lgApply = key => { if (LPRESETS[key]) loadLightPreset(key); else { const c = LGP.custom.find(x => 'c:' + x.id === key); if (c) loadLightSet(c.lights, c.amb, key); } };
+/* v13.9.2: a row that scrolls sideways: mouse wheel scrolls it, ‹ › arrows show when there's more, touch swipes as usual */
+function hscroll(inner) {
+  inner.classList.add('hsx-in'); const w = h('div', { class: 'hsx' }), L = h('button', { class: 'hsx-a l', 'aria-label': 'Scroll left', tabindex: '-1', hidden: '' }, '‹'), R = h('button', { class: 'hsx-a r', 'aria-label': 'Scroll right', tabindex: '-1', hidden: '' }, '›');
+  w.append(L, inner, R);
+  const sync = () => { const max = inner.scrollWidth - inner.clientWidth; L.hidden = inner.scrollLeft <= 2; R.hidden = max <= 2 || inner.scrollLeft >= max - 2; };
+  const step = d => inner.scrollBy({ left: d * Math.max(80, inner.clientWidth * 0.7), behavior: 'smooth' });
+  L.onclick = () => step(-1); R.onclick = () => step(1);
+  inner.addEventListener('scroll', sync, { passive: true });
+  inner.addEventListener('wheel', e => { if (inner.scrollWidth <= inner.clientWidth + 2 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; const max = inner.scrollWidth - inner.clientWidth;
+    if ((e.deltaY < 0 && inner.scrollLeft <= 0) || (e.deltaY > 0 && inner.scrollLeft >= max - 1)) return;   /* at the end: let the panel scroll */
+    e.preventDefault(); inner.style.scrollBehavior = 'auto'; inner.scrollLeft += e.deltaY; inner.style.scrollBehavior = ''; }, { passive: false });
+  requestAnimationFrame(() => { const on = inner.querySelector('.on'); if (on) { inner.style.scrollBehavior = 'auto'; const r = on.offsetLeft - (inner.clientWidth - on.offsetWidth) / 2; inner.scrollLeft = Math.max(0, r); inner.style.scrollBehavior = ''; } sync(); });
+  if (window.ResizeObserver) new ResizeObserver(sync).observe(inner);
+  return w;
+}
 function lgPRender() {
   const host = $('lgPList'); if (!host) return; const btn = $('lgPBtn');
   const cur = rig.preset ? lgPresetName(rig.preset) : 'Custom';
@@ -6094,26 +6119,26 @@ function lgPRender() {
   if (!LGP.group || !groups[LGP.group]) LGP.group = (rig.on && gOf(rig.preset)) || 'studio';
   const tabs = h('div', { class: 'lgtabs', role: 'tablist', 'aria-label': 'Preset groups' });
   Object.entries(groups).forEach(([g, gl]) => tabs.append(h('button', { class: 'lgtab' + (g === LGP.group ? ' on' : ''), role: 'tab', 'aria-selected': g === LGP.group ? 'true' : 'false', onclick: () => { LGP.group = g; lgPRender(); } }, gl.replace(' & product', '').replace('Time of day', 'Time').replace('Seasons', 'Season').replace('Stylised', 'Style').replace('Scenes & maps', 'Scenes'))));
-  host.append(tabs);
+  host.append(hscroll(tabs));
   const grid = h('div', { class: 'lgtiles' });
   const tile = (key, label, tools) => {
     const on = rig.on && rig.preset === key, fav = LGP.fav.includes(key);
     return h('div', { class: 'lgtile' + (on ? ' on' : '') },
       h('button', { class: 'lgtile-b', title: label + (on ? ' (in use)' : ''), 'aria-pressed': on ? 'true' : 'false', onclick: () => lgApply(key) },
         h('img', { src: lgPresetSwatch(key), alt: '', width: 96, height: 64, draggable: 'false' }), h('span', null, lgShort(label))),
-      h('button', { class: 'lgtile-f' + (fav ? ' on' : ''), title: fav ? 'Remove from the mood strip' : 'Add to the mood strip (up to 6)', 'aria-label': (fav ? 'Remove ' : 'Add ') + lgShort(label) + (fav ? ' from' : ' to') + ' the mood strip', onclick: () => lgToggleFav(key) }, fav ? '★' : '☆'),
+      h('button', { class: 'lgtile-f' + (fav ? ' on' : ''), title: fav ? 'Remove from favourites' : 'Add to favourites (mood strip)', 'aria-label': (fav ? 'Remove ' : 'Add ') + lgShort(label) + (fav ? ' from' : ' to') + ' the mood strip', onclick: () => lgToggleFav(key) }, fav ? '★' : '☆'),
       ...(tools || []));
   };
   if (LGP.group === 'mine') {
     LGP.custom.forEach(c => grid.append(tile('c:' + c.id, c.name, [h('div', { class: 'lgtile-t' },
       h('button', { title: 'Rename', 'aria-label': 'Rename ' + c.name, onclick: async () => { const n = await lgName('Rename preset', c.name); if (n) { c.name = n.slice(0, 40); lgCustomSave(); lgPRender(); moodRender(); } } }, '✎'),
       h('button', { title: 'Delete', 'aria-label': 'Delete ' + c.name, onclick: () => { LGP.custom = LGP.custom.filter(x => x !== c); LGP.fav = LGP.fav.filter(k => k !== 'c:' + c.id); lgFavSave(); LGP_SW.delete('c:' + c.id); lgCustomSave(); lgPRender(); moodRender(); } }, '✕'))])));
-    host.append(grid);
+    host.append(hscroll(grid));
     if (!LGP.custom.length) host.append(h('p', { class: 'hint', text: 'Your own presets appear here. Set up the lights, then save them.' }));
     host.append(h('button', { class: 'btn lgp-add', onclick: async () => { if (!rig.on || !rig.lights.length) { toast('Turn on custom lighting and add at least one light first.', 'info', 2800); return; } const n = await lgName('Name your preset', 'My lights ' + (LGP.custom.length + 1)); if (!n) return; commitRig(); const c = { id: uid(), name: n.slice(0, 40), amb: rig.amb, lights: JSON.parse(JSON.stringify(rig.lights)) }; LGP.custom.push(c); lgCustomSave(); rig.preset = 'c:' + c.id; saveRigSoon(); lgPRender(); moodRender(); toast('Saved “' + c.name + '”.', 'ok', 2200); } }, '＋ Save current lights as a preset'));
   } else {
     Object.entries(LPRESETS).filter(([, v]) => v.g === LGP.group).forEach(([k, v]) => grid.append(tile(k, v.label)));
-    host.append(grid);
+    host.append(hscroll(grid));
   }
   const ms = h('label', { class: 'row lgms' }, h('span', null, 'Mood strip in the view'), h('span', { class: 'sw2' }, h('input', { type: 'checkbox', id: 'lgMood', onchange: e => moodSet(e.target.checked) }), h('i')));
   ms.querySelector('input').checked = MOOD.on;
@@ -6127,10 +6152,30 @@ function moodRender() {
   const show = MOOD.on && !!currentModel && currentView === 'viewer' && LGP.fav.length > 0;
   el.hidden = !show; root.classList.toggle('has-mood', show); if (!show) return;
   el.textContent = '';
-  LGP.fav.forEach(k => { const name = lgPresetName(k), on = rig.on && rig.preset === k;
+  const nShow = moodShown(), extra = LGP.fav.slice(nShow);
+  LGP.fav.slice(0, nShow).forEach(k => { const name = lgPresetName(k), on = rig.on && rig.preset === k;
     el.append(h('button', { class: 'mood' + (on ? ' on' : ''), title: lgShort(name) + (on ? ' (in use)' : ''), 'aria-label': 'Lighting: ' + lgShort(name), 'aria-pressed': on ? 'true' : 'false', onclick: () => lgApply(k) },
       h('img', { src: lgPresetSwatch(k), alt: '', width: 96, height: 64, draggable: 'false' }), h('span', null, lgShort(name)))); });
-  el.append(h('button', { class: 'mood more', title: 'All lighting presets', 'aria-label': 'All lighting presets', onclick: () => { LGP.open = true; try { localStorage.setItem('lg.plist', '1'); } catch {} panelShow('light'); lgPRender(); setTimeout(() => { const p = $('lgPre'); if (p) { p.scrollIntoView({ block: 'start', behavior: 'smooth' }); p.classList.remove('cmdk-flash'); void p.offsetWidth; p.classList.add('cmdk-flash'); } }, 80); } }, '⋯'));
+  const extraOn = extra.includes(rig.on && rig.preset);
+  el.append(h('button', { class: 'mood more' + (extraOn ? ' on' : ''), title: extra.length ? 'More favourites (' + extra.length + ') and all presets' : 'All lighting presets', 'aria-label': extra.length ? 'More favourite lighting, ' + extra.length + ' more' : 'All lighting presets', 'aria-haspopup': 'true', onclick: e => moodPop(e.currentTarget) }, '⋯', extra.length ? h('b', null, '+' + extra.length) : null));
+}
+function moodAllPresets() { LGP.open = true; try { localStorage.setItem('lg.plist', '1'); } catch {} panelShow('light'); lgPRender(); setTimeout(() => { const p = $('lgPre'); if (p) { p.scrollIntoView({ block: 'start', behavior: 'smooth' }); p.classList.remove('cmdk-flash'); void p.offsetWidth; p.classList.add('cmdk-flash'); } }, 80); }
+/* ⋯ on the strip: the favourites that don't fit as buttons, then "All presets" */
+function moodPop(btn) {
+  const old = document.querySelector('.moodpop'); if (old) { old.remove(); return; }
+  const extra = LGP.fav.slice(moodShown());
+  const pop = h('div', { class: 'moodpop', role: 'menu', 'aria-label': 'More lighting' });
+  const close = () => { pop.remove(); document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', esc, true); };
+  const outside = e => { if (!pop.contains(e.target) && e.target !== btn && !btn.contains(e.target)) close(); };
+  const esc = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); btn.focus(); } };
+  if (extra.length) { pop.append(h('div', { class: 'mp-h' }, 'More favourites'));
+    extra.forEach(k => { const on = rig.on && rig.preset === k; pop.append(h('button', { role: 'menuitem', class: on ? 'on' : '', onclick: () => { close(); lgApply(k); } }, h('img', { src: lgPresetSwatch(k), alt: '' }), h('span', null, lgShort(lgPresetName(k))))); }); }
+  else pop.append(h('div', { class: 'mp-h' }, 'Star more presets (☆) to keep them here'));
+  pop.append(h('button', { role: 'menuitem', class: 'mp-all', onclick: () => { close(); moodAllPresets(); } }, 'All presets…'));
+  document.body.append(pop);
+  const r = btn.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
+  pop.style.left = Math.max(8, Math.min(innerWidth - pw - 8, r.left + r.width / 2 - pw / 2)) + 'px'; pop.style.top = Math.max(8, r.top - ph - 8) + 'px';
+  setTimeout(() => { document.addEventListener('pointerdown', outside, true); document.addEventListener('keydown', esc, true); const f = pop.querySelector('button'); if (f) f.focus(); }, 0);
 }
 function lgPSync() { try { lgPRender(); moodRender(); } catch (e) { logErr('lgPRender', e); } }
 function initLightingUI() {
@@ -6394,6 +6439,25 @@ function perfApplyRatio() {
   if (currentModel && currentView === 'viewer') { try { drawScene(); needsRender = false; } catch (e) { logErr('redraw after resize', e); } }   // resizing clears the canvas: draw again in the same step so the model never blinks out
 }
 controls.addEventListener('start', () => { PERF.interacting = true; clearTimeout(pfIdle); if (PERF.adapt && PERF.want < PERF.scale) { PERF.scale = PERF.want; perfApplyRatio(); } });
+/* v13.9.2: camera-drag measurements for "Copy diagnostics". Each drag longer than 0.3 s records which button moved the camera,
+   frame rate and slowest frame, draw time, pointer events per second, long tasks and page scrolls (a sign of the browser's own
+   middle-click autoscroll). Costs nothing between drags; the last 6 drags are kept in memory only. */
+var DRAGLOG = [], dragRec = null, dragBtn = 0;
+renderer.domElement.addEventListener('pointerdown', e => { dragBtn = e.button; }, true);
+renderer.domElement.addEventListener('pointermove', () => { if (dragRec) dragRec.moves++; }, { passive: true });
+window.addEventListener('scroll', () => { if (dragRec) dragRec.scroll++; }, { capture: true, passive: true });
+try { if (PerformanceObserver.supportedEntryTypes && PerformanceObserver.supportedEntryTypes.includes('longtask')) new PerformanceObserver(l => { if (dragRec) l.getEntries().forEach(e => { dragRec.long++; dragRec.longMax = Math.max(dragRec.longMax, e.duration); }); }).observe({ type: 'longtask' }); } catch {}
+controls.addEventListener('start', () => {
+  dragRec = { btn: dragBtn, t0: performance.now(), iv: [], draw: [], moves: 0, scroll: 0, long: 0, longMax: 0, last: 0, pr: renderer.getPixelRatio() };
+  const r = dragRec, f = () => { if (dragRec !== r) return; const n = performance.now(); if (r.last) r.iv.push(n - r.last); r.last = n; requestAnimationFrame(f); }; requestAnimationFrame(f);
+});
+controls.addEventListener('end', () => {
+  const r = dragRec; dragRec = null; if (!r) return; const secs = (performance.now() - r.t0) / 1000; if (secs < 0.3 || r.iv.length < 5) return;
+  const q = (a, p) => { const b = [...a].sort((x, y) => x - y); return b.length ? b[Math.min(b.length - 1, Math.floor(b.length * p))] : 0; };
+  DRAGLOG.push({ kind: r.btn === 1 ? 'pan (middle button)' : r.btn === 2 ? 'right button' : 'rotate (left button)', secs: +secs.toFixed(1), fps: Math.round(1000 / q(r.iv, 0.5)), slowMs: Math.round(q(r.iv, 0.95)),
+    drawMs: +q(r.draw, 0.5).toFixed(1), drawSlowMs: +q(r.draw, 0.95).toFixed(1), movesPerSec: Math.round(r.moves / secs), long: r.long, longMax: Math.round(r.longMax), scroll: r.scroll, pr: +r.pr.toFixed(2), view: PERF.view });
+  if (DRAGLOG.length > 6) DRAGLOG.shift();
+});
 controls.addEventListener('end', () => { clearTimeout(pfIdle); pfIdle = setTimeout(() => { PERF.interacting = false; if (PERF.scale !== 1 || renderer.getPixelRatio() !== Math.min(window.devicePixelRatio || 1, perfParams().cap)) { PERF.scale = 1; perfApplyRatio(); } }, 260); });
 function perfFrame(rendered) {
   const now = performance.now(), dt = now - pfLast; pfLast = now;
@@ -6910,7 +6974,7 @@ async function offlineSaveNow() {
 /* v13.1: facts for "Copy diagnostics" and the release speed check (diag/*.js, loaded only when used) */
 function appInfo() {
   const pp = perfParams(); let nLib = 0; try { nLib = lib.assets.length; } catch {}
-  return { release: (document.querySelector('meta[name=release]') || {}).content || '?', renderer: IS_GPU ? 'WebGPU' : 'WebGL 2', rendererWhy: GPU.why || '',
+  return { drags: DRAGLOG.slice(), release: (document.querySelector('meta[name=release]') || {}).content || '?', renderer: IS_GPU ? 'WebGPU' : 'WebGL 2', rendererWhy: GPU.why || '',
     quality: PERF.mode + (PERF.mode === 'auto' ? ' → ' + pp.label : ''), tier: PERF.tier, adaptive: !!PERF.adapt, lod: !!PERF.lod,
     pixelRatio: +renderer.getPixelRatio().toFixed(2), canvas: [renderer.domElement.width, renderer.domElement.height],
     storage: persistent ? 'saved on this device' : 'memory only — ' + storageWarn, libraryModels: nLib, layout: root.dataset.lay || 'desktop',

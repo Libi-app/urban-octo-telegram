@@ -4,6 +4,21 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v13.9.2 — lighting changes asked for by the owner, and a measurement for slow middle-mouse panning
+- **Preset tiles and group tabs scroll sideways**, each on one row, to save space.
+  - The mouse wheel scrolls the row while the pointer is over it. At either end, the wheel scrolls the panel as usual.
+  - ‹ › arrows appear when there's more to see, and touch swipes as normal.
+  - The group or preset in use is scrolled into view when the panel opens.
+- **Unlimited favourites:**
+  - Starring a preset no longer pushes the oldest one off.
+  - The strip shows the first 6 as buttons (4 on phones). ⋯ shows how many more there are ("+3") and opens a small menu with the rest, then "All presets…".
+  - ⋯ is ringed when the mood in use is one of the hidden ones.
+  - The menu closes on Esc or a click outside.
+- **Slow middle-mouse panning:** reported by the owner, but not reproduced here. On the reference laptop, simulated left- and middle-button drags over the 1.92M-triangle test scene both ran at a steady 60 fps, with default, Dramatic and Golden-hour lighting.
+  - The camera code treats pan exactly like rotate apart from the moving target.
+  - To find the cause on the owner's real mouse, "Copy diagnostics" now lists the last 6 camera drags: which button, fps, slowest frame, draw time, pointer events per second, long tasks, and any page scrolling (a sign of the browser's own middle-click autoscroll). This costs nothing between drags.
+- **Tests:** the lighting test now has 66 checks (sideways rows, wheel scrolling, the ⋯ menu, unlimited favourites), all passing. Smoke (71 per layout), command search (42) and undo (64) pass too.
+
 ## v13.9.1 — fixes from the owner's check
 - **The ⋯ on the mood strip did nothing when the side panel was minimised.** It switched the hidden panel to Lighting but left it collapsed. It (and Ctrl+K "Open the … panel" / "Go to …") now always opens the panel, expands it if minimised, switches to Lighting, opens the tiles and scrolls to them with a short highlight. Pressing ⋯ again no longer closes the panel.
 - **The preset group tabs stopped at "Season".** The rest were in a sideways scroll with no visible scrollbar, which a mouse wheel can't reach. The tabs now wrap onto a second line, so all eight are always visible.
