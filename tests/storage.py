@@ -29,6 +29,16 @@ async def start(pg, url='http://localhost:8765/?v=st'):
     await pg.goto(url); await pg.wait_for_timeout(1200); await pg.evaluate("document.getElementById('lbStart') && document.getElementById('lbStart').click()"); await pg.wait_for_timeout(3500)
     await pg.evaluate(TOASTS)
 
+async def import_wait(pg, files, limit=90):
+    """import and wait until Libi reports the result (a toast), instead of guessing how long it takes"""
+    n0 = len(await pg.evaluate("window.__toasts || []"))
+    await pg.set_input_files('#fileInput', files)
+    for _ in range(int(limit * 2)):
+        await pg.wait_for_timeout(500)
+        ts = (await pg.evaluate("window.__toasts || []"))[n0:]
+        if any(('Imported' in t or 'Import problem' in t or 'Import cancelled' in t) for t in ts): break
+    await pg.wait_for_timeout(600)
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(channel=CHANNEL, args=['--enable-unsafe-swiftshader', '--use-angle=swiftshader'])
@@ -36,7 +46,7 @@ async def main():
         pg = await ctx.new_page(); perr = []; pg.on('pageerror', lambda e: perr.append(str(e)[:200])); ev = pg.evaluate
         await start(pg)
         for f in [BAD + 'Stork.glb', IMP + 'big.obj']:
-            await pg.set_input_files('#fileInput', [f]); await pg.wait_for_timeout(9000)
+            await import_wait(pg, [f])
         n0 = await ev("window.__viewer.lib.assets.length")
         ok('library ready (sample, Stork, a 25 MB OBJ)', n0 == 3, n0)
         await start(pg)
@@ -96,19 +106,19 @@ async def main():
 
         # --- storage full: change kept for the session, storage stays on, later saves work
         await ev("""(() => { const orig = IDBObjectStore.prototype.put; window.__put = orig; IDBObjectStore.prototype.put = function (...args) { if (this.name === 'blobs') throw new DOMException('The quota has been exceeded.', 'QuotaExceededError'); return orig.apply(this, args); }; return 0; })()""")
-        n1 = await ev("window.__toasts.length"); await pg.set_input_files('#fileInput', [BAD + 'duck.glb']); await pg.wait_for_timeout(6000)
+        n1 = await ev("window.__toasts.length"); await import_wait(pg, [BAD + 'duck.glb'])
         t = ' | '.join((await ev("window.__toasts"))[n1:])
         ok('storage full: clear message, and the import says it is session-only', 'storage is full' in t and 'kept for this session only' in t, t)
         ok('storage full: storage stays on for later saves', await ev("!/⚠/.test(document.getElementById('libWarn').textContent)"))
         await ev("IDBObjectStore.prototype.put = window.__put; 0")
-        await pg.set_input_files('#fileInput', [BAD + 'Stork.glb']); await pg.wait_for_timeout(5000)
+        await import_wait(pg, [BAD + 'Stork.glb'])
         stored = await ev("(async () => { const db = await new Promise(r => { const q = indexedDB.open('asset-library-v1'); q.onsuccess = () => r(q.result); }); const n = await new Promise(r => { const q = db.transaction('blobs').objectStore('blobs').count(); q.onsuccess = () => r(q.result); }); db.close(); return n; })()")
         ok('after space frees up, the next import is stored normally', stored == n0 + 1, stored)
         # --- dropped connection: reopen once and save
         await ev("""(() => { const orig = IDBDatabase.prototype.transaction; window.__tx = orig; window.__once = true; IDBDatabase.prototype.transaction = function (...args) { if (args[1] === 'readwrite' && window.__once) { window.__once = false; throw new DOMException('The database connection is closing.', 'InvalidStateError'); } return orig.apply(this, args); }; return 0; })()""")
         cnt = "(async () => { const db = await new Promise(r => { const q = indexedDB.open('asset-library-v1'); q.onsuccess = () => r(q.result); }); const n = await new Promise(r => { const q = db.transaction('blobs').objectStore('blobs').count(); q.onsuccess = () => r(q.result); }); db.close(); return n; })()"
         c0 = await ev(cnt); n1 = await ev("window.__toasts.length")
-        await pg.set_input_files('#fileInput', [BAD + 'duck.glb']); await pg.wait_for_timeout(6000)
+        await import_wait(pg, [BAD + 'duck.glb'])
         await ev("IDBDatabase.prototype.transaction = window.__tx; 0")
         t = ' | '.join((await ev("window.__toasts"))[n1:])
         ok('dropped storage connection: reopened and saved (not session-only)', await ev(cnt) == c0 + 1 and 'session only' not in t and await ev("window.__once") is False, t)
