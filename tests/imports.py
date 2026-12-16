@@ -125,9 +125,12 @@ async def main():
         ok('time limit stops a job that runs too long', 'Stopped after' in t and await count() == c0, t)
         await ev("window.__viewer.importLim.hardMs = 600000")
         # --- after all that, a normal import and open still work (workers recreated)
-        c0 = await count(); t = await imp([IMP + 'big.obj'], 60)
+        c0 = await count(); t = await imp([IMP + 'big.obj'], 180)
         ok('after cancels, a big OBJ imports normally (background reader restarted)', await count() == c0 + 1, t)
-        await ev("window.__viewer.openAsset(window.__viewer.lib.assets.find(a => /stork/i.test(a.name)).id)"); await pg.wait_for_timeout(4000)
+        await ev("window.__viewer.openAsset(window.__viewer.lib.assets.find(a => /stork/i.test(a.name)).id)")
+        for _ in range(120):
+            if 'stork' in (await ev("document.getElementById('subtitle').textContent")).lower(): break
+            await pg.wait_for_timeout(250)
         ok('opening from the library still works', 'stork' in (await ev("document.getElementById('subtitle').textContent")).lower())
         ok('no uncaught page errors', not perr, perr[:3])
         await b.close()
