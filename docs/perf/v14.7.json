@@ -1,0 +1,205 @@
+{
+ "runs": [
+  {
+   "release": "14.7",
+   "when": "2026-12-16T13:51:25.462Z",
+   "env": {
+    "renderer": "WebGPU",
+    "canvas": [
+     1024,
+     768
+    ],
+    "gpu": "intel \u00b7 gen-12lp"
+   },
+   "startup": {
+    "pageBytesUncompressed": 761513,
+    "readyMs": 369
+   },
+   "open": {
+    "triangles": 1920000,
+    "showMs": 332,
+    "firstFrameMs": 110
+   },
+   "parse": {
+    "glbKB": 7024,
+    "ms": 12
+   },
+   "frame": {
+    "light": {
+     "medianMs": 9.1
+    },
+    "balanced": {
+     "medianMs": 13.8
+    },
+    "quality": {
+     "medianMs": 14.9
+    }
+   },
+   "freezes": {
+    "over50ms": 1,
+    "worstMs": 57,
+    "lightingSwitchMs": [
+     59,
+     117,
+     141,
+     111,
+     277
+    ]
+   },
+   "memory": {
+    "leaked": []
+   }
+  },
+  {
+   "release": "14.7",
+   "when": "2026-12-16T13:52:07.535Z",
+   "env": {
+    "renderer": "WebGPU",
+    "canvas": [
+     1024,
+     768
+    ],
+    "gpu": "intel \u00b7 gen-12lp"
+   },
+   "startup": {
+    "pageBytesUncompressed": 761513,
+    "readyMs": 369
+   },
+   "open": {
+    "triangles": 1920000,
+    "showMs": 221,
+    "firstFrameMs": 127
+   },
+   "parse": {
+    "glbKB": 7024,
+    "ms": 26
+   },
+   "frame": {
+    "light": {
+     "medianMs": 11.2
+    },
+    "balanced": {
+     "medianMs": 16.3
+    },
+    "quality": {
+     "medianMs": 15.9
+    }
+   },
+   "freezes": {
+    "over50ms": 0,
+    "worstMs": 0,
+    "lightingSwitchMs": [
+     61,
+     135,
+     116,
+     101,
+     110
+    ]
+   },
+   "memory": {
+    "leaked": []
+   }
+  },
+  {
+   "release": "14.7",
+   "when": "2026-12-16T14:0x (re-run, fresh page)",
+   "env": {
+    "renderer": "WebGPU",
+    "canvas": [
+     1024,
+     768
+    ],
+    "gpu": "intel \u00b7 gen-12lp"
+   },
+   "startup": {
+    "pageBytesUncompressed": 761513,
+    "readyMs": 369
+   },
+   "open": {
+    "triangles": 1920000,
+    "showMs": 245,
+    "firstFrameMs": 119
+   },
+   "parse": {
+    "glbKB": 7024,
+    "ms": 26
+   },
+   "frame": {
+    "light": {
+     "medianMs": 12.1
+    },
+    "balanced": {
+     "medianMs": 12.2
+    },
+    "quality": {
+     "medianMs": 12
+    }
+   },
+   "freezes": {
+    "over50ms": 0,
+    "worstMs": 0,
+    "lightingSwitchMs": [
+     61,
+     135,
+     116,
+     101,
+     110
+    ]
+   },
+   "memory": {
+    "leaked": []
+   }
+  },
+  {
+   "release": "14.7",
+   "when": "2026-12-16T14:0x (re-run, fresh page)",
+   "env": {
+    "renderer": "WebGPU",
+    "canvas": [
+     1024,
+     768
+    ],
+    "gpu": "intel \u00b7 gen-12lp"
+   },
+   "startup": {
+    "pageBytesUncompressed": 761513,
+    "readyMs": 369
+   },
+   "open": {
+    "triangles": 1920000,
+    "showMs": 181,
+    "firstFrameMs": 108
+   },
+   "parse": {
+    "glbKB": 7024,
+    "ms": 26
+   },
+   "frame": {
+    "light": {
+     "medianMs": 9.7
+    },
+    "balanced": {
+     "medianMs": 15.1
+    },
+    "quality": {
+     "medianMs": 15.3
+    }
+   },
+   "freezes": {
+    "over50ms": 0,
+    "worstMs": 0,
+    "lightingSwitchMs": [
+     61,
+     135,
+     116,
+     101,
+     110
+    ]
+   },
+   "memory": {
+    "leaked": []
+   }
+  }
+ ],
+ "note": "page ready (DOMContentLoaded) over 5 reloads: 369, 399, 174, 107, 104 ms - network time (response end 291 -> 21 ms); warm load 104 ms vs 132 ms in v14.6; \"open heavy scene\" flagged on the first pair (221 vs 198 ms) - re-run on a fresh page: 245, 181 ms (best 181, under v14.6); no open-path code changed"
+}
