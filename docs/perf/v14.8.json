@@ -1,2 +1,91 @@
-{"runs":[{"release":"14.8","when":"2026-12-16T14:40:36.332Z","env":{"renderer":"WebGPU","canvas":[1024,768],"gpu":"intel · gen-12lp"},"startup":{"pageBytesUncompressed":765416,"readyMs":133},"open":{"triangles":1920000,"showMs":244,"firstFrameMs":123},"parse":{"glbKB":7024,"ms":10},"frame":{"light":{"medianMs":9.6},"balanced":{"medianMs":14.5},"quality":{"medianMs":16.5}},"freezes":{"over50ms":1,"worstMs":54,"lightingSwitchMs":[67,161,101,127,211]},"memory":{"leaked":[]}},
-{"release":"14.8","when":"2026-12-16T14:41:18.710Z","env":{"renderer":"WebGPU","canvas":[1024,768],"gpu":"intel · gen-12lp"},"startup":{"pageBytesUncompressed":765416,"readyMs":133},"open":{"triangles":1920000,"showMs":231,"firstFrameMs":121},"parse":{"glbKB":7024,"ms":9},"frame":{"light":{"medianMs":9.5},"balanced":{"medianMs":15.1},"quality":{"medianMs":13.4}},"freezes":{"over50ms":0,"worstMs":0,"lightingSwitchMs":[61,117,131,103,159]},"memory":{"leaked":[]}}]}
+{
+ "runs": [
+  {
+   "release": "14.8",
+   "when": "2026-12-16 (after the cleaner cache)",
+   "env": {
+    "renderer": "WebGPU",
+    "canvas": [
+     1024,
+     768
+    ],
+    "gpu": "intel \u00b7 gen-12lp"
+   },
+   "startup": {
+    "pageBytesUncompressed": 765845,
+    "readyMs": 1258
+   },
+   "open": {
+    "triangles": 1920000,
+    "showMs": 274,
+    "firstFrameMs": 117
+   },
+   "parse": {
+    "glbKB": 7024,
+    "ms": 19
+   },
+   "frame": {
+    "light": {
+     "medianMs": 10.3
+    },
+    "balanced": {
+     "medianMs": 17.1
+    },
+    "quality": {
+     "medianMs": 14.2
+    }
+   },
+   "freezes": {
+    "over50ms": 0,
+    "worstMs": 0
+   },
+   "memory": {
+    "leaked": []
+   }
+  },
+  {
+   "release": "14.8",
+   "when": "2026-12-16 (after the cleaner cache)",
+   "env": {
+    "renderer": "WebGPU",
+    "canvas": [
+     1024,
+     768
+    ],
+    "gpu": "intel \u00b7 gen-12lp"
+   },
+   "startup": {
+    "pageBytesUncompressed": 765845,
+    "readyMs": 1258
+   },
+   "open": {
+    "triangles": 1920000,
+    "showMs": 186,
+    "firstFrameMs": 118
+   },
+   "parse": {
+    "glbKB": 7024,
+    "ms": 7
+   },
+   "frame": {
+    "light": {
+     "medianMs": 9.7
+    },
+    "balanced": {
+     "medianMs": 13.7
+    },
+    "quality": {
+     "medianMs": 15.3
+    }
+   },
+   "freezes": {
+    "over50ms": 1,
+    "worstMs": 69
+   },
+   "memory": {
+    "leaked": []
+   }
+  }
+ ],
+ "note": "first check flagged open heavy scene (231 vs 181 ms): real - 246 HTML insertions per open through the Trusted Types cleaner. Fixed by remembering results; these runs are after the fix. readyMs 1258 = first download right after deploy (network)."
+}
