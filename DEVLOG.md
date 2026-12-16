@@ -4,6 +4,20 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.2 — wireframe shows alone, panning without the lag, each model remembers its camera (owner's requests)
+- **Wireframe shows alone.** In wireframe, only the Wire button in the display strip is lit; Clay no longer lights up alongside it. Picking Studio, Clay or Normals now also leaves wireframe, as one undo step.
+- **Middle-mouse panning, second try.** v14.1 smoothed panning by feeding it through the rotate easing, but that easing is slow for a pan, so it trailed behind the mouse.
+  - Now each mouse movement adds to a pending pan, and every frame moves the camera a time-based share of it. About 90% lands within 0.1 s, so the view follows the hand but glides between mouse events instead of stepping.
+  - Test with a steady hand (one mouse event every 4 ms): 0.1 s after the mouse stops, only 1% of the move is still to come, so there's no noticeable delay. The frame-to-frame unevenness dropped from 0.36 to 0.24 against three's default.
+  - Measured in the test browser; the owner's mouse decides.
+- **Each model reopens where you left the camera.**
+  - The view is saved on the model a moment after the camera stops, and when you leave the model or close Libi.
+  - F (or Fit) still frames the whole model.
+  - If the file changed size (re-imported as a different model), it starts fresh.
+  - Switch it off in Settings → Viewer ("Reopen models where the camera was left").
+  - Fixed while testing: leftover rotation glide from the previous model could nudge the restored view slightly; it's cleared now.
+- **Tests:** the pan and A/D test has 8 checks now (Wire lights alone; Clay leaves wireframe; panning catches up within 0.1 s; the camera is remembered exactly; F still frames). Smoke (71 per layout), welcome (35), undo (64) and lighting (67) pass.
+
 ## v14.1 — A / D render modes, smoother middle-mouse panning (owner's requests)
 - **A / D step through the looks:** Studio → Clay → Wireframe (on clay) → Normals, and back, with a short note saying which one is on.
   - Each step is one undo step, so Ctrl+Z goes back to the look before.

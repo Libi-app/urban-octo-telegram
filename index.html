@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-oxdc+IU9yHyqzkAiBEn3h8BAw3rpcntaiJZmEB4uWEs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-kiXLepalAIU1Gc79VlcjrLioT3/GVUGvW1bhwADZ3NI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
-<meta name="release" content="14.1">
+<meta name="release" content="14.2">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Libi — 3D asset library</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -1559,13 +1559,21 @@ controls.autoRotateSpeed = 1.5;
 controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
 // Mouse: left or right drag = rotate, middle drag = pan, wheel = zoom
 controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.ROTATE };
-/* v14.1: middle-drag panning felt jumpy next to rotating. three's pan ran a full camera update on every mouse event, so with
-   a fast mouse the eased (damped) part of the move was used up within a frame and the picture jumped with each event.
-   Now the mouse only adds to the pan, and the one update per frame eases it in, the same as rotating. */
+/* v14.2: middle-drag panning. three moved the camera on every mouse event (jumpy with fast mice); v14.1 eased it through the
+   rotate damping instead, which smoothed it but lagged. Now each mouse move adds to a pending pan, and every frame moves camera
+   and target together by a time-based share of it: ~90% within 0.1 s, so it follows the hand closely but glides between events. */
+const PAN = { v: new THREE.Vector3(), last: 0, tau: 0.045 };
 controls._handleMouseMovePan = function (event) {
   this._panEnd.set(event.clientX, event.clientY); this._panDelta.subVectors(this._panEnd, this._panStart).multiplyScalar(this.panSpeed);
-  this._pan(this._panDelta.x, this._panDelta.y); this._panStart.copy(this._panEnd);
+  const keep = this._panOffset.clone(); this._panOffset.set(0, 0, 0); this._pan(this._panDelta.x, this._panDelta.y);
+  PAN.v.add(this._panOffset); this._panOffset.copy(keep); this._panStart.copy(this._panEnd);
 };
+function panStep() {
+  const now = performance.now(), dt = Math.min(0.05, (now - (PAN.last || now)) / 1000); PAN.last = now;
+  if (PAN.v.lengthSq() < 1e-14) { PAN.v.set(0, 0, 0); return false; }
+  const f = PAN.v.length() < 1e-6 * Math.max(1, home.dist) ? 1 : 1 - Math.exp(-dt / PAN.tau), d = PAN.v.clone().multiplyScalar(f);
+  controls.target.add(d); camera.position.add(d); PAN.v.sub(d); return true;
+}
 renderer.domElement.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); });   // no browser auto-scroll on middle click
 
 const holder = new THREE.Group(); scene.add(holder);
@@ -1686,6 +1694,23 @@ function frame(obj) {
   return size;
 }
 
+/* v14.2: each model reopens where its camera was left (Settings → Viewer). Saved on the model a moment after the camera
+   stops, and when leaving it. Only used if the model's size still matches, so a re-imported, different file starts fresh. */
+let camSaveT = 0;
+function camState() { return { p: camera.position.toArray().map(v => +v.toFixed(5)), t: controls.target.toArray().map(v => +v.toFixed(5)), d: +home.dist.toFixed(5) }; }
+function camRemember() {
+  clearTimeout(camSaveT); if (!currentAsset || currentAsset.test || !currentAsset.id || settings.camMemory === false || tween || recording) return;
+  const c = camState(), o = currentAsset.cam; if (o && JSON.stringify(o) === JSON.stringify(c)) return;
+  currentAsset.cam = c; db.put('assets', currentAsset).catch(() => {});
+}
+const camRememberSoon = () => { clearTimeout(camSaveT); camSaveT = setTimeout(camRemember, 900); };
+function camRestore(asset) {
+  const c = asset && asset.cam; if (!c || settings.camMemory === false || !Array.isArray(c.p) || !Array.isArray(c.t)) return false;
+  if (!(c.d > 0) || Math.abs(c.d - home.dist) / home.dist > 0.02) return false;
+  camera.position.fromArray(c.p); controls.target.fromArray(c.t); PAN.v.set(0, 0, 0);
+  try { controls._sphericalDelta.set(0, 0, 0); controls._panOffset.set(0, 0, 0); controls._scale = 1; } catch {}   /* drop any glide left over from the last model */
+  controls.update(); return true;
+}
 /* animated camera moves */
 let tween = null;
 function flyTo(pos, target, ms = 450, ease) {
@@ -2189,7 +2214,7 @@ async function importFiles(fileList) {
 /* ---------- show a model ---------- */
 let currentAsset = null;
 /* v13.7: a model change is one quiet step for undo: what show() resets is not an undo step, and steps that belong to another model are dropped */
-function show(obj, anims, name, bytes, asset = null) { histBegin(); try { return showModel(obj, anims, name, bytes, asset); } finally { histModel(asset ? asset.id : null); } }
+function show(obj, anims, name, bytes, asset = null) { try { if (currentAsset && (!asset || asset.id !== currentAsset.id)) camRemember(); } catch {} histBegin(); try { return showModel(obj, anims, name, bytes, asset); } finally { histModel(asset ? asset.id : null); } }
 function showModel(obj, anims, name, bytes, asset = null) {
   shDirty = true;
   perfReset();
@@ -2202,7 +2227,7 @@ function showModel(obj, anims, name, bytes, asset = null) {
   const st = computeStats(obj);
   hasPoints = st.hasPoints;
   obj.traverse(c => { if (c.isSkinnedMesh) c.frustumCulled = false; });
-  const size = frame(obj);
+  const size = frame(obj); camRestore(asset);
   curStats = { name, bytes, st, size }; renderStats();
   renderThumbStrip(asset); renderInfo(); toolsAfterShow(); perfAfterShow(obj);
   $('subtitle').textContent = name;
@@ -2259,7 +2284,7 @@ function renderThumbStrip(asset) {
     box.append(im);
   });
 }
-function clearViewer() { histBegin(); try { clearViewerNow(); } finally { histModel(null); } }
+function clearViewer() { try { camRemember(); } catch {} histBegin(); try { clearViewerNow(); } finally { histModel(null); } }
 function clearViewerNow() {
   if (currentModel) { holder.remove(currentModel); disposeObject(currentModel); currentModel = null; }
   try { perfReset(); } catch {}   /* v13.1: the optimiser and LOD lists held the closed model (meshes, originals and light copies) until the next model */
@@ -3634,6 +3659,7 @@ const VIEW_HASH = { lib: 'library', viewer: 'viewer' };
 function showView(v) {
   if (!VIEW_HASH[v]) v = 'lib';
   closeMenu();   /* a menu from one destination never floats over another */
+  if (v !== 'viewer') { try { camRemember(); } catch {} }
   currentView = v; setTimeout(() => { try { moodRender(); } catch {} }, 0);
   if (v === 'viewer') setTimeout(() => { try { fxCheckHomes(); } catch {} }, 0);
   document.body.classList.toggle('in-lib', v !== 'viewer');   /* the Library covers the 3D view, which then stops drawing */
@@ -4080,6 +4106,7 @@ async function rteLink() {
   ed.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a'); if (a && (e.ctrlKey || e.metaKey) && a.href) { e.preventDefault(); window.open(a.href, '_blank', 'noopener,noreferrer'); } });
 })();
 window.addEventListener('pagehide', saveNotes);
+window.addEventListener('pagehide', () => { try { camRemember(); } catch {} });
 
 
 /* ---------- V3: favorites, selection, drag & drop, collection covers, filters ---------- */
@@ -4740,6 +4767,9 @@ function openSettings() { let qh;
     row('Secondary glow', color(settings.hudColor2, v => set('hudColor2', v, applyHud))),
     h('div', { class: 'hudpre' }, [['Cyan', '#35e0ff', '#8b5cff'], ['Emerald', '#3dff9a', '#00b3a4'], ['Magenta', '#ff4fd8', '#7a5cff'], ['Amber', '#ffb43d', '#ff5c3d'], ['Crimson', '#ff4d5e', '#b34dff'], ['Ice', '#9ad7ff', '#e0f2ff']].map(([n, c1, c2]) =>
       h('button', { class: 'btn', title: n, style: `background:linear-gradient(90deg,${c1},${c2});color:#041018;font-weight:600`, onclick: () => { settings.hudColor = c1; settings.hudColor2 = c2; saveSettings(); applyHud(); close(); openSettings(); } }, n))),
+    sec('Viewer'),
+    row('Reopen models where the camera was left', chk(settings.camMemory !== false, v => set('camMemory', v))),
+    h('p', { class: 'hint', text: 'Each model remembers its last camera view. F (or Fit) still frames the whole model.' }),
     sec('Graphics'),
     row('Quality', sel([['auto', 'Auto (' + PF_MODES[PERF.tier === 'low' ? 'light' : PERF.tier === 'high' ? 'quality' : 'balanced'].label + ')'], ['light', 'Low — older phones'], ['balanced', 'Medium'], ['quality', 'High']], PERF.mode, v => { perfSetMode(v); const pm = $('pfMode'); if (pm) pm.value = v; qh.textContent = gfxHint(); })),
     (qh = h('p', { class: 'hint', text: gfxHint() })),
@@ -6486,6 +6516,7 @@ controls.addEventListener('end', () => {
     drawMs: +q(r.draw, 0.5).toFixed(1), drawSlowMs: +q(r.draw, 0.95).toFixed(1), movesPerSec: Math.round(r.moves / secs), long: r.long, longMax: Math.round(r.longMax), scroll: r.scroll, pr: +r.pr.toFixed(2), view: PERF.view });
   if (DRAGLOG.length > 6) DRAGLOG.shift();
 });
+controls.addEventListener('end', () => camRememberSoon());
 controls.addEventListener('end', () => { clearTimeout(pfIdle); pfIdle = setTimeout(() => { PERF.interacting = false; if (PERF.scale !== 1 || renderer.getPixelRatio() !== Math.min(window.devicePixelRatio || 1, perfParams().cap)) { PERF.scale = 1; perfApplyRatio(); } }, 260); });
 function perfFrame(rendered) {
   const now = performance.now(), dt = now - pfLast; pfLast = now;
@@ -6556,7 +6587,7 @@ function tick() {
   }
   let animating = false;
   if (mixer && playing) { mixer.update(dt); animating = true; }
-  const moved = controls.update();
+  const panned = panStep(); const moved = controls.update() || panned;
   { const nt = performance.now(), d = nt - pfTickT; pfTickT = nt; if (d < 120 && !(needsRender || moved || animating || controls.autoRotate)) PERF.period = Math.min(50, Math.max(8, PERF.period * 0.97 + d * 0.03)); }
   const doR = needsRender || moved || animating || controls.autoRotate; if (doR && lightCompileWait()) { perfFrame(false); return; } if (doR) { if (animating) { if (PERF.fps === 0 || PERF.fps >= 45) shDirty = true; else if ((shSkip ^= 1)) shDirty = true; }   /* below 45 fps, shadows refresh every other frame while animating */ const _t0 = performance.now(); drawScene(); PERF.cpuMs = PERF.cpuMs * 0.85 + (performance.now() - _t0) * 0.15; needsRender = false; }
   perfFrame(doR);
@@ -6861,12 +6892,14 @@ new MutationObserver(() => vlayoutSync()).observe(root, { attributes: true, attr
 /* one-tap display modes: Studio / Clay / Normals pick the look, Wire is an on/off overlay; kept in step with View → Display */
 function dispSync() {
   const p = $('preset').value, w = $('wire').checked;
-  $('dispSeg').querySelectorAll('[data-d]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.d === 'wire' ? w : b.dataset.d === p)));
+  $('dispSeg').querySelectorAll('[data-d]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.d === 'wire' ? w : !w && b.dataset.d === p)));   /* v14.2: in wireframe only Wire is lit */
 }
 $('dispSeg').addEventListener('click', e => {
   const b = e.target.closest('[data-d]'); if (!b) return;
   if (b.dataset.d === 'wire') { const w = $('wire'); w.checked = !w.checked; w.dispatchEvent(new Event('change', { bubbles: true })); }
-  else { const sel = $('preset'); sel.value = b.dataset.d; sel.dispatchEvent(new Event('change', { bubbles: true })); }
+  else histGroup('look', () => {   /* v14.2: picking Studio / Clay / Normals leaves wireframe, as one undo step */
+    const w = $('wire'); if (w.checked) { w.checked = false; w.dispatchEvent(new Event('change', { bubbles: true })); }
+    const sel = $('preset'); if (sel.value !== b.dataset.d) { sel.value = b.dataset.d; sel.dispatchEvent(new Event('change', { bubbles: true })); } });
   dispSync();
 });
 $('preset').addEventListener('change', dispSync); $('wire').addEventListener('change', dispSync);
