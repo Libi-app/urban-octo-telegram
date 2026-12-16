@@ -1,0 +1,95 @@
+{
+ "runs": [
+  {
+   "release": "14.9.1",
+   "when": "2026-12-17",
+   "env": {
+    "renderer": "WebGPU",
+    "canvas": [
+     1024,
+     768
+    ],
+    "gpu": "intel \u00b7 gen-12lp"
+   },
+   "startup": {
+    "pageBytesUncompressed": 787993,
+    "readyMs": 142
+   },
+   "open": {
+    "triangles": 1920000,
+    "showMs": 253,
+    "firstFrameMs": 119
+   },
+   "parse": {
+    "glbKB": 7024,
+    "ms": 11
+   },
+   "frame": {
+    "light": {
+     "medianMs": 10.9
+    },
+    "balanced": {
+     "medianMs": 12.8
+    },
+    "quality": {
+     "medianMs": 16.8
+    }
+   },
+   "freezes": {
+    "over50ms": 1,
+    "worstMs": 67
+   },
+   "memory": {
+    "leaked": []
+   }
+  },
+  {
+   "release": "14.9.1",
+   "when": "2026-12-17",
+   "env": {
+    "renderer": "WebGPU",
+    "canvas": [
+     1024,
+     768
+    ],
+    "gpu": "intel \u00b7 gen-12lp"
+   },
+   "startup": {
+    "pageBytesUncompressed": 787993,
+    "readyMs": 142
+   },
+   "open": {
+    "triangles": 1920000,
+    "showMs": 196,
+    "firstFrameMs": 126
+   },
+   "parse": {
+    "glbKB": 7024,
+    "ms": 5
+   },
+   "frame": {
+    "light": {
+     "medianMs": 10.2
+    },
+    "balanced": {
+     "medianMs": 16.4
+    },
+    "quality": {
+     "medianMs": 16.8
+    }
+   },
+   "freezes": {
+    "over50ms": 0,
+    "worstMs": 0
+   },
+   "memory": {
+    "leaked": []
+   }
+  }
+ ],
+ "ab": {
+  "note": "light frame time flagged (10.2 vs 7.8 ms). Only app change in v14.9.1: one line at start (window.__libiReady = true), nothing per frame. Same-page A/B, two identical copies, light mode, 10 rounds: 14.7 vs 14.9 ms, single rounds 12.3-26.9 ms - laptop noise.",
+  "A": 14.7,
+  "B": 14.9
+ }
+}
