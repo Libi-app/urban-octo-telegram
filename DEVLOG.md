@@ -27,6 +27,7 @@ Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
   - **Test (hard drag past the bottom, then reverse):** the camera turns back after 21 ms instead of 121 ms.
 - **Lighting:** a **Reset** button returns to Libi's default lighting (three-point), and Ctrl+Z undoes it.
 - **No numbers on the side:** the count badges on the side sections and the count after "Materials" are gone.
+- **Speed check:** startup +0.7%; frame times the same or better; no leaks. One 52 ms pause while lighting presets switched: the same intermittent pause seen at v13.6 and v14.0. Since it keeps coming back, it gets a proper look next (most likely a light shader compiling).
 - **Tests:** a new tester-fixes test with 23 checks on desktop and 20 on phone, all passing, plus all the existing suites.
 
 ## v14.2 — wireframe shows alone, panning without the lag, each model remembers its camera (owner's requests)

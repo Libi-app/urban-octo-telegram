@@ -1,0 +1,81 @@
+{
+ "runs": [
+  {
+   "release": "14.3",
+   "env": {
+    "renderer": "WebGPU",
+    "canvas": [
+     1024,
+     768
+    ],
+    "gpu": "intel \u00b7 gen-12lp"
+   },
+   "startup": {
+    "pageBytesUncompressed": 727761,
+    "readyMs": 80
+   },
+   "open": {
+    "triangles": 1920000,
+    "showMs": 232,
+    "firstFrameMs": 122
+   },
+   "frame": {
+    "light": {
+     "medianMs": 5
+    },
+    "balanced": {
+     "medianMs": 9
+    },
+    "quality": {
+     "medianMs": 8
+    }
+   },
+   "freezes": {
+    "over50ms": 0,
+    "worstMs": 0
+   },
+   "memory": {
+    "leaked": []
+   }
+  },
+  {
+   "release": "14.3",
+   "env": {
+    "renderer": "WebGPU",
+    "canvas": [
+     1024,
+     768
+    ],
+    "gpu": "intel \u00b7 gen-12lp"
+   },
+   "startup": {
+    "pageBytesUncompressed": 727761,
+    "readyMs": 80
+   },
+   "open": {
+    "triangles": 1920000,
+    "showMs": 192,
+    "firstFrameMs": 99
+   },
+   "frame": {
+    "light": {
+     "medianMs": 5.6
+    },
+    "balanced": {
+     "medianMs": 7.9
+    },
+    "quality": {
+     "medianMs": 8.2
+    }
+   },
+   "freezes": {
+    "over50ms": 1,
+    "worstMs": 52
+   },
+   "memory": {
+    "leaked": []
+   }
+  }
+ ],
+ "note": "Live on the owner's laptop. Run 2 had one 52 ms task while lighting presets switched: the same intermittent pause as v13.6 (\u22481 s), v14.0 (71 ms), now 52 ms. It's recurring, so it gets a proper look in the next update (likely a light shader being compiled on the main thread)."
+}
