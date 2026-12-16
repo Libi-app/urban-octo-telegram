@@ -1,6 +1,8 @@
 # Libi roadmap
 
-*Last updated 15 December 2026 · Current release v13.6 · The owner adds to this plan over time*
+*Last updated 16 December 2026 · Current release v14.2 · The owner adds to this plan over time*
+
+**Re-planned 16 Dec 2026 at the owner's request: only what can be finished in 7 days (Wed 16 – Tue 22 Dec).** The day-by-day plan is below. Everything else is kept further down under "Later (not in the 7-day plan)", so nothing is lost.
 
 How to read it: work goes in **phases**, and each phase is split into **parts** ("Phase 1 · Part 2"). A part is one release that can be tested on its own. Phases are grouped into **stages**.
 
@@ -69,6 +71,38 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 - Only licences that allow commercial use (no "non-commercial" sources).
 - The app moves off GitHub Pages before launch, because GitHub's rules don't allow Pages to be used as a commercial software service.
 - Check the "Libi" name for trademarks.
+
+---
+
+## The 7-day plan (Wed 16 – Tue 22 Dec 2026)
+*Each line is one part = one update, in order. "How we work" still applies: one part at a time, tests and speed check every release, and the next part starts when the owner says "Next update". About 3 parts a day, with time left for the owner's checks and fixes.*
+
+| Day | Parts |
+|---|---|
+| **Wed 16** | 1. **Versions (basic):** each model keeps its last 5 versions on the device; "go back one version". *(Phase 3 Part 1, trimmed: the full version browser is Later.)* |
+| **Thu 17** | 2. **Maya Live Link, Libi side:** pick the shared folder, On switch, check once a second, reload keeping the camera, newest save = newest version, status pill, Mesh check badge. 3. **Maya script + "Connect Maya" guide:** `libi_live.py` for Maya 2026/2027, installed by dragging it into Maya. **The owner runs the first real Maya test.** |
+| **Fri 18** | 4. **Licence tags** (Light). 5. **Zip / Sketchfab import:** unzip in the browser, import the best format only, connect textures by name. 6. **Library polish:** tidier Manage menu, better empty screens. |
+| **Sat 19** | 7. **End of Stage A check:** the owner tries Safari, Firefox and a real phone, and I fix what comes up. 8. **Section cut** (Light). 9. **Exploded view**, including combined meshes (Medium). |
+| **Sun 20** | 10. **Game-artist checks + engine preflight** (one panel: tri budget, UVs, scale, naming, texture sizes; Unreal/Unity ready-or-not). 11. **Texture inspector**. 12. **Compare two versions** (side by side and overlay). |
+| **Mon 21** | 13. **Better screenshots and backgrounds**. 14. **Turntable export: MP4 and GIF** (MP4 in Chrome/Edge; GIF everywhere). 15. **Presentation mode**. 16. **Material variants**. |
+| **Tue 22** | 17. **Batch tools in the library** (rename, tag, export in bulk). 18. **Buffer and final check:** fixes, full test run on desktop and phone, release notes. |
+
+**Risks to the dates, honestly:**
+- Each part waits for the owner's check, so days can slip if checks wait.
+- The Maya script can only be truly tested on the owner's PC.
+- MP4 export depends on the browser (Chrome and Edge yes; Safari and Firefox may get GIF only).
+- Part 18 is the buffer.
+
+**Later (not in the 7-day plan):** kept below for after 22 Dec.
+- **Phase 4 idea:** updates while modelling, without saving.
+- **Phase 6:** progress time-lapse; AR on phones.
+- **Stage C (all of it):**
+  - Send to Maya/Blender/Unreal, with Libi's own FBX writer and round-trip testing (Phase 7);
+  - animation library and retargeting (Phase 8);
+  - AI auto-rigging (Phase 9).
+- **Stage D (all of it):** cloud library, collaboration and going commercial (Phase 10).
+- **Phase 3 Part 1 extras:** the full version browser, keep-how-many setting, and a cloud-ready version format.
+- **Why these are Later:** each needs weeks of work, outside tools I can't test here (Blender, Unreal, a GPU for AI), or decisions and budget from the owner (cloud, legal entity).
 
 ---
 
@@ -285,7 +319,7 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 - Libi already has a turntable recorder (View → Turntable video), but it saves WebM, which many apps and social sites don't accept.
 - Upgrade it to MP4 and GIF, recorded frame by frame like the Libi ad, so every frame is smooth even on slower devices.
 
-**Part 3: Progress time-lapse (Medium, desktop first)**
+**Part 3: Progress time-lapse (Medium, desktop first)** — *Later*
 - The Live link keeps a small snapshot of each save, and Libi turns them into a time-lapse video.
 - It only records while the Live link is on. Making the video is on demand.
 - *Needs:* Part 2 (the recorder), Phase 4.
@@ -298,7 +332,7 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 - Save camera shots in order and play them with smooth moves, like slides in 3D.
 - It works with Follow mode in Phase 10.
 
-**Part 6: AR on phones (Medium, phones that support AR only)**
+**Part 6: AR on phones (Medium, phones that support AR only)** — *Later*
 - Place the model in your room through the phone camera.
 
 **Part 7: Batch tools in the Library**
@@ -306,7 +340,7 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 
 ---
 
-# Stage C: Pipeline
+# Stage C: Pipeline — *Later (not in the 7-day plan)*
 *Moving work between Libi and other programs, and animating it.*
 
 ## Phase 7: Send to Maya, Blender and Unreal
@@ -385,7 +419,7 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 
 ---
 
-# Stage D: Cloud and business
+# Stage D: Cloud and business — *Later (not in the 7-day plan)*
 *Built last on purpose: it sits on top of a finished local app, and its data shape was prepared in Phase 3.*
 
 ## Phase 10: Cloud library and collaboration
