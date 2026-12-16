@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-pdkUHVka4hW+c4ESwRenYRf1nzM0TzXt7bbx7yA9yUE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-RHH+DEKpeGLLPoQLbgSs4lCxByGROKnLtOSEAf626Wk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
-<meta name="release" content="14.5.2">
+<meta name="release" content="14.5.3">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Libi — 3D asset library</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -5207,15 +5207,17 @@ const MOVE = (() => {
   const here = location.origin + location.pathname;
   const isOld = on && location.origin === OLD_O && location.pathname.startsWith(new URL(LIBI_OLD).pathname);
   const incoming = on && location.origin === NEW_O && location.hash === '#move-in' && !!window.opener;
+  const orphan = on && location.origin === NEW_O && location.hash === '#move-in' && !window.opener;   // the browser opened it in the same tab: nothing can be handed over
   let readyRes; const libReady = new Promise(r => { readyRes = r; });
-  return { isOld, incoming, OLD_O, NEW_O, here, libReady, ready: () => readyRes() };
+  return { isOld, incoming, orphan, OLD_O, NEW_O, here, libReady, ready: () => readyRes() };
 })();
 const MOVE_LIVE = true;   /* v14.5.2: the new address is live */
 function moveNotice() {
   if (!MOVE_LIVE || !MOVE.isOld || document.getElementById('moveBar')) return;
   const go = h('a', { class: 'btn primary', href: LIBI_NEW, rel: 'noopener', text: 'Open the new address' });
   const mv = h('button', { class: 'btn', onclick: () => moveLibrary(), text: 'Move my library there' });
-  const bar = h('div', { id: 'moveBar', role: 'status' }, h('span', { text: 'Libi has a new address: ' + LIBI_NEW.replace(/^https:\/\//, '').replace(/\/$/, '') }), lib.assets.length ? mv : '', go);
+  const file = h('button', { class: 'btn', onclick: () => openBackupDialog(), text: 'Save it to a file instead', title: 'For browsers that open the new address in the same tab: save a backup here, then restore it there (Settings → Library → Backup & restore)' });
+  const bar = h('div', { id: 'moveBar', role: 'status' }, h('span', { text: 'Libi has a new address: ' + LIBI_NEW.replace(/^https:\/\//, '').replace(/\/$/, '') }), lib.assets.length ? mv : '', lib.assets.length ? file : '', go);
   document.body.append(bar);
 }
 async function moveLibrary() {
@@ -5236,6 +5238,11 @@ async function moveLibrary() {
   toast(`Sending ${plural(n, 'model')} to the new address…`, 'info', 6000);
 }
 async function moveReceive() {
+  if (MOVE.orphan) {
+    history.replaceState(null, '', location.pathname + location.search);
+    setTimeout(() => modal({ title: 'Your library is still at the old address', message: 'This browser opened the new address in the same tab, so the library could not be handed over. Nothing was lost. Go back to the old address, choose “Save it to a file instead”, then come back here and open Settings → Library → Backup & restore → Choose backup file.', buttons: [{ label: 'OK', kind: 'primary', value: true }] }), 2500);
+    return;
+  }
   if (!MOVE.incoming) return;
   history.replaceState(null, '', location.pathname + location.search);
   const opener = window.opener; let got = false;
@@ -7376,7 +7383,7 @@ defineFeature({ id: 'cmdk', title: 'Command search', file: './features/command-s
 defineFeature({ id: 'welcome', title: 'Welcome', file: './features/welcome.js' });
 async function welcomeStart() { try { (await featureLoad('welcome')).start(); } catch {} }
 async function shortcutsOpen() { try { (await featureLoad('welcome')).shortcuts(); } catch {} }
-function welcomeMaybe() { if (MOVE.incoming) return; let done = true; try { done = localStorage.getItem('tour.done') === '1'; } catch {} if (!done && !navigator.webdriver) welcomeStart(); }
+function welcomeMaybe() { if (MOVE.incoming || MOVE.orphan) return; let done = true; try { done = localStorage.getItem('tour.done') === '1'; } catch {} if (!done && !navigator.webdriver) welcomeStart(); }
 window.addEventListener('keydown', e => {
   if (e.key !== '?' || e.ctrlKey || e.metaKey || e.altKey) return; const t = e.target;
   if ((t && /INPUT|SELECT|TEXTAREA/.test(t.tagName)) || (t && t.isContentEditable) || document.querySelector('.modal-ov,.cmdk-ov,.wt-ov:not(.ks-ov)') || recording) return;

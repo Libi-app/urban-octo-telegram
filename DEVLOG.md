@@ -4,6 +4,12 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.5.3 — library move: fallback for browsers that open links in the same tab
+- Found in the live check: Claude's browser panel (and likely some in-app and phone browsers) opens the new address in the same tab. That closes the old page before it can hand the library over. Nothing is lost, since the old address keeps every model, but the move silently didn't happen.
+- The bar on the old address now also offers **Save it to a file instead** (the existing Backup & restore).
+- If the new address is opened that way, it now explains what happened and how to restore the file there.
+- diag/move.py now has 14 checks, including the same-tab case. Normal Chrome/Edge/Safari still use the one-click move.
+
 ## v14.5.2 — new address live; bar back on the old address
 - GitHub Pages is on for Libi-app/urban-octo-telegram, so the old address shows the "Libi has a new address" bar again, with the one-click move.
 
