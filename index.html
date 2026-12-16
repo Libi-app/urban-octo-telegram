@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-XcZSze11HkGTTEHtqoNqIrN6bC7mKypfgFhGqLB0AR0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-xPIyIP2v+zsbxKHeD+8qE1v+paikOzbjQ0dA+LsdBI8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
-<meta name="release" content="14.3.2">
+<meta name="release" content="14.4">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Libi — 3D asset library</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -3627,6 +3627,8 @@ const colById = id => lib.cols.find(c => c.id === id);
 const colName = id => (colById(id) || {}).name || '';
 const fmtDate = t => new Date(t).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
 
+/* v14.4 (S1): one escape for any text that goes into HTML (a function declaration, so it works anywhere in the file) */
+function escHtml(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function h(tag, props, ...kids) {
   const e = document.createElement(tag);
   if (props) for (const [k, v] of Object.entries(props)) {
@@ -4005,7 +4007,6 @@ const NOTE_SIZES = { 1: '10px', 2: '12px', 3: '14px', 4: '16px', 5: '20px', 6: '
 const NOTE_KEEP = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'H1', 'H2', 'H3', 'P', 'DIV', 'BR', 'UL', 'OL', 'LI', 'A', 'BLOCKQUOTE']);
 const NOTE_BLOCK = new Set(['P', 'DIV', 'LI', 'H1', 'H2', 'H3', 'BR', 'BLOCKQUOTE']);
 const NOTE_DROP = /^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|TEMPLATE|NOSCRIPT|SVG|MATH|LINK|META|FORM|INPUT|BUTTON|TEXTAREA|SELECT)$/;
-const escHtml = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function cleanColor(v) {
   v = String(v || '').trim().toLowerCase();
   return /^#[0-9a-f]{3,8}$/.test(v) || /^rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(,\s*[\d.]+\s*)?\)$/.test(v) ? v : '';
@@ -4853,11 +4854,46 @@ async function unpackContainer(file) {
   if (new TextDecoder().decode(pre.subarray(0, 8)) !== BK_MAGIC) throw new Error('This is not a library backup file (.a3dlib).');
   const dv = new DataView(pre.buffer), hl = dv.getUint32(8, true) + dv.getUint32(12, true) * 4294967296;
   if (!hl || 16 + hl > file.size) throw new Error('The backup file is damaged (header).');
-  const hdr = JSON.parse(await file.slice(16, 16 + hl).text());
-  if (!hdr || hdr.format !== 'a3d-library' || !Array.isArray(hdr.assets)) throw new Error('Unrecognised backup format.');
-  const base = 16 + hl;
-  return { hdr, slice: (off, len) => { if (!(off >= 0 && len >= 0) || base + off + len > file.size) throw new Error('The backup file is damaged (data).'); return file.slice(base + off, base + off + len); } };
+  if (hl > BK_MAX_HEADER) throw new Error('The backup file is damaged or not a Libi backup (header too large).');
+  let hdr; try { hdr = JSON.parse(await file.slice(16, 16 + hl).text()); } catch { throw new Error('The backup file is damaged (header cannot be read).'); }
+  if (!hdr || typeof hdr !== 'object' || hdr.format !== 'a3d-library' || !Array.isArray(hdr.assets)) throw new Error('Unrecognised backup format.');
+  if (hdr.assets.length > BK_MAX_ASSETS) throw new Error('The backup lists too many models to be a real Libi backup.');
+  const base = 16 + hl, room = file.size - base;
+  const slice = (off, len) => { if (!bkRange(off, len, room)) throw new Error('The backup file is damaged (data).'); return file.slice(base + off, base + off + len); };
+  return { hdr, slice, check: checkBackup(hdr, room) };
 }
+/* v14.4 (S1): a backup is checked in full before anything is written, so a damaged or tampered file is reported up front. */
+const BK_MAX_HEADER = 64 * 1024 * 1024, BK_MAX_ASSETS = 100000, BK_MAX_ITEMS = 5000;
+const bkRange = (off, len, room) => Number.isSafeInteger(off) && Number.isSafeInteger(len) && off >= 0 && len >= 0 && off + len <= room;
+function checkBackup(hdr, room) {
+  const ids = new Set(); let dupes = 0, badRecs = 0, badRefs = 0, bytes = 0;
+  const arr = v => (Array.isArray(v) ? v : []);
+  hdr.assets = arr(hdr.assets).filter(r => {
+    if (!r || typeof r.id !== 'string' || !r.id || r.id.length > 80) { badRecs++; return false; }
+    if (ids.has(r.id)) { dupes++; return false; } ids.add(r.id); return true;
+  });
+  const ref = x => { if (!x || !bkRange(x.off, x.len, room)) { badRefs++; return false; } bytes += x.len; return true; };
+  const seen = new Set();
+  hdr.blobs = arr(hdr.blobs).filter(b => b && ids.has(b.id) && !seen.has(b.id) && seen.add(b.id) && Array.isArray(b.files) && b.files.length <= BK_MAX_ITEMS && b.files.every(ref));
+  seen.clear();
+  hdr.thumbs = arr(hdr.thumbs).filter(t => t && ids.has(t.id) && !seen.has(t.id) && seen.add(t.id) && VIEW_KEYS.every(k => !t[k] || ref(t[k])));
+  seen.clear();
+  hdr.extras = arr(hdr.extras).filter(x => x && ids.has(x.id) && !seen.has(x.id) && seen.add(x.id) && Array.isArray(x.items) && x.items.length <= BK_MAX_ITEMS && x.items.every(it => it && typeof it === 'object' && ref(it)));
+  const cids = new Set();
+  hdr.collections = arr(hdr.collections).filter(c => c && typeof c.id === 'string' && c.id && c.id.length <= 80 && !cids.has(c.id) && cids.add(c.id));
+  return { dupes, badRecs, badRefs, bytes };
+}
+/* Imported texture/material records come back as plain data only: no odd types, long strings cut, no deep nesting. */
+function cleanItem(v, depth = 0) {
+  if (v === null || typeof v === 'boolean') return v;
+  if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
+  if (typeof v === 'string') return v.slice(0, 4000);
+  if (depth > 6 || typeof v !== 'object') return undefined;
+  if (Array.isArray(v)) return v.slice(0, 4096).map(x => cleanItem(x, depth + 1));
+  const o = {}; for (const k of Object.keys(v).slice(0, 200)) { if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue; const c = cleanItem(v[k], depth + 1); if (c !== undefined) o[k] = c; }
+  return o;
+}
+const BK_THUMB_TYPES = ['image/webp', 'image/png', 'image/jpeg'];
 const binBlob = f => (f.data ? new Blob([f.data], { type: f.type || '' }) : f.blob);
 /** Pick the save target first (the file dialog needs the click), write later. */
 async function pickSink(name) {
@@ -4921,24 +4957,27 @@ function sanitizeAsset(r) {
     missing: (Array.isArray(r.missing) ? r.missing : []).slice(0, 50).map(m => ({ name: cleanStr(m && m.name, 200), kind: ['texture', 'mtl', 'resource'].includes(m && m.kind) ? m.kind : 'resource' })).filter(m => m.name) };
 }
 async function restoreBackup(bk, mode) {
-  const { hdr, slice } = bk, out = { added: 0, merged: 0, skipped: 0, failed: 0, cols: 0 };
+  /* v14.4 (S1): Replace no longer erases the library first. The backup is written over it, and models that are not in
+     the backup are removed only after every model was restored. If anything fails, the old models stay. */
+  const { hdr, slice } = bk, out = { added: 0, merged: 0, skipped: 0, failed: 0, cols: 0, kept: 0 }, replace = mode === 'replace';
+  if (replace) await bkSpaceCheck(bk.check ? bk.check.bytes : 0);
   loading(true, 'Restoring…'); await nextFrame();
   try {
-    if (mode === 'replace') {
-      for (const st of ['assets', 'blobs', 'thumbs', 'collections', 'extras']) { const all = await db.all(st); await db.delMany(all.map(x => [st, x.id])); }
-      thumbURLs.forEach(o => Object.values(o).forEach(u => URL.revokeObjectURL(u))); thumbURLs.clear();
-      lib.assets = []; lib.cols = [];
-    }
-    for (const c of Array.isArray(hdr.collections) ? hdr.collections : []) {
-      if (!c || typeof c.id !== 'string' || lib.cols.some(x => x.id === c.id)) continue;
+    const keepCols = new Set();
+    for (const c of hdr.collections) {
+      const exists = lib.cols.find(x => x.id === c.id); keepCols.add(c.id);
+      if (exists && !replace) continue;
       const rec = { id: c.id, name: cleanStr(c.name, 120) || 'Collection', createdAt: cleanNum(c.createdAt) || Date.now() };
-      if (typeof c.cover === 'string' && c.cover.startsWith('data:image/') && c.cover.length < 400000) rec.cover = c.cover;
-      await db.put('collections', rec); lib.cols.push(rec); out.cols++;
+      if (typeof c.cover === 'string' && /^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/=]*$/.test(c.cover) && c.cover.length < 400000) rec.cover = c.cover;
+      if ((await db.put('collections', rec)) === false) throw new Error('The browser refused to store the restored data.');
+      if (exists) lib.cols[lib.cols.indexOf(exists)] = rec; else lib.cols.push(rec);
+      out.cols++;
     }
     if (Array.isArray(hdr.smart)) { for (const r of cleanSmart(hdr.smart)) if (!lib.smart.some(x => x.id === r.id)) lib.smart.push(r); saveSmart(); }
     lib.cols.sort((p, q) => p.createdAt - q.createdAt);
-    const colIds = new Set(lib.cols.map(c => c.id)), byId = new Map(lib.assets.map(a => [a.id, a]));
-    const blobsBy = new Map((hdr.blobs || []).map(b => [b.id, b])), thumbsBy = new Map((hdr.thumbs || []).map(t => [t.id, t])), extrasBy = new Map((hdr.extras || []).map(x => [x.id, x]));
+    const colIds = new Set(lib.cols.map(c => c.id)), byId = new Map(lib.assets.map(a => [a.id, a])), keep = new Set();
+    const blobsBy = new Map(hdr.blobs.map(b => [b.id, b])), thumbsBy = new Map(hdr.thumbs.map(t => [t.id, t])), extrasBy = new Map(hdr.extras.map(x => [x.id, x]));
+    const swapIn = r => { const k = lib.assets.findIndex(a => a.id === r.id); if (k >= 0) lib.assets[k] = r; else lib.assets.push(r); byId.set(r.id, r); };
     let i = 0;
     for (const raw of hdr.assets) {
       if (++i % 5 === 0) { loading(true, `Restoring ${i} / ${hdr.assets.length}…`); await nextFrame(); }
@@ -4946,7 +4985,7 @@ async function restoreBackup(bk, mode) {
       r.collectionIds = r.collectionIds.filter(id => colIds.has(id));
       try {
         const have = byId.get(r.id);
-        if (have) {                                           // merge: keep local data, fill the gaps
+        if (have && !replace) {                               // merge: keep local data, fill the gaps
           const tg = new Map([...(have.tags || []), ...r.tags].map(t => [t.toLowerCase(), t]));
           have.tags = [...tg.values()]; have.collectionIds = [...new Set([...(have.collectionIds || []), ...r.collectionIds])];
           if (!have.notes && !have.notesHtml && (r.notes || r.notesHtml)) { have.notes = r.notes; have.notesHtml = r.notesHtml; }
@@ -4955,24 +4994,52 @@ async function restoreBackup(bk, mode) {
           await db.put('assets', have); out.merged++; continue;
         }
         const bl = blobsBy.get(r.id);
-        if (!hdr.includeFiles || !bl) { out.skipped++; continue; }           // no model files in the backup → cannot recreate it
+        if (!hdr.includeFiles || !bl) {
+          if (have) {                                          // replace without files in the backup: take its details, keep this device's files
+            if ((await db.put('assets', r)) === false) throw new Error('storage refused');
+            swapIn(r); keep.add(r.id); out.merged++; continue;
+          }
+          out.skipped++; continue;                            // no model files in the backup → cannot recreate it
+        }
         const files = []; for (const f of bl.files) files.push({ name: cleanStr(f.name, 300), type: cleanStr(f.type, 100), data: await slice(f.off, f.len).arrayBuffer() });
         const entries = [['assets', r], ['blobs', { id: r.id, files }]];
         const t = thumbsBy.get(r.id);
-        if (t) { const th = { id: r.id }; for (const k of VIEW_KEYS) if (t[k]) th[k] = { type: t[k].type || 'image/webp', data: await slice(t[k].off, t[k].len).arrayBuffer() }; entries.push(['thumbs', th]); }
+        if (t) { const th = { id: r.id }; for (const k of VIEW_KEYS) if (t[k]) th[k] = { type: BK_THUMB_TYPES.includes(t[k].type) ? t[k].type : 'image/webp', data: await slice(t[k].off, t[k].len).arrayBuffer() }; entries.push(['thumbs', th]); }
         const x = extrasBy.get(r.id);
-        if (x) { const items = []; for (const it of x.items) { const { off, len, ...rest } = it; items.push({ ...rest, data: await slice(off, len).arrayBuffer() }); } entries.push(['extras', { id: r.id, items }]); }
-        await db.putMany(entries);
+        if (x) { const items = []; for (const it of x.items) { const { off, len, data: _d, ...rest } = it; items.push({ ...cleanItem(rest), data: await slice(off, len).arrayBuffer() }); } entries.push(['extras', { id: r.id, items }]); }
+        if ((await db.putMany(entries)) === false) throw new Error('The browser refused to store the restored model.');
+        if (have) {                                            // replaced in place: drop caches made from the old files
+          const drop = [['extras', 'opt:' + r.id], ['extras', 'optshot:' + r.id]]; if (!t) drop.push(['thumbs', r.id]); if (!x) drop.push(['extras', r.id]);
+          await db.delMany(drop);
+          if (!t) { const o = thumbURLs.get(r.id); if (o) Object.values(o).forEach(u => URL.revokeObjectURL(u)); thumbURLs.delete(r.id); }
+          if (currentAsset && currentAsset.id === r.id) clearViewer();
+          out.merged++;
+        } else out.added++;
         if (t) registerThumbs(entries.find(e => e[0] === 'thumbs')[1]);
-        lib.assets.push(r); byId.set(r.id, r); out.added++;
+        swapIn(r); keep.add(r.id);
       } catch (err) { logErr('restore asset ' + r.id, err); out.failed++; }
     }
-    for (const [k, v] of Object.entries(hdr.settings || {})) if (BK_SETTING_KEYS.includes(k) && typeof v === 'string') { try { localStorage.setItem(k, v); } catch {} }
+    if (replace) {
+      if (out.failed) out.kept = lib.assets.filter(a => !keep.has(a.id)).length;     // something failed: nothing old is removed
+      else {
+        const gone = lib.assets.filter(a => !keep.has(a.id)); if (gone.length) await removeAssets(gone);
+        const oldCols = lib.cols.filter(c => !keepCols.has(c.id));
+        if (oldCols.length) { await db.delMany(oldCols.map(c => ['collections', c.id])); lib.cols = lib.cols.filter(c => keepCols.has(c.id)); lib.assets.forEach(a => { if (a.collectionIds) a.collectionIds = a.collectionIds.filter(id => keepCols.has(id)); }); }
+      }
+    }
+    for (const [k, v] of Object.entries(hdr.settings && typeof hdr.settings === 'object' ? hdr.settings : {})) if (BK_SETTING_KEYS.includes(k) && typeof v === 'string' && v.length < 20000) { try { localStorage.setItem(k, v); } catch {} }
     loadSettings(); applySettings();
     try { lib.view = localStorage.getItem('lib.view') || lib.view; lib.sort = localStorage.getItem('lib.sort') || lib.sort; } catch {}
     renderLibrary();
     return out;
   } finally { loading(false); }
+}
+/* Replace writes the backup before removing the old models, so it needs room for both for a moment. */
+async function bkSpaceCheck(bytes) {
+  let e = null; try { e = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate() : null; } catch {}
+  if (!e || !e.quota || !bytes) return;
+  const free = e.quota - (e.usage || 0);
+  if (bytes * 1.1 > free) throw new Error(`Not enough free storage to replace safely: the backup needs about ${fmtBytes(bytes)}, ${fmtBytes(Math.max(0, free))} is free. Delete some models first, or choose Merge.`);
 }
 function openBackupDialog() {
   const ov = h('div', { class: 'modal-ov' }), close = () => { ov.remove(); window.removeEventListener('keydown', onKey, true); };
@@ -5000,20 +5067,22 @@ function openBackupDialog() {
     try {
       const bk = await unpackContainer(f), hd = bk.hdr;
       const mk = (v, label, on) => h('label', { class: 'chk', style: 'display:flex;gap:8px;align-items:center;margin:6px 0' }, h('input', { type: 'radio', name: 'bkmode', value: v, checked: on }), label);
-      const merge = mk('merge', 'Merge — keep this library, add what is missing, combine tags / collections', true), repl = mk('replace', 'Replace — erase this library first, then restore everything', false);
+      const merge = mk('merge', 'Merge — keep this library, add what is missing, combine tags / collections', true), repl = mk('replace', 'Replace — restore everything, then remove models that are not in the backup', false);
       const go = h('button', { class: 'btn primary', style: 'margin-top:6px' }, 'Restore');
       go.onclick = async () => {
         const mode = repl.querySelector('input').checked ? 'replace' : 'merge';
-        if (mode === 'replace' && !(await confirmBox('Replace the whole library?', 'Everything currently in this library will be erased and replaced by the backup. This cannot be undone.', 'Replace', true))) return;
+        if (mode === 'replace' && !(await confirmBox('Replace the whole library?', 'This library will be replaced by the backup. Models that are not in the backup are removed only after everything has been restored; if anything fails, they are kept.', 'Replace', true))) return;
         close();
         try {
           const o = await histQuietRun(() => restoreBackup(bk, mode)); if (mode === 'replace' && HIST) HIST.clear();
           const bits = [`${o.added} added`, `${o.merged} updated`]; if (o.cols) bits.push(`${o.cols} collection${o.cols === 1 ? '' : 's'}`);
-          if (o.skipped) bits.push(`${o.skipped} skipped (no files in backup)`); if (o.failed) bits.push(`${o.failed} failed`);
+          if (o.skipped) bits.push(`${o.skipped} skipped (no files in backup)`); if (o.failed) bits.push(`${o.failed} failed`); if (o.kept) bits.push(`${o.kept} older model${o.kept === 1 ? '' : 's'} kept because of the failures`);
           toast('Restore finished: ' + bits.join(', ') + '.', o.failed ? 'err' : 'info', 7000);
         } catch (err) { logErr('restore', err); toast('Restore failed: ' + (err && err.message ? err.message : err)); }
       };
-      resBox.append(h('div', { class: 'isub', style: 'margin-bottom:6px', text: `${hd.assets.length} asset${hd.assets.length === 1 ? '' : 's'}, ${(hd.collections || []).length} collection${(hd.collections || []).length === 1 ? '' : 's'} · saved ${fmtDateTime(hd.exportedAt)} · ${hd.includeFiles ? 'includes model files' : 'metadata only'}` }), merge, repl, go);
+      resBox.append(h('div', { class: 'isub', style: 'margin-bottom:6px', text: `${hd.assets.length} asset${hd.assets.length === 1 ? '' : 's'}, ${(hd.collections || []).length} collection${(hd.collections || []).length === 1 ? '' : 's'} · saved ${fmtDateTime(cleanNum(hd.exportedAt) || Date.now())} · ${hd.includeFiles ? 'includes model files' : 'metadata only'}` }), merge, repl, go);
+      const ck = bk.check || {}, probs = [ck.dupes && plural(ck.dupes, 'repeated model'), ck.badRecs && plural(ck.badRecs, 'unreadable model record'), ck.badRefs && plural(ck.badRefs, 'damaged file reference')].filter(Boolean);
+      if (probs.length) resBox.prepend(h('div', { class: 'warn', style: 'margin-bottom:6px', text: `This backup has problems: ${probs.join(', ')}. Those parts will be skipped; everything else restores normally.` }));
     } catch (err) { logErr('read backup', err); resBox.append(h('div', { class: 'warn', text: err && err.message ? err.message : String(err) })); }
   };
   const box = h('div', { class: 'modal wide', role: 'dialog', 'aria-modal': 'true' },
@@ -6670,7 +6739,7 @@ function pfHudDraw(force) {
     ['Model', d.modelTris.toLocaleString('en-US') + ' tris'], ['Showing', d.view], ['Drawn (+shadows)', d.tris.toLocaleString('en-US') + ' tris'], ['Draw calls', d.calls],
     ['Geometries / textures', d.geos + ' / ' + d.texs], ['Resolution', `${d.w}×${d.h} @${d.pr.toFixed(2)}${d.scale < 1 ? ' ↓' + Math.round(d.scale * 100) + '%' : ''}`], ['Antialias samples', d.msaa || 'off'],
     ['Lights', d.lights], ['Shadow casters', d.casters], ['Shadow type', d.shType], ['Shadow redraws', d.shRate.toFixed(1) + '/s' + (d.shEvery ? ' (every frame)' : '')], ['Camera distance', d.dist.toFixed(2) + '× size']];
-  $('pfHudRows').innerHTML = rows.map((r, i) => `<div class="pr${i === 4 || i === 9 || i === 11 ? ' pg' : ''}"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('');
+  $('pfHudRows').innerHTML = rows.map((r, i) => `<div class="pr${i === 4 || i === 9 || i === 11 ? ' pg' : ''}"><span>${escHtml(r[0])}</span><span>${escHtml(r[1])}</span></div>`).join('');
   const c = $('pfHudGraph'), x = c.getContext('2d'), W = c.width, H = c.height; x.clearRect(0, 0, W, H);
   x.strokeStyle = 'rgba(255,255,255,.18)'; x.lineWidth = 1; x.beginPath(); x.moveTo(0, H - H * 16.7 / 66); x.lineTo(W, H - H * 16.7 / 66); x.stroke();   // 60 fps line
   x.strokeStyle = '#6ee7a0'; x.lineWidth = 2; x.beginPath(); const n = Math.min(HUDP.hn, 90);
@@ -7319,7 +7388,7 @@ window.addEventListener('keydown', e => {
   if (document.querySelector('.modal-ov') || recording) return;
   e.preventDefault(); e.stopPropagation(); cmdOpen();
 }, true);
-window.__viewer = { core: LC, ui: VUI, hist: HIST, welcome: () => welcomeStart(), shortcuts: () => shortcutsOpen(), commands: () => cmdList(), cmdk: q => cmdOpen(q), lighting: { swatch: k => lgSwatch(LPRESETS[k].lights(), LPRESETS[k].amb), mood: on => moodSet(on), presets: () => Object.keys(LPRESETS) }, info: appInfo, offline: () => offlineStatus(), backupCheck: () => { renderStatus(); return { due: backupDue(), banner: !$('bkNag').hidden, bannerText: $('bkNag').textContent.slice(0, 120), footer: $('libStat').textContent }; }, setQuality: m => perfSetMode(m), features: FX, featureLoad, mck: () => { const a = FX.api.get('meshcheck'); return a ? a.state() : null; }, mckRun: async () => (await featureLoad('meshcheck')).run(), loading, clearViewer: () => { clearViewer(); vEmptySync(); }, testShow: (o, name) => { showView('viewer'); const st = computeStats(o); show(o, [], name, 0, { id: null, name, ext: 'glb', fileCount: 1, size: 0, unit: 'm', importedAt: Date.now(), openCount: 0, tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size, test: true }); }, gpu: () => ({ IS_GPU, why: GPU.why }), fbx: { off: fbxOff, unpack: fbxUnpack }, ao: () => ao, setRigOn: o => setRigOn(o), loadLightPreset: k => loadLightPreset(k), errs: () => errLog.slice(), ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, applyRigAll, SHD, HUDP, renderer, sceneSel: () => scn.sel, ghostCount: () => GHOST.hidden.length, perf: { PERF, LOD, OPT, PF_MODES, tickOnce: () => { if (lightCompileWait()) return 'wait'; drawScene(); needsRender = false; return 'drawn'; }, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
+window.__viewer = { core: LC, ui: VUI, hist: HIST, welcome: () => welcomeStart(), shortcuts: () => shortcutsOpen(), commands: () => cmdList(), cmdk: q => cmdOpen(q), lighting: { swatch: k => lgSwatch(LPRESETS[k].lights(), LPRESETS[k].amb), mood: on => moodSet(on), presets: () => Object.keys(LPRESETS) }, info: appInfo, offline: () => offlineStatus(), backupCheck: () => { renderStatus(); return { due: backupDue(), banner: !$('bkNag').hidden, bannerText: $('bkNag').textContent.slice(0, 120), footer: $('libStat').textContent }; }, setQuality: m => perfSetMode(m), features: FX, featureLoad, mck: () => { const a = FX.api.get('meshcheck'); return a ? a.state() : null; }, mckRun: async () => (await featureLoad('meshcheck')).run(), loading, clearViewer: () => { clearViewer(); vEmptySync(); }, testShow: (o, name) => { showView('viewer'); const st = computeStats(o); show(o, [], name, 0, { id: null, name, ext: 'glb', fileCount: 1, size: 0, unit: 'm', importedAt: Date.now(), openCount: 0, tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size, test: true }); }, gpu: () => ({ IS_GPU, why: GPU.why }), fbx: { off: fbxOff, unpack: fbxUnpack }, ao: () => ao, setRigOn: o => setRigOn(o), loadLightPreset: k => loadLightPreset(k), errs: () => errLog.slice(), bk: { make: async files => { let out = null; await createBackup(files, { real: false, write: async b => { out = b; return 'library.a3dlib'; } }); return out; }, read: f => unpackContainer(f), restore: (b, m) => histQuietRun(() => restoreBackup(b, m)), pack: (hdr, payload) => packContainer(hdr, payload) }, ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, applyRigAll, SHD, HUDP, renderer, sceneSel: () => scn.sel, ghostCount: () => GHOST.hidden.length, perf: { PERF, LOD, OPT, PF_MODES, tickOnce: () => { if (lightCompileWait()) return 'wait'; drawScene(); needsRender = false; return 'drawn'; }, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
 
 
 /* ---------- v5.0: floating HUD windows (drag, minimise, remember position) ---------- */
@@ -7378,7 +7447,7 @@ function hudMin(el, key, btn) {
 }
 function hudPanel(el, key, title, close) {
   const head = document.createElement('div'); head.className = 'phead';
-  head.innerHTML = `<span class="pgrab">${SVGI('<circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/>')}</span><span class="ptt">${title}</span><button class="pmin" title="Minimise" aria-label="Minimise">${SVGI('<path d="M6 12h12"/>')}</button>` + (close ? `<button class="pcls" title="Close" aria-label="Close">${SVGI('<path d="M6 6l12 12M18 6L6 18"/>')}</button>` : '');
+  head.innerHTML = `<span class="pgrab">${SVGI('<circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/>')}</span><span class="ptt">${escHtml(title)}</span><button class="pmin" title="Minimise" aria-label="Minimise">${SVGI('<path d="M6 12h12"/>')}</button>` + (close ? `<button class="pcls" title="Close" aria-label="Close">${SVGI('<path d="M6 6l12 12M18 6L6 18"/>')}</button>` : '');
   const grip = el.querySelector(':scope > .grip'); grip ? grip.after(head) : el.prepend(head);
   el.classList.add('hudw'); hudMin(el, key, head.querySelector('.pmin'));
   if (close) head.querySelector('.pcls').onclick = e => { e.stopPropagation(); close(); };
@@ -7491,7 +7560,7 @@ const aiEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '
 const aiNorm = s => String(s || '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_\-.\d]+/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
 function aiModal(o) {
   let m = $('aiModal'); if (!m) { m = document.createElement('div'); m.id = 'aiModal'; document.body.appendChild(m); }
-  m.innerHTML = `<div class="aim-card"><div class="aim-ic">${o.icon || '✨'}</div><h2>${aiEsc(o.title)}</h2>${o.text ? `<p>${o.text}</p>` : ''}
+  m.innerHTML = `<div class="aim-card"><div class="aim-ic">${o.icon || '✨'}</div><h2>${aiEsc(o.title)}</h2>${o.text ? `<p>${escHtml(o.text)}</p>` : ''}
     ${o.input ? `<input class="aim-in" placeholder="${aiEsc(o.input)}" maxlength="60" autocomplete="off" spellcheck="false">` : ''}
     ${o.chips ? `<div class="aim-chips">${o.chips.map((c, i) => `<button data-c="${i}">${aiEsc(c.label)}</button>`).join('')}</div>` : ''}
     <div class="aim-btns">${(o.buttons || []).map((b, i) => `<button class="${b.cls || ''}" data-b="${i}"><b>${aiEsc(b.label)}</b>${b.sub ? `<small>${aiEsc(b.sub)}</small>` : ''}</button>`).join('')}</div></div>`;

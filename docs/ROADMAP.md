@@ -227,6 +227,12 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 
 ---
 
+## Security pass (added 16 Dec 2026, before Phase 3, owner's request)
+- **S1 ✓ (v14.4):** safe Restore → Replace (nothing removed until the backup is fully written), full backup check up front, escaped HTML spots, bad-file test set (diag/security.py).
+- **S2:** import safety — texture size capped to what the device's graphics can show, warning (not refusal) for very heavy models, Cancel and a time limit for imports that hang, a clear out-of-memory message, warning before an import that won't fit in storage.
+- **S3:** optional password-protected backups (built-in AES-GCM; a forgotten password can't be recovered) and "Erase all Libi data" in Settings → Library.
+- Left out on purpose: encrypted library storage and an app lock (slows every open, little real protection; the device login does this), server headers (GitHub Pages can't set them; revisit with an own domain).
+
 ## Phase 3: Library foundation ← next
 *How models are stored, so versions, moving between devices, cloud sync later and licences all build on the same base.*
 

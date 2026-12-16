@@ -4,6 +4,29 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.4 — Security S1: safe restore, backup checks, script-injection fixes, bad-file tests
+- **Restore → Replace no longer erases first.** It used to delete the whole library and then write the backup, so a damaged backup could leave nothing. Now:
+  - the backup is written over the library;
+  - models that aren't in the backup are removed only once every model was restored;
+  - if anything fails, the old models are kept and the message says how many;
+  - Replace first checks there is room for both for a moment; if not, it stops and suggests Merge or freeing space;
+  - a model that's in a metadata-only backup and already on this device keeps its files instead of disappearing.
+- **The whole backup is checked before anything is written:**
+  - header capped at 64 MB, at most 100,000 models;
+  - every file position must point inside the backup;
+  - repeated models, unreadable records and damaged references are listed in the dialog and skipped;
+  - thumbnails must be images, collection covers must be real image data;
+  - texture and material records come back as plain data only (no odd types, long text cut, no nesting tricks).
+- **Script injection:** the 19 places that build HTML were reviewed. Three spots put text in without escaping: the performance readout, panel titles and an old pop-up. Today they only got Libi's own wording, but all three now escape text. One shared escape function replaces two copies.
+- **New test set (diag/security.py, 36 checks):**
+  - damaged, cut-off, oversized and tampered backups;
+  - a read failure in the middle of a Replace;
+  - Replace with no free space;
+  - a model whose name, tags, notes, pins, file name and collection are script code, opened in the viewer;
+  - eight broken model files (random bytes, empty, cut-off FBX, glTF and STL that lie about their size, a corrupted GLB).
+  - Result: no script ran, no crash, and the app kept working.
+- Not covered yet: limits on texture size and very heavy models, Cancel for slow imports, and out-of-memory messages (S2).
+
 ## v14.3.2 — the Reset lighting button can be reached (owner's report)
 - The row with Presets · Icons · Reset was wider than the Lighting panel, so Reset was cut off. The row now scrolls sideways with the mouse wheel (eased, like the preset group tabs), with a soft fade where there's more, and touch swipes it.
 - Tested at 1366 and 1920 px wide: the wheel brings Reset into view and it works.
