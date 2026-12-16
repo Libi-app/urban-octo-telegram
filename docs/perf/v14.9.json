@@ -1,0 +1,90 @@
+{
+ "runs": [
+  {
+   "release": "14.9",
+   "when": "2026-12-16",
+   "env": {
+    "renderer": "WebGPU",
+    "canvas": [
+     1024,
+     768
+    ],
+    "gpu": "intel \u00b7 gen-12lp"
+   },
+   "startup": {
+    "pageBytesUncompressed": 787888,
+    "readyMs": 134
+   },
+   "open": {
+    "triangles": 1920000,
+    "showMs": 270,
+    "firstFrameMs": 120
+   },
+   "parse": {
+    "glbKB": 7024,
+    "ms": 11
+   },
+   "frame": {
+    "light": {
+     "medianMs": 10.7
+    },
+    "balanced": {
+     "medianMs": 14.6
+    },
+    "quality": {
+     "medianMs": 14.4
+    }
+   },
+   "freezes": {
+    "over50ms": 0,
+    "worstMs": 0
+   },
+   "memory": {
+    "leaked": []
+   }
+  },
+  {
+   "release": "14.9",
+   "when": "2026-12-16",
+   "env": {
+    "renderer": "WebGPU",
+    "canvas": [
+     1024,
+     768
+    ],
+    "gpu": "intel \u00b7 gen-12lp"
+   },
+   "startup": {
+    "pageBytesUncompressed": 787888,
+    "readyMs": 134
+   },
+   "open": {
+    "triangles": 1920000,
+    "showMs": 199,
+    "firstFrameMs": 116
+   },
+   "parse": {
+    "glbKB": 7024,
+    "ms": 7
+   },
+   "frame": {
+    "light": {
+     "medianMs": 7.8
+    },
+    "balanced": {
+     "medianMs": 15.6
+    },
+    "quality": {
+     "medianMs": 16.8
+    }
+   },
+   "freezes": {
+    "over50ms": 0,
+    "worstMs": 0
+   },
+   "memory": {
+    "leaked": []
+   }
+  }
+ ]
+}
