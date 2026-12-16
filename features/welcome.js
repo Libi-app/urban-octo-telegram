@@ -78,7 +78,7 @@ let sheet = null;
 const KEYS = () => [
   ['Anywhere', [[mod + 'K', 'Search commands, models and lighting'], [mod + 'Z', 'Undo'], [mac ? '⇧⌘Z' : 'Ctrl+Y', 'Redo'], ['L', 'Open ✦ Libi'], ['?', 'This list']]],
   ['Library', [['/', 'Search the library'], [mod + 'A', 'Select all'], ['Esc', 'Clear the selection']]],
-  ['Viewer', [['F', 'Fit the model to the screen'], ['W', 'Wireframe on / off'], ['G', 'Grid on / off'], ['Space', 'Auto-rotate on / off'], ['Esc', 'Leave a tool, clear the selection'],
+  ['Viewer', [['A / D', 'Previous / next render mode (Studio · Clay · Wireframe · Normals)'], ['F', 'Fit the model to the screen'], ['W', 'Wireframe overlay on / off'], ['G', 'Grid on / off'], ['Space', 'Auto-rotate on / off'], ['Esc', 'Leave a tool, clear the selection'],
     ['Left drag', 'Rotate'], ['Middle drag', 'Pan'], ['Wheel', 'Zoom'], ['Double-click', 'Fit']]],
   ['Lighting (with a light selected)', [['Arrows', 'Aim the light'], ['E', 'Rotate the whole rig'], ['H', 'Hide / show the light'], [mod + 'D', 'Copy the light'], ['Del', 'Delete the light']]],
 ];

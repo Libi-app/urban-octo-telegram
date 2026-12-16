@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-6moJPsJ5rGjs3sBP3B3GNvLQDIFCq4GHJWRGtu47/YQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-oxdc+IU9yHyqzkAiBEn3h8BAw3rpcntaiJZmEB4uWEs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
-<meta name="release" content="14.0">
+<meta name="release" content="14.1">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Libi — 3D asset library</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -1346,7 +1346,7 @@ html[data-lay=phone] .vtools .btn{min-height:30px;padding:3px 8px;font-size:11px
     <div class="row"><button class="btn primary" id="shotBtn" style="flex:1;justify-content:center">Save PNG</button></div>
   </details>
   <details class="grp" data-g="help"><summary>Help &amp; shortcuts</summary>
-    <p class="hint"><b>GLB, glTF, OBJ, STL, PLY, FBX, DAE, 3MF.</b> Drop textures with the model.<br>Touch: 1 finger rotate · 2 pan/zoom · double-tap fit.<br>Keys: Ctrl+K search everything · F fit · W wire · G grid · Space spin.</p>
+    <p class="hint"><b>GLB, glTF, OBJ, STL, PLY, FBX, DAE, 3MF.</b> Drop textures with the model.<br>Touch: 1 finger rotate · 2 pan/zoom · double-tap fit.<br>Keys: Ctrl+K search everything · A / D render mode · F fit · W wire · G grid · Space spin.</p>
   </details>
   </div>
   <div class="tab" id="tab-scene">
@@ -1559,6 +1559,13 @@ controls.autoRotateSpeed = 1.5;
 controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
 // Mouse: left or right drag = rotate, middle drag = pan, wheel = zoom
 controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.ROTATE };
+/* v14.1: middle-drag panning felt jumpy next to rotating. three's pan ran a full camera update on every mouse event, so with
+   a fast mouse the eased (damped) part of the move was used up within a frame and the picture jumped with each event.
+   Now the mouse only adds to the pan, and the one update per frame eases it in, the same as rotating. */
+controls._handleMouseMovePan = function (event) {
+  this._panEnd.set(event.clientX, event.clientY); this._panDelta.subVectors(this._panEnd, this._panStart).multiplyScalar(this.panSpeed);
+  this._pan(this._panDelta.x, this._panDelta.y); this._panStart.copy(this._panEnd);
+};
 renderer.domElement.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); });   // no browser auto-scroll on middle click
 
 const holder = new THREE.Group(); scene.add(holder);
@@ -5194,6 +5201,7 @@ window.addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   if (k === 'escape') clearSelections();
   else if (k === 'f') fit();
+  else if ((k === 'a' || k === 'd') && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat) cycleLook(k === 'd' ? 1 : -1);   /* v14.1: A / D step through the looks */
   else if (k === 'w') $('wire').click();   /* v14.0: through the control, so the display strip follows and Ctrl+Z undoes it */
   else if (k === 'g') $('grid').click();
   else if (k === ' ') { e.preventDefault(); $('rotate').click(); }
@@ -6862,6 +6870,18 @@ $('dispSeg').addEventListener('click', e => {
   dispSync();
 });
 $('preset').addEventListener('change', dispSync); $('wire').addEventListener('change', dispSync);
+/* v14.1: A / D cycle Studio → Clay → Wireframe (on clay) → Normals, as one undo step each (Ctrl+Z goes back) */
+const LOOKS = [['studio', 'Studio', false], ['clay', 'Clay', false], ['clay', 'Wireframe', true], ['normals', 'Normals', false]];
+function cycleLook(dir) {
+  if (!currentModel) return;
+  const p = $('preset').value, w = $('wire').checked; let cur = LOOKS.findIndex(([pp, , ww]) => pp === p && ww === w); if (cur < 0) cur = w ? 2 : 0;
+  const [np, label, nw] = LOOKS[(cur + dir + LOOKS.length) % LOOKS.length];
+  histGroup('look', () => {
+    const sel = $('preset'); if (sel.value !== np) { sel.value = np; sel.dispatchEvent(new Event('change', { bubbles: true })); }
+    const wi = $('wire'); if (wi.checked !== nw) { wi.checked = nw; wi.dispatchEvent(new Event('change', { bubbles: true })); }
+  });
+  dispSync(); toast(label + '  ·  A / D to change · Ctrl+Z to go back', 'info', 1500);
+}
 /* phones: camera views live in View → Camera and use the same buttons as the desktop strip */
 $('views2').addEventListener('click', e => { const b = e.target.closest('[data-v2]'); if (!b) return; const v = b.dataset.v2; (v === 'fit' ? $('fitBtn') : document.querySelector(`#camDock [data-v="${v}"]`)).click(); });
 /* homes for features (FX_CTX.ui): a tool button in the reserved group, and a status pill in the top bar */

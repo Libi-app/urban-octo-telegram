@@ -4,6 +4,16 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.1 — A / D render modes, smoother middle-mouse panning (owner's requests)
+- **A / D step through the looks:** Studio → Clay → Wireframe (on clay) → Normals, and back, with a short note saying which one is on.
+  - Each step is one undo step, so Ctrl+Z goes back to the look before.
+  - W still toggles the wireframe overlay on its own.
+  - Added to the shortcuts sheet (?) and the View help line.
+- **Middle-mouse panning is smoother.** three's camera controls ran a full camera update on every mouse event while panning. With a fast mouse (many events per frame), the eased part of each move was used up at once, so the picture jumped with every event. Now the mouse only adds to the pan, and the single update each frame eases it in, the same way rotating already worked.
+  - Test: a steady middle drag with many mouse events per frame. The biggest single-frame jump dropped from 1.5× to 1.1× the average move, and the frame-to-frame spread from 0.38 to 0.22.
+  - This was measured in the test browser, not on the owner's mouse; the camera-drag lines in "Copy diagnostics" will confirm it.
+- **Tests:** a new pan and A/D test (D D D D A gives Clay, Wireframe, Normals, Studio, Normals; Ctrl+Z returns to Studio). Smoke (71 per layout), welcome (35) and undo (64) pass.
+
 ## v14.0 — Phase 2 · Part 5: one name, first-run welcome, keyboard and phone polish (Phase 2 complete)
 - **One name everywhere: Libi.**
   - The browser tab reads "Libi — 3D asset library"; the installed-app name and the home-screen label read "Libi".
