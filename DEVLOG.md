@@ -4,6 +4,12 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v13.9.3 — preset box changes asked for by the owner
+- **Group tabs (Studio · Time · Season …) glide when scrolled.** The mouse wheel now eases the row along instead of jumping; touch swipes as before. The ‹ › arrows are gone; a soft fade at the edge shows there's more.
+- **Preset tiles are a 2 × 2 box again, never scrolled sideways.** Four presets are always visible. Groups with more than four scroll down inside the box, with a thin scrollbar at the side, and the preset in use is scrolled into view.
+- **Fixed on the way:** an old rule from the tile list (which capped its height and made it scroll inside itself) squashed the new box once a group had five or more presets. That was probably also part of the earlier "can't scroll" report.
+- **Tests:** the lighting test has 67 checks now (4 tiles visible, no arrows, the wheel over tiles never moves them sideways), all passing. Smoke (71 per layout) passes too.
+
 ## v13.9.2 — lighting changes asked for by the owner, and a measurement for slow middle-mouse panning
 - **Preset tiles and group tabs scroll sideways**, each on one row, to save space.
   - The mouse wheel scrolls the row while the pointer is over it. At either end, the wheel scrolls the panel as usual.

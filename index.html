@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-Qlf8RGDolK6Kd83GlallTOJA0tSd9B8LwJNg6Aqn/UI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-fAwtefBA1U5U4tghZUBBT42h9t9N6njUlMxTP9/7XFU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
-<meta name="release" content="13.9.2">
+<meta name="release" content="13.9.3">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Universal 3D Viewer</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -1057,14 +1057,14 @@ html[data-lay=phone] .vtools .btn.vt span{display:none}
 html[data-lay=phone] .camdock{display:none!important}
 .ph-only{display:none}html[data-lay=phone] .ph-only{display:block}
 /* v13.9: lighting presets as picture tiles, and the mood strip */
-.lgplist{margin:6px 0 10px}
-.hsx{position:relative}.hsx>.hsx-in{display:flex;overflow-x:auto;scroll-behavior:smooth;scrollbar-width:thin;overscroll-behavior-x:contain}
-.hsx-a{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:rgba(20,24,31,.92);color:inherit;cursor:pointer;font-size:15px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
-.hsx-a.l{left:-4px}.hsx-a.r{right:-4px}.hsx-a[hidden]{display:none}
+.lgplist{margin:6px 0 10px;max-height:none;overflow:visible}.lgplist>*{flex:none}
+.hsx-in{display:flex;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}.hsx-in::-webkit-scrollbar{display:none}
+.hsx-in.fr{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}.hsx-in.fl{-webkit-mask-image:linear-gradient(90deg,transparent,#000 15%);mask-image:linear-gradient(90deg,transparent,#000 15%)}.hsx-in.fl.fr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)}
 .lgtabs{gap:4px;padding-bottom:4px;margin-bottom:6px}.lgtab{flex:none}
 .lgtab{font:inherit;font-size:12px;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:transparent;color:inherit;opacity:.75;cursor:pointer}
 .lgtab.on{opacity:1;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25)}
-.lgtiles{gap:6px;padding-bottom:6px}.lgtiles .lgtile{flex:0 0 104px}
+.lgtiles{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:calc(2 * var(--lgtile-h, 104px) + 6px);overflow-y:auto;overscroll-behavior:contain;padding-right:2px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.28) transparent}
+.lgtiles.lgt-many{padding-right:6px}.lgtiles::-webkit-scrollbar{width:6px}.lgtiles::-webkit-scrollbar-thumb{background:rgba(255,255,255,.28);border-radius:3px}
 .lgtile{position:relative}
 .lgtile-b{display:flex;flex-direction:column;width:100%;padding:0;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#0b0e14;color:inherit;font:inherit;cursor:pointer;text-align:left}
 .lgtile-b img{display:block;width:100%;height:auto;aspect-ratio:3/2}
@@ -6094,20 +6094,20 @@ function lgToggleFav(key) {
 }
 const lgPresetName = key => LPRESETS[key] ? LPRESETS[key].label : ((LGP.custom.find(c => 'c:' + c.id === key) || {}).name || 'Custom');
 const lgApply = key => { if (LPRESETS[key]) loadLightPreset(key); else { const c = LGP.custom.find(x => 'c:' + x.id === key); if (c) loadLightSet(c.lights, c.amb, key); } };
-/* v13.9.2: a row that scrolls sideways: mouse wheel scrolls it, ‹ › arrows show when there's more, touch swipes as usual */
+/* v13.9.3: the group tabs scroll sideways. The mouse wheel glides the row (eased, not jumping) while the pointer is over it;
+   touch swipes as usual. No arrows. */
 function hscroll(inner) {
-  inner.classList.add('hsx-in'); const w = h('div', { class: 'hsx' }), L = h('button', { class: 'hsx-a l', 'aria-label': 'Scroll left', tabindex: '-1', hidden: '' }, '‹'), R = h('button', { class: 'hsx-a r', 'aria-label': 'Scroll right', tabindex: '-1', hidden: '' }, '›');
-  w.append(L, inner, R);
-  const sync = () => { const max = inner.scrollWidth - inner.clientWidth; L.hidden = inner.scrollLeft <= 2; R.hidden = max <= 2 || inner.scrollLeft >= max - 2; };
-  const step = d => inner.scrollBy({ left: d * Math.max(80, inner.clientWidth * 0.7), behavior: 'smooth' });
-  L.onclick = () => step(-1); R.onclick = () => step(1);
-  inner.addEventListener('scroll', sync, { passive: true });
-  inner.addEventListener('wheel', e => { if (inner.scrollWidth <= inner.clientWidth + 2 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; const max = inner.scrollWidth - inner.clientWidth;
-    if ((e.deltaY < 0 && inner.scrollLeft <= 0) || (e.deltaY > 0 && inner.scrollLeft >= max - 1)) return;   /* at the end: let the panel scroll */
-    e.preventDefault(); inner.style.scrollBehavior = 'auto'; inner.scrollLeft += e.deltaY; inner.style.scrollBehavior = ''; }, { passive: false });
-  requestAnimationFrame(() => { const on = inner.querySelector('.on'); if (on) { inner.style.scrollBehavior = 'auto'; const r = on.offsetLeft - (inner.clientWidth - on.offsetWidth) / 2; inner.scrollLeft = Math.max(0, r); inner.style.scrollBehavior = ''; } sync(); });
-  if (window.ResizeObserver) new ResizeObserver(sync).observe(inner);
-  return w;
+  inner.classList.add('hsx-in'); let goal = null, raf = 0;
+  const glide = () => { raf = 0; if (goal == null) return; const d = goal - inner.scrollLeft;
+    if (Math.abs(d) < 0.5) { inner.scrollLeft = goal; goal = null; return; } inner.scrollLeft += d * 0.22; raf = requestAnimationFrame(glide); };
+  inner.addEventListener('wheel', e => { const max = inner.scrollWidth - inner.clientWidth; if (max <= 2 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    const from = goal == null ? inner.scrollLeft : goal; if ((e.deltaY < 0 && from <= 0) || (e.deltaY > 0 && from >= max - 1)) return;   /* at the end: let the panel scroll */
+    e.preventDefault(); const step = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaY; goal = Math.max(0, Math.min(max, from + step)); if (!raf) raf = requestAnimationFrame(glide); }, { passive: false });
+  inner.addEventListener('pointerdown', () => { goal = null; }, { passive: true });   /* a touch takes over */
+  const fade = () => { const max = inner.scrollWidth - inner.clientWidth; inner.classList.toggle('fl', inner.scrollLeft > 2); inner.classList.toggle('fr', max > 2 && inner.scrollLeft < max - 2); };   /* soft edges say there's more */
+  inner.addEventListener('scroll', fade, { passive: true });
+  requestAnimationFrame(() => { const on = inner.querySelector('.on'); if (on) inner.scrollLeft = Math.max(0, on.offsetLeft - (inner.clientWidth - on.offsetWidth) / 2); fade(); });
+  return inner;
 }
 function lgPRender() {
   const host = $('lgPList'); if (!host) return; const btn = $('lgPBtn');
@@ -6133,13 +6133,15 @@ function lgPRender() {
     LGP.custom.forEach(c => grid.append(tile('c:' + c.id, c.name, [h('div', { class: 'lgtile-t' },
       h('button', { title: 'Rename', 'aria-label': 'Rename ' + c.name, onclick: async () => { const n = await lgName('Rename preset', c.name); if (n) { c.name = n.slice(0, 40); lgCustomSave(); lgPRender(); moodRender(); } } }, '✎'),
       h('button', { title: 'Delete', 'aria-label': 'Delete ' + c.name, onclick: () => { LGP.custom = LGP.custom.filter(x => x !== c); LGP.fav = LGP.fav.filter(k => k !== 'c:' + c.id); lgFavSave(); LGP_SW.delete('c:' + c.id); lgCustomSave(); lgPRender(); moodRender(); } }, '✕'))])));
-    host.append(hscroll(grid));
+    host.append(grid);
     if (!LGP.custom.length) host.append(h('p', { class: 'hint', text: 'Your own presets appear here. Set up the lights, then save them.' }));
     host.append(h('button', { class: 'btn lgp-add', onclick: async () => { if (!rig.on || !rig.lights.length) { toast('Turn on custom lighting and add at least one light first.', 'info', 2800); return; } const n = await lgName('Name your preset', 'My lights ' + (LGP.custom.length + 1)); if (!n) return; commitRig(); const c = { id: uid(), name: n.slice(0, 40), amb: rig.amb, lights: JSON.parse(JSON.stringify(rig.lights)) }; LGP.custom.push(c); lgCustomSave(); rig.preset = 'c:' + c.id; saveRigSoon(); lgPRender(); moodRender(); toast('Saved “' + c.name + '”.', 'ok', 2200); } }, '＋ Save current lights as a preset'));
   } else {
     Object.entries(LPRESETS).filter(([, v]) => v.g === LGP.group).forEach(([k, v]) => grid.append(tile(k, v.label)));
-    host.append(hscroll(grid));
+    host.append(grid);
   }
+  requestAnimationFrame(() => { const t = grid.querySelector('.lgtile'); if (t) grid.style.setProperty('--lgtile-h', t.offsetHeight + 'px'); grid.classList.toggle('lgt-many', grid.children.length > 4);
+    const on = grid.querySelector('.lgtile.on'); if (on && on.offsetTop + on.offsetHeight > grid.clientHeight) grid.scrollTop = on.offsetTop + on.offsetHeight - grid.clientHeight; });
   const ms = h('label', { class: 'row lgms' }, h('span', null, 'Mood strip in the view'), h('span', { class: 'sw2' }, h('input', { type: 'checkbox', id: 'lgMood', onchange: e => moodSet(e.target.checked) }), h('i')));
   ms.querySelector('input').checked = MOOD.on;
   host.append(ms);
