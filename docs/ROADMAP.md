@@ -267,7 +267,7 @@ Reference: Paradigm 3D Viewer. Rules: keep every feature and format, never weake
   - restore from an earlier backup (backup history);
   - an audit that deleting a model removes all its files;
   - password-protected backups and "Erase all Libi data".
-- **S6 — Priority 5, automated security testing:**
+- **S6 ✓ (v14.9.1) — Priority 5, automated security testing:**
   - GitHub Actions running the bad-file, import, backup, storage-quota and CSP tests on every push;
   - automatic dependency scans.
 - **S7 — Priority 6, documents and maintenance:**

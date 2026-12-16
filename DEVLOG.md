@@ -4,6 +4,24 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## S6 (v14.9.1) — Security S6: automated testing on GitHub (owner's checklist, Priority 5)
+- **Tests run on GitHub after every push, on every pull request (including Dependabot's), weekly and on demand** (`.github/workflows/tests.yml`, Libi-app repository only).
+  - Six groups run in parallel: four in Chromium and two in **Microsoft Edge** (Linux build).
+  - Coverage: bad and tampered files, imports, integrity, protection, storage, the library move, smoke, tester fixes, undo, command search, lighting, the welcome tour, the panel sweep and every test format.
+- **Release checks on every push:**
+  - the third-party files match deps.lock.json;
+  - the release is sealed (`node tools/seal.mjs --check`: security policy, module fingerprints, offline list);
+  - a vulnerability scan of three.js and fflate in the OSV database, which includes GitHub's advisories (`tools/osv-scan.mjs`). First result: no known vulnerabilities.
+- **Supply chain:** the workflow uses no third-party actions at all (code fetched with plain git, Playwright pinned to 1.63.0), and its token can only read the repository.
+- **Tests are in the repository** (`tests/`, with a README):
+  - `tests/run.sh` runs them anywhere;
+  - `tests/fixtures.py` builds every test file. Three real models are downloaded from the official three.js r187 release and checked against their SHA-256, never stored here. Every broken, oversized and hostile file is generated in one readable place, plus a new malformed PLY.
+- **Found while moving the tests to GitHub (test problems, not app problems):**
+  - the runner missed failures printed as "desktop FAIL" (one suite printed 39/43 but counted as passed); it now counts every FAIL line;
+  - fixed waits were too short on GitHub's slower machines, so tests now wait for Libi's new ready signal after Start and for each import to finish;
+  - waiting inside the page was blocked by Libi's own security policy (correctly: no text may run as code), so tests poll from outside.
+- **App change:** Libi sets a ready flag when starting has finished (v14.9.1). Nothing else changed for users.
+
 ## v14.9 — Security S5: backup and local storage (owner's checklist, Priority 4)
 - **Password-protected backups.** In Backup & restore, tick "Protect with a password" (at least 8 characters, typed twice).
   - Encryption: AES-GCM 256-bit, with the key made from the password by PBKDF2-SHA-256 (600,000 rounds) and a random salt.
