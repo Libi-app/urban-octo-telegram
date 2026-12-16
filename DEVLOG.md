@@ -4,6 +4,36 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.8 — Security S4: browser and application protection (owner's checklist, Priority 3)
+- **Trusted Types.** The page's security policy now requires every HTML insertion (innerHTML, insertAdjacentHTML, the notes editor's paste and link) to pass Libi's cleaner. The cleaner removes:
+  - script, frame, form, object, embed, style, base and meta elements;
+  - every on… event attribute;
+  - javascript:, vbscript: and data: links (images excepted);
+  - script hidden in style attributes.
+
+  Ordinary markup (classes, data attributes, SVG icons) is kept. Even a future mistake in Libi can't put running script into the page. Worker scripts may only come from Libi's own address or blob: links Libi made, and text is never run as code. Supported in Chrome/Edge 83+ and recent Safari and Firefox; older browsers keep the existing protections.
+- **Parsed documents left alone.** Documents parsed only for reading (the DAE and 3MF XML readers, the notes cleaner) are inert, so they pass through unchanged. The first version cleaned them as HTML and broke DAE and 3MF; the format tests caught it before release.
+- **Security policy reviewed.** Added upgrade-insecure-requests and the Trusted Types rules.
+  - style-src keeps 'unsafe-inline': Libi sets hundreds of inline style values, and styles can't run code under this policy (no script hashes for style, no expressions, url() limited to Libi's own files and data: images).
+  - frame-ancestors and HTTP headers (HSTS, nosniff) can't be set on GitHub Pages; github.io already forces HTTPS.
+- **Clickjacking.** On its github.io addresses, Libi refuses to run inside another site's frame and shows "Libi only runs in its own tab — open it here" instead. The claude.ai preview is unaffected.
+- **Leak fixes.**
+  - Screenshots shown in the image viewer now release their temporary link when closed.
+  - three.js's FBX reader makes a temporary link for every embedded image and never releases it; Libi now collects those links and releases them with its own. Before: +3 links per 4 model opens. After: flat.
+  - Geometry and texture counts stay flat over 16 opens of four real models.
+- **Workers.** The OBJ/STL/PLY, FBX, optimiser and mesh-check workers now reply with an error to a malformed message instead of going silent and leaving the page waiting.
+- **Removed:** workers/geo.js (unused since Studio was removed in v12.6).
+- **Tests: diag/protect.py, 17 checks.**
+  - cleaner output and what it keeps;
+  - insertAdjacentHTML;
+  - inert parsed documents;
+  - script-address rules and the policy text;
+  - a model with script in its part, mesh and material names (shown as plain text, nothing runs);
+  - malformed messages to all four workers;
+  - leaks over 16 opens;
+  - a github.io copy runs alone but refuses inside another site's frame.
+  - All earlier suites pass.
+
 ## v14.7 — Security S3: dependency security (owner's checklist, Priority 2)
 - **Approved list.** `deps.lock.json` lists all 64 third-party files (three.js r187 and the libraries it bundles) with their SHA-256.
   - `node tools/deps.mjs` checks them, and `tools/seal.mjs` refuses to release if any file has changed, gone missing or isn't approved.

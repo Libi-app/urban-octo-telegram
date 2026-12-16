@@ -5,8 +5,8 @@
      neighbours (flipped normals), zero-area faces, coincident vertices with identical data (could be merged), vertices no face uses,
      missing UVs and faces whose UVs collapse to nothing. Returns indices only; the page draws them. */
 self.onmessage = e => {
-  const { id, pos, idx, uv, nrm } = e.data;
-  try { self.postMessage({ id, r: check(pos, idx, uv, nrm) }); }
+  const d = e.data && typeof e.data === 'object' ? e.data : {}, { id, pos, idx, uv, nrm } = d;   /* v14.8: malformed messages get an error reply */
+  try { if (!(pos instanceof Float32Array) || pos.length % 3) throw new Error('bad input: expected vertex positions'); self.postMessage({ id, r: check(pos, idx, uv, nrm) }); }
   catch (err) { self.postMessage({ id, error: String((err && err.message) || err) }); }
 };
 function check(pos, idx, uv, nrm) {

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-sZ4fQC7wTG2Q3XFTv7jkyqLsNFyl7DzWYprr0ZVj6Hg=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-VRcM18PVEIh8nWKn/drdHegIcfjNQ9Uuxj9TmyRQbuw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-d1DiSHIeWSF9VHF7gUArNiqk9K4aNdxD525iTcoRWzo=' 'sha256-yS7LaUjmOhP75pgqi1kOl0lSh72Z3SZiDBTn1yjNrao=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-5RdQ8eXOdgsx7soeFK8meIAAVjLXcgjQUgkR7zn/ao8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
 <meta charset="utf-8">
-<meta name="release" content="14.7">
+<meta name="release" content="14.8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Libi — 3D asset library</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -84,8 +84,7 @@
   "./vendor/three/examples/jsm/utils/BufferGeometryUtils.js": "sha256-e9oqi6g2srz2fLk41Lnhu10bG8YWgXED7YWMC1gpbOc=",
   "./vendor/three/examples/jsm/utils/SkeletonUtils.js": "sha256-sWMqcDIGw9gw3p/L5RVpZ3DQS3GhXua1CvptLDKYyG8=",
   "./vendor/three/examples/jsm/utils/WorkerPool.js": "sha256-WscJX9VmvJrkg3YFX9Zu3yfLnrv54Sadwga/1JM66es=",
-  "./workers/fbx.js": "sha256-7w2XG0PQtnUc5SF3koRiNugQuGNrJd1G7h8XsWy80Bw=",
-  "./workers/geo.js": "sha256-20wW5yb65CXh7u3KfY3IqOkpV90jL/lGQIAlsgglggs=",
+  "./workers/fbx.js": "sha256-tijvutFgk9ImaWQEY6il1Uys4Xh66bvLppxAzqLy6cI=",
   "./workers/loaders/BufferGeometryUtils.js": "sha256-XDc8X1BiUULXTg4Kjxy4raqOQT0bVd5szzSbg/vS2YI=",
   "./workers/loaders/FBXLoader.js": "sha256-o9iw/4SsCQ/ilGGxMOyn+iSOMd+0pfhwTQr+GBZR4hU=",
   "./workers/loaders/NURBSCurve.js": "sha256-UVsdhk5XpTq0dM0NkIYm0K626yckQO+b3wTJkUO6GHA=",
@@ -93,14 +92,51 @@
   "./workers/loaders/OBJLoader.js": "sha256-ZCI3bPdLQtESId/Uo8m95wF7VLVY+x97GFuKyjeM4qo=",
   "./workers/loaders/PLYLoader.js": "sha256-7CNr8GKBt2dagyfeMvySSL+EaRO+hgX8KPfYdpFbDmU=",
   "./workers/loaders/STLLoader.js": "sha256-b6LEvtpRw1cMFmDinuGvaf2xRp/pBTcVF7ICUO/BIog=",
-  "./workers/meshcheck.js": "sha256-lNkFw3owK4EQeCO/3CHSYaarXlxRXFil/+nQTzFUB44=",
+  "./workers/meshcheck.js": "sha256-5pl6kmVrVY5GHyWQOuAsi6B+d/kV7ZbD7d3Nu8rggc4=",
   "./workers/opt-core.js": "sha256-ChXwkEvcgFEcWW0e5uY+u1ysbfhukj1W+uqcCnjq4ls=",
-  "./workers/opt.js": "sha256-cEDq90H8MpjIGmjDvldWXTUvQ8x8H5APyA6Auiq44Wo=",
-  "./workers/parse.js": "sha256-vWX/45udmvJ3gg4nAF2qwM4tPP+nm9S3p30vtxAq7zk="
+  "./workers/opt.js": "sha256-H56l6IUFkOWuUsW8nvJIi7oAElZ+FDFPBRRUq6nMewE=",
+  "./workers/parse.js": "sha256-qNLaN4CzEjGmlwepIOirfji6SHLIzn1KMXjUIeNl7ME="
 } }
 </script>
 <!-- start every three.js download at once instead of one after another (the browser only finds three.core.js after parsing three.module.js,
      and the WebGPU build only after the app code starts) -->
+<script>
+/* v14.8 (S4): Trusted Types. The page's security policy only accepts HTML that has passed this check, so even a mistake elsewhere
+   cannot put script into the page: script, frame and form elements, on… event attributes and javascript:/data: links are removed
+   from any HTML before it is inserted. Worker scripts may only come from Libi's own address or from blob: links Libi made. */
+(() => {
+  const TT = window.trustedTypes; if (!TT || !TT.createPolicy) return;
+  let raw; try { raw = TT.createPolicy('libi-parse', { createHTML: s => s }); } catch { return; }   /* used only to parse into an inert document below; a host page with its own rules (the claude.ai preview) may refuse it */
+  const BAD = new Set(['script', 'iframe', 'frame', 'frameset', 'object', 'embed', 'applet', 'base', 'meta', 'link', 'form', 'noscript', 'template', 'portal', 'set', 'foreignobject', 'style', 'title']);
+  const URLS = /^(href|src|xlink:href|action|formaction|poster|background|data|codebase|srcset|ping|lowsrc|dynsrc)$/;
+  const clean = html => {
+    const doc = document.implementation.createHTMLDocument(''); doc.body.innerHTML = raw.createHTML(String(html));
+    const kill = [], w = doc.createTreeWalker(doc.body, 1);
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      const tag = n.localName.toLowerCase();
+      if (BAD.has(tag) || (/^animate/.test(tag) && /href/i.test(n.getAttribute('attributeName') || ''))) { kill.push(n); continue; }
+      for (const a of [...n.attributes]) {
+        const k = a.name.toLowerCase(), v = a.value.replace(/[\u0000- \u007f-\u009f]/g, '').toLowerCase();
+        if (k.startsWith('on') || k === 'srcdoc' || (URLS.test(k) && /^(javascript|vbscript|data|livescript):/.test(v) && !(k === 'src' && /^data:image\/(png|jpe?g|gif|webp);/.test(v)))
+          || (k === 'style' && /expression\(|javascript:|url\(\s*['"]?\s*(javascript|data:text)/.test(v))) n.removeAttribute(a.name);
+      }
+    }
+    kill.forEach(n => n.remove()); return doc.body.innerHTML;
+  };
+  try { TT.createPolicy('default', {
+    createHTML: (s, _t, sink) => (/parseFromString/.test(String(sink || '')) ? s : clean(s)),   /* DOMParser builds an inert document (nothing runs or shows); the DAE and 3MF readers need its XML untouched */
+    createScriptURL: u => { const x = new URL(String(u), location.href); if (x.origin === location.origin || x.protocol === 'blob:') return String(u); throw new TypeError('Libi blocked a script from ' + x.origin); },
+    createScript: () => { throw new TypeError('Libi does not run text as code.'); },
+  }); } catch {}
+})();
+/* v14.8 (S4): Libi's own addresses refuse to run inside another site's frame (clickjacking); GitHub Pages cannot send a header for it. */
+if (window.self !== window.top && /\.github\.io$/i.test(location.hostname)) {
+  window.__LIBI_FRAMED = true;
+  document.addEventListener('DOMContentLoaded', () => { const a = document.createElement('a'); a.href = location.href; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    a.textContent = 'Libi only runs in its own tab — open it here'; a.style.cssText = 'display:block;margin:40vh auto 0;text-align:center;color:#7cb7ff;font:16px system-ui';
+    document.body.replaceChildren(a); });
+}
+</script>
 <link rel="modulepreload" href="./vendor/three/build/three.module.js" integrity="sha256-EE9WFFiZciCUVWSQ14eq4GF8wvwzgvMd8C1yTqGu40E=">
 <link rel="modulepreload" href="./vendor/three/build/three.core.js" integrity="sha256-YT43D3Zjj974OSZkK/JW3JYVaEki3hzh9jqFg+XXhXg=">
 <link rel="modulepreload" href="./vendor/three/examples/jsm/controls/OrbitControls.js" integrity="sha256-5/yi/p52cKgor5soCEZppZCURbfzbx8mzum/jylhwyw=">
@@ -1554,6 +1590,7 @@ import * as THREE from 'three';
 import { createCore, fact, SOURCES } from './core/libi-core.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+if (window.__LIBI_FRAMED) throw new Error('Libi will not run inside another site.');
 
 const $ = id => document.getElementById(id);
 const stage = $('stage');
@@ -1981,7 +2018,11 @@ async function parseModel(main, side = [], job = null) {
     const { FBXLoader } = await import('three/addons/loaders/FBXLoader.js');
     const fbxBuf = await main.arrayBuffer();
     const off = main.size > 1024 * 1024 ? await fbxOff(fbxBuf.slice(0)) : null;   // big FBX: parse in a worker (the copy is transferred away)
-    obj = off ? fbxUnpack(off, manager, blobUrls) : new FBXLoader(manager).parse(fbxBuf, '');
+    if (off) obj = fbxUnpack(off, manager, blobUrls);
+    else {   /* v14.8: three.js's FBXLoader makes a temporary link per embedded image and never releases it; collect them with ours */
+      const mk = URL.createObjectURL; URL.createObjectURL = o => { const u = mk.call(URL, o); blobUrls.push(u); return u; };
+      try { obj = new FBXLoader(manager).parse(fbxBuf, ''); } finally { URL.createObjectURL = mk; }
+    }
     anims = obj.animations || [];
     try {                      // remember which texture file the model links to which material, and fix "Bump" slots that really hold normal maps
       const refs = fbxRefs(fbxBuf); if (refs) obj.userData.fbxRefs = refs;
@@ -3537,9 +3578,9 @@ async function exportPNG() {
       try { await downloads.save({ filename: name, data: blob }); toast('Saved ' + name, 'info', 2800); }
       catch (e) {
         if (e && e.code === 'declined') return;
-        toast('Could not save directly — showing the image instead.', 'info', 3000); openImage(URL.createObjectURL(blob), name);
+        toast('Could not save directly — showing the image instead.', 'info', 3000); openImage(URL.createObjectURL(blob), name, true);
       }
-    } else openImage(URL.createObjectURL(blob), name + ' — long-press or right-click the image to save it');
+    } else openImage(URL.createObjectURL(blob), name + ' — long-press or right-click the image to save it', true);
   } catch (err) { console.error(err); toast('Screenshot failed: ' + (err && err.message ? err.message : err) + ' Try a lower resolution.'); }
   finally { $('shotBtn').disabled = false; needsRender = shDirty = true; }
 }
@@ -3938,10 +3979,11 @@ async function askText(title, value = '', placeholder = '', ok = 'Save') {
 }
 const confirmBox = (title, message, okLabel = 'OK', danger = false) =>
   modal({ title, message, buttons: [{ label: 'Cancel', value: false }, { label: okLabel, kind: danger ? 'danger' : 'primary', value: true }] }).then(v => !!v);
-function openImage(url, title) {
-  const ov = h('div', { class: 'modal-ov', onpointerdown: e => { if (e.target === ov) ov.remove(); } },
+function openImage(url, title, own = false) {   /* own: the viewer made this temporary link, so it releases it on close (v14.8) */
+  const close = () => { ov.remove(); if (own) { try { URL.revokeObjectURL(url); } catch {} } };
+  const ov = h('div', { class: 'modal-ov', onpointerdown: e => { if (e.target === ov) close(); } },
     h('div', { class: 'imgbox' }, h('div', { class: 'imgtitle', text: title || '' }), h('img', { src: url, alt: title || '' }),
-      h('button', { class: 'btn', style: 'margin-top:10px', onclick: () => ov.remove() }, 'Close')));
+      h('button', { class: 'btn', style: 'margin-top:10px', onclick: close }, 'Close')));
   document.body.append(ov);
 }
 

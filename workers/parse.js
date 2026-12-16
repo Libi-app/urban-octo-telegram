@@ -14,8 +14,9 @@ function packGeo(g, tr) {
 const packMat = m => ({ type: m.type, name: m.name, color: m.color ? m.color.getHex() : 0xffffff, flatShading: !!m.flatShading, vertexColors: !!m.vertexColors, size: m.size, sizeAttenuation: m.sizeAttenuation });
 
 self.onmessage = e => {
-  const { id, kind, buf } = e.data, tr = [];
+  const d = e.data && typeof e.data === 'object' ? e.data : {}, { id, kind, buf } = d, tr = [];   /* v14.8: malformed messages get an error reply */
   try {
+    if (!(buf instanceof ArrayBuffer) || !['obj', 'stl', 'ply'].includes(kind)) throw new Error('bad input: expected obj, stl or ply bytes');
     if (kind === 'obj') {
       const text = new TextDecoder().decode(buf), faces = (text.match(/^[ \t]*f[ \t]/gm) || []).length, mtllib = [...text.matchAll(/^\s*mtllib\s+(.+?)\s*$/gm)].map(m => m[1]);
       const grp = new OBJLoader().parse(text), nodes = [];

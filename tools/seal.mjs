@@ -9,7 +9,8 @@ function csp(html) {
   const hashes = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${crypto.createHash('sha256').update(m[1], 'utf8').digest('base64')}'`);
   return ["default-src 'none'", `script-src 'self' 'wasm-unsafe-eval' ${hashes.join(' ')}`, "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:",
     "media-src 'self' blob:", "font-src 'self' data:", "connect-src 'self' data: blob:", "worker-src 'self' blob:", "manifest-src 'self'",
-    "object-src 'none'", "base-uri 'none'", "form-action 'none'"].join('; ');
+    "object-src 'none'", "base-uri 'none'", "form-action 'none'", "upgrade-insecure-requests",
+    ...(/createPolicy\('default'/.test(html) ? ["require-trusted-types-for 'script'", "trusted-types default libi-parse"] : [])].join('; ');
 }
 /* v14.7 (S3): every module the page can load gets its SHA-256 in the import map (browsers refuse a module whose bytes differ),
    and every <link rel="modulepreload"> carries the same integrity. */

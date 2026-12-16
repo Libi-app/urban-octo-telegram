@@ -61,8 +61,9 @@ async function pack(root) {
 }
 
 self.onmessage = async e => {
-  const { id, buf } = e.data;
+  const d = e.data && typeof e.data === 'object' ? e.data : {}, { id, buf } = d;   /* v14.8: malformed messages get an error reply */
   try {
+    if (!(buf instanceof ArrayBuffer)) throw new Error('bad input: expected the file bytes');
     const root = new FBXLoader().parse(buf, '');
     const { msg, tr } = await pack(root);
     self.postMessage({ id, ...msg }, tr);

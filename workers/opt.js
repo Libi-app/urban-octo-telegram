@@ -2,8 +2,9 @@
 import { BufferGeometry, BufferAttribute } from '../vendor/three/build/three.core.js';
 import { optBuildCore } from './opt-core.js';
 self.onmessage = async e => {
-  const { id, attrs, index, groups, mats, keep } = e.data;
+  const d = e.data && typeof e.data === 'object' ? e.data : {}, { id, attrs, index, groups, mats, keep } = d;   /* v14.8: malformed messages get an error reply */
   try {
+    if (!attrs || typeof attrs !== 'object' || !attrs.position || !Array.isArray(groups)) throw new Error('bad input: expected a geometry');
     const g = new BufferGeometry();
     for (const [k, a] of Object.entries(attrs)) g.setAttribute(k, new BufferAttribute(a.array, a.itemSize, a.normalized));
     if (index) g.setIndex(new BufferAttribute(index, 1)); groups.forEach(x => g.addGroup(x.start, x.count, x.materialIndex));

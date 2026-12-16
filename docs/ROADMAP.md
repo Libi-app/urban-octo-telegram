@@ -253,7 +253,7 @@ Reference: Paradigm 3D Viewer. Rules: keep every feature and format, never weake
   - check three.js for updates and known vulnerabilities;
   - Dependabot through a small package.json that names the three.js version;
   - an SBOM (CycloneDX).
-- **S4 — Priority 3, browser and application protection:**
+- **S4 ✓ (v14.8) — Priority 3, browser and application protection:**
   - review the CSP and add what a page can set itself (no hosting headers on GitHub Pages);
   - Trusted Types against cross-site scripting;
   - a check that all model metadata and user text is handled as plain text;
