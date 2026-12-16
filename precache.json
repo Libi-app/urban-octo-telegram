@@ -1,5 +1,5 @@
 {
- "version": "a9e8d0d28a58",
+ "version": "03576a54331c",
  "app": [
   "./",
   "index.html",
@@ -83,6 +83,6 @@
   "vendor/three/examples/jsm/utils/SkeletonUtils.js",
   "vendor/three/examples/jsm/utils/WorkerPool.js"
  ],
- "bytes": 8052721,
+ "bytes": 8058295,
  "files": 79
 }

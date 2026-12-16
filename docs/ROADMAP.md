@@ -228,6 +228,7 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 ---
 
 ## Security pass (added 16 Dec 2026, before Phase 3, owner's request)
+- **New address ✓ (v14.5):** Libi moved to https://libi-app.github.io/urban-octo-telegram/ (Edge lists the old address as unsafe); the old address offers a one-click library move.
 - **S1 ✓ (v14.4):** safe Restore → Replace (nothing removed until the backup is fully written), full backup check up front, escaped HTML spots, bad-file test set (diag/security.py).
 - **S2:** import safety — texture size capped to what the device's graphics can show, warning (not refusal) for very heavy models, Cancel and a time limit for imports that hang, a clear out-of-memory message, warning before an import that won't fit in storage.
 - **S3:** optional password-protected backups (built-in AES-GCM; a forgotten password can't be recovered) and "Erase all Libi data" in Settings → Library.

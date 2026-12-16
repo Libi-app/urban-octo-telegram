@@ -4,6 +4,18 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.5 — Libi's new address: libi-app.github.io/urban-octo-telegram/
+- **Why:** Microsoft Edge's SmartScreen lists the old address (huangswork-ops.github.io/Huangs/) as "reported as unsafe". The list is tied to the address, not the code, so the site's content can't clear it. Most likely it was added on 15 Dec, when the site offered a zip with Windows/Mac launcher scripts (removed in v14.3). Every file still on the site was checked again: no downloads, no scripts to run, no sign-in or password forms, and no outside addresses. The owner chose not to ask Microsoft for a review, so Libi moves to a fresh address under a new GitHub organisation, Libi-app.
+- **New address:** https://libi-app.github.io/urban-octo-telegram/. It is the same app and the same code, and every path is relative, so it runs unchanged there.
+- **Old address keeps working** as the full app. A bar says "Libi has a new address", with **Open the new address** and, when the library has models, **Move my library there**. On phones the bar sits under the header, so it doesn't cover the bottom menu.
+- **One-click move:** saved models belong to the address they were saved under, so the old site makes a full backup, opens the new address and hands the backup over.
+  - Only these two exact addresses can talk to each other, and the new side only merges (it never removes anything).
+  - The old library is left as it was, and both sides say how many models moved.
+  - The new address doesn't add its sample model or start the tour while a move is coming in.
+  - Tested end to end with two local addresses (diag/move.py, 12 checks), including a third site trying to push a library in, which is ignored.
+- **Edge users on the old address** still see the red page, because only Microsoft can remove it. To move their models they need to continue past it once (More information → continue); after that they use the new address.
+- README and security.txt now point to the new address.
+
 ## v14.4 — Security S1: safe restore, backup checks, script-injection fixes, bad-file tests
 - **Restore → Replace no longer erases first.** It used to delete the whole library and then write the backup, so a damaged backup could leave nothing. Now:
   - the backup is written over the library;

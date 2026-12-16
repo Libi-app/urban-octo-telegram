@@ -1,4 +1,4 @@
-Contact: https://github.com/huangswork-ops/Huangs/issues
+Contact: https://github.com/Libi-app/urban-octo-telegram/issues
 Expires: 2027-12-01T00:00:00.000Z
 Preferred-Languages: en
-Canonical: https://huangswork-ops.github.io/Huangs/.well-known/security.txt
+Canonical: https://libi-app.github.io/urban-octo-telegram/.well-known/security.txt

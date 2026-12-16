@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-xPIyIP2v+zsbxKHeD+8qE1v+paikOzbjQ0dA+LsdBI8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-3FRCi8gDE4lXEMxFF+0n4Ho0WbPdMKiNgcWyQfCRmZg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
-<meta name="release" content="14.4">
+<meta name="release" content="14.5">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Libi — 3D asset library</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -1144,6 +1144,9 @@ body.in-lib .vtools{display:none}body.no-model .vtools .vt{opacity:.38;pointer-e
 html[data-lay=phone] .vtools{top:calc(max(8px,env(safe-area-inset-top)) + 140px);transform:none;left:8px;padding:4px}
 html[data-lay=phone] .vtools .btn{min-height:30px;padding:3px 8px;font-size:11px}
 #tstrip{display:none!important}   /* Info → Overview already shows these views */
+  #moveBar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 24px);padding:10px 14px;border-radius:12px;background:#1d2a3d;border:1px solid #35527c;color:#e8eef7;box-shadow:0 8px 30px rgba(0,0,0,.45);font-size:14px}
+  #moveBar a.btn{text-decoration:none}
+  @media (max-width:700px){#moveBar{bottom:auto;top:62px;width:calc(100vw - 20px);padding:8px 10px;gap:6px 8px;font-size:13px}#moveBar span{flex:1 1 100%;text-align:center}}
 </style>
 </head>
 <body class="in-lib">
@@ -5170,6 +5173,7 @@ $('diagBtn').onclick = async () => { try { const m = await import('./diag/diagno
     if (!currentModel) { try { showView('viewer'); } catch {} }   /* v14.3: start in the viewer, with 'Insert model here' when nothing is open */
     setTimeout(() => { L.classList.add('gone'); cancelAnimationFrame(raf); setTimeout(() => { L.style.display = 'none'; }, 700); }, 300);
     setTimeout(() => { try { welcomeMaybe(); } catch {} }, 1400);   /* v14.0: first run only */
+    try { moveNotice(); } catch (e) { logErr('move notice', e); }
   }
   $('lbStart').onclick = enter;
   addEventListener('keydown', e => { if (L.classList.contains('ph-title') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); enter(); } });
@@ -5188,8 +5192,68 @@ async function startLibrary() {
   if (lib.assets.some(x => x.ext === 'fbx')) setTimeout(() => fbxWorker(), 2500);   // warm up the FBX worker (it loads three.js on its own thread) so the first FBX opens fast
   // first run: put the sample model in so there is something to test with
   let seeded = true; try { seeded = localStorage.getItem('seeded') === '1'; } catch {}
-  if (!lib.assets.length && !seeded) { try { localStorage.setItem('seeded', '1'); } catch {} await addSample({ quiet: true }); }   /* in the library, not opened: Libi starts on 'Insert model here' */
+  if (!lib.assets.length && !seeded && !MOVE.incoming) { try { localStorage.setItem('seeded', '1'); } catch {} await addSample({ quiet: true }); }   /* in the library, not opened: Libi starts on 'Insert model here' */
+  MOVE.ready();
 }
+
+/* ---------- v14.5: Libi's new address, and moving a library there in one click ----------
+   Edge's SmartScreen lists the old address (huangswork-ops.github.io/Huangs/) as unsafe. Libi now lives at LIBI_NEW.
+   Saved models belong to the address they were saved under, so the old site offers "Move my library": it makes a full
+   backup, opens the new address and hands the backup over with postMessage. Only these two exact addresses can talk to
+   each other, the new side only merges (never removes anything), and the old site's library is left as it was. */
+const LIBI_OLD = 'https://huangswork-ops.github.io/Huangs/', LIBI_NEW = 'https://libi-app.github.io/urban-octo-telegram/';
+const MOVE = (() => {
+  const OLD_O = new URL(LIBI_OLD).origin, NEW_O = new URL(LIBI_NEW).origin, on = !/ORG\./.test(LIBI_NEW);
+  const here = location.origin + location.pathname;
+  const isOld = on && location.origin === OLD_O && location.pathname.startsWith(new URL(LIBI_OLD).pathname);
+  const incoming = on && location.origin === NEW_O && location.hash === '#move-in' && !!window.opener;
+  let readyRes; const libReady = new Promise(r => { readyRes = r; });
+  return { isOld, incoming, OLD_O, NEW_O, here, libReady, ready: () => readyRes() };
+})();
+function moveNotice() {
+  if (!MOVE.isOld || document.getElementById('moveBar')) return;
+  const go = h('a', { class: 'btn primary', href: LIBI_NEW, rel: 'noopener', text: 'Open the new address' });
+  const mv = h('button', { class: 'btn', onclick: () => moveLibrary(), text: 'Move my library there' });
+  const bar = h('div', { id: 'moveBar', role: 'status' }, h('span', { text: 'Libi has a new address: ' + LIBI_NEW.replace(/^https:\/\//, '').replace(/\/$/, '') }), lib.assets.length ? mv : '', go);
+  document.body.append(bar);
+}
+async function moveLibrary() {
+  const n = lib.assets.length; if (!n) { location.href = LIBI_NEW; return; }
+  const w = window.open(LIBI_NEW + '#move-in', '_blank');   // opened straight from the click so it isn't blocked as a pop-up
+  if (!w) { toast('The browser blocked the new window. Allow pop-ups for this page, or use Backup & restore instead.', 'err', 8000); return; }
+  let blob = null, sent = false;
+  const onMsg = e => {
+    if (e.origin !== MOVE.NEW_O || e.source !== w || !e.data || typeof e.data !== 'object') return;
+    if (e.data.type === 'libi-move-ready' && blob && !sent) { sent = true; w.postMessage({ type: 'libi-move', blob, models: n }, MOVE.NEW_O); }
+    else if (e.data.type === 'libi-move-done') { removeEventListener('message', onMsg); const d = e.data, msg = document.querySelector('#moveBar span');
+      if (msg) msg.textContent = d.error ? 'Moving failed. Your models are still here; try again, or use Backup & restore.' : `Moved ${plural((+d.added || 0) + (+d.merged || 0), 'model')} to the new address. Use it from now on: `;
+      toast(d.error ? 'Moving failed: ' + String(d.error).slice(0, 200) + ' Your models are still here.' : `Moved: ${+d.added || 0} added, ${+d.merged || 0} already there. Your models are also still here.`, d.error ? 'err' : 'ok', 9000); }
+  };
+  addEventListener('message', onMsg);
+  try { await createBackup(true, { real: false, write: async b => { blob = b; return 'move.a3dlib'; } }); }
+  catch (err) { removeEventListener('message', onMsg); logErr('move backup', err); toast('Could not prepare your library: ' + (err && err.message || err)); return; }
+  toast(`Sending ${plural(n, 'model')} to the new address…`, 'info', 6000);
+}
+async function moveReceive() {
+  if (!MOVE.incoming) return;
+  history.replaceState(null, '', location.pathname + location.search);
+  const opener = window.opener; let got = false;
+  const onMsg = async e => {
+    if (got || e.origin !== MOVE.OLD_O || e.source !== opener || !e.data || e.data.type !== 'libi-move' || !(e.data.blob instanceof Blob)) return;
+    got = true; removeEventListener('message', onMsg); clearInterval(ping);
+    let out = null, error = null;
+    try { await MOVE.libReady; const bk = await unpackContainer(e.data.blob); out = await histQuietRun(() => restoreBackup(bk, 'merge')); }
+    catch (err) { error = err && err.message || String(err); logErr('move in', err); }
+    try { opener.postMessage({ type: 'libi-move-done', added: out ? out.added : 0, merged: out ? out.merged : 0, error }, MOVE.OLD_O); } catch {}
+    toast(error ? 'Moving your library failed: ' + error : `Your library moved here: ${plural(out.added, 'model')} added.`, error ? 'err' : 'ok', 9000);
+    if (!error) { try { showView('library'); } catch {} }
+  };
+  addEventListener('message', onMsg);
+  const ping = setInterval(() => { try { opener.postMessage({ type: 'libi-move-ready' }, MOVE.OLD_O); } catch {} }, 500);
+  setTimeout(() => clearInterval(ping), 120000);
+  setTimeout(() => { const s = document.getElementById('lbStart'); if (s && !got) s.click(); }, 300);   // open the library straight away
+}
+moveReceive();
 
 /* ---------- panel, fullscreen, keys ---------- */
 const panel = $('panel');
@@ -7311,7 +7375,7 @@ defineFeature({ id: 'cmdk', title: 'Command search', file: './features/command-s
 defineFeature({ id: 'welcome', title: 'Welcome', file: './features/welcome.js' });
 async function welcomeStart() { try { (await featureLoad('welcome')).start(); } catch {} }
 async function shortcutsOpen() { try { (await featureLoad('welcome')).shortcuts(); } catch {} }
-function welcomeMaybe() { let done = true; try { done = localStorage.getItem('tour.done') === '1'; } catch {} if (!done && !navigator.webdriver) welcomeStart(); }
+function welcomeMaybe() { if (MOVE.incoming) return; let done = true; try { done = localStorage.getItem('tour.done') === '1'; } catch {} if (!done && !navigator.webdriver) welcomeStart(); }
 window.addEventListener('keydown', e => {
   if (e.key !== '?' || e.ctrlKey || e.metaKey || e.altKey) return; const t = e.target;
   if ((t && /INPUT|SELECT|TEXTAREA/.test(t.tagName)) || (t && t.isContentEditable) || document.querySelector('.modal-ov,.cmdk-ov,.wt-ov:not(.ks-ov)') || recording) return;
