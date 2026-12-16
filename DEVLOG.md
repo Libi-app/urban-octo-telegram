@@ -22,6 +22,7 @@ Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
   - three.js's FBX reader makes a temporary link for every embedded image and never releases it; Libi now collects those links and releases them with its own. Before: +3 links per 4 model opens. After: flat.
   - Geometry and texture counts stay flat over 16 opens of four real models.
 - **Workers.** The OBJ/STL/PLY, FBX, optimiser and mesh-check workers now reply with an error to a malformed message instead of going silent and leaving the page waiting.
+- **Speed.** The live speed check flagged opening a heavy model, and it was real: one open inserts icons 246 times (54 KB of HTML), and each insertion now passes through the cleaner. The cleaner now remembers results for identical HTML and reuses one inert document. In the same test browser, 246 icon insertions went from 9.4 to 2.2 ms and a 60-part open from 17.6 to 13.4 ms (median of 6).
 - **Removed:** workers/geo.js (unused since Studio was removed in v12.6).
 - **Tests: diag/protect.py, 17 checks.**
   - cleaner output and what it keeps;

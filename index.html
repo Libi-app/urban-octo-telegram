@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-d1DiSHIeWSF9VHF7gUArNiqk9K4aNdxD525iTcoRWzo=' 'sha256-yS7LaUjmOhP75pgqi1kOl0lSh72Z3SZiDBTn1yjNrao=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-5RdQ8eXOdgsx7soeFK8meIAAVjLXcgjQUgkR7zn/ao8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-d1DiSHIeWSF9VHF7gUArNiqk9K4aNdxD525iTcoRWzo=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-5RdQ8eXOdgsx7soeFK8meIAAVjLXcgjQUgkR7zn/ao8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
 <meta charset="utf-8">
 <meta name="release" content="14.8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -109,8 +109,11 @@
   let raw; try { raw = TT.createPolicy('libi-parse', { createHTML: s => s }); } catch { return; }   /* used only to parse into an inert document below; a host page with its own rules (the claude.ai preview) may refuse it */
   const BAD = new Set(['script', 'iframe', 'frame', 'frameset', 'object', 'embed', 'applet', 'base', 'meta', 'link', 'form', 'noscript', 'template', 'portal', 'set', 'foreignobject', 'style', 'title']);
   const URLS = /^(href|src|xlink:href|action|formaction|poster|background|data|codebase|srcset|ping|lowsrc|dynsrc)$/;
-  const clean = html => {
-    const doc = document.implementation.createHTMLDocument(''); doc.body.innerHTML = raw.createHTML(String(html));
+  const memo = new Map(), doc = document.implementation.createHTMLDocument('');   /* icons repeat hundreds of times: remember results */
+  const clean = input => {
+    const html = String(input); if (html.indexOf('<') < 0) return html;                    /* plain text: nothing to remove */
+    const hit = html.length < 8192 ? memo.get(html) : undefined; if (hit !== undefined) return hit;
+    doc.body.innerHTML = raw.createHTML(html);
     const kill = [], w = doc.createTreeWalker(doc.body, 1);
     for (let n = w.nextNode(); n; n = w.nextNode()) {
       const tag = n.localName.toLowerCase();
@@ -121,7 +124,8 @@
           || (k === 'style' && /expression\(|javascript:|url\(\s*['"]?\s*(javascript|data:text)/.test(v))) n.removeAttribute(a.name);
       }
     }
-    kill.forEach(n => n.remove()); return doc.body.innerHTML;
+    kill.forEach(n => n.remove()); const out = doc.body.innerHTML; doc.body.textContent = '';
+    if (html.length < 8192) { if (memo.size > 500) memo.clear(); memo.set(html, out); } return out;
   };
   try { TT.createPolicy('default', {
     createHTML: (s, _t, sink) => (/parseFromString/.test(String(sink || '')) ? s : clean(s)),   /* DOMParser builds an inert document (nothing runs or shows); the DAE and 3MF readers need its XML untouched */
