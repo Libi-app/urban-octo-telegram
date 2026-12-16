@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-d1DiSHIeWSF9VHF7gUArNiqk9K4aNdxD525iTcoRWzo=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-5RdQ8eXOdgsx7soeFK8meIAAVjLXcgjQUgkR7zn/ao8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-d1DiSHIeWSF9VHF7gUArNiqk9K4aNdxD525iTcoRWzo=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-7f90mJ+BUpNWfZ/ckKQQVAUxXQsFUFaTd3R3jrIDnQA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
 <meta charset="utf-8">
-<meta name="release" content="14.8">
+<meta name="release" content="14.9">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Libi — 3D asset library</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -335,8 +335,8 @@ body.in-lib #library{display:flex}
 .modal{background:#1a1d24;border:1px solid var(--line);border-radius:14px;width:100%;max-width:420px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.6);max-height:85vh;overflow:auto}
 .modal h4{margin:0 0 10px;font-size:16px}
 .modal p{margin:0 0 14px;color:var(--muted)}
-.modal input[type=text]{width:100%;background:#12151a;border:1px solid var(--line);border-radius:8px;padding:10px 12px;color:var(--text);font:inherit;outline:none}
-.modal input[type=text]:focus{border-color:var(--accent)}
+.modal input[type=text],.modal input[type=password]{width:100%;background:#12151a;border:1px solid var(--line);border-radius:8px;padding:10px 12px;color:var(--text);font:inherit;outline:none}
+.modal input[type=text]:focus,.modal input[type=password]:focus{border-color:var(--accent)}
 .macts{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
 .btn.danger{background:#c0392b;border-color:transparent;color:#fff;font-weight:600}
 .chk{display:flex;align-items:center;gap:10px;padding:8px 4px;cursor:pointer}
@@ -2138,7 +2138,8 @@ function groupFiles(files) {
 const DB_NAME = 'asset-library-v1', STORES = ['assets', 'blobs', 'thumbs', 'collections', 'extras'];
 let idb = null, persistent = false;
 const mem = Object.fromEntries(STORES.map(n => [n, new Map()]));
-let storageWarn = 'Browser storage is unavailable — the library will be lost when this page closes.';
+const MEM_ONLY = new Set();
+let storageWarn = 'Browser storage is unavailable — the library will be lost when this page closes.', DB_OPEN_ERR = null;
 function openDB() {
   return new Promise(res => {
     let done = false;
@@ -2148,7 +2149,7 @@ function openDB() {
       const rq = indexedDB.open(DB_NAME, 2);
       rq.onupgradeneeded = () => { STORES.forEach(n => { if (!rq.result.objectStoreNames.contains(n)) rq.result.createObjectStore(n, { keyPath: 'id' }); }); };
       rq.onsuccess = () => fin(rq.result);
-      rq.onerror = () => { logErr('indexedDB.open', rq.error); fin(null); };
+      rq.onerror = () => { logErr('indexedDB.open', rq.error); DB_OPEN_ERR = rq.error || new Error('unknown'); fin(null); };
       rq.onblocked = () => fin(null);
     } catch (err) { logErr('indexedDB.open', err); fin(null); }
   });
@@ -2157,6 +2158,87 @@ const reqP = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result);
 const txDone = t => new Promise((res, rej) => {
   t.oncomplete = () => res(); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('Storage transaction aborted (quota?)'));
 });
+/* ---------- v14.9 (S5): storage safety ----------
+   A second, separate database ("libi-safety") holds automatic snapshots of the library's details (names, tags, notes,
+   collections, pins; not the model files) and any damaged records set aside at start. Being separate, it survives damage to
+   the main library database. Snapshots: once a day, and before Replace restores and bulk deletes; the last 10 are kept. */
+const SAFE_DB = 'libi-safety', SNAP_KEEP = 10;
+let STORE_FULL_T = 0;
+function storeFull() {
+  const now = Date.now(); if (now - STORE_FULL_T < 60000) return; STORE_FULL_T = now;
+  toast('Browser storage is full — this change is kept only until you close Libi. Free space in Settings → Library → Storage…, or make a backup.', 'err', 10000);
+}
+function safeDB() {
+  return new Promise(res => { try { const rq = indexedDB.open(SAFE_DB, 1);
+    rq.onupgradeneeded = () => { const d = rq.result; if (!d.objectStoreNames.contains('snapshots')) d.createObjectStore('snapshots', { keyPath: 'id' }); if (!d.objectStoreNames.contains('quarantine')) d.createObjectStore('quarantine', { autoIncrement: true }); };
+    rq.onsuccess = () => res(rq.result); rq.onerror = () => res(null); rq.onblocked = () => res(null); } catch { res(null); } });
+}
+async function safeOp(store, mode, fn) { const d = await safeDB(); if (!d) return null; try { const t = d.transaction(store, mode), r = fn(t.objectStore(store)); const out = r && 'onsuccess' in r ? await reqP(r) : undefined; await txDone(t); return out; } catch (e) { logErr('libi-safety ' + store, e); return null; } finally { d.close(); } }
+const snapList = async () => ((await safeOp('snapshots', 'readonly', st => st.getAll())) || []).sort((p, q) => q.at - p.at);
+async function snapshotNow(reason) {
+  if (!lib.assets.length) return null;
+  try {
+    const hdr = backupHeader(false), at = Date.now(), snap = { id: 'snap-' + at, at, reason, models: hdr.assets.length, hdr };
+    await safeOp('snapshots', 'readwrite', st => st.put(snap));
+    const all = await snapList(); for (const old of all.slice(SNAP_KEEP)) await safeOp('snapshots', 'readwrite', st => st.delete(old.id));
+    return snap;
+  } catch (e) { logErr('snapshot', e); return null; }
+}
+async function snapshotDaily() { try { const last = (await snapList())[0]; if (!last || Date.now() - last.at > 20 * 3600e3) await snapshotNow('daily'); } catch {} }
+/* Put a snapshot's details back onto the models that are still here; models deleted since are only listed. */
+async function restoreSnapshot(snap) {
+  const hdr = JSON.parse(JSON.stringify(snap.hdr)); checkBackup(hdr, 0);
+  await snapshotNow('before restoring a snapshot');
+  const out = { updated: 0, gone: [], cols: 0 }, byId = new Map(lib.assets.map(a => [a.id, a]));
+  for (const c of hdr.collections) {
+    const rec = { id: c.id, name: cleanStr(c.name, 120) || 'Collection', createdAt: cleanNum(c.createdAt) || Date.now() };
+    const have = lib.cols.find(x => x.id === c.id); if (have && have.cover) rec.cover = have.cover;
+    await db.put('collections', rec); if (have) Object.assign(have, rec); else lib.cols.push(rec); out.cols++;
+  }
+  const colIds = new Set(lib.cols.map(c => c.id));
+  for (const raw of hdr.assets) {
+    const r = sanitizeAsset(raw); if (!r) continue; const have = byId.get(r.id);
+    if (!have) { out.gone.push(r.name); continue; }
+    for (const k of ['name', 'tags', 'notes', 'notesHtml', 'favorite', 'pins', 'unit', 'lighting']) if (r[k] !== undefined) have[k] = r[k];
+    have.collectionIds = r.collectionIds.filter(id => colIds.has(id));
+    await db.put('assets', have); out.updated++;
+  }
+  lib.cols.sort((p, q) => p.createdAt - q.createdAt); renderLibrary(); return out;
+}
+/* Damaged records are repaired where possible; records that cannot be used are set aside (kept, not deleted) at start. */
+const isStr = v => typeof v === 'string';
+function repairAsset(a) {
+  if (!a || typeof a !== 'object' || !isStr(a.id) || !a.id || a.id.length > 200) return null;
+  const num = v => (Number.isFinite(+v) ? +v : 0), arr = v => (Array.isArray(v) ? v : []);
+  const o = { ...a };
+  o.name = isStr(a.name) && a.name ? a.name.slice(0, 200) : 'Untitled'; o.ext = isStr(a.ext) ? a.ext.slice(0, 8) : '';
+  for (const k of ['size', 'fileCount', 'tris', 'verts', 'meshes', 'materials', 'textures', 'openCount', 'importedAt']) o[k] = num(a[k]);
+  o.tags = arr(a.tags).filter(isStr).map(t => t.slice(0, 30)); o.collectionIds = arr(a.collectionIds).filter(isStr);
+  o.pins = arr(a.pins).filter(p => p && typeof p === 'object'); o.missing = arr(a.missing).filter(m => m && isStr(m.name));
+  o.palette = arr(a.palette).filter(c => isStr(c) && /^#[0-9a-f]{6}$/i.test(c));
+  if (a.notes !== undefined && !isStr(a.notes)) o.notes = ''; if (a.notesHtml !== undefined && !isStr(a.notesHtml)) o.notesHtml = '';
+  if (a.dims && typeof a.dims !== 'object') delete o.dims; if (!isStr(a.mainName)) o.mainName = o.name;
+  o.favorite = !!a.favorite; return o;
+}
+const repairCol = c => (c && typeof c === 'object' && isStr(c.id) && c.id ? { ...c, name: isStr(c.name) && c.name ? c.name.slice(0, 120) : 'Collection', createdAt: Number.isFinite(+c.createdAt) ? +c.createdAt : 0, cover: isStr(c.cover) && c.cover.startsWith('data:image/') ? c.cover : undefined } : null);
+async function loadChecked(store, repair) {
+  const all = await db.all(store), good = [], bad = []; let fixed = 0;
+  for (const r of all) { const x = repair(r); if (!x) bad.push(r); else { if (JSON.stringify(x) !== JSON.stringify(r)) fixed++; good.push(x); } }
+  for (const b of bad) {
+    await safeOp('quarantine', 'readwrite', st => st.add({ store, at: Date.now(), record: (() => { try { return JSON.parse(JSON.stringify(b)); } catch { return String(b); } })() }));
+    try { if (b && b.id != null && idb) { const t = idb.transaction(store, 'readwrite'); t.objectStore(store).delete(b.id); await txDone(t); } } catch (e) { logErr('set aside ' + store, e); }
+  }
+  return { good, bad: bad.length, fixed };
+}
+/* The main database would not open (damaged in this browser): offer a clean start, then a snapshot restore. */
+async function storageRepairOffer(err) {
+  const v = await modal({ title: 'Libi’s storage could not be opened', message: `This browser reported: ${err && (err.name || err.message) || 'an unknown error'}. Your library may be damaged. "Repair" clears Libi’s damaged storage in this browser and starts it fresh; you can then put your details back from an automatic snapshot, or restore a backup file. "Not now" keeps Libi running without saving.`, buttons: [{ label: 'Not now', value: false }, { label: 'Repair', kind: 'danger', value: true }] });
+  if (!v) return null;
+  await new Promise(res => { const q = indexedDB.deleteDatabase(DB_NAME); q.onsuccess = q.onerror = q.onblocked = () => res(); });
+  DB_OPEN_ERR = null; const fresh = await openDB();
+  if (fresh) toast('Storage repaired. Use Settings → Library → Backup & restore to put your library back.', 'ok', 9000);
+  return fresh;
+}
 /* v13.5: when library data last changed (models, their files, collections) — the backup reminder only asks when something changed */
 let libChangeT = 0;
 function libTouched(entries) {
@@ -2181,7 +2263,7 @@ const db = {
   },
   async put(n, v) { return db.putMany([[n, v]]); },
   /** Returns true when written to IndexedDB, false when kept in memory (session only). */
-  async putMany(entries) {
+  async putMany(entries, retried = false) {
     /* a record without a usable id (e.g. a model shown but never added to the library) is skipped. It used to make the whole
        write fail, which then switched every later save to memory-only for the session. */
     const okKey = v => v && (typeof v.id === 'string' ? v.id.length > 0 : typeof v.id === 'number' && isFinite(v.id));
@@ -2195,6 +2277,10 @@ const db = {
         await txDone(t); return true;
       } catch (e) {
         if (e && e.name === 'DataError') { logErr('db.putMany: a record was rejected (kept in memory, storage stays on)', e); entries.forEach(([n, v]) => mem[n].set(v.id, v)); return false; }
+        /* v14.9 (S5): storage full — keep this change for the session, but leave storage on so smaller later saves still work */
+        if (e && (e.name === 'QuotaExceededError' || /quota/i.test(e.message || ''))) { logErr('db.putMany: storage full', e); entries.forEach(([n, v]) => mem[n].set(v.id, v)); storeFull(); return false; }
+        /* a dropped connection (browser closed it, or the tab slept): reopen once and try again */
+        if (!retried && e && /InvalidState|TransactionInactive|UnknownError|closing/i.test((e.name || '') + ' ' + (e.message || ''))) { const again = await openDB(); if (again) { idb = again; return db.putMany(entries, true); } }
         logErr('db.putMany -> memory fallback', e);
         persistent = false; storageWarn = 'The browser refused to store data (' + (e && e.message ? e.message : e) + ') — new items are kept for this session only.';
         if (typeof renderStatus === 'function') renderStatus();
@@ -2308,6 +2394,7 @@ async function importStore(obj, e, missing, main, side, stage) {
     importedAt: Date.now(), collectionIds: [], missing, palette,
   };
   const saved = await stage('saving to library', () => db.putMany([['assets', rec], ['blobs', { id, files: fileRecs }], ['thumbs', { id, ...thumbs }]]));
+  if (!saved) MEM_ONLY.add(id);   /* v14.9: kept for this session only (storage full or off) */
   registerThumbs({ id, ...thumbs });
   lib.assets.push(rec);
   console.info('[import] ok', rec.name, e, rec.tris + ' tris', saved ? 'stored' : 'session-only');
@@ -2435,7 +2522,8 @@ async function importFiles(fileList, opts = {}) {
   const stopped = errors.filter(m => /: Cancelled\.$/.test(m)), real = errors.filter(m => !/: Cancelled\.$/.test(m) && !/ more not imported$/.test(m));
   if (real.length) toast(`Import problem — ${real.join(' | ')}`, 'err', 12000);
   else if (stopped.length) toast('Import cancelled.' + (added.length ? ` ${plural(added.length, 'model')} imported before that.` : ''), 'info', 4000);
-  else if (added.length && !opts.quiet) toast(`Imported ${added.length} asset${added.length > 1 ? 's' : ''} into the library` + (persistent ? '' : ' (this session only)'), 'info', 3000);
+  else if (added.length && !opts.quiet) { const memN = added.filter(a => MEM_ONLY.has(a.id)).length;
+    toast(`Imported ${added.length} asset${added.length > 1 ? 's' : ''} into the library` + (!persistent ? ' (this session only)' : memN ? ` — ${memN === added.length ? (memN === 1 ? 'it is' : 'they are') : memN + ' of them are'} kept for this session only because browser storage is full` : ''), memN ? 'err' : 'info', memN ? 9000 : 3000); }
 }
 
 /* ---------- show a model ---------- */
@@ -4450,6 +4538,7 @@ async function bulkDelete(list) {
   loading(true, 'Deleting…'); await nextFrame();
   try {
     const keep = await histKeepAssets(list);
+    if (list.length > 1) await snapshotNow(`before deleting ${list.length} models`);   /* v14.9 */
     await removeAssets(list); histDeleted(keep, `Delete ${plural(list.length, 'asset')}`);
     renderLibrary(); toast(`Deleted ${plural(list.length, 'asset')} — Ctrl+Z or ↶ brings them back.`, 'info', 3500);
   } catch (err) { logErr('bulkDelete', err); toast('Delete failed: ' + (err && err.message ? err.message : err)); renderLibrary(); }
@@ -5000,7 +5089,7 @@ function openSettings() { let qh;
     row('Quality', sel([['auto', 'Auto (' + PF_MODES[PERF.tier === 'low' ? 'light' : PERF.tier === 'high' ? 'quality' : 'balanced'].label + ')'], ['light', 'Low — older phones'], ['balanced', 'Medium'], ['quality', 'High']], PERF.mode, v => { perfSetMode(v); const pm = $('pfMode'); if (pm) pm.value = v; qh.textContent = gfxHint(); })),
     (qh = h('p', { class: 'hint', text: gfxHint() })),
     sec('Library'),
-    h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => { close(); openBackupDialog(); } }, 'Backup & restore…'), h('button', { class: 'btn', onclick: () => { close(); openStorageManager(); } }, 'Storage…')),
+    h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => { close(); openBackupDialog(); } }, 'Backup & restore…'), h('button', { class: 'btn', onclick: () => { close(); openStorageManager(); } }, 'Storage…'), h('button', { class: 'btn danger', id: 'eraseAll', onclick: () => { close(); eraseAllData(); } }, 'Erase all Libi data…')),
     sec('Offline'),
     h('p', { id: 'offStat', class: 'hint', text: 'Checking…' }),
     h('div', { class: 'row' }, h('button', { class: 'btn', id: 'offSave', onclick: offlineSaveNow }, 'Save for offline now')),
@@ -5086,6 +5175,7 @@ function packContainer(hdr, payload) {
 }
 async function unpackContainer(file) {
   if (file.size < 16) throw new Error('This is not a library backup (file too small).');
+  if (file.size > BK_MAX_FILE()) throw new Error(`This backup is ${fmtBytes(file.size)} — more than this device can restore safely (limit ${fmtBytes(BK_MAX_FILE())}). Restore it on a computer.`);
   const pre = new Uint8Array(await file.slice(0, 16).arrayBuffer());
   if (new TextDecoder().decode(pre.subarray(0, 8)) !== BK_MAGIC) throw new Error('This is not a library backup file (.a3dlib).');
   const dv = new DataView(pre.buffer), hl = dv.getUint32(8, true) + dv.getUint32(12, true) * 4294967296;
@@ -5099,7 +5189,7 @@ async function unpackContainer(file) {
   return { hdr, slice, check: checkBackup(hdr, room) };
 }
 /* v14.4 (S1): a backup is checked in full before anything is written, so a damaged or tampered file is reported up front. */
-const BK_MAX_HEADER = 64 * 1024 * 1024, BK_MAX_ASSETS = 100000, BK_MAX_ITEMS = 5000;
+const BK_MAX_HEADER = 64 * 1024 * 1024, BK_MAX_ASSETS = 100000, BK_MAX_ITEMS = 5000, BK_MAX_FILE = () => (IMPORT_LIM.low ? 4 : 16) * 1024 ** 3;   /* v14.9: whole-backup size limit */
 const bkRange = (off, len, room) => Number.isSafeInteger(off) && Number.isSafeInteger(len) && off >= 0 && len >= 0 && off + len <= room;
 function checkBackup(hdr, room) {
   const ids = new Set(); let dupes = 0, badRecs = 0, badRefs = 0, bytes = 0;
@@ -5108,7 +5198,7 @@ function checkBackup(hdr, room) {
     if (!r || typeof r.id !== 'string' || !r.id || r.id.length > 80) { badRecs++; return false; }
     if (ids.has(r.id)) { dupes++; return false; } ids.add(r.id); return true;
   });
-  const ref = x => { if (!x || !bkRange(x.off, x.len, room)) { badRefs++; return false; } bytes += x.len; return true; };
+  const ref = x => { if (!x || !bkRange(x.off, x.len, room) || x.len > IMPORT_LIM.fileHard) { badRefs++; return false; } bytes += x.len; return true; };
   const seen = new Set();
   hdr.blobs = arr(hdr.blobs).filter(b => b && ids.has(b.id) && !seen.has(b.id) && seen.add(b.id) && Array.isArray(b.files) && b.files.length <= BK_MAX_ITEMS && b.files.every(ref));
   seen.clear();
@@ -5147,13 +5237,55 @@ async function pickSink(name) {
     },
   };
 }
-async function createBackup(includeFiles, sink) {
+/* v14.9 (S5): password-protected backups. AES-GCM (256-bit) with a key made from the password by PBKDF2-SHA-256 (600,000 rounds)
+   and a random salt. The file is encrypted in 8 MB parts; each part's position and the header are bound into its check, so parts
+   cannot be swapped, dropped or added without the restore noticing. The password is never stored; a forgotten one cannot be recovered. */
+const BK_ENC_MAGIC = 'A3DLIBE1', BK_ENC_CHUNK = 8 * 1024 * 1024, BK_ENC_ITER = 600000, BK_PW_MIN = 8;
+async function bkKey(pw, salt, iter) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(String(pw).normalize('NFC')), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+const bkIv = (iv, i) => { const v = iv.slice(), d = new DataView(v.buffer); d.setUint32(8, d.getUint32(8) ^ i); return v; };
+const bkAd = (head, i) => { const ad = new Uint8Array(head.length + 4); ad.set(head); new DataView(ad.buffer).setUint32(head.length, i, true); return ad; };
+async function encryptBackup(blob, pw, onProg) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), count = Math.max(1, Math.ceil(blob.size / BK_ENC_CHUNK));
+  const head = new Uint8Array(48); head.set(new TextEncoder().encode(BK_ENC_MAGIC)); const hv = new DataView(head.buffer);
+  hv.setUint32(8, BK_ENC_ITER, true); hv.setUint32(12, BK_ENC_CHUNK, true); hv.setUint32(16, count, true); head.set(salt, 20); head.set(iv, 36);
+  const key = await bkKey(pw, salt, BK_ENC_ITER), parts = [head];
+  for (let i = 0; i < count; i++) {
+    const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: bkIv(iv, i), additionalData: bkAd(head, i) }, key, await blob.slice(i * BK_ENC_CHUNK, (i + 1) * BK_ENC_CHUNK).arrayBuffer());
+    const len = new Uint8Array(4); new DataView(len.buffer).setUint32(0, ct.byteLength, true); parts.push(len, new Uint8Array(ct));
+    if (onProg) onProg(i + 1, count); await nextFrame();
+  }
+  return new Blob(parts, { type: 'application/octet-stream' });
+}
+const isEncryptedBackup = async f => f.size >= 48 && new TextDecoder().decode(await f.slice(0, 8).arrayBuffer()) === BK_ENC_MAGIC;
+async function decryptBackup(file, pw, onProg) {
+  const head = new Uint8Array(await file.slice(0, 48).arrayBuffer()), hv = new DataView(head.buffer), iter = hv.getUint32(8, true), chunk = hv.getUint32(12, true), count = hv.getUint32(16, true);
+  if (iter < 100000 || iter > 10000000 || chunk < 1024 || chunk > 64 * 1024 * 1024 || !count || count > 1e5) throw new Error('This protected backup is damaged (header).');
+  const key = await bkKey(pw, head.slice(20, 36), iter), iv = head.slice(36, 48), parts = []; let off = 48;
+  for (let i = 0; i < count; i++) {
+    if (off + 4 > file.size) throw new Error('This protected backup is incomplete (the file was cut off).');
+    const len = new DataView(await file.slice(off, off + 4).arrayBuffer()).getUint32(0, true); off += 4;
+    if (len < 16 || len > chunk + 16 || off + len > file.size) throw new Error('This protected backup is damaged (data).');
+    let plain; try { plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bkIv(iv, i), additionalData: bkAd(head, i) }, key, await file.slice(off, off + len).arrayBuffer()); }
+    catch { throw new Error(i === 0 ? 'Wrong password, or the file is damaged.' : 'This protected backup is damaged (a part failed its check).'); }
+    parts.push(new Uint8Array(plain)); off += len; if (onProg) onProg(i + 1, count); await nextFrame();
+  }
+  if (off !== file.size) throw new Error('This protected backup has extra data at the end — it may have been altered, so it was not opened.');
+  return new Blob(parts);
+}
+function backupHeader(includeFiles) {
+  const hdr = { format: 'a3d-library', version: 1, app: APP_VERSION, exportedAt: Date.now(), includeFiles,
+    assets: lib.assets.filter(a => !a.test).map(a => { const o = {}; BK_ASSET_FIELDS.forEach(k => { if (a[k] !== undefined) o[k] = a[k]; }); return JSON.parse(JSON.stringify(o)); }),
+    collections: lib.cols.map(c => ({ ...c })), smart: lib.smart.map(r => ({ ...r })), settings: {}, blobs: [], thumbs: [], extras: [] };
+  BK_SETTING_KEYS.forEach(k => { try { const v = localStorage.getItem(k); if (v !== null) hdr.settings[k] = v; } catch {} });
+  return hdr;
+}
+async function createBackup(includeFiles, sink, opts = {}) {
   loading(true, 'Preparing backup…'); await nextFrame();
   try {
-    const hdr = { format: 'a3d-library', version: 1, app: APP_VERSION, exportedAt: Date.now(), includeFiles,
-      assets: lib.assets.map(a => { const o = {}; BK_ASSET_FIELDS.forEach(k => { if (a[k] !== undefined) o[k] = a[k]; }); return o; }),
-      collections: lib.cols.map(c => ({ ...c })), smart: lib.smart.map(r => ({ ...r })), settings: {}, blobs: [], thumbs: [], extras: [] };
-    BK_SETTING_KEYS.forEach(k => { try { const v = localStorage.getItem(k); if (v !== null) hdr.settings[k] = v; } catch {} });
+    const hdr = backupHeader(includeFiles);
     let parts = [], off = 0;
     const add = x => { const len = x.byteLength !== undefined ? x.byteLength : x.size, o = off; parts.push(x); off += len; if (parts.length > 300) parts = [new Blob(parts)]; return { off: o, len }; };
     if (includeFiles) {
@@ -5169,10 +5301,11 @@ async function createBackup(includeFiles, sink) {
       }
     }
     loading(true, 'Writing file…'); await nextFrame();
-    const blob = packContainer(hdr, new Blob(parts));
+    let blob = packContainer(hdr, new Blob(parts));
+    if (opts.password) blob = await encryptBackup(blob, opts.password, (i, n) => loading(true, `Protecting backup ${i} / ${n}…`));
     const saved = await sink.write(blob);
     if (saved && sink.real !== false) backupRecord(includeFiles, hdr.assets.length, 'file');
-    return saved ? { name: saved, bytes: blob.size, assets: hdr.assets.length } : null;
+    return saved ? { name: saved, bytes: blob.size, assets: hdr.assets.length, protected: !!opts.password } : null;
   } finally { loading(false); }
 }
 const cleanStr = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
@@ -5196,7 +5329,8 @@ async function restoreBackup(bk, mode) {
   /* v14.4 (S1): Replace no longer erases the library first. The backup is written over it, and models that are not in
      the backup are removed only after every model was restored. If anything fails, the old models stay. */
   const { hdr, slice } = bk, out = { added: 0, merged: 0, skipped: 0, failed: 0, cols: 0, kept: 0 }, replace = mode === 'replace';
-  if (replace) await bkSpaceCheck(bk.check ? bk.check.bytes : 0);
+  await bkSpaceCheck(bk.check ? bk.check.bytes : 0, replace);   /* v14.9: merge checks too */
+  if (replace) await snapshotNow('before a Replace restore');
   loading(true, 'Restoring…'); await nextFrame();
   try {
     const keepCols = new Set();
@@ -5271,11 +5405,29 @@ async function restoreBackup(bk, mode) {
   } finally { loading(false); }
 }
 /* Replace writes the backup before removing the old models, so it needs room for both for a moment. */
-async function bkSpaceCheck(bytes) {
+async function bkSpaceCheck(bytes, replace = true) {
   let e = null; try { e = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate() : null; } catch {}
   if (!e || !e.quota || !bytes) return;
   const free = e.quota - (e.usage || 0);
-  if (bytes * 1.1 > free) throw new Error(`Not enough free storage to replace safely: the backup needs about ${fmtBytes(bytes)}, ${fmtBytes(Math.max(0, free))} is free. Delete some models first, or choose Merge.`);
+  if (bytes * 1.1 > free) throw new Error(`Not enough free storage to ${replace ? 'replace safely' : 'restore'}: the backup needs about ${fmtBytes(bytes)}, ${fmtBytes(Math.max(0, free))} is free. Delete some models first, or choose Merge.`);
+}
+/* v14.9 (S5): erase everything Libi saved in this browser (library, files, snapshots, settings, offline copy). */
+async function eraseAllData() {
+  const inp = h('input', { type: 'text', id: 'eraseConfirm', placeholder: 'Type ERASE', autocomplete: 'off', spellcheck: 'false' });
+  const ok = await modal({ title: 'Erase all Libi data in this browser?', message: `This deletes every model, file, thumbnail, note, collection, automatic snapshot and setting Libi saved in this browser, and its offline copy. It cannot be undone. Make a backup first if you may want anything back. Type ERASE to confirm.`, body: inp, buttons: [{ label: 'Cancel', value: false }, { label: 'Erase everything', kind: 'danger', value: true }] });
+  if (!ok) return;
+  if (inp.value.trim().toUpperCase() !== 'ERASE') { toast('Nothing was erased — type ERASE to confirm.', 'info', 4000); return; }
+  loading(true, 'Erasing Libi data…'); await nextFrame();
+  try {
+    try { if (idb) idb.close(); } catch {} idb = null; persistent = false;
+    const del = name => new Promise(res => { let blocked = false; const q = indexedDB.deleteDatabase(name); q.onsuccess = () => res('ok'); q.onerror = () => res('error'); q.onblocked = () => { blocked = true; setTimeout(() => res('blocked'), 4000); }; });
+    const r = [await del(DB_NAME), await del(SAFE_DB)];
+    if (r.includes('blocked')) { loading(false); toast('Libi is open in another tab or window — close it, then erase again.', 'err', 9000); return; }
+    try { const ks = await caches.keys(); await Promise.all(ks.filter(k => /^(app-|three-)/.test(k)).map(k => caches.delete(k))); } catch {}
+    try { const base = new URL('./', location.href).href; for (const reg of await navigator.serviceWorker.getRegistrations()) if (reg.scope.startsWith(base)) await reg.unregister(); } catch {}
+    try { localStorage.clear(); } catch {} try { sessionStorage.clear(); sessionStorage.setItem('libi.erased', '1'); } catch {}
+    location.reload();
+  } catch (err) { loading(false); logErr('erase', err); toast('Erase failed: ' + (err && err.message || err)); }
 }
 function openBackupDialog() {
   const ov = h('div', { class: 'modal-ov' }), close = () => { ov.remove(); window.removeEventListener('keydown', onKey, true); };
@@ -5285,13 +5437,25 @@ function openBackupDialog() {
   const total = lib.assets.reduce((s, a) => s + (a.size || 0), 0);
   const incl = h('input', { type: 'checkbox', checked: true });
   const bkBtn = h('button', { class: 'btn primary', style: 'margin-top:10px' }, 'Create backup…');
+  /* v14.9: optional password */
+  const pwOn = h('input', { type: 'checkbox', id: 'bkPwOn' }), pw1 = h('input', { type: 'password', id: 'bkPw1', autocomplete: 'new-password', placeholder: `Password (at least ${BK_PW_MIN} characters)`, maxlength: '200', class: 'inp' }),
+    pw2 = h('input', { type: 'password', id: 'bkPw2', autocomplete: 'new-password', placeholder: 'Type it again', maxlength: '200', class: 'inp' }), pwMsg = h('div', { class: 'hint', id: 'bkPwMsg' });
+  const pwBox = h('div', { id: 'bkPwBox', style: 'display:none;gap:6px;margin:6px 0 0 26px;max-width:320px' }, pw1, pw2,
+    h('div', { class: 'hint', text: 'Libi never stores this password. If you forget it, the backup cannot be opened by anyone — keep it somewhere safe.' }), pwMsg);
+  pwOn.onchange = () => { pwBox.style.display = pwOn.checked ? 'grid' : 'none'; if (pwOn.checked) pw1.focus(); };
   bkBtn.onclick = async () => {
-    const stamp = new Date().toISOString().slice(0, 10), sink = await pickSink(`asset-library-${stamp}${incl.checked ? '' : '-metadata'}.a3dlib`);
+    let password = null;
+    if (pwOn.checked) {
+      if (pw1.value.length < BK_PW_MIN) { pwMsg.textContent = `Use at least ${BK_PW_MIN} characters.`; pw1.focus(); return; }
+      if (pw1.value !== pw2.value) { pwMsg.textContent = 'The two passwords are different.'; pw2.focus(); return; }
+      password = pw1.value;
+    }
+    const stamp = new Date().toISOString().slice(0, 10), sink = await pickSink(`asset-library-${stamp}${incl.checked ? '' : '-metadata'}${password ? '-protected' : ''}.a3dlib`);
     if (!sink) return;
-    close();
+    close(); pw1.value = pw2.value = '';
     try {
-      const r = await createBackup(incl.checked, sink);
-      if (r) toast(`Backup saved: ${r.name} (${fmtBytes(r.bytes)}, ${r.assets} asset${r.assets === 1 ? '' : 's'}).`, 'info', 5000);
+      const r = await createBackup(incl.checked, sink, { password }); password = null;
+      if (r) toast(`Backup saved${r.protected ? ' with a password' : ''}: ${r.name} (${fmtBytes(r.bytes)}, ${r.assets} asset${r.assets === 1 ? '' : 's'}).`, 'info', 5000);
     } catch (err) { logErr('backup', err); toast('Backup failed: ' + (err && err.message ? err.message : err)); }
   };
   const fileIn = h('input', { type: 'file', accept: '.a3dlib,application/octet-stream', class: 'vh', tabindex: '-1', 'aria-hidden': 'true' });
@@ -5301,7 +5465,23 @@ function openBackupDialog() {
     const f = fileIn.files[0]; fileIn.value = ''; if (!f) return;
     resBox.textContent = '';
     try {
-      const bk = await unpackContainer(f), hd = bk.hdr;
+      if (f.size > BK_MAX_FILE()) throw new Error(`This backup is ${fmtBytes(f.size)} — more than this device can restore safely (limit ${fmtBytes(BK_MAX_FILE())}). Restore it on a computer.`);
+      if (await isEncryptedBackup(f)) {                     /* v14.9: protected backup — ask for the password first */
+        const pw = h('input', { type: 'password', id: 'bkUnlockPw', autocomplete: 'current-password', placeholder: 'Backup password', maxlength: '200', class: 'inp' }), msg = h('div', { class: 'warn', id: 'bkUnlockMsg', hidden: true });
+        const unlock = h('button', { class: 'btn primary', id: 'bkUnlock' }, 'Unlock');
+        const tryOpen = async () => { msg.hidden = true; unlock.disabled = true; loading(true, 'Unlocking backup…'); await nextFrame();
+          try { const plain = await decryptBackup(f, pw.value, (i, n) => loading(true, `Unlocking backup ${i} / ${n}…`)); pw.value = ''; resBox.textContent = ''; showBackup(await unpackContainer(plain)); }
+          catch (err) { msg.textContent = err && err.message ? err.message : String(err); msg.hidden = false; unlock.disabled = false; pw.select(); }
+          finally { loading(false); } };
+        unlock.onclick = tryOpen; pw.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); tryOpen(); } };
+        resBox.append(h('div', { class: 'isub', style: 'margin-bottom:6px', text: `“${f.name}” is protected with a password.` }), h('div', { style: 'display:flex;gap:8px;max-width:360px' }, pw, unlock), msg);
+        setTimeout(() => pw.focus(), 0); return;
+      }
+      showBackup(await unpackContainer(f));
+    } catch (err) { logErr('read backup', err); resBox.append(h('div', { class: 'warn', text: err && err.message ? err.message : String(err) })); }
+  };
+  const showBackup = bk => {
+    { const hd = bk.hdr;
       const mk = (v, label, on) => h('label', { class: 'chk', style: 'display:flex;gap:8px;align-items:center;margin:6px 0' }, h('input', { type: 'radio', name: 'bkmode', value: v, checked: on }), label);
       const merge = mk('merge', 'Merge — keep this library, add what is missing, combine tags / collections', true), repl = mk('replace', 'Replace — restore everything, then remove models that are not in the backup', false);
       const go = h('button', { class: 'btn primary', style: 'margin-top:6px' }, 'Restore');
@@ -5319,7 +5499,22 @@ function openBackupDialog() {
       resBox.append(h('div', { class: 'isub', style: 'margin-bottom:6px', text: `${hd.assets.length} asset${hd.assets.length === 1 ? '' : 's'}, ${(hd.collections || []).length} collection${(hd.collections || []).length === 1 ? '' : 's'} · saved ${fmtDateTime(cleanNum(hd.exportedAt) || Date.now())} · ${hd.includeFiles ? 'includes model files' : 'metadata only'}` }), merge, repl, go);
       const ck = bk.check || {}, probs = [ck.dupes && plural(ck.dupes, 'repeated model'), ck.badRecs && plural(ck.badRecs, 'unreadable model record'), ck.badRefs && plural(ck.badRefs, 'damaged file reference')].filter(Boolean);
       if (probs.length) resBox.prepend(h('div', { class: 'warn', style: 'margin-bottom:6px', text: `This backup has problems: ${probs.join(', ')}. Those parts will be skipped; everything else restores normally.` }));
-    } catch (err) { logErr('read backup', err); resBox.append(h('div', { class: 'warn', text: err && err.message ? err.message : String(err) })); }
+    }
+  };
+  /* v14.9: automatic snapshots of the library's details */
+  const snapBox = h('div', { id: 'snapBox', style: 'margin-top:14px' });
+  const SNAP_WHY = r => (r === 'daily' ? 'daily' : r);
+  const snapRender = async () => {
+    const list = await snapList(); snapBox.textContent = '';
+    snapBox.append(h('div', { style: 'font-weight:600;margin-bottom:4px' }, 'Automatic snapshots'),
+      h('p', { class: 'hint', style: 'margin:0 0 6px', text: 'Libi saves your library’s details (names, tags, notes, collections, pins — not the model files) once a day and before big changes. Putting a snapshot back restores those details on the models you still have.' }));
+    if (!list.length) { snapBox.append(h('div', { class: 'isub', text: 'No snapshots yet — the first is made when the library has models.' })); return; }
+    for (const sn of list) snapBox.append(h('div', { class: 'row snaprow', style: 'display:flex;gap:8px;align-items:center;margin:3px 0' },
+      h('span', { style: 'flex:1', text: `${fmtDateTime(sn.at)} · ${plural(sn.models, 'model')} · ${SNAP_WHY(sn.reason)}` }),
+      h('button', { class: 'btn', onclick: async () => {
+        if (!(await confirmBox('Put these details back?', `Names, tags, notes, collections and pins of the models you still have go back to how they were on ${fmtDateTime(sn.at)}. A snapshot of how they are now is saved first, so this can be undone the same way.`, 'Put back'))) return;
+        close(); try { const o = await restoreSnapshot(sn); toast(`Details put back on ${plural(o.updated, 'model')}` + (o.gone.length ? `. ${plural(o.gone.length, 'model')} from then ${o.gone.length === 1 ? 'is' : 'are'} no longer here (${o.gone.slice(0, 3).join(', ')}${o.gone.length > 3 ? '…' : ''}) — restore a backup file to get ${o.gone.length === 1 ? 'it' : 'them'} back.` : '.'), 'info', 9000); }
+        catch (err) { logErr('snapshot restore', err); toast('Could not put the snapshot back: ' + (err && err.message || err)); } } }, 'Put back')));
   };
   const box = h('div', { class: 'modal wide', role: 'dialog', 'aria-modal': 'true' },
     h('h4', { text: 'Backup & restore' }),
@@ -5328,8 +5523,10 @@ function openBackupDialog() {
     h('p', { class: 'hint', style: 'margin:0 0 6px', text: 'A backup is one file holding your asset records, collections, tags, notes, favorites, thumbnails and settings.' }),
     h('label', { class: 'chk', style: 'display:flex;gap:8px;align-items:center' }, incl, `Include model files and imported textures (about ${fmtBytes(total)})`),
     h('p', { class: 'hint', style: 'margin:6px 0 0', text: 'Needed to rebuild a library from scratch. Without it the backup only updates assets that already exist here.' }),
+    h('label', { class: 'chk', style: 'display:flex;gap:8px;align-items:center;margin-top:8px' }, pwOn, 'Protect with a password'), pwBox,
     bkBtn, h('hr', { style: 'border:0;border-top:1px solid var(--line);margin:16px 0 10px' }), h('div', { style: 'font-weight:600' }, 'Restore'),
-    pickBtn, fileIn, resBox, h('div', { class: 'macts' }, h('button', { class: 'btn', onclick: close }, 'Close')));
+    pickBtn, fileIn, resBox, snapBox, h('div', { class: 'macts' }, h('button', { class: 'btn', onclick: close }, 'Close')));
+  snapRender();
   ov.append(box); document.body.append(ov);
 }
 $('bkBtn').onclick = openBackupDialog;
@@ -5413,13 +5610,19 @@ $('diagBtn').onclick = async () => { try { const m = await import('./diag/diagno
 })();
 
 async function startLibrary() {
-  idb = await openDB(); persistent = !!idb;
+  idb = await openDB();
+  if (!idb && DB_OPEN_ERR) idb = await storageRepairOffer(DB_OPEN_ERR);   /* v14.9: a damaged database can be repaired */
+  persistent = !!idb;
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch {}
   try {
-    const [assets, cols] = await Promise.all([db.all('assets'), db.all('collections')]);
-    lib.assets = assets.map(a => ({ collectionIds: [], ...a }));
-    lib.cols = cols.sort((p, q) => p.createdAt - q.createdAt);
+    const [A, C] = await Promise.all([loadChecked('assets', repairAsset), loadChecked('collections', repairCol)]);
+    lib.assets = A.good;
+    lib.cols = C.good.sort((p, q) => p.createdAt - q.createdAt);
+    const setAside = A.bad + C.bad, fixed = A.fixed + C.fixed;
+    if (setAside || fixed) { logErr('library check', `${setAside} set aside, ${fixed} repaired`); toast(`Library check: ${setAside ? plural(setAside, 'damaged record') + ' set aside (kept, not deleted)' : ''}${setAside && fixed ? '; ' : ''}${fixed ? plural(fixed, 'record') + ' repaired' : ''}.`, 'info', 8000); }
   } catch (err) { logErr('initLibrary', err); toast('Could not read the saved library: ' + err.message); }
+  setTimeout(() => snapshotDaily(), 4000);
+  try { if (sessionStorage.getItem('libi.erased')) { sessionStorage.removeItem('libi.erased'); setTimeout(() => toast('All Libi data in this browser was erased.', 'ok', 6000), 600); } } catch {}
   renderLibrary(); histResync('lib');
   setTimeout(() => backfillPalettes(), 2000);
   if (lib.assets.some(x => x.ext === 'fbx')) setTimeout(() => fbxWorker(), 2500);   // warm up the FBX worker (it loads three.js on its own thread) so the first FBX opens fast
@@ -7693,7 +7896,7 @@ window.addEventListener('keydown', e => {
   if (document.querySelector('.modal-ov') || recording) return;
   e.preventDefault(); e.stopPropagation(); cmdOpen();
 }, true);
-window.__viewer = { core: LC, ui: VUI, hist: HIST, welcome: () => welcomeStart(), shortcuts: () => shortcutsOpen(), commands: () => cmdList(), cmdk: q => cmdOpen(q), lighting: { swatch: k => lgSwatch(LPRESETS[k].lights(), LPRESETS[k].amb), mood: on => moodSet(on), presets: () => Object.keys(LPRESETS) }, info: appInfo, offline: () => offlineStatus(), backupCheck: () => { renderStatus(); return { due: backupDue(), banner: !$('bkNag').hidden, bannerText: $('bkNag').textContent.slice(0, 120), footer: $('libStat').textContent }; }, setQuality: m => perfSetMode(m), features: FX, featureLoad, mck: () => { const a = FX.api.get('meshcheck'); return a ? a.state() : null; }, mckRun: async () => (await featureLoad('meshcheck')).run(), loading, clearViewer: () => { clearViewer(); vEmptySync(); }, testShow: (o, name) => { showView('viewer'); const st = computeStats(o); show(o, [], name, 0, { id: null, name, ext: 'glb', fileCount: 1, size: 0, unit: 'm', importedAt: Date.now(), openCount: 0, tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size, test: true }); }, gpu: () => ({ IS_GPU, why: GPU.why }), fbx: { off: fbxOff, unpack: fbxUnpack }, ao: () => ao, setRigOn: o => setRigOn(o), loadLightPreset: k => loadLightPreset(k), errs: () => errLog.slice(), importLim: IMPORT_LIM, bk: { make: async files => { let out = null; await createBackup(files, { real: false, write: async b => { out = b; return 'library.a3dlib'; } }); return out; }, read: f => unpackContainer(f), restore: (b, m) => histQuietRun(() => restoreBackup(b, m)), pack: (hdr, payload) => packContainer(hdr, payload) }, ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, applyRigAll, SHD, HUDP, renderer, sceneSel: () => scn.sel, ghostCount: () => GHOST.hidden.length, perf: { PERF, LOD, OPT, PF_MODES, tickOnce: () => { if (lightCompileWait()) return 'wait'; drawScene(); needsRender = false; return 'drawn'; }, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
+window.__viewer = { core: LC, ui: VUI, hist: HIST, welcome: () => welcomeStart(), shortcuts: () => shortcutsOpen(), commands: () => cmdList(), cmdk: q => cmdOpen(q), lighting: { swatch: k => lgSwatch(LPRESETS[k].lights(), LPRESETS[k].amb), mood: on => moodSet(on), presets: () => Object.keys(LPRESETS) }, info: appInfo, offline: () => offlineStatus(), backupCheck: () => { renderStatus(); return { due: backupDue(), banner: !$('bkNag').hidden, bannerText: $('bkNag').textContent.slice(0, 120), footer: $('libStat').textContent }; }, setQuality: m => perfSetMode(m), features: FX, featureLoad, mck: () => { const a = FX.api.get('meshcheck'); return a ? a.state() : null; }, mckRun: async () => (await featureLoad('meshcheck')).run(), loading, clearViewer: () => { clearViewer(); vEmptySync(); }, testShow: (o, name) => { showView('viewer'); const st = computeStats(o); show(o, [], name, 0, { id: null, name, ext: 'glb', fileCount: 1, size: 0, unit: 'm', importedAt: Date.now(), openCount: 0, tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size, test: true }); }, gpu: () => ({ IS_GPU, why: GPU.why }), fbx: { off: fbxOff, unpack: fbxUnpack }, ao: () => ao, setRigOn: o => setRigOn(o), loadLightPreset: k => loadLightPreset(k), errs: () => errLog.slice(), importLim: IMPORT_LIM, bk: { make: async (files, password) => { let out = null; await createBackup(files, { real: false, write: async b => { out = b; return 'library.a3dlib'; } }, { password }); return out; }, read: f => unpackContainer(f), unlock: (f, pw) => decryptBackup(f, pw), snapNow: r => snapshotNow(r), snaps: () => snapList(), snapRestore: sn => restoreSnapshot(sn), safe: (st) => safeOp(st, 'readonly', x => x.getAll()), restore: (b, m) => histQuietRun(() => restoreBackup(b, m)), pack: (hdr, payload) => packContainer(hdr, payload) }, ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, applyRigAll, SHD, HUDP, renderer, sceneSel: () => scn.sel, ghostCount: () => GHOST.hidden.length, perf: { PERF, LOD, OPT, PF_MODES, tickOnce: () => { if (lightCompileWait()) return 'wait'; drawScene(); needsRender = false; return 'drawn'; }, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
 
 
 /* ---------- v5.0: floating HUD windows (drag, minimise, remember position) ---------- */

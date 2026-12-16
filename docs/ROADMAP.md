@@ -260,7 +260,7 @@ Reference: Paradigm 3D Viewer. Rules: keep every feature and format, never weake
   - an audit of temporary object URLs being released;
   - a test that geometry, materials and textures are released (leak test over many opens);
   - background workers handling bad input.
-- **S5 — Priority 4, backup and local storage:**
+- **S5 ✓ (v14.9) — Priority 4, backup and local storage:**
   - a maximum backup size;
   - handling of storage-full and failed-write cases;
   - recovery when the library database is damaged;

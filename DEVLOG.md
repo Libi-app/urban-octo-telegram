@@ -4,6 +4,38 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.9 — Security S5: backup and local storage (owner's checklist, Priority 4)
+- **Password-protected backups.** In Backup & restore, tick "Protect with a password" (at least 8 characters, typed twice).
+  - Encryption: AES-GCM 256-bit, with the key made from the password by PBKDF2-SHA-256 (600,000 rounds) and a random salt.
+  - The file is encrypted in 8 MB parts. Each part's position and the file header are part of its check, so a changed byte, a cut-off file, added data or swapped parts are all refused.
+  - Restoring a protected file asks for the password; a wrong one says so and lets you try again.
+  - The password is never stored, so a forgotten one can't be recovered, and the window says so.
+- **Backup size limits.** A whole backup over 16 GB (4 GB on low-memory devices) is refused up front, with a hint to restore it on a computer. A single file inside a backup larger than the import limit is treated as damaged. Merge now checks free space too, not only Replace.
+- **Storage full.** A save that doesn't fit is kept for the session with a clear message: "Browser storage is full — … Free space in Settings → Library → Storage…, or make a backup". The import message says the model is session-only.
+  - Storage stays on, so later saves that fit still work. Before, one full-storage error switched every later save to session-only until reload.
+- **Dropped storage connection.** If the browser closed the connection (sleep, low memory), Libi reopens it once and saves, instead of falling back to session-only.
+- **Damaged records.** At start, every model and collection record is checked:
+  - wrong types are repaired (name, tags, sizes, pins, collections);
+  - records that can't be used are set aside in a separate safety store, kept and not deleted;
+  - a short notice says what happened, and Libi always starts.
+- **Damaged database.** If the library database won't open (the browser reports an error), Libi offers **Repair**: it clears the damaged storage and starts fresh, and snapshots or a backup file put things back. "Not now" keeps Libi running without saving.
+- **Automatic snapshots.** Libi saves the library's details (names, tags, notes, collections, pins; not the model files) in a separate database, so they survive damage to the main one.
+  - Taken once a day, before a Replace restore, before deleting several models, and before putting a snapshot back. The last 10 are kept.
+  - Backup & restore → Automatic snapshots → **Put back** restores those details on the models you still have and lists the ones that are gone (only a backup file can bring those back).
+- **Delete clean-up checked.** After deleting a model, nothing keyed to it is left in any storage area: record, files, thumbnails, textures, optimiser caches.
+- **Erase all Libi data** (Settings → Library) removes everything Libi saved in this browser: library, files, snapshots, settings and its offline copy. You type ERASE to confirm, and other open Libi tabs must be closed first.
+- **Tests: diag/storage.py, 35 checks.**
+  - encryption: nothing readable inside, wrong password, and a changed byte, cut-off file, extra data or swapped parts all refused;
+  - the password window: too short, mismatch, unlock, and the restore choices appearing;
+  - the size limit;
+  - storage full, then saving normally once space frees up;
+  - a dropped connection reopened and saved;
+  - damaged records repaired or set aside, with the library still showing;
+  - snapshot put-back, a snapshot before bulk delete, at most 10 kept;
+  - nothing left after delete;
+  - a database that won't open: Repair offered, and snapshots survive;
+  - Erase all, including "nothing erased without ERASE".
+
 ## v14.8 — Security S4: browser and application protection (owner's checklist, Priority 3)
 - **Trusted Types.** The page's security policy now requires every HTML insertion (innerHTML, insertAdjacentHTML, the notes editor's paste and link) to pass Libi's cleaner. The cleaner removes:
   - script, frame, form, object, embed, style, base and meta elements;
