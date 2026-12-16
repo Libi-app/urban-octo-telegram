@@ -74,35 +74,32 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 
 ---
 
-## The 7-day plan (Wed 16 – Tue 22 Dec 2026)
-*Each line is one part = one update, in order. "How we work" still applies: one part at a time, tests and speed check every release, and the next part starts when the owner says "Next update". About 3 parts a day, with time left for the owner's checks and fixes.*
+## The 7-day plan (Wed 16 – Tue 22 Dec 2026) — re-planned 16 Dec
+*Each numbered item is one part = one update, in order. "How we work" still applies: one part at a time, tests and a speed check on every release, and the next part starts when the owner says "Next update". About 2–3 parts a day, leaving time for the owner's checks and fixes.*
 
 | Day | Parts |
 |---|---|
-| **Wed 16** | 1. **Versions (basic):** each model keeps its last 5 versions on the device; "go back one version". *(Phase 3 Part 1, trimmed: the full version browser is Later.)* |
-| **Thu 17** | 2. **Maya Live Link, Libi side:** pick the shared folder, On switch, check once a second, reload keeping the camera, newest save = newest version, status pill, Mesh check badge. 3. **Maya script + "Connect Maya" guide:** `libi_live.py` for Maya 2026/2027, installed by dragging it into Maya. **The owner runs the first real Maya test.** |
-| **Fri 18** | 4. **Licence tags** (Light). 5. **Zip / Sketchfab import:** unzip in the browser, import the best format only, connect textures by name. 6. **Library polish:** tidier Manage menu, better empty screens. |
-| **Sat 19** | 7. **End of Stage A check:** the owner tries Safari, Firefox and a real phone, and I fix what comes up. 8. **Section cut** (Light). 9. **Exploded view**, including combined meshes (Medium). |
-| **Sun 20** | 10. **Game-artist checks + engine preflight** (one panel: tri budget, UVs, scale, naming, texture sizes; Unreal/Unity ready-or-not). 11. **Texture inspector**. 12. **Compare two versions** (side by side and overlay). |
-| **Mon 21** | 13. **Better screenshots and backgrounds**. 14. **Turntable export: MP4 and GIF** (MP4 in Chrome/Edge; GIF everywhere). 15. **Presentation mode**. 16. **Material variants**. |
-| **Tue 22** | 17. **Batch tools in the library** (rename, tag, export in bulk). 18. **Buffer and final check:** fixes, full test run on desktop and phone, release notes. |
+| **Wed 16** | 1. **Versions (basic):** importing a model with the same name again, or "Replace file…", adds a new version; the last 5 are kept; "go back one version". |
+| **Thu 17** | 2. **Licence tags** (Light). 3. **Zip / Sketchfab import:** unzip in the browser, import the best format only, connect textures by name. 4. **Library polish:** tidier Manage menu, better empty screens. |
+| **Fri 18** | 5. **Move models between devices: send file.** Select models, then "Send to another device" packs them into one file (with textures, pins, notes, lighting). Send it by email, Drive, USB or the phone's share sheet; open it on the other device to add them, without duplicates. 6. **Move models between devices: sync folder.** On Chrome or Edge on a computer, pick a folder inside OneDrive, Google Drive, Dropbox or iCloud Drive. Libi keeps your models there and picks up models added by your other computers. No account and no Libi server. |
+| **Sat 19** | 7. **End of Stage A check:** the owner tries Safari, Firefox and a real phone, and I fix what comes up. 8. **Section cut** (Light). 9. **Exploded view,** including combined meshes (Medium). |
+| **Sun 20** | 10. **Game-artist checks and engine check** (one panel: triangle budget, UVs, scale, naming, texture sizes; ready for Unreal or Unity?). 11. **Texture inspector.** 12. **Compare two versions** (side by side and overlay). |
+| **Mon 21** | 13. **Better screenshots and backgrounds.** 14. **Turntable export: MP4 and GIF** (MP4 in Chrome and Edge; GIF everywhere). 15. **Presentation mode.** |
+| **Tue 22** | 16. **Material variants.** 17. **Batch tools in the library** (rename, tag and export many at once). 18. **Buffer and final check:** fixes, a full test run on desktop and phone, release notes. |
 
 **Risks to the dates, honestly:**
-- Each part waits for the owner's check, so days can slip if checks wait.
-- The Maya script can only be truly tested on the owner's PC.
-- MP4 export depends on the browser (Chrome and Edge yes; Safari and Firefox may get GIF only).
-- Part 18 is the buffer.
+- Each part waits for the owner's check.
+- The sync folder (part 6) works on computers only: phone browsers can't watch a folder, so phones use the send file (part 5).
+- MP4 export works in Chrome and Edge; Safari and Firefox may get GIF only.
+- Part 18 is the buffer. If time runs short, parts 15–17 go first.
 
-**Later (not in the 7-day plan):** kept below for after 22 Dec.
-- **Phase 4 idea:** updates while modelling, without saving.
-- **Phase 6:** progress time-lapse; AR on phones.
-- **Stage C (all of it):**
-  - Send to Maya/Blender/Unreal, with Libi's own FBX writer and round-trip testing (Phase 7);
-  - animation library and retargeting (Phase 8);
-  - AI auto-rigging (Phase 9).
-- **Stage D (all of it):** cloud library, collaboration and going commercial (Phase 10).
-- **Phase 3 Part 1 extras:** the full version browser, keep-how-many setting, and a cloud-ready version format.
-- **Why these are Later:** each needs weeks of work, outside tools I can't test here (Blender, Unreal, a GPU for AI), or decisions and budget from the owner (cloud, legal entity).
+**Later (not in the 7-day plan, kept below):**
+- AR on phones (Phase 6 Part 6).
+- The full version browser (Phase 3 Part 1 extras).
+- Send to Maya, Blender and Unreal, with Libi's own FBX writer (Phase 7).
+- The full cloud: accounts, automatic sync to phones, collaboration and going commercial (Phase 10). It needs a backend choice and a running budget from the owner; parts 5–6 cover moving models between devices until then.
+
+**Removed from the plan (owner's decision, 16 Dec 2026):** Maya Live Link (old Phase 4, including updates while modelling), animation library (old Phase 8), AI auto-rigging (old Phase 9), progress time-lapse (old Phase 6 Part 3).
 
 ---
 
@@ -217,12 +214,12 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 ---
 
 ## Phase 3: Library foundation ← next
-*How models are stored, so the Live link, versions, cloud sync and licences all build on the same base.*
+*How models are stored, so versions, moving between devices, cloud sync later and licences all build on the same base.*
 
 **Part 1: Versions in the library (local)**
 - Each model keeps a short version history on the device, with a setting for how many versions to keep.
 - Stored in a shape that can sync to the cloud later without being converted.
-- *Why here:* the Live link (overwrite on save), version diff and cloud sync all need this. Designing it now avoids moving data around later.
+- *Why here:* comparing versions, moving models between devices and cloud sync later all need this. Designing it now avoids moving data around later.
 
 **Part 2: Asset licence tags (Light)**
 - Record each model's source and licence (own work, CC0, bought, client-owned).
@@ -242,38 +239,9 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 # Stage B: Core workflow
 *What a 3D artist uses every day.*
 
-## Phase 4: Maya Live Link
-*Save in Maya and the model updates in Libi a second or two later.*
-*Needs: Phase 2 (status area), Phase 3 Part 1 (versions).*
-
-**Part 1: Libi side**
-- A "Live link" option in the Viewer: pick the shared folder once, and Libi checks it about once a second.
-- When the file changes, Libi reloads the model and keeps the camera, lighting and open panels as they were.
-- **Library:** one entry per Maya scene name. Each save becomes its newest version, shown as the current model. A new name in Maya (Save As) makes a new entry.
-- Mesh check runs after each update, with a badge if it finds problems such as n-gons.
-- A status pill: "Live · car_v2 · updated 2s ago" or "Waiting for Maya…".
-
-**Part 2: Maya script and the switch in Libi**
-- `libi_live.py` for Maya 2026 and 2027. It uses only standard `maya.cmds` and the built-in FBX exporter.
-- **Setup is one drag into Maya's viewport.** It installs itself and loads on every Maya start. A web page can't install anything in Maya, so this one step is unavoidable.
-- **The on/off switch is in Libi:** Libi writes `libi-live.json` into the shared folder. On each save, Maya checks it and exports `<scene name>.fbx` only when it's on. When it's off, the script does nothing.
-- A "Connect Maya" guide in Libi has the download and a short animation of the drag.
-
-**Part 3: Testing and release**
-- Simulated saves in a browser, then a live test on the owner's PC.
-- The Maya script is checked for correct syntax only; its first real run is the owner's.
-- Limits:
-  - folder watching needs Chrome or Edge on a computer, so it works on the GitHub site but probably not inside the claude.ai artifact;
-  - updates happen on save, not on every edit.
-
-**Later (ideas, not decided)**
-- Optional updates while modelling, without saving. Maya would export a few seconds after you stop working, and this would be off by default.
-
----
-
 ## Phase 5: Inspection tools
 *Checking work, including hidden and inner parts, live while modelling.*
-*Needs: Phase 2 (tool homes), Phase 4 (live use).*
+*Needs: Phase 2 (tool homes).*
 
 **Part 1: Exploded view, works on combined models too (Medium)**
 - **Separate meshes:** parts slide apart from the model's centre with a slider, so hidden and inner parts become visible.
@@ -283,7 +251,6 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
   - Tiny bits, such as many small bolts, are grouped so the view stays readable, especially on Low.
 - **From the Scene section:** pick any group in the hierarchy to explode only that group, or just its children, while the rest stays put or fades to a ghost like the existing tap-to-focus.
 - **Errors on each piece:** Mesh check results (n-gons, holes, flipped faces and so on) are marked on each exploded piece, with a count per piece in the Scene list. Hidden inner meshes can be checked too.
-- **Works with the Live link:** after a Maya save, the explode settings and the selected group stay as they were.
 - A "Collapse" button returns everything to its place. Nothing is changed on the model itself.
 
 **Part 2: Section cut (Light)**
@@ -319,11 +286,6 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 - Libi already has a turntable recorder (View → Turntable video), but it saves WebM, which many apps and social sites don't accept.
 - Upgrade it to MP4 and GIF, recorded frame by frame like the Libi ad, so every frame is smooth even on slower devices.
 
-**Part 3: Progress time-lapse (Medium, desktop first)** — *Later*
-- The Live link keeps a small snapshot of each save, and Libi turns them into a time-lapse video.
-- It only records while the Live link is on. Making the video is on demand.
-- *Needs:* Part 2 (the recorder), Phase 4.
-
 **Part 4: Material variants (Light)**
 - Save colourways and switch them with one tap. Switching only swaps material settings; the model isn't reloaded.
 - It becomes a client configurator in Phase 10.
@@ -341,11 +303,12 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 ---
 
 # Stage C: Pipeline — *Later (not in the 7-day plan)*
+*Phases 8 and 9 (animation library, AI auto-rigging) were removed on 16 Dec 2026.*
 *Moving work between Libi and other programs, and animating it.*
 
 ## Phase 7: Send to Maya, Blender and Unreal
 *One click in Libi sends the model, with its animations, into another program.*
-*Needs: Phase 4 (shared-folder link and Maya script), Phase 5 Part 6 (preflight).*
+*Needs: Phase 5 Part 6 (preflight). Note: the Maya parts below assumed the removed Live Link script and need re-planning if this phase is picked up.*
 
 **How it works**
 - A **Send to ▸ Maya / Blender / Unreal** button (its home is set in Phase 2). Libi writes the model into a shared "inbox" folder on the owner's PC.
@@ -375,47 +338,6 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 
 **Part 5: Round-trip testing**
 - Animated human, animal and vehicle models are sent to all three programs and checked: scale, orientation, materials, bones and clip length.
-
----
-
-## Phase 8: Animation library (no AI training)
-*Needs: Phase 2 Part 2 (undo), Phase 3 (library). Send to (Phase 7) can then carry these animations into other programs.*
-
-**Part 1: Clip library and retargeting**
-- Ready-made clips stored inside Libi, tagged by kind: human, quadruped, bird and so on.
-- Map a model's skeleton to one standard skeleton, recognising Mixamo, Maya HumanIK, Unreal and Unity bone names, so any clip plays on any matching rig.
-- **Clip sources:**
-  - the owner's own Maya animations (best and safest);
-  - open-licence packs, licence checked one by one; CC0 and CC BY are fine, "non-commercial" sources are not.
-
-**Part 2: Simple rules for things that don't walk (Light)**
-- **Vehicles and machines:** wheels spin, rotors turn, doors swing on their hinges.
-- **Trees and plants:** wind sway done on the graphics card.
-
-**Part 3: Find clips by typing (Medium: the model loads only when used)**
-- Type "walk, then wave" and a small language model running in the browser (about 20–30 MB, stored in the project) finds and blends the right clips.
-- It's offline and uses no outside AI.
-
----
-
-## Phase 9: AI auto-rigging (open source, on the owner's PC)
-*Needs: Phase 8 (clips to play on the new rigs). Waiting on the owner's graphics card details.*
-
-**Part 1: Local helper with an open-source rigging model**
-- **Model:** start with **UniRig** (SIGGRAPH 2025, Tsinghua and Tripo), which predicts a skeleton and skin weights for humans, animals and objects. Its successor, SkinTokens, is an alternative to evaluate.
-- **Licences** must be checked first. Code and trained model files are kept as our own copy.
-- **Hardware:** it needs an NVIDIA graphics card with at least 8 GB of graphics memory, so it runs in a small helper program on the owner's PC, not in the browser. A cloud server is the fallback only if the PC can't run it, and it costs money.
-
-**Part 2: Auto-rig in Libi**
-- An "Auto-rig" button sends the mesh to the helper.
-- Libi shows the skeleton it creates so the owner can adjust bones, then saves it into the model.
-
-**Part 3: Fine-tune on the owner's rigs**
-- Teach the rigging model the owner's style using rigs made in Maya.
-
-**Part 4 (optional): New motion**
-- Train a model on the clip library that creates motions it hasn't seen, such as "limp nervously".
-- Only if earlier parts leave real gaps.
 
 ---
 
@@ -453,7 +375,6 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 **Part 5: Live together**
 - See who's online, with their name and colour on the model where they're looking.
 - **Follow mode:** one person presents, and everyone's camera follows theirs. It pairs with Presentation mode (Phase 6).
-- **Live Maya updates for the team:** an artist's Maya save (Phase 4) appears for everyone in the workspace.
 
 **Part 6: Reviews and approvals**
 - **Review status:** In review → Changes requested → Approved, with who approved and when.
@@ -479,12 +400,9 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 ---
 
 ## Waiting on the owner
-1. **Windows or Mac, and Maya version,** for Phase 4.
-2. **Blender and Unreal versions,** for Phase 7.
-3. **Own Maya animations and rigged models,** for Phases 8 and 9. Include hard ones to test against.
-4. **Graphics card model,** for Phase 9: Windows Task Manager → Performance → GPU.
-5. **OK to install a helper program** on the PC (Phase 9).
-6. **Budget for running the cloud,** and rough team sizes you expect, for Phase 10.
-7. **Company or sole-proprietor details** when going commercial: payments, terms and privacy policy need a legal owner.
-8. A **Galaxy A52 or a phone of similar speed** for the occasional phone check.
-9. ~~Personal or commercial use~~: **commercial** (decided 11 Dec 2026).
+1. **Blender and Unreal versions,** for Phase 7 (Later).
+2. **Budget for running the cloud,** and rough team sizes you expect, for Phase 10 (Later).
+3. **Company or sole-proprietor details** when going commercial: payments, terms and privacy policy need a legal owner.
+4. A **Galaxy A52 or a phone of similar speed** for the occasional phone check, and Safari, Firefox and a phone for the Stage A check (Sat 19).
+5. ~~Personal or commercial use~~: **commercial** (decided 11 Dec 2026).
+6. ~~Maya version, own animations and rigs, graphics card, helper program~~: no longer needed (Maya Live Link, animation and AI rigging removed 16 Dec 2026).
