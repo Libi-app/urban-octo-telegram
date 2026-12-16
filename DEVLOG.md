@@ -4,6 +4,10 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.3.2 — the Reset lighting button can be reached (owner's report)
+- The row with Presets · Icons · Reset was wider than the Lighting panel, so Reset was cut off. The row now scrolls sideways with the mouse wheel (eased, like the preset group tabs), with a soft fade where there's more, and touch swipes it.
+- Tested at 1366 and 1920 px wide: the wheel brings Reset into view and it works.
+
 ## v14.3.1 — side panel no longer comes loose after the material graph (comment on the artifact)
 - **Report:** after opening and closing the material graph (Edit), the right panel stopped staying snapped.
 - **Likely cause:** the panel's move-by-header gesture could miss the mouse release when it happened over something else, such as the full-screen graph, and then followed the pointer on the next move.
