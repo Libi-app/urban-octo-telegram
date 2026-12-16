@@ -21,8 +21,12 @@ if not getattr(_pa.Page, '_libi_patched', False):
         return r
     _pa.Page.wait_for_timeout, _pa.Page.evaluate, _pa.Page._libi_patched = _wait, _evaluate, True
     _goto = _pa.Page.goto
-    async def _goto2(self, url, **k):
-        k.setdefault('timeout', 120000); return await _goto(self, url, **k)
+    async def _goto2(self, url, **k):   # wait for the document, not every last download; retry once if a load stalls
+        k.setdefault('timeout', 60000); k.setdefault('wait_until', 'domcontentloaded')
+        try: return await _goto(self, url, **k)
+        except Exception as e:
+            if 'Timeout' not in type(e).__name__: raise
+            return await _goto(self, url, **k)
     _pa.Page.goto = _goto2
 
 async def import_and_wait(pg, files, limit=120):

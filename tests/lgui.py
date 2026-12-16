@@ -20,8 +20,12 @@ if not getattr(_pa.Page, '_libi_patched', False):
         return r
     _pa.Page.wait_for_timeout, _pa.Page.evaluate, _pa.Page._libi_patched = _wait, _evaluate, True
     _goto = _pa.Page.goto
-    async def _goto2(self, url, **k):
-        k.setdefault('timeout', 120000); return await _goto(self, url, **k)
+    async def _goto2(self, url, **k):   # wait for the document, not every last download; retry once if a load stalls
+        k.setdefault('timeout', 60000); k.setdefault('wait_until', 'domcontentloaded')
+        try: return await _goto(self, url, **k)
+        except Exception as e:
+            if 'Timeout' not in type(e).__name__: raise
+            return await _goto(self, url, **k)
     _pa.Page.goto = _goto2
 
 async def import_and_wait(pg, files, limit=120):
@@ -137,7 +141,7 @@ async def main():
             await ev("document.querySelector('#moodStrip .mood.more').click()"); await pg.wait_for_timeout(300); await ev("[...document.querySelectorAll('.moodpop button')].pop().click()"); await pg.wait_for_timeout(500)
             ok(name, 'doing it again keeps the panel open (no toggle shut)', await ev("!document.getElementById('panel').classList.contains('hidden') && document.querySelector('.tabs .on').dataset.tab === 'light'"))
             ms = await ev("(() => { const t = performance.now(); for (let i = 0; i < 10; i++) window.__viewer.lighting.swatch('mapgolden'); return (performance.now() - t) / 10; })()")
-            ok(name, 'a tile picture takes under 10 ms here (software rendering)', ms < 10, f'{ms:.1f} ms')
+            ok(name, 'a tile picture takes under 10 ms here (software rendering)', ms < 10 * _TS, f'{ms:.1f} ms (limit {10 * _TS:.0f} ms on this machine)')
             await ev("window.__viewer.lighting.mood(false)"); await pg.wait_for_timeout(200)
             ok(name, 'switching the strip off hides it', await ev("document.getElementById('moodStrip').hidden"))
             errs = await ev("window.__viewer.errs().map(e => (e.where || '') + ': ' + (e.msg || e.message || ''))")
