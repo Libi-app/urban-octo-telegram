@@ -64,6 +64,15 @@ async def import_wait(pg, files, limit=90):
         if any(('Imported' in t or 'Import problem' in t or 'Import cancelled' in t) for t in ts): break
     await pg.wait_for_timeout(600)
 
+async def fresh(ctx, old, perr):
+    """open Libi in a new tab instead of reloading one that may still be busy (on machines without a graphics card a big import
+    keeps the page busy for a while, and a navigation then has to wait for it)"""
+    new = await ctx.new_page(); new.on('pageerror', lambda e: perr.append(str(e)[:200]))
+    await start(new)
+    try: await old.close()
+    except Exception: pass
+    return new
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(channel=CHANNEL, args=['--enable-unsafe-swiftshader', '--use-angle=swiftshader'])
@@ -74,7 +83,7 @@ async def main():
             await import_wait(pg, [f])
         n0 = await ev("window.__viewer.lib.assets.length")
         ok('library ready (sample, Stork, a 25 MB OBJ)', n0 == 3, n0)
-        await start(pg)
+        pg = await fresh(ctx, pg, perr); ev = pg.evaluate
         ok('a healthy library starts without any repair notice', not await ev("window.__viewer.errs().filter(e => /library check/.test(e)).length") and n0 == await ev("window.__viewer.lib.assets.length"))
 
         # --- password-protected backups
@@ -154,7 +163,7 @@ async def main():
           t.objectStore('assets').put({ id: 12345, name: 'numeric id' });
           t.objectStore('collections').put({ id: 'c-broken', name: 7, createdAt: 'yesterday' });
           await new Promise(r => { t.oncomplete = r; }); db.close(); })()""")
-        await start(pg)
+        pg = await fresh(ctx, pg, perr); ev = pg.evaluate
         t = ' | '.join(await ev("window.__toasts")) + ' ' + await ev("document.querySelector('.toast').textContent")
         ok('damaged records: Libi starts and says what it did', 'Library check' in t and 'set aside' in t and 'repaired' in t, t)
         r = await ev("(() => { const a = window.__viewer.lib.assets.find(x => x.id === 'broken-1'); return a && [typeof a.name, Array.isArray(a.tags), typeof a.size]; })()")

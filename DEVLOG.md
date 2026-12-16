@@ -20,6 +20,10 @@ Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
   - the runner missed failures printed as "desktop FAIL" (one suite printed 39/43 but counted as passed); it now counts every FAIL line;
   - fixed waits were too short on GitHub's slower machines, so tests now wait for Libi's new ready signal after Start and for each import to finish;
   - waiting inside the page was blocked by Libi's own security policy (correctly: no text may run as code), so tests poll from outside.
+- **Finding: heavy imports on computers without a working graphics card.** After importing a 25 MB OBJ (233,000 triangles), a browser with software rendering (no GPU, or a broken driver) was frozen for about 21 of the next 26 seconds, in 3–5 s stretches. The cause is drawing the thumbnails and first frames in software.
+  - On the owner's PC with real graphics, the same import and open took 2.4 s, with 0.34 s busy in total (longest pause 0.25 s).
+  - So ordinary users are fine. Noted for the Phase 4 speed work: make thumbnails cheaper when software rendering is detected.
+  - The tests now open a new tab instead of reloading a busy one.
 - **App change:** Libi sets a ready flag when starting has finished (v14.9.1). Nothing else changed for users.
 
 ## v14.9 — Security S5: backup and local storage (owner's checklist, Priority 4)
