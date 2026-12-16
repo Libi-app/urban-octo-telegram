@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-d1DiSHIeWSF9VHF7gUArNiqk9K4aNdxD525iTcoRWzo=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-7f90mJ+BUpNWfZ/ckKQQVAUxXQsFUFaTd3R3jrIDnQA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-d1DiSHIeWSF9VHF7gUArNiqk9K4aNdxD525iTcoRWzo=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-l8dfGnalw7sZtJKZHMFMxWliQ1g1ab2PEOKmTsJ10g0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
 <meta charset="utf-8">
 <meta name="release" content="14.9">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -2208,19 +2208,26 @@ async function restoreSnapshot(snap) {
 /* Damaged records are repaired where possible; records that cannot be used are set aside (kept, not deleted) at start. */
 const isStr = v => typeof v === 'string';
 function repairAsset(a) {
+  /* only values that are present and of the wrong kind are fixed (absent optional fields are normal and left alone) */
   if (!a || typeof a !== 'object' || !isStr(a.id) || !a.id || a.id.length > 200) return null;
-  const num = v => (Number.isFinite(+v) ? +v : 0), arr = v => (Array.isArray(v) ? v : []);
-  const o = { ...a };
-  o.name = isStr(a.name) && a.name ? a.name.slice(0, 200) : 'Untitled'; o.ext = isStr(a.ext) ? a.ext.slice(0, 8) : '';
-  for (const k of ['size', 'fileCount', 'tris', 'verts', 'meshes', 'materials', 'textures', 'openCount', 'importedAt']) o[k] = num(a[k]);
-  o.tags = arr(a.tags).filter(isStr).map(t => t.slice(0, 30)); o.collectionIds = arr(a.collectionIds).filter(isStr);
-  o.pins = arr(a.pins).filter(p => p && typeof p === 'object'); o.missing = arr(a.missing).filter(m => m && isStr(m.name));
-  o.palette = arr(a.palette).filter(c => isStr(c) && /^#[0-9a-f]{6}$/i.test(c));
-  if (a.notes !== undefined && !isStr(a.notes)) o.notes = ''; if (a.notesHtml !== undefined && !isStr(a.notesHtml)) o.notesHtml = '';
-  if (a.dims && typeof a.dims !== 'object') delete o.dims; if (!isStr(a.mainName)) o.mainName = o.name;
-  o.favorite = !!a.favorite; return o;
+  const o = { ...a }, has = k => a[k] !== undefined && a[k] !== null, fix = (k, v) => { o[k] = v; };
+  if (!isStr(a.name) || !a.name) fix('name', 'Untitled'); else if (a.name.length > 200) fix('name', a.name.slice(0, 200));
+  if (!isStr(a.ext)) fix('ext', '');   /* the library display needs a file type */
+  if (!Number.isFinite(a.size)) fix('size', Number.isFinite(+a.size) ? +a.size : 0);
+  for (const k of ['fileCount', 'tris', 'verts', 'meshes', 'materials', 'textures', 'openCount', 'importedAt', 'lastOpenedAt']) if (has(k) && !Number.isFinite(a[k])) fix(k, Number.isFinite(+a[k]) ? +a[k] : 0);
+  if (has('tags') && !(Array.isArray(a.tags) && a.tags.every(isStr))) fix('tags', (Array.isArray(a.tags) ? a.tags : []).filter(isStr).map(t => t.slice(0, 30)));
+  if (!Array.isArray(a.collectionIds) || !a.collectionIds.every(isStr)) fix('collectionIds', (Array.isArray(a.collectionIds) ? a.collectionIds : []).filter(isStr));
+  if (has('pins') && !(Array.isArray(a.pins) && a.pins.every(p => p && typeof p === 'object'))) fix('pins', (Array.isArray(a.pins) ? a.pins : []).filter(p => p && typeof p === 'object'));
+  if (has('missing') && !(Array.isArray(a.missing) && a.missing.every(m => m && isStr(m.name)))) fix('missing', (Array.isArray(a.missing) ? a.missing : []).filter(m => m && isStr(m.name)));
+  if (has('palette') && !(Array.isArray(a.palette) && a.palette.every(c => isStr(c) && /^#[0-9a-f]{6}$/i.test(c)))) fix('palette', []);
+  for (const k of ['notes', 'notesHtml', 'mainName']) if (has(k) && !isStr(a[k])) fix(k, '');
+  if (has('dims') && typeof a.dims !== 'object') delete o.dims;
+  if (has('favorite') && typeof a.favorite !== 'boolean') fix('favorite', !!a.favorite);
+  return o;
 }
-const repairCol = c => (c && typeof c === 'object' && isStr(c.id) && c.id ? { ...c, name: isStr(c.name) && c.name ? c.name.slice(0, 120) : 'Collection', createdAt: Number.isFinite(+c.createdAt) ? +c.createdAt : 0, cover: isStr(c.cover) && c.cover.startsWith('data:image/') ? c.cover : undefined } : null);
+const repairCol = c => { if (!c || typeof c !== 'object' || !isStr(c.id) || !c.id) return null; const o = { ...c };
+  if (!isStr(c.name) || !c.name) o.name = 'Collection'; if (!Number.isFinite(c.createdAt)) o.createdAt = Number.isFinite(+c.createdAt) ? +c.createdAt : 0;
+  if (c.cover !== undefined && !(isStr(c.cover) && c.cover.startsWith('data:image/'))) delete o.cover; return o; };
 async function loadChecked(store, repair) {
   const all = await db.all(store), good = [], bad = []; let fixed = 0;
   for (const r of all) { const x = repair(r); if (!x) bad.push(r); else { if (JSON.stringify(x) !== JSON.stringify(r)) fixed++; good.push(x); } }

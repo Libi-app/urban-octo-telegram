@@ -18,13 +18,14 @@ Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
   - wrong types are repaired (name, tags, sizes, pins, collections);
   - records that can't be used are set aside in a separate safety store, kept and not deleted;
   - a short notice says what happened, and Libi always starts.
+  - Only values of the wrong kind count as repairs. The first live check flagged a healthy sample as "1 repaired" because optional fields were missing; fixed before you saw it, and a test now checks that a healthy library starts with no notice.
 - **Damaged database.** If the library database won't open (the browser reports an error), Libi offers **Repair**: it clears the damaged storage and starts fresh, and snapshots or a backup file put things back. "Not now" keeps Libi running without saving.
 - **Automatic snapshots.** Libi saves the library's details (names, tags, notes, collections, pins; not the model files) in a separate database, so they survive damage to the main one.
   - Taken once a day, before a Replace restore, before deleting several models, and before putting a snapshot back. The last 10 are kept.
   - Backup & restore → Automatic snapshots → **Put back** restores those details on the models you still have and lists the ones that are gone (only a backup file can bring those back).
 - **Delete clean-up checked.** After deleting a model, nothing keyed to it is left in any storage area: record, files, thumbnails, textures, optimiser caches.
 - **Erase all Libi data** (Settings → Library) removes everything Libi saved in this browser: library, files, snapshots, settings and its offline copy. You type ERASE to confirm, and other open Libi tabs must be closed first.
-- **Tests: diag/storage.py, 35 checks.**
+- **Tests: diag/storage.py, 36 checks.**
   - encryption: nothing readable inside, wrong password, and a changed byte, cut-off file, extra data or swapped parts all refused;
   - the password window: too short, mismatch, unlock, and the restore choices appearing;
   - the size limit;
