@@ -67,10 +67,10 @@ async def import_wait(pg, files, limit=90):
 async def fresh(ctx, old, perr):
     """open Libi in a new tab instead of reloading one that may still be busy (on machines without a graphics card a big import
     keeps the page busy for a while, and a navigation then has to wait for it)"""
-    new = await ctx.new_page(); new.on('pageerror', lambda e: perr.append(str(e)[:200]))
-    await start(new)
     try: await old.close()
     except Exception: pass
+    new = await ctx.new_page(); new.on('pageerror', lambda e: perr.append(str(e)[:200]))
+    await start(new)
     return new
 
 async def main():
@@ -81,6 +81,7 @@ async def main():
         await start(pg)
         for f in [BAD + 'Stork.glb', IMP + 'big.obj']:
             await import_wait(pg, [f])
+        await ev("window.__viewer.clearViewer()")   # the test needs the big model in the library, not on screen (software drawing keeps the page busy)
         n0 = await ev("window.__viewer.lib.assets.length")
         ok('library ready (sample, Stork, a 25 MB OBJ)', n0 == 3, n0)
         pg = await fresh(ctx, pg, perr); ev = pg.evaluate
