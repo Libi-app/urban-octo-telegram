@@ -227,12 +227,39 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 
 ---
 
-## Security pass (added 16 Dec 2026, before Phase 3, owner's request)
-- **New address ✓ (v14.5):** Libi moved to https://libi-app.github.io/urban-octo-telegram/ (Edge lists the old address as unsafe); the old address offers a one-click library move.
-- **S1 ✓ (v14.4):** safe Restore → Replace (nothing removed until the backup is fully written), full backup check up front, escaped HTML spots, bad-file test set (diag/security.py).
-- **S2:** import safety — texture size capped to what the device's graphics can show, warning (not refusal) for very heavy models, Cancel and a time limit for imports that hang, a clear out-of-memory message, warning before an import that won't fit in storage.
-- **S3:** optional password-protected backups (built-in AES-GCM; a forgotten password can't be recovered) and "Erase all Libi data" in Settings → Library.
-- Left out on purpose: encrypted library storage and an app lock (slows every open, little real protection; the device login does this), server headers (GitHub Pages can't set them; revisit with an own domain).
+## Security pass (added 16 Dec 2026, before Phase 3, owner's request; replaced by the "Libi Security Upgrade Requirements", 16 Dec evening)
+Reference: Paradigm 3D Viewer. Rules: keep every feature and format, never weaken the CSP or browser protections, no new outside services, nothing called "secure" without a test, GitHub Pages unless a move is justified.
+
+**Done**
+- **S1 ✓ (v14.4):** safe Restore → Replace, full backup check up front, escaped HTML spots, bad-file test set (diag/security.py, 36 checks). Covers most of requirement 8.
+- **New address ✓ (v14.5–14.5.3):** https://libi-app.github.io/urban-octo-telegram/ (Edge lists the old address as unsafe). One-click library move plus a file fallback. Covers part of requirement 14.
+
+**Still to do, one part per update**
+- **S2 — Import safety** (requirements 4, 5, 6, 7):
+  - check the file's real type from its first bytes, not its name;
+  - limits on file size, texture size (what the device's graphics can show), triangles and memory, with a warning rather than a refusal for heavy but valid models;
+  - 3MF is a zip: read the sizes it claims before unpacking and stop zip bombs (total size and packing-ratio caps);
+  - Cancel and a time limit for imports that hang, plus a clear out-of-memory message;
+  - a warning before an import that won't fit in storage;
+  - OBJ, STL, PLY and big FBX already parse in background workers. Move more where it works (GLB, glTF, DAE and 3MF still parse on the page); otherwise guard them with the time limit.
+- **S3 — Script integrity** (requirements 1, 2, 3):
+  - three.js r187 and all loaders are already copied locally, with no outside scripts;
+  - add SHA-256 integrity for every module (import-map integrity);
+  - the offline cache checks each file's SHA-256 before using it;
+  - the seal tool generates and checks all of these;
+  - try Trusted Types, so only escaped HTML can be inserted;
+  - keep style-src 'unsafe-inline' only if removing it breaks the interface, and write down why.
+- **S4 — Local data** (requirement 8, the rest): optional password-protected backups (built-in AES-GCM), "Erase all Libi data", and checks for damaged library records when Libi starts.
+- **S5 — Automation** (requirements 9, 10, 12):
+  - a GitHub Actions workflow that runs the security and smoke tests on every push;
+  - a dependency check of the copied three.js against public vulnerability lists;
+  - version tags and GitHub releases;
+  - CHANGELOG.md made from the DEVLOG.
+- **S6 — Documents** (requirement 11 and the final deliverables): SECURITY.md, updated security.txt, a list of vulnerabilities found and fixed, and a deployment and verification checklist.
+- **S7 — Edge** (requirements 13, 14):
+  - a full Edge test run and report (the owner clicks while I watch the screen, since I can't operate Edge myself);
+  - check whether SmartScreen flags the new address;
+  - the owner's decision on submitting the old address to Microsoft for review.
 
 ## Phase 3: Library foundation ← next
 *How models are stored, so versions, moving between devices, cloud sync later and licences all build on the same base.*
