@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-RHH+DEKpeGLLPoQLbgSs4lCxByGROKnLtOSEAf626Wk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-VRcM18PVEIh8nWKn/drdHegIcfjNQ9Uuxj9TmyRQbuw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
-<meta name="release" content="14.5.3">
+<meta name="release" content="14.6">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Libi — 3D asset library</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -103,6 +103,7 @@
     background:radial-gradient(60% 55% at 50% 45%,rgba(20,32,52,.55),rgba(6,9,14,.78));backdrop-filter:blur(14px) saturate(1.15);-webkit-backdrop-filter:blur(14px) saturate(1.15);
     pointer-events:none;opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
   .loading.show{opacity:1;visibility:visible;transition:opacity .25s}
+  #loadCancel{margin-top:4px;min-width:110px}
   .lc-wrap{position:relative;width:120px;height:120px;margin-bottom:4px}
   .lcube{width:120px;height:120px;overflow:visible}
   .lcube line{stroke:#78baff;stroke-width:1.6;stroke-linecap:round;filter:drop-shadow(0 0 3px rgba(88,160,255,.9)) drop-shadow(0 0 8px rgba(88,160,255,.45))}
@@ -1469,7 +1470,7 @@ html[data-lay=phone] .vtools .btn{min-height:30px;padding:3px 8px;font-size:11px
 <div class="empty" id="empty">Drop 3D files here, or tap <b>Open</b></div>
 <div class="vempty" id="vEmpty" hidden><div class="ve-drop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg><h2>Insert model here</h2><p>Drop a 3D file anywhere on this page (GLB, glTF, FBX, OBJ, STL, PLY, DAE, 3MF), or choose one.</p><div class="ve-btns"><label class="btn primary" for="fileInput">Choose a file</label><button class="btn" id="veSample">Try a sample</button></div></div><div class="ve-rec" id="veRecH" hidden>Or open a recent model</div><div class="ve-list" id="veList"></div><div class="ve-btns"><button class="btn linkbtn" id="veLib">Go to Library</button></div></div>
 <div class="drop" id="drop">Drop to import into library</div>
-<div class="loading" id="loading" role="status" aria-live="polite"><div class="lc-wrap"><svg class="lcube" id="lcube" viewBox="-60 -60 120 120" aria-hidden="true"><line/><line/><line/><line/><line/><line/><line/><line/><line/><line/><line/><line/></svg><b class="lcore"></b></div><div class="lt"><small id="loadKind"></small><div id="loadMsg"></div></div><div class="lbar"><i id="loadBar"></i></div><span id="loadPct"></span><p class="ltip"><b>TIP</b><span id="loadTip"></span></p></div>
+<div class="loading" id="loading" role="status" aria-live="polite"><div class="lc-wrap"><svg class="lcube" id="lcube" viewBox="-60 -60 120 120" aria-hidden="true"><line/><line/><line/><line/><line/><line/><line/><line/><line/><line/><line/><line/></svg><b class="lcore"></b></div><div class="lt"><small id="loadKind"></small><div id="loadMsg"></div></div><div class="lbar"><i id="loadBar"></i></div><span id="loadPct"></span><button class="btn" id="loadCancel" type="button" hidden>Cancel</button><p class="ltip"><b>TIP</b><span id="loadTip"></span></p></div>
 <div class="toast" id="toast"></div>
 
 <script type="module">
@@ -1635,7 +1636,7 @@ function lcFrame(now) {
 }
 function loading(on, msg = '') {
   const el = $('loading');
-  if (!on) { LOAD.on = false; clearTimeout(LOAD.t); clearInterval(LOAD.tipT); el.classList.remove('show'); LOAD.shown = false; return; }
+  if (!on) { $('loadCancel').hidden = true; LOAD.on = false; clearTimeout(LOAD.t); clearInterval(LOAD.tipT); el.classList.remove('show'); LOAD.shown = false; return; }
   const m = /^(Opening|Loading|Restoring|Backing up|Building|Checking|Replacing|Deleting|Removing|Applying|Updating|Preparing|Writing|Libi is)\s+(.*?)…?$/.exec(msg), pr = /(\d+)\s*\/\s*(\d+)/.exec(msg);
   $('loadKind').textContent = m ? m[1] : 'Working'; $('loadMsg').textContent = (m ? m[2].replace(/\s*\d+\s*\/\s*\d+\s*…?$/, '') : msg.replace(/…$/, '')) || (pr ? pr[1] + ' of ' + pr[2] : msg);
   const bar = $('loadBar').parentElement, pct = pr ? Math.min(100, Math.round(100 * +pr[1] / Math.max(1, +pr[2]))) : null;
@@ -1644,6 +1645,8 @@ function loading(on, msg = '') {
   clearTimeout(LOAD.t); LOAD.t = setTimeout(() => { if (!LOAD.on) return; el.classList.add('show'); LOAD.shown = true; LOAD.t0 = performance.now(); if (!LOAD.raf) LOAD.raf = requestAnimationFrame(lcFrame); LOAD.tipT = setInterval(() => { LOAD.tip = (LOAD.tip + 1) % LOAD_TIPS.length; $('loadTip').textContent = LOAD_TIPS[LOAD.tip]; }, 4500); }, 150);
 }
 const errLog = [];
+document.getElementById('loadCancel').onclick = () => jobCancel();
+window.addEventListener('keydown', e => { if (e.key === 'Escape' && JOB.cur && !JOB.cur.done) { e.stopPropagation(); jobCancel(); } }, true);
 function logErr(where, err) {
   const msg = err && err.stack ? String(err.stack).split('\n').slice(0, 4).join(' | ') : String(err && err.message || err);
   errLog.push(`[${new Date().toLocaleTimeString()}] ${where}: ${msg}`); if (errLog.length > 60) errLog.shift();
@@ -1727,7 +1730,100 @@ const imgInfo = new WeakMap();   // decoded image -> { name, bytes }  (used by t
 const urlInfo = new Map();       // blob url -> { name, bytes }
 
 /** Parse one model (main file + optional sidecar files). Does not touch the viewer. */
-async function parseModel(main, side = []) {
+/* ---------- v14.6 (S2): import safety ----------
+   Every model (new import or opened from the library) goes through these checks: the file's real type is read from its
+   first bytes, zip-based files (3MF) are measured before anything is unpacked, the scene is counted without recursion,
+   oversized textures are scaled down to what the device can show, files never fetch anything from the network, and a
+   long job can be cancelled (or stops by itself after 10 minutes). Heavy but valid models are opened with a warning. */
+const IMPORT_LIM = (() => { const low = PERF.tier === 'low'; return {
+  low, fileHard: low ? 1024 ** 3 : 2 * 1024 ** 3, fileAsk: low ? 150 * 1024 ** 2 : 400 * 1024 ** 2,
+  triWarn: low ? 3e6 : 10e6, triHard: low ? 30e6 : 100e6, objWarn: 10000, objHard: 200000, depthHard: 1000,
+  texSide: low ? 4096 : 8192, zipTotal: low ? 1024 ** 3 : 2 * 1024 ** 3, zipEntries: 20000, zipRatio: 200,
+  slowMs: 45000, hardMs: 10 * 60000 }; })();
+const FMT_NAME = { glb: 'GLB', gltf: 'glTF', fbx: 'FBX', obj: 'OBJ', stl: 'STL', ply: 'PLY', dae: 'DAE (Collada)', '3mf': '3MF' };
+async function sniffFormat(file, e) {
+  if (!file.size) throw new Error(`“${file.name}” is empty.`);
+  const head = new Uint8Array(await file.slice(0, 1024).arrayBuffer());
+  const asc = (o, t) => head.length >= o + t.length && [...t].every((c, i) => head[o + i] === c.charCodeAt(0));
+  const text = () => !head.includes(0);
+  const str = new TextDecoder('utf-8').decode(head).replace(/^﻿/, '').trimStart();
+  const stlBin = () => { if (head.length < 84) return false; const n = new DataView(head.buffer).getUint32(80, true); return n > 0 && file.size >= 84 + 50 * n && file.size <= 84 + 50 * n + 4096; };
+  const is = {
+    glb: () => asc(0, 'glTF'), gltf: () => text() && str.startsWith('{'), '3mf': () => asc(0, 'PK\x03\x04'), ply: () => asc(0, 'ply'),
+    fbx: () => asc(0, 'Kaydara FBX Binary') || (text() && /^;|FBXHeaderExtension/m.test(str)),
+    dae: () => text() && /^<\?xml|<COLLADA/i.test(str), stl: () => stlBin() || (text() && /^solid\b/i.test(str)), obj: () => text(),
+  };
+  if (!is[e] || is[e]()) return;
+  const real = ['glb', '3mf', 'ply', 'fbx', 'stl', 'dae', 'gltf'].find(k => k !== e && is[k]());
+  throw new Error(`“${file.name}” is not a real ${FMT_NAME[e] || e.toUpperCase()} file` + (real ? ` (its contents look like ${FMT_NAME[real]}; rename it to .${real} if that is right).` : ' — it may be damaged or a different kind of file.'));
+}
+/* 3MF is a zip: read the sizes it declares (the unpacker allocates exactly these) and refuse zip bombs before unpacking. */
+async function zipGuard(file) {
+  const tailLen = Math.min(file.size, 65557), tail = new Uint8Array(await file.slice(file.size - tailLen).arrayBuffer());
+  let eo = -1; for (let i = tail.length - 22; i >= 0; i--) if (tail[i] === 0x50 && tail[i + 1] === 0x4b && tail[i + 2] === 5 && tail[i + 3] === 6) { eo = i; break; }
+  if (eo < 0) throw new Error(`“${file.name}” is damaged (its zip index is missing).`);
+  const ev = new DataView(tail.buffer, eo), entries = ev.getUint16(10, true), cdSize = ev.getUint32(12, true), cdOff = ev.getUint32(16, true);
+  if (entries === 0xffff || cdSize === 0xffffffff || cdOff === 0xffffffff) throw new Error(`“${file.name}” uses a zip format that is too large for a browser.`);
+  if (entries > IMPORT_LIM.zipEntries) throw new Error(`“${file.name}” holds ${fmtN(entries)} files — too many for a 3MF model.`);
+  if (cdOff + cdSize > file.size) throw new Error(`“${file.name}” is damaged (its zip index points outside the file).`);
+  const cd = new DataView(await file.slice(cdOff, cdOff + cdSize).arrayBuffer());
+  let p = 0, total = 0;
+  for (let k = 0; k < entries; k++) {
+    if (p + 46 > cd.byteLength || cd.getUint32(p, true) !== 0x02014b50) throw new Error(`“${file.name}” is damaged (its zip index cannot be read).`);
+    const csz = cd.getUint32(p + 20, true), usz = cd.getUint32(p + 24, true);
+    if (csz === 0xffffffff || usz === 0xffffffff) throw new Error(`“${file.name}” uses a zip format that is too large for a browser.`);
+    total += usz; p += 46 + cd.getUint16(p + 28, true) + cd.getUint16(p + 30, true) + cd.getUint16(p + 32, true);
+  }
+  if (total > IMPORT_LIM.zipTotal) throw new Error(`“${file.name}” would unpack to ${fmtBytes(total)} — more than this device can safely hold (limit ${fmtBytes(IMPORT_LIM.zipTotal)}).`);
+  if (total > 50 * 1024 ** 2 && total / file.size > IMPORT_LIM.zipRatio) throw new Error(`“${file.name}” would grow ${Math.round(total / file.size)}× when unpacked — this looks like a zip bomb, so it was not opened.`);
+  return { entries, total };
+}
+/* Count the scene with a loop (deep trees would overflow the browser's stack in a recursive walk) and stop absurd ones. */
+function sceneGuard(obj) {
+  let objs = 0, depth = 0, tris = 0; const st = [[obj, 0]];
+  while (st.length) {
+    const [o, d] = st.pop(); objs++; if (d > depth) depth = d;
+    if (depth > IMPORT_LIM.depthHard) throw new Error(`This model nests parts more than ${IMPORT_LIM.depthHard} levels deep — it is damaged or built to crash viewers.`);
+    if (objs > IMPORT_LIM.objHard) throw new Error(`This model has more than ${fmtN(IMPORT_LIM.objHard)} parts — too many to open safely.`);
+    const g = o.geometry, pos = g && g.attributes && g.attributes.position;
+    if (pos && (o.isMesh || o.isSkinnedMesh)) tris += (g.index ? g.index.count : pos.count) / 3 * (o.isInstancedMesh ? Math.max(1, o.count) : 1);
+    const ch = o.children; for (let i = 0; i < ch.length; i++) st.push([ch[i], d + 1]);
+  }
+  if (tris > IMPORT_LIM.triHard) throw new Error(`This model has ${fmtN(Math.round(tris))} triangles — more than this device can open (limit ${fmtN(IMPORT_LIM.triHard)}).`);
+  return { objs, depth, tris, heavy: tris > IMPORT_LIM.triWarn || objs > IMPORT_LIM.objWarn };
+}
+/* Textures larger than the device can show are scaled down (the model still opens; the stored file is unchanged). */
+function textureGuard(obj) {
+  let maxSide = IMPORT_LIM.texSide; try { maxSide = Math.min(maxSide, gpuCaps().maxTex || maxSide); } catch {}
+  const seen = new Set(); let scaled = 0, biggest = 0;
+  obj.traverse(o => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+    for (const m of ms) for (const k in m) { const t = m[k]; if (!t || !t.isTexture || seen.has(t) || t.isCompressedTexture || t.isDataTexture) continue; seen.add(t);
+      const im = t.image, w = im && (im.naturalWidth || im.width), hh = im && (im.naturalHeight || im.height); if (!w || !hh) continue;
+      biggest = Math.max(biggest, w, hh); if (w <= maxSide && hh <= maxSide) continue;
+      try { const f = maxSide / Math.max(w, hh), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * f)); c.height = Math.max(1, Math.round(hh * f));
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); if (im.close) try { im.close(); } catch {}
+        t.image = c; t.needsUpdate = true; scaled++; } catch (err) { logErr('texture downscale', err); } } });
+  return { scaled, biggest, maxSide };
+}
+/* A model never loads anything from the network: files it names but that were not supplied get an empty stand-in. */
+const BLANK_PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
+const blankFor = n => (IMG_EXT.includes(ext(n)) ? BLANK_PNG : 'data:application/octet-stream;base64,');
+/* Cancel and time limit: the job is raced against a stop signal; whatever the parser still produces later is thrown away. */
+const JOB = { cur: null };
+function jobCancel(why = 'Cancelled.') { const j = JOB.cur; if (!j || j.done) return; j.cancelled = true; j.stop(new Error(why));
+  for (const [W, Q, set] of [[PARSE_W, PARSE_Wq, w => { PARSE_W = w; }], [FBX_W, FBX_Wq, w => { FBX_W = w; }]]) if (W) { try { W.terminate(); } catch {} set(null); Q.forEach(r => r({ error: 'cancelled' })); Q.clear(); } }
+async function jobRun(fn) {
+  const j = { cancelled: false, done: false }; let stopRej; const stop = new Promise((_, r) => { stopRej = r; }); j.stop = stopRej; JOB.cur = j;
+  const btn = $('loadCancel'); btn.hidden = false; btn.textContent = 'Cancel';
+  const slow = setTimeout(() => { $('loadPct').textContent = 'Taking a while — you can cancel'; }, IMPORT_LIM.slowMs);
+  const hard = setTimeout(() => jobCancel('Stopped after 10 minutes — the file may be damaged or too heavy for this device.'), IMPORT_LIM.hardMs);
+  const work = Promise.resolve().then(() => fn(j));
+  work.then(r => { if (j.cancelled && r && r.obj) disposeObject(r.obj); }, () => {});
+  try { return await Promise.race([work, stop]); }
+  finally { j.done = true; clearTimeout(slow); clearTimeout(hard); if (JOB.cur === j) { JOB.cur = null; btn.hidden = true; } }
+}
+const jobCheck = j => { if (j && j.cancelled) throw new Error('Cancelled.'); };
+async function parseModel(main, side = [], job = null) {
   blobUrls.forEach(u => URL.revokeObjectURL(u)); blobUrls = []; urlInfo.clear();
   const map = new Map();
   for (const f of side) {
@@ -1746,12 +1842,14 @@ async function parseModel(main, side = []) {
     let key; try { key = base(url); } catch { key = url.toLowerCase(); }
     const hit = map.get(key); if (hit) return hit;
     const nm = decodeSafe(url.split(/[\\/]/).pop().split('?')[0]); missing.set(key, { name: nm, kind: kindOf(nm) });   // referenced but not supplied
-    return url;
+    return blankFor(nm);                                                                                                // v14.6: never fetched from the network
   });
   const idle = () => new Promise(res => setTimeout(() => {
     if (pending === 0) res(); else { waiters.push(res); setTimeout(res, 20000); }
   }, 0));
   const e = ext(main.name);
+  await sniffFormat(main, e); jobCheck(job);
+  if (e === '3mf') { await zipGuard(main); jobCheck(job); }
   let obj, anims = [];
   if (e === 'glb' || e === 'gltf') {
     const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
@@ -1823,7 +1921,13 @@ async function parseModel(main, side = []) {
     obj = new ThreeMFLoader(manager).parse(await main.arrayBuffer());
   }
   if (!obj) throw new Error('Nothing could be read from this file.');
+  jobCheck(job);
+  let guard; try { guard = sceneGuard(obj); } catch (err) { disposeObject(obj); throw err; }
   await idle();                                  // wait for external textures
+  jobCheck(job);
+  const tg = textureGuard(obj);
+  if (job && tg.scaled) toast(`${plural(tg.scaled, 'texture')} larger than ${tg.maxSide} px ${tg.scaled === 1 ? 'was' : 'were'} scaled down to fit this device (largest was ${tg.biggest} px). The stored file is unchanged.`, 'info', 7000);
+  if (job && guard.heavy) toast(`Heavy model: ${fmtN(Math.round(guard.tris))} triangles in ${fmtN(guard.objs)} parts. It may be slow on this device.`, 'info', 6000);
   if (e !== 'glb' && e !== 'gltf') annotateByUrl(obj);
   // Z-up formats → rotate to Y-up so the model sits on the grid
   if (['stl', '3mf', 'ply'].includes(e)) obj.rotation.x = -Math.PI / 2;
@@ -2057,9 +2161,13 @@ async function importOne({ main, side }, label) {
   const stage = async (name, fn) => {
     loading(true, `${label} — ${name}…`); await nextFrame();
     try { return await fn(); }
-    catch (err) { logErr('import: ' + name + ' [' + main.name + ']', err); throw new Error(`${name} failed (${err && err.message ? err.message : err})`); }
+    catch (err) { if (err && /^(Cancelled|Stopped after)/.test(err.message)) throw err; logErr('import: ' + name + ' [' + main.name + ']', err); throw new Error(`${name} failed (${err && err.message ? err.message : err})`); }
   };
-  const { obj, ext: e, missing } = await stage('reading model', () => parseModel(main, side));
+  const { obj, ext: e, missing } = await stage('reading model', () => jobRun(j => parseModel(main, side, j)));
+  try { return await importStore(obj, e, missing, main, side, stage); }
+  catch (err) { try { disposeObject(obj); } catch {} throw err; }       // v14.6: a failed import leaves nothing behind
+}
+async function importStore(obj, e, missing, main, side, stage) {
   const st = computeStats(obj);
   const thumbs = {}; let palette = [];
   await stage('making thumbnails', async () => {
@@ -2183,8 +2291,10 @@ async function importFiles(fileList, opts = {}) {
   if (importing) { toast('An import is already running.', 'info'); return; }
   { // big files are parsed on the main thread and can freeze the tab: refuse absurd sizes, ask first for very large ones
     const tot = files.reduce((n, f) => n + (f.size || 0), 0);
-    if (tot > 2 * 1024 ** 3) { toast(`These files are ${fmtBytes(tot)} — too large to open in a browser tab (limit 2 GB).`, 'err', 8000); return; }
-    if (tot > 400 * 1024 ** 2 && !(await confirmBox('Open a very large file?', `These files are ${fmtBytes(tot)}. Opening them can freeze this tab for a while and may run out of memory on phones.`, 'Open anyway'))) return;
+    if (tot > IMPORT_LIM.fileHard) { toast(`These files are ${fmtBytes(tot)} — too large to open in a browser tab on this device (limit ${fmtBytes(IMPORT_LIM.fileHard)}).`, 'err', 8000); return; }
+    if (tot > IMPORT_LIM.fileAsk && !(await confirmBox('Open a very large file?', `These files are ${fmtBytes(tot)}. Opening them can freeze this tab for a while${IMPORT_LIM.low ? ' and may run out of memory on this device' : ' and may run out of memory on phones'}. You can cancel while it loads.`, 'Open anyway'))) return;
+    let free = null; try { const est = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate() : null; if (est && est.quota) free = est.quota - (est.usage || 0); } catch {}
+    if (free != null && tot * 1.2 > free && !(await confirmBox('Not enough storage space?', `These files need about ${fmtBytes(tot)}, but only ${fmtBytes(Math.max(0, free))} of browser storage is free. The model will open, but it may not be saved to your library.`, 'Try anyway'))) return;
   }
   importing = true;
   const fromViewer = currentView === 'viewer', added = [], errors = [];
@@ -2193,7 +2303,7 @@ async function importFiles(fileList, opts = {}) {
       const label = `Importing ${i + 1} of ${groups.length}: ${groups[i].main.name}`;
       loading(true, label); await nextFrame();
       try { added.push(await importOne(groups[i], label)); }
-      catch (err) { errors.push(`${groups[i].main.name}: ${err && err.message ? err.message : err}`); }
+      catch (err) { const m = err && err.message ? err.message : String(err); errors.push(`${groups[i].main.name}: ${m}`); if (/^(Cancelled|Stopped after)/.test(m)) { if (i < groups.length - 1) errors.push(`${groups.length - 1 - i} more not imported`); break; } }
     }
   } finally { importing = false; loading(false); }
   if (added.length) {
@@ -2202,7 +2312,9 @@ async function importFiles(fileList, opts = {}) {
     setTimeout(() => document.querySelectorAll('.card.new,.lrow.new').forEach(c => c.classList.remove('new')), 4000);
     if (!opts.quiet) await openAsset(added[added.length - 1].id);          // v9.5: a new import opens straight away (not the first-run sample: v14.3)
   }
-  if (errors.length) toast(`Import problem — ${errors.join(' | ')}`, 'err', 12000);
+  const stopped = errors.filter(m => /: Cancelled\.$/.test(m)), real = errors.filter(m => !/: Cancelled\.$/.test(m) && !/ more not imported$/.test(m));
+  if (real.length) toast(`Import problem — ${real.join(' | ')}`, 'err', 12000);
+  else if (stopped.length) toast('Import cancelled.' + (added.length ? ` ${plural(added.length, 'model')} imported before that.` : ''), 'info', 4000);
   else if (added.length && !opts.quiet) toast(`Imported ${added.length} asset${added.length > 1 ? 's' : ''} into the library` + (persistent ? '' : ' (this session only)'), 'info', 3000);
 }
 
@@ -3696,7 +3808,7 @@ async function openAsset(id) {
     if (!rec) throw new Error('The stored file is missing.');
     const files = rec.files.map(f => new File([f.data || f.blob], f.name, { type: f.type }));
     const main = files.find(f => f.name === a.mainName) || files[0];
-    const { obj, anims, missing } = await parseModel(main, files.filter(f => f !== main));
+    const { obj, anims, missing } = await jobRun(j => parseModel(main, files.filter(f => f !== main), j));
     if (JSON.stringify(a.missing || []) !== JSON.stringify(missing)) { a.missing = missing; saveAsset(a); }
     await loadThumb(id);
     show(obj, anims, a.name, a.size, a);
@@ -3704,7 +3816,7 @@ async function openAsset(id) {
     a.openCount = (a.openCount || 0) + 1; a.lastOpenedAt = Date.now(); saveAsset(a);
     renderInfo(); renderLibrary();
     showView('viewer');
-  } catch (err) { console.error(err); toast('Could not open asset: ' + (err && err.message ? err.message : err)); }
+  } catch (err) { console.error(err); if (err && err.message === 'Cancelled.') toast('Opening cancelled.', 'info', 3000); else toast('Could not open asset: ' + (err && err.message ? err.message : err)); }
   finally { loading(false); }
 }
 
@@ -7460,7 +7572,7 @@ window.addEventListener('keydown', e => {
   if (document.querySelector('.modal-ov') || recording) return;
   e.preventDefault(); e.stopPropagation(); cmdOpen();
 }, true);
-window.__viewer = { core: LC, ui: VUI, hist: HIST, welcome: () => welcomeStart(), shortcuts: () => shortcutsOpen(), commands: () => cmdList(), cmdk: q => cmdOpen(q), lighting: { swatch: k => lgSwatch(LPRESETS[k].lights(), LPRESETS[k].amb), mood: on => moodSet(on), presets: () => Object.keys(LPRESETS) }, info: appInfo, offline: () => offlineStatus(), backupCheck: () => { renderStatus(); return { due: backupDue(), banner: !$('bkNag').hidden, bannerText: $('bkNag').textContent.slice(0, 120), footer: $('libStat').textContent }; }, setQuality: m => perfSetMode(m), features: FX, featureLoad, mck: () => { const a = FX.api.get('meshcheck'); return a ? a.state() : null; }, mckRun: async () => (await featureLoad('meshcheck')).run(), loading, clearViewer: () => { clearViewer(); vEmptySync(); }, testShow: (o, name) => { showView('viewer'); const st = computeStats(o); show(o, [], name, 0, { id: null, name, ext: 'glb', fileCount: 1, size: 0, unit: 'm', importedAt: Date.now(), openCount: 0, tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size, test: true }); }, gpu: () => ({ IS_GPU, why: GPU.why }), fbx: { off: fbxOff, unpack: fbxUnpack }, ao: () => ao, setRigOn: o => setRigOn(o), loadLightPreset: k => loadLightPreset(k), errs: () => errLog.slice(), bk: { make: async files => { let out = null; await createBackup(files, { real: false, write: async b => { out = b; return 'library.a3dlib'; } }); return out; }, read: f => unpackContainer(f), restore: (b, m) => histQuietRun(() => restoreBackup(b, m)), pack: (hdr, payload) => packContainer(hdr, payload) }, ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, applyRigAll, SHD, HUDP, renderer, sceneSel: () => scn.sel, ghostCount: () => GHOST.hidden.length, perf: { PERF, LOD, OPT, PF_MODES, tickOnce: () => { if (lightCompileWait()) return 'wait'; drawScene(); needsRender = false; return 'drawn'; }, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
+window.__viewer = { core: LC, ui: VUI, hist: HIST, welcome: () => welcomeStart(), shortcuts: () => shortcutsOpen(), commands: () => cmdList(), cmdk: q => cmdOpen(q), lighting: { swatch: k => lgSwatch(LPRESETS[k].lights(), LPRESETS[k].amb), mood: on => moodSet(on), presets: () => Object.keys(LPRESETS) }, info: appInfo, offline: () => offlineStatus(), backupCheck: () => { renderStatus(); return { due: backupDue(), banner: !$('bkNag').hidden, bannerText: $('bkNag').textContent.slice(0, 120), footer: $('libStat').textContent }; }, setQuality: m => perfSetMode(m), features: FX, featureLoad, mck: () => { const a = FX.api.get('meshcheck'); return a ? a.state() : null; }, mckRun: async () => (await featureLoad('meshcheck')).run(), loading, clearViewer: () => { clearViewer(); vEmptySync(); }, testShow: (o, name) => { showView('viewer'); const st = computeStats(o); show(o, [], name, 0, { id: null, name, ext: 'glb', fileCount: 1, size: 0, unit: 'm', importedAt: Date.now(), openCount: 0, tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size, test: true }); }, gpu: () => ({ IS_GPU, why: GPU.why }), fbx: { off: fbxOff, unpack: fbxUnpack }, ao: () => ao, setRigOn: o => setRigOn(o), loadLightPreset: k => loadLightPreset(k), errs: () => errLog.slice(), importLim: IMPORT_LIM, bk: { make: async files => { let out = null; await createBackup(files, { real: false, write: async b => { out = b; return 'library.a3dlib'; } }); return out; }, read: f => unpackContainer(f), restore: (b, m) => histQuietRun(() => restoreBackup(b, m)), pack: (hdr, payload) => packContainer(hdr, payload) }, ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, applyRigAll, SHD, HUDP, renderer, sceneSel: () => scn.sel, ghostCount: () => GHOST.hidden.length, perf: { PERF, LOD, OPT, PF_MODES, tickOnce: () => { if (lightCompileWait()) return 'wait'; drawScene(); needsRender = false; return 'drawn'; }, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
 
 
 /* ---------- v5.0: floating HUD windows (drag, minimise, remember position) ---------- */

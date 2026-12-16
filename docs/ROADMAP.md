@@ -234,32 +234,57 @@ Reference: Paradigm 3D Viewer. Rules: keep every feature and format, never weake
 - **S1 ✓ (v14.4):** safe Restore → Replace, full backup check up front, escaped HTML spots, bad-file test set (diag/security.py, 36 checks). Covers most of requirement 8.
 - **New address ✓ (v14.5–14.5.3):** https://libi-app.github.io/urban-octo-telegram/ (Edge lists the old address as unsafe). One-click library move plus a file fallback. Covers part of requirement 14.
 
-**Still to do, one part per update**
-- **S2 — Import safety** (requirements 4, 5, 6, 7):
-  - check the file's real type from its first bytes, not its name;
-  - limits on file size, texture size (what the device's graphics can show), triangles and memory, with a warning rather than a refusal for heavy but valid models;
-  - 3MF is a zip: read the sizes it claims before unpacking and stop zip bombs (total size and packing-ratio caps);
-  - Cancel and a time limit for imports that hang, plus a clear out-of-memory message;
-  - a warning before an import that won't fit in storage;
-  - OBJ, STL, PLY and big FBX already parse in background workers. Move more where it works (GLB, glTF, DAE and 3MF still parse on the page); otherwise guard them with the time limit.
-- **S3 — Script integrity** (requirements 1, 2, 3):
-  - three.js r187 and all loaders are already copied locally, with no outside scripts;
-  - add SHA-256 integrity for every module (import-map integrity);
-  - the offline cache checks each file's SHA-256 before using it;
-  - the seal tool generates and checks all of these;
-  - try Trusted Types, so only escaped HTML can be inserted;
-  - keep style-src 'unsafe-inline' only if removing it breaks the interface, and write down why.
-- **S4 — Local data** (requirement 8, the rest): optional password-protected backups (built-in AES-GCM), "Erase all Libi data", and checks for damaged library records when Libi starts.
-- **S5 — Automation** (requirements 9, 10, 12):
-  - a GitHub Actions workflow that runs the security and smoke tests on every push;
-  - a dependency check of the copied three.js against public vulnerability lists;
-  - version tags and GitHub releases;
-  - CHANGELOG.md made from the DEVLOG.
-- **S6 — Documents** (requirement 11 and the final deliverables): SECURITY.md, updated security.txt, a list of vulnerabilities found and fixed, and a deployment and verification checklist.
-- **S7 — Edge** (requirements 13, 14):
-  - a full Edge test run and report (the owner clicks while I watch the screen, since I can't operate Edge myself);
-  - check whether SmartScreen flags the new address;
-  - the owner's decision on submitting the old address to Microsoft for review.
+**Order from 16 Dec, 21:08:** the owner's "Libi – Security improvements checklist" (Priorities 1–7) is now the plan. The 14 upgrade requirements are covered inside it. The Microsoft review comes last, once everything else is in.
+
+- **S2 ✓ (v14.6) — Priority 1, imported file protection:**
+  - real file type read from the first bytes;
+  - size limits set by device (2 GB, or 1 GB on low-memory devices; asks above 400 / 150 MB);
+  - texture side limit (8192, or 4096 on low-memory devices, never above what the graphics card allows; larger ones are scaled down);
+  - triangle limits (warning at 10 M / 3 M, refusal at 100 M / 30 M), part limit (200,000) and nesting limit (1,000 levels);
+  - 3MF zip-bomb guard (declared sizes, file count, packing ratio);
+  - nothing fetched from the network;
+  - Cancel button and Escape, plus a 10-minute time limit;
+  - failed imports leave nothing behind;
+  - storage check before an import.
+  - Tests: diag/imports.py (30 checks).
+- **S3 — Priority 2, dependency security:**
+  - SHA-256 for every vendor file, with a list of approved versions and hashes, checked by the seal tool on every release;
+  - remove unused vendor files;
+  - check three.js for updates and known vulnerabilities;
+  - Dependabot through a small package.json that names the three.js version;
+  - an SBOM (CycloneDX).
+- **S4 — Priority 3, browser and application protection:**
+  - review the CSP and add what a page can set itself (no hosting headers on GitHub Pages);
+  - Trusted Types against cross-site scripting;
+  - a check that all model metadata and user text is handled as plain text;
+  - an audit of temporary object URLs being released;
+  - a test that geometry, materials and textures are released (leak test over many opens);
+  - background workers handling bad input.
+- **S5 — Priority 4, backup and local storage:**
+  - a maximum backup size;
+  - handling of storage-full and failed-write cases;
+  - recovery when the library database is damaged;
+  - restore from an earlier backup (backup history);
+  - an audit that deleting a model removes all its files;
+  - password-protected backups and "Erase all Libi data".
+- **S6 — Priority 5, automated security testing:**
+  - GitHub Actions running the bad-file, import, backup, storage-quota and CSP tests on every push;
+  - automatic dependency scans.
+- **S7 — Priority 6, documents and maintenance:**
+  - SECURITY.md with how to report a problem;
+  - security.txt;
+  - what Libi stores and what happens to imported files;
+  - the dependency inventory;
+  - a security changelog;
+  - stable and testing releases;
+  - security notices.
+- **S8 — Priority 7, Edge and SmartScreen:**
+  - HTTPS everywhere, no redirects or outside requests;
+  - a full Edge test (the owner clicks, I watch the screen and write the report);
+  - check that downloaded backups/screenshots don't trigger warnings;
+  - check the SmartScreen status of both addresses;
+  - the Microsoft review request (form prepared, the owner submits);
+  - retest after Microsoft replies.
 
 ## Phase 3: Library foundation ← next
 *How models are stored, so versions, moving between devices, cloud sync later and licences all build on the same base.*

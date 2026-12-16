@@ -4,6 +4,36 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.6 — Security S2: imported file protection (owner's checklist, Priority 1)
+- **Real file type.** Libi reads the first bytes of a file, not just its name:
+  - GLB `glTF`, 3MF zip `PK`, PLY `ply`, binary FBX `Kaydara`, ASCII FBX, STL binary (size must match the triangle count) or `solid`, DAE XML, glTF JSON, OBJ text;
+  - a renamed file is refused with a clear message and, where it can tell, the real type ("rename it to .glb").
+- **Limits, set by the device** (lower on low-memory devices):
+  - files: 2 GB / 1 GB, asks first above 400 / 150 MB;
+  - textures: side 8192 / 4096 and never above what the graphics card allows. Larger ones are scaled down so the model still opens; the stored file is unchanged;
+  - triangles: warning at 10 M / 3 M, refusal at 100 M / 30 M;
+  - parts: refusal above 200,000;
+  - nesting: refusal above 1,000 levels. The scene is counted with a loop, so a deep file can't crash the browser.
+- **Zip bombs.** 3MF files are zips. Libi reads the sizes the zip declares (the unpacker allocates exactly those) and refuses before unpacking:
+  - more than 20,000 files;
+  - more than 2 GB / 1 GB unpacked;
+  - growth beyond 200× when it unpacks to over 50 MB;
+  - ZIP64 or a broken index.
+- **No network.** Files a model names but that weren't supplied get an empty stand-in instead of a web request. A model can't make the browser contact any site.
+- **Cancel and time limit.** The loading screen has **Cancel** (Escape also works), and a job stops by itself after 10 minutes. Background readers are stopped and restarted cleanly, and anything that finishes after a cancel is thrown away. The message reads "Import cancelled.", not an error.
+- **Nothing left behind.** A failed or cancelled import frees its model and saves nothing; the database write stays all-or-nothing.
+- **Storage.** Before a big import, Libi warns if the browser's free storage is too small.
+- **Tests: diag/imports.py, 30 checks.**
+  - all 8 formats still import;
+  - renamed GLB / text / image refused;
+  - broken zip, a 150 KB → 150 MB zip bomb and a 21,000-file zip refused;
+  - a 1,500-level tree refused, with nothing saved;
+  - a 10,000 px texture scaled down and opening;
+  - zero network requests from a model naming web and missing files;
+  - Cancel, Escape and the time limit each add nothing;
+  - normal imports work afterwards.
+  - Also: all 9 test-format files load without errors, and all earlier suites pass.
+
 ## v14.5.3 — library move: fallback for browsers that open links in the same tab
 - Found in the live check: Claude's browser panel (and likely some in-app and phone browsers) opens the new address in the same tab. That closes the old page before it can hand the library over. Nothing is lost, since the old address keeps every model, but the move silently didn't happen.
 - The bar on the old address now also offers **Save it to a file instead** (the existing Backup & restore).
