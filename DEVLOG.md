@@ -4,6 +4,15 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.3.1 — side panel no longer comes loose after the material graph (comment on the artifact)
+- **Report:** after opening and closing the material graph (Edit), the right panel stopped staying snapped.
+- **Likely cause:** the panel's move-by-header gesture could miss the mouse release when it happened over something else, such as the full-screen graph, and then followed the pointer on the next move.
+- **Fix:**
+  - the panel now stops moving whenever the mouse button is already up;
+  - any release anywhere ends a move;
+  - closing the material graph (or the texture view) puts the side panels back exactly where they were.
+- I couldn't make it happen in the test browser, so the owner's check decides whether this was the cause.
+
 ## v14.3 — fixes from a tester's first try
 - **The red "This site has been reported as unsafe" page (Microsoft Defender SmartScreen):**
   - **Removed:** the "Download Libi offline" zip. It packed launcher scripts (.bat, PowerShell, .command), and downloadable scripts are a classic phishing signal.

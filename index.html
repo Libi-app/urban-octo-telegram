@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-Iz+Lq+UqNrYRcwuj0aCujlZCfx+spIMNA9ENl17CScA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-MVUZmhOqWpYdYwWgWOx5kmqKY+UEPH8PW2lmAdtx6LY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
-<meta name="release" content="14.3">
+<meta name="release" content="14.3.1">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Libi — 3D asset library</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -2610,7 +2610,7 @@ function openTexture(e) {
     ch = key; draw(); box.querySelectorAll('[data-ch]').forEach(b => b.classList.toggle('on', b.dataset.ch === key)); } }, label);
   const fitBtn = h('button', { class: 'btn', onclick: () => { fit = !fit; wrap.classList.toggle('fit', fit); fitBtn.textContent = fit ? 'Actual size' : 'Fit'; } }, 'Actual size');
   const ov2 = h('div', { class: 'modal-ov tlb', onpointerdown: ev => { if (ev.target === ov2) close(); } });
-  const close = () => { ov2.remove(); window.removeEventListener('keydown', onKey, true); };
+  const close = () => { ov2.remove(); window.removeEventListener('keydown', onKey, true); try { hudAll(); syncPanels(); } catch {} };   /* v14.3.1: side panels go back exactly where they were */
   const onKey = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } };
   window.addEventListener('keydown', onKey, true);
   const box = h('div', { class: 'tbox' },
@@ -2882,7 +2882,7 @@ function openDependencyViewer(mats) {
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
   });
   const used = SLOT_ORDER.filter(sn => wires.some(w => w.label === sn));
-  const close = () => { ov2.remove(); window.removeEventListener('keydown', onKey, true); };
+  const close = () => { ov2.remove(); window.removeEventListener('keydown', onKey, true); try { hudAll(); syncPanels(); } catch {} };   /* v14.3.1: side panels go back exactly where they were */
   const onKey = ev => { if (document.querySelector('.modal-ov.tlb')) return; if (ev.key === 'Escape') { ev.stopPropagation(); close(); } else if (ev.key === 'f' || ev.key === 'F') fit(); };
   window.addEventListener('keydown', onKey, true);
   const zb = (t, f, title) => h('button', { class: 'btn', title, onclick: () => { const r = vp.getBoundingClientRect(); zoomAt(f, r.width / 2, r.height / 2); } }, t);
@@ -7355,6 +7355,7 @@ function hudDrag(el, key, grip, canStart) {
   });
   grip.addEventListener('pointermove', e => {
     if (!drag) return;
+    if (e.pointerType === 'mouse' && e.buttons === 0) { end(); return; }   /* v14.3.1: the button is already up (its release was lost, e.g. under an overlay): never keep dragging */
     if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 4) return;
     drag.moved = true; el.classList.add('moved', 'dragging');
     const w = el.offsetWidth, h = el.offsetHeight, VW = window.innerWidth, VH = window.innerHeight, M = 8, S = 30;
@@ -7366,7 +7367,8 @@ function hudDrag(el, key, grip, canStart) {
     drag.snap = (sl || sr || st || sb) ? { sl, sr, st, sb, x, y, w, h } : null; showSnap(drag.snap);
     el.style.left = x + 'px'; el.style.top = y + 'px'; HUD.pos[key] = { x, y };
   });
-  const end = () => { if (drag && drag.moved) hudSave(); el.classList.remove('dragging'); showSnap(null); drag = null; };
+  function end() { if (drag && drag.moved) hudSave(); el.classList.remove('dragging'); showSnap(null); drag = null; }
+  window.addEventListener('pointerup', () => { if (drag) end(); }, true);   /* v14.3.1: also end when the release lands somewhere else */
   grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end); grip.addEventListener('lostpointercapture', end);
   grip.addEventListener('dblclick', e => { if (e.target.closest('button')) return; delete HUD.pos[key]; hudApply(el, key); hudSave(); syncPanels(); });
 }
