@@ -4,6 +4,9 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.5.2 — new address live; bar back on the old address
+- GitHub Pages is on for Libi-app/urban-octo-telegram, so the old address shows the "Libi has a new address" bar again, with the one-click move.
+
 ## v14.5.1 — new-address bar paused
 - The new address isn't serving yet: its website switch (GitHub Pages) still has to be turned on in the repository's settings. Until then the old address shows no "new address" bar, so nobody follows a dead link. Everything else on the old address works as before. The bar comes back by setting MOVE_LIVE to true.
 
