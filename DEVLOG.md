@@ -24,6 +24,7 @@ Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
   - **W**, **G** and **Space** now go through the real controls, so the display strip updates and **Ctrl+Z undoes them**; before, they bypassed both.
   - Clear focus rings on buttons, tiles and strip swatches when using Tab.
 - **Phone:** tool buttons and the undo, redo and search buttons are at least 42 px for easier tapping, with bigger stars on tiles and bigger strip swatches.
+- **Speed check:** passed. Startup +1.9% (13 KB); opening, first frame and light-mode frames are better; balanced and quality within limits; no leaks. On the first fresh page, one 71 ms task appeared while lighting presets switched, in one run only. It didn't come back in the next two runs, and v14.0 doesn't touch lighting. The same one-off appeared once in the v13.6 check, so I'll investigate if it shows up again.
 - **Tests:** a new welcome test with 18 checks on desktop and 17 on phone (35 in total, all passing). The smoke test (71 per layout) passes, and the lighting (67), command search (42) and undo (64) tests plus the sweep on both layouts are in the release check.
 
 ## v13.9.3 — preset box changes asked for by the owner

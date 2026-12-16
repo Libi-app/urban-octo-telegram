@@ -1,0 +1,104 @@
+{
+ "runs": [
+  {
+   "release": "14.0",
+   "env": {
+    "renderer": "WebGPU",
+    "canvas": [
+     1024,
+     768
+    ],
+    "pixelRatio": 1,
+    "threads": 16,
+    "gpu": "intel \u00b7 gen-12lp"
+   },
+   "startup": {
+    "pageKB": 212,
+    "pageBytesUncompressed": 722720,
+    "readyMs": 105
+   },
+   "open": {
+    "triangles": 1920000,
+    "showMs": 204,
+    "firstFrameMs": 112
+   },
+   "frame": {
+    "light": {
+     "medianMs": 10.4
+    },
+    "balanced": {
+     "medianMs": 8.6
+    },
+    "quality": {
+     "medianMs": 9.9
+    }
+   },
+   "freezes": {
+    "over50ms": 0,
+    "worstMs": 0,
+    "lightingSwitchMs": [
+     152,
+     277,
+     301,
+     177,
+     307
+    ]
+   },
+   "memory": {
+    "leaked": []
+   }
+  },
+  {
+   "release": "14.0",
+   "env": {
+    "renderer": "WebGPU",
+    "canvas": [
+     1024,
+     768
+    ],
+    "pixelRatio": 1,
+    "threads": 16,
+    "gpu": "intel \u00b7 gen-12lp"
+   },
+   "startup": {
+    "pageKB": 212,
+    "pageBytesUncompressed": 722720,
+    "readyMs": 105
+   },
+   "open": {
+    "triangles": 1920000,
+    "showMs": 145,
+    "firstFrameMs": 94
+   },
+   "frame": {
+    "light": {
+     "medianMs": 5.3
+    },
+    "balanced": {
+     "medianMs": 8.8
+    },
+    "quality": {
+     "medianMs": 9.5
+    }
+   },
+   "freezes": {
+    "over50ms": 0,
+    "worstMs": 0,
+    "lightingSwitchMs": [
+     269,
+     282,
+     358,
+     293,
+     184
+    ]
+   },
+   "memory": {
+    "leaked": []
+   }
+  }
+ ],
+ "earlierRuns": {
+  "note": "The first fresh page (15 Dec 02:19 UTC) had one 71 ms long task in run 1 while lighting presets were switching (run 2: none). It did not come back on the next fresh page (2 runs, 0 freezes). v14.0 doesn't touch lighting or drawing, and the same one-off showed in the v13.6 check. Those runs: first frame 143/114 ms, open 315/179 ms, light 7.6/6.3, balanced 10.1/9.0, quality 8.8/8.9."
+ },
+ "note": "Measured live on the owner's laptop (Intel Iris Xe, WebGPU), fresh page with the offline copy up to date."
+}
