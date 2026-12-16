@@ -4,6 +4,9 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.5.1 — new-address bar paused
+- The new address isn't serving yet: its website switch (GitHub Pages) still has to be turned on in the repository's settings. Until then the old address shows no "new address" bar, so nobody follows a dead link. Everything else on the old address works as before. The bar comes back by setting MOVE_LIVE to true.
+
 ## v14.5 — Libi's new address: libi-app.github.io/urban-octo-telegram/
 - **Why:** Microsoft Edge's SmartScreen lists the old address (huangswork-ops.github.io/Huangs/) as "reported as unsafe". The list is tied to the address, not the code, so the site's content can't clear it. Most likely it was added on 15 Dec, when the site offered a zip with Windows/Mac launcher scripts (removed in v14.3). Every file still on the site was checked again: no downloads, no scripts to run, no sign-in or password forms, and no outside addresses. The owner chose not to ask Microsoft for a review, so Libi moves to a fresh address under a new GitHub organisation, Libi-app.
 - **New address:** https://libi-app.github.io/urban-octo-telegram/. It is the same app and the same code, and every path is relative, so it runs unchanged there.

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-3FRCi8gDE4lXEMxFF+0n4Ho0WbPdMKiNgcWyQfCRmZg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-RFaN5VBz4lYk1ggXxXe8n16tmxwJIgvU/2JtNlTow/o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
-<meta name="release" content="14.5">
+<meta name="release" content="14.5.1">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Libi — 3D asset library</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -5210,8 +5210,9 @@ const MOVE = (() => {
   let readyRes; const libReady = new Promise(r => { readyRes = r; });
   return { isOld, incoming, OLD_O, NEW_O, here, libReady, ready: () => readyRes() };
 })();
+const MOVE_LIVE = false;   /* v14.5.1: switched on once GitHub Pages is on for the new address (it isn't yet) */
 function moveNotice() {
-  if (!MOVE.isOld || document.getElementById('moveBar')) return;
+  if (!MOVE_LIVE || !MOVE.isOld || document.getElementById('moveBar')) return;
   const go = h('a', { class: 'btn primary', href: LIBI_NEW, rel: 'noopener', text: 'Open the new address' });
   const mv = h('button', { class: 'btn', onclick: () => moveLibrary(), text: 'Move my library there' });
   const bar = h('div', { id: 'moveBar', role: 'status' }, h('span', { text: 'Libi has a new address: ' + LIBI_NEW.replace(/^https:\/\//, '').replace(/\/$/, '') }), lib.assets.length ? mv : '', go);
