@@ -4,6 +4,11 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v13.9.1 — fixes from the owner's check
+- **The ⋯ on the mood strip did nothing when the side panel was minimised.** It switched the hidden panel to Lighting but left it collapsed. It (and Ctrl+K "Open the … panel" / "Go to …") now always opens the panel, expands it if minimised, switches to Lighting, opens the tiles and scrolls to them with a short highlight. Pressing ⋯ again no longer closes the panel.
+- **The preset group tabs stopped at "Season".** The rest were in a sideways scroll with no visible scrollbar, which a mouse wheel can't reach. The tabs now wrap onto a second line, so all eight are always visible.
+- **Tests:** three new checks in the lighting test (all tabs fully on screen; ⋯ from a minimised panel on another section; ⋯ twice stays open), now 51 checks in all, every one passing. Smoke (71) and command search (42) pass too.
+
 ## v13.9 — Phase 2 · Part 4: lighting UI
 - **Presets are now picture tiles.** Each tile shows a small grey ball lit the way that preset lights a model, so the mood shows at a glance: warm and low for Golden hour, blue for Blue hour, dark for Night.
   - Group tabs along the top (Studio · Time · Season · Weather · Night · Style · Scenes · Mine) keep it to a few tiles at a time.
