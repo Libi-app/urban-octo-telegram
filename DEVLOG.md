@@ -4,6 +4,31 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.3 — fixes from a tester's first try
+- **The red "This site has been reported as unsafe" page (Microsoft Defender SmartScreen):**
+  - **Removed:** the "Download Libi offline" zip. It packed launcher scripts (.bat, PowerShell, .command), and downloadable scripts are a classic phishing signal.
+  - **Removed:** the old `backup-v11.6/` copy of the whole site, which was still published and looked like a duplicate of the app.
+  - **The link page (`/app/`) was rebuilt:** just the Libi icon, one line about it and **"Open Libi in your browser"**. No install wording, no download and no scripts.
+  - **What only the site owner can do:** SmartScreen keeps its own list, so the flag stays until Microsoft re-checks the site. The owner reports it as safe through the "More information" link on the warning page (or Microsoft's report form).
+  - The flag may cover the whole `huangswork-ops.github.io` address, not just Libi; moving to Libi's own address is planned before launch anyway.
+- **Offline is through the browser only:** Settings → Offline saves Libi for offline use, and the browser's own "Install app" / "Add to Home screen" gives an icon.
+- **Camera:** every model opens at the default starting view again (the v14.2 camera memory was taken out).
+- **Materials:** each material has an **Edit** button that opens the material graph (double-click still works).
+- **Library footer:** only Settings remains. Backup & restore and Storage moved into Settings → Library; diagnostics are in Settings → Help.
+- **Start:** "Tap to start" now opens the **viewer**, with all its tools and side sections, and an **"Insert model here"** box in the middle: choose a file, try a sample, or open a recent model. The first-run sample goes into the library without opening.
+- **Pins:**
+  - **Clear** (left tools) removes pins as well as measurements, in one step that Ctrl+Z undoes.
+  - A new **Pins** button hides or shows every pin at once, remembered on this device.
+- **Deleting several models:** the Delete key now deletes the selected models, and right-click → Delete on a selected card offers "Delete N selected…". The Delete… button in the selection bar already worked, and all of these can be undone.
+- **Info:** the Measurements list at the bottom is gone (pins stay).
+- **Camera stall at the top and bottom:**
+  - **Cause:** dragging past straight-down kept piling up turn the camera couldn't use, and moving back up had to work through it first.
+  - **Fix:** the waiting turn is now capped to the room that's left.
+  - **Test (hard drag past the bottom, then reverse):** the camera turns back after 21 ms instead of 121 ms.
+- **Lighting:** a **Reset** button returns to Libi's default lighting (three-point), and Ctrl+Z undoes it.
+- **No numbers on the side:** the count badges on the side sections and the count after "Materials" are gone.
+- **Tests:** a new tester-fixes test with 23 checks on desktop and 20 on phone, all passing, plus all the existing suites.
+
 ## v14.2 — wireframe shows alone, panning without the lag, each model remembers its camera (owner's requests)
 - **Wireframe shows alone.** In wireframe, only the Wire button in the display strip is lit; Clay no longer lights up alongside it. Picking Studio, Clay or Normals now also leaves wireframe, as one undo step.
 - **Middle-mouse panning, second try.** v14.1 smoothed panning by feeding it through the rotate easing, but that easing is slow for a pan, so it trailed behind the mouse.

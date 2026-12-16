@@ -77,6 +77,20 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 ## The 7-day plan (Wed 16 – Tue 22 Dec 2026) — re-planned 16 Dec
 *Each numbered item is one part = one update, in order. "How we work" still applies: one part at a time, tests and a speed check on every release, and the next part starts when the owner says "Next update". About 2–3 parts a day, leaving time for the owner's checks and fixes.*
 
+**Done first (16 Dec, v14.3): fixes from a tester's first try**, ahead of part 1:
+- the red "reported as unsafe" page (link page rebuilt, launcher-script download and old site copy removed);
+- default camera view again;
+- material Edit button;
+- no offline download;
+- footer with Settings only;
+- starts in the viewer with "Insert model here";
+- Clear removes pins too, plus a hide/show-all-pins button;
+- multi-delete;
+- no measurements in Info;
+- no lag at the top and bottom of the orbit;
+- a Reset lighting button;
+- no numbers on the side sections.
+
 | Day | Parts |
 |---|---|
 | **Wed 16** | 1. **Versions (basic):** importing a model with the same name again, or "Replace file…", adds a new version; the last 5 are kept; "go back one version". |
@@ -97,7 +111,7 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 - AR on phones (Phase 6 Part 6).
 - The full version browser (Phase 3 Part 1 extras).
 - Send to Maya, Blender and Unreal, with Libi's own FBX writer (Phase 7).
-- The full cloud: accounts, automatic sync to phones, collaboration and going commercial (Phase 10). It needs a backend choice and a running budget from the owner; parts 5–6 cover moving models between devices until then.
+- The full cloud for one person's own devices: an account and automatic sync to phones (Phase 10). **No collaboration** (owner, 16 Dec 2026). It needs a backend choice and a running budget from the owner; parts 5–6 cover moving models between devices until then.
 
 **Removed from the plan (owner's decision, 16 Dec 2026):** Maya Live Link (old Phase 4, including updates while modelling), animation library (old Phase 8), AI auto-rigging (old Phase 9), progress time-lapse (old Phase 6 Part 3).
 
@@ -172,7 +186,7 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 - The leftover Wikipedia, Wiktionary and Wikidata permissions are removed. The app makes no outside requests.
 
 **Part 4: Run without the website** ✓ *done in v13.4*
-- A one-click "Libi offline" download that opens from a folder on the owner's PC, with no need for GitHub or the internet.
+- A one-click "Libi offline" download that opens from a folder on the owner's PC, with no need for GitHub or the internet. *(Removed in v14.3 at the owner's request: offline use is through the browser itself; the download held launcher scripts, which security filters distrust.)*
 
 **Part 5: Protect the library** ✓ *done in v13.5*
 - A gentle reminder every couple of weeks to save a library backup (`.a3dlib`), because clearing browser data would erase the library.
@@ -237,7 +251,7 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 ---
 
 ## Phase 4: Move models between devices (added 16 Dec 2026, replaces the removed Maya Live Link)
-*Until the full cloud (Phase 10, Later), these move models between your own devices with no account and no Libi server.*
+*Until the full cloud (Phase 10, Later), these move models between your own devices with no account and no Libi server. **Personal only:** your models, your devices, with no collaboration (owner, 16 Dec 2026).*
 
 **Part 1: Send file**
 - Select models, then "Send to another device" packs them into one file, with textures, pins, notes and lighting.

@@ -1,5 +1,5 @@
 {
- "version": "151793835237",
+ "version": "fdce3b23bbc3",
  "app": [
   "./",
   "index.html",
@@ -9,7 +9,6 @@
   "core/libi-core.js",
   "features/command-search.js",
   "features/meshcheck.js",
-  "features/offline-download.js",
   "features/welcome.js",
   "workers/fbx.js",
   "workers/geo.js",
@@ -84,6 +83,6 @@
   "vendor/three/examples/jsm/utils/SkeletonUtils.js",
   "vendor/three/examples/jsm/utils/WorkerPool.js"
  ],
- "bytes": 8052702,
- "files": 80
+ "bytes": 8045343,
+ "files": 79
 }

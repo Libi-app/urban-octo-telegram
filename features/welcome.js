@@ -9,11 +9,11 @@ const mod = mac ? '⌘' : 'Ctrl+';
 
 function steps() {
   return [
-    { title: 'Your library', target: () => [...document.querySelectorAll('label[for=fileInput]')].find(b => b.offsetParent) || document.querySelector('#library'),
-      before: () => X.showView('library'),
+    { title: 'Add a model', target: () => [...document.querySelectorAll('label[for=fileInput]')].find(b => b.offsetParent) || document.querySelector('#vEmpty'),
+      before: () => X.showView(X.model() ? 'library' : 'viewer'),
       text: phone()
-        ? 'Tap Import to add 3D models (GLB, FBX, OBJ, STL and more). They stay on this phone and open offline.'
-        : 'Drop 3D files or whole folders anywhere, or click Import. Models stay on this device and open offline.' },
+        ? 'Tap here to add a 3D model (GLB, FBX, OBJ, STL and more). Models are kept on this phone in your library and open offline.'
+        : 'Drop a 3D file anywhere, or click here. Models are kept on this device in your library (left bar) and open offline.' },
     { title: 'Look around', target: () => document.querySelector('#vtools') || X.renderer.domElement,
       before: async () => { if (!X.model()) await X.openFirst(); else X.showView('viewer'); },
       text: phone()

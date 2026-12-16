@@ -22,7 +22,6 @@ function wordScore(w, title, keys) {
 function score(c, words) {
   let s = 0; const title = c._t, keys = c._k;
   for (const w of words) { const v = wordScore(w, title, keys); if (!v) return 0; s += v; }
-  if (c.need === 'model' && !X.model()) s -= 3;
   return s;
 }
 function search(q) {
@@ -34,8 +33,9 @@ function search(q) {
     return [...rec, ...tops].slice(0, 30);
   }
   const rIdx = new Map(recent().map((id, i) => [id, i]));
-  return items.map(c => { const v = score(c, words); return { c, s: v > 0 ? v + (rIdx.has(c.id) ? 2 - rIdx.get(c.id) * 0.2 : 0) : 0 }; })
-    .filter(x => x.s > 0).sort((a, b) => b.s - a.s || a.c.title.localeCompare(b.c.title)).slice(0, 60).map(x => x.c);
+  const noModel = !X.model();   /* commands that need a model still show (greyed), just a little lower */
+  return items.map(c => { const v = score(c, words); return { c, s: v > 0 ? v + (rIdx.has(c.id) ? 2 - rIdx.get(c.id) * 0.2 : 0) - (noModel && c.need === 'model' ? 0.5 : 0) : 0 }; })
+    .filter(x => x.s > -1 && x.s !== 0).sort((a, b) => b.s - a.s || a.c.title.localeCompare(b.c.title)).slice(0, 60).map(x => x.c);
 }
 
 function build() {
