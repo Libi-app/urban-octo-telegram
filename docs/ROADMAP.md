@@ -310,19 +310,21 @@ Reference: Paradigm 3D Viewer. Rules: keep every feature and format, never weake
 
 ---
 
-## Phase 4: Move models between devices (added 16 Dec 2026, replaces the removed Maya Live Link)
-*Until the full cloud (Phase 10, Later), these move models between your own devices with no account and no Libi server. **Personal only:** your models, your devices, with no collaboration (owner, 16 Dec 2026).*
+## Phase 4: Your library on all your devices (added 16 Dec 2026, replaces the removed Maya Live Link; changed 17 Dec 2026)
+*Like linking WhatsApp to a computer: show a QR code, scan it with the phone, and the library appears there. Models go directly between your own devices, encrypted, with no account. A tiny relay (Cloudflare, free) only introduces the devices. **Personal only:** your models, your devices, with no collaboration (owner, 16 Dec 2026). The owner allowed this one outside service on 17 Dec 2026.*
 
-**Part 1: Send file**
-- Select models, then "Send to another device" packs them into one file, with textures, pins, notes and lighting.
-- Send it any way you like: email, Drive, USB, or the phone's share sheet.
-- Opening the file on the other device adds the models, without duplicates.
+**Part 1: Link by QR code, same Wi-Fi** *(v14.12)*
+- Settings → Library → Linked devices → "Link a phone or computer…" shows a code; the phone's camera opens Libi and asks to confirm.
+- The library is copied across; afterwards edits, deletions and collections stay in step whenever both have Libi open.
+- *Replaces the v14.11 Sync folder (owner: setting up a cloud folder is too complicated, and phones couldn't use it).*
 
-**Part 2: Sync folder (computers, Chrome or Edge)** ✓ *done in v14.11*
-- Pick a folder inside OneDrive, Google Drive, Dropbox or iCloud Drive.
-- Libi keeps your models there and picks up models added by your other computers.
-- Phones can't watch a folder, so they use Part 1.
-- Done as: Settings → Library → Sync folder. Edits, deletions and collections travel both ways; a change on two computers keeps this computer's details and the tags from both; models still being copied by the cloud app are waited for. Storage and Erase moved to a new **Data & privacy** section.
+**Part 2: Living with linked devices**
+- Polish from real use: device names you choose, progress for big libraries, models brought to a phone only when opened (pictures and details first) so a phone's space isn't filled.
+
+**Part 3: Across different networks (mobile data, office Wi-Fi)**
+- Some networks block direct connections. Decide whether to add a paid relay that passes the encrypted data through when that happens.
+
+**Dropped:** "Send file" (a file you email to yourself) is covered by linking; Backup & restore still makes files when needed.
 
 ---
 

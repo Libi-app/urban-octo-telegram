@@ -4,6 +4,24 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.12 — Phase 4 · Part 1: Linked devices (QR code), replaces the Sync folder
+- **Owner's direction (17 Dec):** the Sync folder needed a cloud app set up, and phones couldn't use it. Wanted instead: "like WhatsApp" — scan a code and the library is on the phone. The owner allowed one outside service for this (a relay on his Cloudflare account, free plan).
+- **Settings → Library → Linked devices → Link a phone or computer…** shows a QR code (Libi's own encoder, `core/qr.js`: byte mode, level M, versions 1–10, checked against two decoders). The phone's camera opens Libi, which removes the secret from the address bar and asks "Link this device?", naming the other device. **Copy link** does the same for another computer.
+- **How it's private:**
+  - the 32-byte secret sits after "#" (never sent to a server);
+  - HKDF gives a room name and an AES-GCM key;
+  - the devices meet on the relay and exchange encrypted notes (hello / offer / answer / bye, with additional data bound to the room, and replays older than 15 min dropped);
+  - then a direct WebRTC data channel carries the models;
+  - the relay sees only ciphertext (the test checks it never sees names or connection details).
+- **Who may join:** a new device is only let in while the code is shown (10 min), or by a device that has just scanned it and has no partner yet. An old code is useless. A device only appears in the list once a real connection opens. A scan that never connects says so after 30 s and is forgotten.
+- **Sync:** the v14.11 three-way comparison, now between two live libraries. The device with the lower id leads: it compares, decides and keeps the fingerprints. Models travel with their files, pictures and edited textures, and are read in order as one stream per message, with back-pressure. A model that doesn't fit the receiving browser's storage is reported ("didn't fit on …") instead of failing. Edits are sent about 4 s later; it reconnects on its own when Libi is opened again.
+- **Untrusted input:** everything received is cleaned like a restored backup, sizes are limited, and models still pass every import check when opened.
+- **Relay** (`relay/`, Cloudflare Worker + one Durable Object per room, free plan): forwards notes only. Limits: 8 devices per room, 64 KB per note, 120 notes a minute; Libi's addresses only (others get 403); stores nothing. Address in `relay/RELAY_URL`; `tools/seal.mjs` writes it into connect-src and a `libi-relay` meta.
+- **Removed:** the Sync folder (`features/sync.js`, `tests/sync.py`). A folder set up in 14.11 is forgotten at start; its files stay.
+- **Zero cost when unused:** `features/link.js` loads only when a device is linked, a code is being shown, or a link is opened.
+- **Tests:** `tests/link.py` (25 checks). Two browsers — a "computer" and an "Android phone" — with the relay played by the test. Covers: the QR read back by two decoders, the confirm screen, the model arriving complete, edits/collections/deletions both ways by themselves, changes made apart, forged/broken/replayed notes, an old code, unlink on both. All 16 suites pass.
+- **Not testable here:** a real phone's camera and a real network between two devices (some mobile and office networks block direct connections — Part 3). Checked live with the owner.
+
 ## v14.11 — Phase 4 · Part 2: Sync folder
 - **Settings → Library → Sync folder** (Chrome and Edge on computers). Choose a folder inside OneDrive, Google Drive, Dropbox or iCloud Drive; Libi keeps a `Libi Library` folder there and every computer that chooses the same folder sees the same library. No server: the cloud app copies the files.
 - **Folder layout:** `models/<id>/` holds the original files, the four pictures, edited textures and `record.json` (written last, so a model is complete when its record is there); `collections/<id>.json`; a README.

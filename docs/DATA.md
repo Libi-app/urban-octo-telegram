@@ -14,7 +14,7 @@ address (the old and the new Libi address have separate storage — see "Moving 
 | IndexedDB `asset-library-v1` → `extras` | edited or added textures, and the optimiser's cached results for a model |
 | IndexedDB `asset-library-v1` → `collections` | your collections and their cover pictures |
 | IndexedDB `libi-safety` → `snapshots` | the last 10 automatic snapshots of the library's **details** (names, tags, notes, collections, pins — not the files): daily, and before big changes |
-| IndexedDB `libi-safety` → `sync` | only if you set up a Sync folder: Chrome's permission to use that folder, and a fingerprint of each model's details from the last sync (to tell edits from deletions) |
+| IndexedDB `libi-safety` → `sync` | only if you link devices: for each link, its encryption key (kept so it can't be read back out), the linked devices' names, and a fingerprint of each model's details from when they were last in step (to tell edits from deletions) |
 | IndexedDB `libi-safety` → `quarantine` | records found damaged at start that could not be repaired — kept, not deleted |
 | localStorage | settings and view preferences (layout, sort, panel positions, lighting favourites, display options), backup reminder dates, whether the tour was seen |
 | Cache storage `app-…`, `three-…` | Libi's own program files, so it works offline (each file checked against its SHA-256) |
@@ -62,15 +62,18 @@ Libi moved to a new address in December 2026. Browser storage belongs to an addr
 **Move my library there**: it makes a backup in memory and hands it to the new address inside your browser (only these two
 exact addresses can exchange it; the new one only adds). Or use **Save it to a file instead**.
 
-## Sync folder
+## Linked devices
 
-**Settings → Library → Sync folder** (Chrome and Edge on a computer). You choose a folder — normally inside OneDrive,
-Google Drive, Dropbox or iCloud Drive — and Libi keeps a `Libi Library` folder in it: each model's original files,
-its four pictures, edited textures and a `record.json` with its details; one file per collection. Your cloud app copies
-the folder to your other computers; Libi itself sends nothing anywhere. Everything read back from the folder is treated
-like an untrusted backup: records are cleaned, file names checked, sizes limited, and a model is only used once all its
-files have arrived; opening it still goes through every import check. **Stop syncing** forgets the folder and leaves both
-your library and the folder as they are. The sample model and models kept for one session only are not synced.
+**Settings → Library → Linked devices.** One device shows a QR code. Its secret is in the part of the address after "#",
+which browsers never send to a server. The other device opens it and confirms. From that secret both devices make a room
+name and an encryption key. They meet on Libi's relay (a Cloudflare Worker, `relay/`) and pass each other a few short
+notes about how to connect, encrypted so the relay can't read or change them. Then they connect directly (WebRTC,
+encrypted) and the models go device to device. Nothing is stored online. The relay keeps nothing, and as a web host it
+sees the devices' IP addresses.
+
+A code only works while it is shown (10 minutes). Everything received is cleaned like a restored backup, checked for
+size, and still passes every import check when opened. **Unlink** stops it on both devices; models already copied stay
+where they are. The sample model and models kept for one session only aren't shared.
 
 ## Erasing
 

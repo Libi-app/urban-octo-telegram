@@ -4,6 +4,14 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.12 — 17 Dec 2026
+### Added
+- **Linked devices** (Settings → Library): show a QR code, scan it with your phone's camera, and your library appears on the phone. It stays in step, both ways, whenever both have Libi open. Models go directly between your devices, encrypted; Libi's relay only introduces them.
+### Removed
+- The Sync folder from 14.11 (replaced by Linked devices). A folder set up in 14.11 is forgotten; its files stay where they are.
+### Security
+- Notes passed through the relay are encrypted with a key from the QR code (the relay can't read or change them). A code only works while it's shown. Everything received is treated as untrusted, like a restored backup.
+
 ## 14.11 — 17 Dec 2026
 ### Added
 - **Sync folder** (Settings → Library, Chrome and Edge on computers): keep your library in a OneDrive, Google Drive, Dropbox or iCloud Drive folder and use it from all your computers. Edits, deletions and collections travel both ways.

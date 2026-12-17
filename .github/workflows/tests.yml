@@ -50,11 +50,11 @@ jobs:
       matrix:
         include:
           - { browser: chromium, part: files,     suites: 'security imports integrity' }
-          - { browser: chromium, part: storage,   suites: 'protect storage sync move' }
+          - { browser: chromium, part: storage,   suites: 'protect storage link move' }
           - { browser: chromium, part: app,       suites: 'smoke fixes undo cmdk' }
           - { browser: chromium, part: interface, suites: 'lgui welcome sweep fmts' }
           - { browser: msedge,   part: files,     suites: 'smoke security imports' }
-          - { browser: msedge,   part: storage,   suites: 'protect storage sync' }
+          - { browser: msedge,   part: storage,   suites: 'protect storage link' }
     steps:
       - name: Get the code
         run: |

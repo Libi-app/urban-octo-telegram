@@ -4,11 +4,13 @@
 // For the claude.ai artifact copy (its sandbox adds its own scripts):  node tools/seal.mjs --strip index.html out.html
 import fs from 'fs'; import crypto from 'crypto'; import path from 'path'; import { fileURLToPath } from 'url'; import { buildPrecache } from './precache.mjs'; import { checkDeps } from './deps.mjs';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const RE_META = /<meta http-equiv="Content-Security-Policy"[^>]*>\n?/;
+const RE_META = /<meta http-equiv="Content-Security-Policy"[^>]*>\n?/, RE_RELAY = /<meta name="libi-relay"[^>]*>\n?/;
+/* v14.12: the relay that introduces linked devices (relay/RELAY_URL): allowed in connect-src and handed to the page */
+const RELAY = (() => { try { const u = new URL(fs.readFileSync(path.join(root, 'relay', 'RELAY_URL'), 'utf8').trim()); return u.protocol === 'wss:' ? u.origin.replace(/^https?/, 'wss') : ''; } catch { return ''; } })();
 function csp(html) {
   const hashes = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${crypto.createHash('sha256').update(m[1], 'utf8').digest('base64')}'`);
   return ["default-src 'none'", `script-src 'self' 'wasm-unsafe-eval' ${hashes.join(' ')}`, "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:",
-    "media-src 'self' blob:", "font-src 'self' data:", "connect-src 'self' data: blob:", "worker-src 'self' blob:", "manifest-src 'self'",
+    "media-src 'self' blob:", "font-src 'self' data:", `connect-src 'self' data: blob:${RELAY && /features\/link\.js/.test(html) ? ' ' + RELAY : ''}`, "worker-src 'self' blob:", "manifest-src 'self'",
     "object-src 'none'", "base-uri 'none'", "form-action 'none'", "upgrade-insecure-requests",
     ...(/createPolicy\('default'/.test(html) ? ["require-trusted-types-for 'script'", "trusted-types default libi-parse"] : [])].join('; ');
 }
@@ -28,10 +30,11 @@ function integrity(html) {
   return html.replace(/<link rel="modulepreload" href="([^"]+)"(?: integrity="[^"]*")?>/g, (m, href) => map[href] ? `<link rel="modulepreload" href="${href}" integrity="${map[href]}">` : m);
 }
 export function seal(html) {
-  const bare = (html.includes('<script type="importmap">') ? integrity(html) : html).replace(RE_META, '');
-  return bare.replace('<head>\n', '<head>\n' + `<meta http-equiv="Content-Security-Policy" content="${csp(bare)}">\n`);
+  let bare = (html.includes('<script type="importmap">') ? integrity(html) : html).replace(RE_META, '').replace(RE_RELAY, '');
+  const relayMeta = RELAY && /features\/link\.js/.test(bare) ? `<meta name="libi-relay" content="${RELAY}">\n` : '';
+  return bare.replace('<head>\n', '<head>\n' + `<meta http-equiv="Content-Security-Policy" content="${csp(bare)}">\n` + relayMeta);
 }
-export const strip = html => html.replace(RE_META, '');
+export const strip = html => html.replace(RE_META, '');   /* keeps the relay address */
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (process.argv[2] === '--check') {   /* CI: fail if a release was not sealed (policy, fingerprints and offline list must match the files) */
     const bad = [];
