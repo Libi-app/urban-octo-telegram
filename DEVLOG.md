@@ -4,6 +4,11 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.15.2 — replayed notes can't break a connection (the remaining case)
+- **Found by GitHub's runs of 14.15.1** (Edge and once Chromium): after replaying old notes, the computer showed "connecting" and the phone "away". Diagnostics (now printed by the test) showed it happened only when the phone made the offers, and when the computer had **never received** some of the phone's offers (lost while its relay connection blipped). Replayed later, those offers looked fresh.
+- **Fix:** an offer is taken only if it comes from the sender's current session, is newer than the last offer taken from it, and, while a connection is open, is newer than the last note received from that device before the connection opened. Only the sender's own timestamps are compared with each other, never two devices' clocks. An answer must echo a random number from the offer it answers. A device's session number only moves forward.
+- **Test made deterministic:** fixed device numbers so the phone makes the offers, and the stand-in relay loses the first two offers after a reconnect. Without the fix: 24/27 (reconnect, merge and replay checks fail). With it: 27/27, three runs in a row. The on-screen QR check now accepts either OpenCV decoder; the stricter one sometimes misses a screenshot, and Libi's own reader is tested separately.
+
 ## v14.15.1 — replayed notes can't break a connection
 - **Found by GitHub's Edge run of 14.15** (one check: "forged, broken and replayed notes are ignored"). Someone in the middle (the relay, or anyone on its path) could resend an old connection offer. The device would answer it and drop a working connection: no data exposed, but a disruption. Chromium had replayed a harmless note first; Edge happened to hit an offer.
 - **Fix, with no clocks involved:**

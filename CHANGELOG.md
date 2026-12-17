@@ -4,6 +4,10 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.15.2 — 17 Dec 2026
+### Security
+- Closed the last way an old, replayed connection message could interrupt a link.
+
 ## 14.15.1 — 17 Dec 2026
 ### Security
 - Old connection messages sent again by someone in the middle are ignored, so they can't interrupt a link.

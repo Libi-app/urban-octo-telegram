@@ -310,7 +310,7 @@ function disconnect(link) { clearTimeout(link.wsTimer); const ws = link.ws; link
 async function signal(link, obj) { const ws = link.ws; if (!ws || ws.readyState !== 1) return; ws.send(await seal(link, obj)); }
 
 async function onNote(link, o) {
-  const dev = o.from;
+  const dev = o.from; { const pp = link.peers.get(dev); if (pp && (o.ts || 0) > (pp.lastTs || 0)) pp.lastTs = o.ts; }
   if (o.t === 'hello') {
     let p = link.peers.get(dev);
     if (!p) {   /* a device not met before in this room is only let in while this device shows the code, or right after this device
@@ -320,19 +320,23 @@ async function onNote(link, o) {
       p = { name: S.cleanStr(o.name, 40).replace(/[^\p{L}\p{N} ._()'-]/gu, '') || 'Device', lastSeen: Date.now(), state: { assets: {}, cols: {} }, status: 'connecting', tentative: true };   // listed once a connection opens
       link.peers.set(dev, p);
     } else if (o.name) { const nm = S.cleanStr(o.name, 40).replace(/[^\p{L}\p{N} ._()'-]/gu, '') || p.name; if (nm !== p.name) { p.name = nm; saveLink(link); } }
-    if (typeof o.sid === 'string' && /^[0-9a-f]{16}$/.test(o.sid)) p.sid = o.sid;
+    if (typeof o.sid === 'string' && /^[0-9a-f]{16}$/.test(o.sid) && (o.ts || 0) >= (p.sidTs || 0)) { p.sid = o.sid; p.sidTs = o.ts || 0; }   // only a newer session of theirs (their own clock, compared with itself)
     if (!o.re) signal(link, { t: 'hello', name: deviceName(), sid: SESSION, re: 1, to: dev });
     if (p.dc && p.dc.readyState === 'open') return;   // already connected (directly or through the relay)
     if (DEVICE < dev && !(p.pc && Date.now() - (p.pcAt || 0) < 8000)) await makeOffer(link, dev, p);
     redraw();
   } else if (o.t === 'offer' && typeof o.sdp === 'string' && o.sdp.length < 60000) {
     const p = link.peers.get(dev); if (!p || DEVICE < dev) return;
-    if (o.for !== SESSION) return;   // an offer made for an earlier session of this page (replayed, or stale) must not break a working connection
+    /* only a fresh offer: made for this session of ours, from their current session, and newer than the last one taken from them
+       (their timestamps compared only with each other). A replayed or stale offer must not break a working connection. */
+    if (o.for !== SESSION || (p.sid && o.sid !== p.sid) || (o.ts || 0) <= (p.offerTs || 0) || typeof o.oid !== 'string') return;
+    if (p.dc && p.dc.readyState === 'open' && (o.ts || 0) <= (p.connTs || 0)) return;   // older than the connection we have now
+    p.offerTs = o.ts;
     dropPeer(link, dev, true); const pc = newPC(link, dev, p);
     await pc.setRemoteDescription({ type: 'offer', sdp: o.sdp }); await pc.setLocalDescription(await pc.createAnswer()); await iceDone(pc);
-    await signal(link, { t: 'answer', sdp: pc.localDescription.sdp, to: dev, for: p.sid });
+    await signal(link, { t: 'answer', sdp: pc.localDescription.sdp, to: dev, for: p.sid, oid: o.oid });
   } else if (o.t === 'answer' && typeof o.sdp === 'string' && o.sdp.length < 60000 && o.for === SESSION) {
-    const p = link.peers.get(dev); if (!p || !p.pc || p.pc.signalingState !== 'have-local-offer') return;
+    const p = link.peers.get(dev); if (!p || !p.pc || p.pc.signalingState !== 'have-local-offer' || o.oid !== p.oid) return;   // must answer our current offer
     await p.pc.setRemoteDescription({ type: 'answer', sdp: o.sdp });
   } else if (o.t === 'relay-open' || o.t === 'relay-ok') {   /* v14.15: no direct connection: carry the data through Libi's relay */
     const p = link.peers.get(dev); if (!p) return;
@@ -356,7 +360,8 @@ async function makeOffer(link, dev, p) {
   dropPeer(link, dev, true); const pc = newPC(link, dev, p);
   wire(link, dev, p, pc.createDataChannel('libi', { ordered: true }));
   await pc.setLocalDescription(await pc.createOffer()); await iceDone(pc);
-  await signal(link, { t: 'offer', sdp: pc.localDescription.sdp, to: dev, for: p.sid });
+  p.oid = b64u(crypto.getRandomValues(new Uint8Array(9)));
+  await signal(link, { t: 'offer', sdp: pc.localDescription.sdp, to: dev, for: p.sid, sid: SESSION, oid: p.oid });
   setTimeout(() => { if (p.pc === pc && (!p.dc || p.dc.readyState !== 'open') && pc.connectionState !== 'connected') { dropPeer(link, dev, true); useRelay(link, dev, p); } }, 12000);
 }
 function dropPeer(link, dev, keepStatus) {
@@ -437,7 +442,7 @@ function wire(link, dev, p, dc) {
   dc.binaryType = 'arraybuffer'; dc.bufferedAmountLowThreshold = 1024 * 1024; p.dc = dc;
   const ch = p.ch = { dc, pending: new Map(), seq: 1, inStream: null, blobs: [], waiters: [], queue: Promise.resolve(), busy: false, again: false, peer: p };
   dc.onopen = async () => {
-    p.status = 'connected'; p.lastSeen = Date.now(); p.openedAt = Date.now(); p.tentative = false; p.tries = 0; redraw();
+    p.status = 'connected'; p.lastSeen = Date.now(); p.openedAt = Date.now(); p.connTs = p.lastTs || 0; p.tentative = false; p.tries = 0; redraw();
     if (!link.saved) { link.saved = true; await saveLink(link); start(); X.toast(`Linked with ${p.name}.`, 'info', 5000); }
     else saveLink(link);
     if (DEVICE < dev) leaderSync(link, dev, p); else send(ch, { t: 'poke' });
