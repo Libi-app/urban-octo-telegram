@@ -2,9 +2,9 @@
 
 Introduces two of a person's own devices so they can connect directly (Linked devices, Settings → Library).
 
-- It passes short notes between devices in the same "room". The devices encrypt those notes with a key from the QR code,
+- It passes short notes between devices in the same "room", and (since v14.15) their data when they can't connect directly. The devices encrypt those notes with a key from the QR code,
   so the relay can't read or change them. **Models never pass through it, and it stores nothing.**
-- Limits: 8 devices per room, 64 KB per note, 120 notes a minute per device, and only Libi's own web addresses may use it.
+- Limits: 8 devices per room; notes 64 KB, 120 a minute per device; data frames 1 MiB, 3,000 a minute per device; 3 GB of data per room per day; only Libi's own web addresses may use it.
 - Runs on Cloudflare Workers (free plan) with one Durable Object per room, which sleeps when nobody is connected.
 
 ## Setting it up (owner, once, about 10 minutes)

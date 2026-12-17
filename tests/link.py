@@ -51,7 +51,7 @@ RELAY = open(ROOT_DIR + '/relay/RELAY_URL').read().strip()
 URL = 'http://localhost:8765/'
 
 # ---- a stand-in for Libi's relay (same behaviour as relay/src/index.js), played by the test ----
-ROOMS, SEEN, GATE = {}, [], {'open': True}
+ROOMS, SEEN, GATE, DATA = {}, [], {'open': True}, []
 async def relay(ws):
     m = re.match(r'^wss://[^/]+/v1/room/([a-f0-9]{64})$', ws.url)
     if not m or not GATE['open']: await ws.close(code=1008); return
@@ -62,8 +62,11 @@ async def relay(ws):
         except Exception: pass
     room.append(ws)
     def on_msg(msg):
-        if not isinstance(msg, str) or len(msg) > 65536: return
-        SEEN.append((m.group(1), msg))
+        if isinstance(msg, str):
+            if len(msg) > 65536: return
+            SEEN.append((m.group(1), msg))
+        elif len(msg) > 1048576 + 256: return
+        else: DATA.append(len(msg))
         for o in list(room):
             if o is not ws:
                 try: o.send(msg)
@@ -149,6 +152,7 @@ async def main():
         ok('both list each other as connected', sa and sa[0]['saved'] and sa[0]['peers'] and sb[0]['peers'] and sb[0]['peers'][0]['name'] != '', (sa, sb))
         ok('the phone is named from its browser', any(p['name'] == 'Android phone' for l in sa for p in l['peers']), sa)
         txt = ' '.join(m for _, m in SEEN)
+        ok('when a direct connection works, no model data goes through the relay', not DATA, len(DATA))
         ok('the relay only ever saw encrypted notes (no names, no connection details)', SEEN and not re.search(r'duck|v=0|candidate|fingerprint|hello|offer|Android', txt), txt[:120])
 
         # changes travel on their own, both ways

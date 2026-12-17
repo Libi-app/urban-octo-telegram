@@ -51,7 +51,7 @@ def ok(n, c, i=''): CHECKS.append(bool(c)); print(f"{'PASS' if c else 'FAIL'}  {
 URL = 'http://localhost:8765/'
 TMP = tempfile.mkdtemp(prefix='libi-dev-')
 # ---- a stand-in for Libi's relay (same behaviour as relay/src/index.js), played by the test ----
-ROOMS, SEEN, GATE = {}, [], {'open': True}
+ROOMS, SEEN, GATE, DATA = {}, [], {'open': True}, []
 async def relay(ws):
     m = re.match(r'^wss://[^/]+/v1/room/([a-f0-9]{64})$', ws.url)
     if not m or not GATE['open']: await ws.close(code=1008); return
@@ -62,8 +62,11 @@ async def relay(ws):
         except Exception: pass
     room.append(ws)
     def on_msg(msg):
-        if not isinstance(msg, str) or len(msg) > 65536: return
-        SEEN.append((m.group(1), msg))
+        if isinstance(msg, str):
+            if len(msg) > 65536: return
+            SEEN.append((m.group(1), msg))
+        elif len(msg) > 1048576 + 256: return
+        else: DATA.append(len(msg))
         for o in list(room):
             if o is not ws:
                 try: o.send(msg)

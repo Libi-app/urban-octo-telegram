@@ -4,6 +4,10 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.15 — 17 Dec 2026
+### Added
+- Linked devices now work across different networks (mobile data, office Wi-Fi). When a direct connection isn't possible, Libi sends your models through its relay, encrypted by your devices so the relay can't read them. Devices shows "through Libi's relay (slower)" when this is used.
+
 ## 14.14.2 — 17 Dec 2026
 ### Fixed
 - Right after an update, parts that load on demand (Devices, command search, mesh check, welcome tour) could fail to load until the browser's 10-minute cache ran out.

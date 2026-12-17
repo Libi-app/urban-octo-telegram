@@ -287,7 +287,7 @@ Reference: Paradigm 3D Viewer. Rules: keep every feature and format, never weake
   - retest after Microsoft replies.
   - ✓ *closed 17 Dec 2026 by the owner's check: Edge opens the new address without a warning. The Microsoft review for the old address and a written Edge report stay optional.*
 
-## Phase 3: Library foundation *(not started; after Phase 4)*
+## Phase 3: Library foundation ← next
 *How models are stored, so versions, moving between devices, cloud sync later and licences all build on the same base.*
 
 **Part 1: Versions in the library (local)**
@@ -310,7 +310,7 @@ Reference: Paradigm 3D Viewer. Rules: keep every feature and format, never weake
 
 ---
 
-## Phase 4: Your library on all your devices ← now (added 16 Dec 2026, replaces the removed Maya Live Link; changed 17 Dec 2026)
+## Phase 4: Your library on all your devices ✓ (added 16 Dec 2026, replaces the removed Maya Live Link; changed 17 Dec 2026)
 *Like linking WhatsApp to a computer: show a QR code, scan it with the phone, and the library appears there. Models go directly between your own devices, encrypted, with no account. A tiny relay (Cloudflare, free) only introduces the devices. **Personal only:** your models, your devices, with no collaboration (owner, 16 Dec 2026). The owner allowed this one outside service on 17 Dec 2026.*
 
 **Part 1: Linking by QR code ✓** *(done, v14.12–v14.13; owner linked his own phone on 17 Dec 2026: "it works")*
@@ -324,7 +324,7 @@ Reference: Paradigm 3D Viewer. Rules: keep every feature and format, never weake
 - See progress while a big library comes across (on the Devices button and in the Devices window).
 - Phones get every model's picture and details first, and fetch a model's files when you open it, so a phone's space isn't filled. Computers keep everything. Each device can switch between "keep all models here" and "bring models when opened".
 
-**Part 3: Across different networks (mobile data, office Wi-Fi)** ← next in Phase 4 (needs a decision on a paid relay)
+**Part 3: Across different networks ✓** *(done, v14.15; owner chose the free route through Libi's own relay over paid TURN)*
 - Some networks block direct connections. Decide whether to add a paid relay that passes the encrypted data through when that happens.
 
 **Dropped:** "Send file" (a file you email to yourself) is covered by linking; Backup & restore still makes files when needed.

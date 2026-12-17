@@ -100,11 +100,12 @@ let redrawT = 0; const redrawSoon = () => { if (!redrawT) redrawT = setTimeout((
 const MB = n => (n / 1048576).toFixed(n < 10485760 ? 1 : 0);
 const ago = t => { if (!t) return 'never'; const s = Math.round((Date.now() - t) / 1000); return s < 60 ? 'just now' : s < 3600 ? `${Math.round(s / 60)} min ago` : s < 86400 ? `${Math.round(s / 3600)} h ago` : S.fmtDateTime(t); };
 function peerLine(p) {
-  if (p.xfer && p.xfer.n) return `Connected · ${p.xfer.dir === 'in' ? 'receiving' : 'sending'}${p.plan ? ` model ${Math.min(p.plan.done + 1, p.plan.total)} of ${p.plan.total}` : ''} · ${MB(p.xfer.at)} of ${MB(p.xfer.n)} MB`;
-  if (p.status === 'syncing') return 'Connected · bringing your libraries into step…' + (p.progress ? ' ' + p.progress : '');
-  if (p.status === 'connected') return 'Connected · in step' + (p.lastStats ? ' · ' + p.lastStats : '');
+  const via = p.dc && p.dc.label === 'relay' && p.dc.readyState === 'open' ? ' through Libi\'s relay (slower)' : '';
+  if (p.xfer && p.xfer.n) return `Connected${via} · ${p.xfer.dir === 'in' ? 'receiving' : 'sending'}${p.plan ? ` model ${Math.min(p.plan.done + 1, p.plan.total)} of ${p.plan.total}` : ''} · ${MB(p.xfer.at)} of ${MB(p.xfer.n)} MB`;
+  if (p.status === 'syncing') return `Connected${via} · ` + 'bringing your libraries into step…' + (p.progress ? ' ' + p.progress : '');
+  if (p.status === 'connected') return `Connected${via} · in step` + (p.lastStats ? ' · ' + p.lastStats : '');
   if (p.status === 'connecting') return 'Connecting…';
-  if (p.status === 'failed') return 'Can\'t reach it on this network — try both on the same Wi-Fi.';
+  if (p.status === 'failed') return 'Can\'t reach it right now — check both have Libi open and are online.';
   return 'Not connected · last seen ' + ago(p.lastSeen) + ' · syncs when both have Libi open';
 }
 function panel(box, closeSettings) {
@@ -288,16 +289,17 @@ async function scan() {
 function connect(link) {
   const base = relayOk(); if (!base || link.ws) return;
   let ws; try { ws = new WebSocket(`${base}/v1/room/${link.room}`); } catch (e) { X.logErr('link relay', e); return; }
-  link.ws = ws;
+  link.ws = ws; ws.binaryType = 'arraybuffer';
   ws.onopen = () => { link.wsTries = 0; signal(link, { t: 'hello', name: deviceName() }); };
   ws.onmessage = async e => {
+    if (e.data instanceof ArrayBuffer) { onFrame(link, e.data); return; }
     if (typeof e.data !== 'string' || e.data.length > 70000) return;
     if (e.data === '{"relay":"join"}') { signal(link, { t: 'hello', name: deviceName() }); return; }
-    if (e.data === '{"relay":"leave"}') return;
+    if (e.data === '{"relay":"leave"}') { for (const p of link.peers.values()) if (p.dc && p.dc.label === 'relay') p.dc.probe(); return; }
     const o = await open(link, e.data); if (!o || (o.to && o.to !== DEVICE)) return;
     onNote(link, o).catch(err => X.logErr('link note', err));
   };
-  ws.onclose = () => { link.ws = null; if (!st.links.has(link.room)) return; const wait = Math.min(60000, 3000 * 2 ** Math.min(link.wsTries++, 5)); clearTimeout(link.wsTimer); link.wsTimer = setTimeout(() => { if (!document.hidden && st.links.has(link.room)) connect(link); }, wait); };
+  ws.onclose = () => { link.ws = null; for (const p of link.peers.values()) if (p.dc && p.dc.label === 'relay') p.dc.close(true); if (!st.links.has(link.room)) return; const wait = Math.min(60000, 3000 * 2 ** Math.min(link.wsTries++, 5)); clearTimeout(link.wsTimer); link.wsTimer = setTimeout(() => { if (!document.hidden && st.links.has(link.room)) connect(link); }, wait); };
   ws.onerror = () => {};
 }
 function disconnect(link) { clearTimeout(link.wsTimer); const ws = link.ws; link.ws = null; try { ws && ws.close(); } catch {} for (const dev of link.peers.keys()) dropPeer(link, dev); }
@@ -315,7 +317,7 @@ async function onNote(link, o) {
       link.peers.set(dev, p);
     } else if (o.name) { const nm = S.cleanStr(o.name, 40).replace(/[^\p{L}\p{N} ._()'-]/gu, '') || p.name; if (nm !== p.name) { p.name = nm; saveLink(link); } }
     if (!o.re) signal(link, { t: 'hello', name: deviceName(), re: 1, to: dev });
-    if (p.pc && p.dc && p.dc.readyState === 'open') return;   // already connected
+    if (p.dc && p.dc.readyState === 'open') return;   // already connected (directly or through the relay)
     if (DEVICE < dev && !(p.pc && Date.now() - (p.pcAt || 0) < 8000)) await makeOffer(link, dev, p);
     redraw();
   } else if (o.t === 'offer' && typeof o.sdp === 'string' && o.sdp.length < 60000) {
@@ -326,6 +328,11 @@ async function onNote(link, o) {
   } else if (o.t === 'answer' && typeof o.sdp === 'string' && o.sdp.length < 60000) {
     const p = link.peers.get(dev); if (!p || !p.pc || p.pc.signalingState !== 'have-local-offer') return;
     await p.pc.setRemoteDescription({ type: 'answer', sdp: o.sdp });
+  } else if (o.t === 'relay-open' || o.t === 'relay-ok') {   /* v14.15: no direct connection: carry the data through Libi's relay */
+    const p = link.peers.get(dev); if (!p) return;
+    if (p.dc && p.dc.readyState === 'open') { if (o.t === 'relay-open' && p.dc.label === 'relay') signal(link, { t: 'relay-ok', to: dev }); return; }
+    dropPeer(link, dev, true); wire(link, dev, p, new RelayChannel(link, dev));
+    if (o.t === 'relay-open') signal(link, { t: 'relay-ok', to: dev });
   } else if (o.t === 'bye') {
     if (!link.peers.has(dev)) return; dropPeer(link, dev); link.peers.delete(dev);
     if (!link.peers.size) { disconnect(link); st.links.delete(link.room); await S.safeOp('sync', 'readwrite', x => x.delete(recKey(link.room))); countLinks(); } else await saveLink(link);
@@ -335,7 +342,7 @@ async function onNote(link, o) {
 function iceDone(pc) { return new Promise(res => { if (pc.iceGatheringState === 'complete') return res(); const t = setTimeout(res, 4000); pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); res(); } }); }); }
 function newPC(link, dev, p) {
   const pc = new RTCPeerConnection({ iceServers: ICE }); p.pc = pc; p.pcAt = Date.now(); p.status = 'connecting';
-  pc.onconnectionstatechange = () => { if (p.pc !== pc) return; if (pc.connectionState === 'failed') { dropPeer(link, dev, true); autoRetry(link, dev, p); } else if (pc.connectionState === 'disconnected' || pc.connectionState === 'closed') { p.status = 'away'; redraw(); } };
+  pc.onconnectionstatechange = () => { if (p.pc !== pc) return; if (pc.connectionState === 'failed') { dropPeer(link, dev, true); useRelay(link, dev, p); } else if (pc.connectionState === 'disconnected' || pc.connectionState === 'closed') { p.status = 'away'; redraw(); } };
   pc.ondatachannel = e => wire(link, dev, p, e.channel);
   return pc;
 }
@@ -344,13 +351,79 @@ async function makeOffer(link, dev, p) {
   wire(link, dev, p, pc.createDataChannel('libi', { ordered: true }));
   await pc.setLocalDescription(await pc.createOffer()); await iceDone(pc);
   await signal(link, { t: 'offer', sdp: pc.localDescription.sdp, to: dev });
-  setTimeout(() => { if (p.pc === pc && (!p.dc || p.dc.readyState !== 'open') && pc.connectionState !== 'connected') { dropPeer(link, dev, true); autoRetry(link, dev, p); } }, 25000);
+  setTimeout(() => { if (p.pc === pc && (!p.dc || p.dc.readyState !== 'open') && pc.connectionState !== 'connected') { dropPeer(link, dev, true); useRelay(link, dev, p); } }, 12000);
 }
 function dropPeer(link, dev, keepStatus) {
   const p = link.peers.get(dev); if (!p) return;
   const pc = p.pc, dc = p.dc; p.pc = p.dc = null; p.ch = null;
   try { dc && dc.close(); } catch {} try { pc && pc.close(); } catch {}
   if (!keepStatus) p.status = 'away';
+}
+
+/* ---------- v14.15: the relay channel (when the devices can't connect directly) ----------
+   Behaves like the direct data channel (send, readyState, bufferedAmount, 'bufferedamountlow', open/close/message), so the sync
+   above runs over it unchanged. Every frame is encrypted by this device with the link's key (AES-GCM, bound to the room), so
+   the relay passes on data it can't read. Frame: [kind][to 12][from 12][data], kind 0 text, 1 data, 2 received-so-far, 3 close,
+   4 heartbeat. The receiver reports every 1 MB it has, and the sender keeps at most 4 MB unconfirmed, so the relay never holds much. */
+const RELAY_AAD = room => enc.encode('libi-data|' + room), DEV_BYTES = d => enc.encode(d.padEnd(12, '_').slice(0, 12));
+async function frameOut(link, dev, kind, payload) {
+  const ws = link.ws; if (!ws || ws.readyState !== 1) throw new Error('relay closed');
+  while (ws.bufferedAmount > 2 * 1048576) { await sleep(30); if (ws.readyState !== 1) throw new Error('relay closed'); }
+  const plain = new Uint8Array(25 + payload.length); plain[0] = kind; plain.set(DEV_BYTES(dev), 1); plain.set(DEV_BYTES(DEVICE), 13); plain.set(payload, 25);
+  const iv = crypto.getRandomValues(new Uint8Array(12)), c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: RELAY_AAD(link.room) }, link.key, plain));
+  const out = new Uint8Array(12 + c.length); out.set(iv); out.set(c, 12); ws.send(out.buffer);
+}
+function onFrame(link, buf) {   // decrypt in arrival order
+  link.rx = (link.rx || Promise.resolve()).then(async () => {
+    if (buf.byteLength < 12 + 16 + 25 || buf.byteLength > 1048576 + 256) return;
+    let plain; try { plain = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(buf, 0, 12), additionalData: RELAY_AAD(link.room) }, link.key, new Uint8Array(buf, 12))); } catch { return; }
+    const kind = plain[0], to = dec.decode(plain.subarray(1, 13)).replace(/_+$/, ''), from = dec.decode(plain.subarray(13, 25)).replace(/_+$/, '');
+    if (to !== DEVICE) return;
+    const p = link.peers.get(from), ch = p && p.dc && p.dc.label === 'relay' ? p.dc : null;
+    if (!ch) { if (kind !== 3 && p) signal(link, { t: 'relay-open', to: from }); return; }   // they think we're on the relay: join them
+    ch.arrived(kind, plain.subarray(25));
+  }).catch(() => {});
+}
+class RelayChannel {
+  constructor(link, dev) {
+    Object.assign(this, { link, dev, label: 'relay', binaryType: 'arraybuffer', readyState: 'connecting', bufferedAmountLowThreshold: 1048576, local: 0, sent: 0, acked: 0, got: 0, reported: 0, lastRx: Date.now(), ls: new Set(), out: Promise.resolve() });
+    this.beat = setInterval(() => { if (this.readyState !== 'open') return; if (Date.now() - this.lastRx > 45000) { this.close(); return; } this.ctl(4, new Uint8Array(0)); }, 15000);
+    setTimeout(() => { this.readyState = 'open'; this.onopen && this.onopen(); }, 0);
+  }
+  get bufferedAmount() { return this.local + (this.sent - this.acked); }
+  addEventListener(t, f) { if (t === 'bufferedamountlow') this.ls.add(f); }
+  removeEventListener(t, f) { if (t === 'bufferedamountlow') this.ls.delete(f); }
+  low() { if (this.bufferedAmount <= this.bufferedAmountLowThreshold) for (const f of [...this.ls]) { try { f(); } catch {} } }
+  ctl(kind, payload) { this.out = this.out.then(() => frameOut(this.link, this.dev, kind, payload)).catch(() => this.close(true)); }
+  send(data) {
+    if (this.readyState !== 'open') throw new Error('connection closed');
+    const text = typeof data === 'string', bytes = text ? enc.encode(data) : new Uint8Array(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength));
+    this.local += bytes.length;
+    this.out = this.out.then(() => frameOut(this.link, this.dev, text ? 0 : 1, bytes)).then(() => { this.local -= bytes.length; if (!text) this.sent += bytes.length; this.low(); }).catch(() => this.close(true));
+  }
+  probe() {   /* someone left the room: is it our partner? it answers a probe at once */
+    if (this.readyState !== 'open') return; const t = Date.now(); this.ctl(4, new Uint8Array([1]));
+    setTimeout(() => { if (this.lastRx < t && this.readyState === 'open') this.close(true); }, 6000);
+  }
+  arrived(kind, data) {
+    this.lastRx = Date.now();
+    if (kind === 4 && data.length === 1 && data[0] === 1) this.ctl(4, new Uint8Array(0));
+    if (kind === 0) { this.onmessage && this.onmessage({ data: dec.decode(data) }); }
+    else if (kind === 1) { this.got += data.length; this.onmessage && this.onmessage({ data: data.slice().buffer });
+      if (this.got - this.reported >= 1048576) { this.reported = this.got; const v = new DataView(new ArrayBuffer(8)); v.setFloat64(0, this.got); this.ctl(2, new Uint8Array(v.buffer)); } }
+    else if (kind === 2 && data.length === 8) { this.acked = Math.max(this.acked, new DataView(data.buffer, data.byteOffset, 8).getFloat64(0)); this.low(); }
+    else if (kind === 3) this.close(true);
+  }
+  close(quiet) {
+    if (this.readyState === 'closed') return; if (!quiet && this.readyState === 'open') { try { frameOut(this.link, this.dev, 3, new Uint8Array(0)).catch(() => {}); } catch {} }
+    this.readyState = 'closed'; clearInterval(this.beat); for (const f of [...this.ls]) { try { f(); } catch {} } this.onclose && this.onclose();
+  }
+}
+function useRelay(link, dev, p) {   /* the direct connection didn't work: ask the other device to use the relay (it answers relay-ok) */
+  if (!link.ws || link.ws.readyState !== 1) { autoRetry(link, dev, p); return; }
+  if (p.dc && p.dc.readyState === 'open') return;
+  p.status = 'connecting'; redraw(); signal(link, { t: 'relay-open', to: dev });
+  clearTimeout(p.relayT); p.relayT = setTimeout(() => { if (!p.dc || p.dc.readyState !== 'open') autoRetry(link, dev, p); }, 15000);
 }
 
 /* ---------- the direct connection: messages and file streams ---------- */
@@ -397,7 +470,7 @@ function send(ch, o, blobs = []) {   /* messages and their files go out one afte
   ch.queue.catch(() => {});
   return ch.queue;
 }
-async function sendBytes(dc, k, u8, p) { dc.send(JSON.stringify({ t: 's', k, n: u8.length })); for (let i = 0; i < u8.length; i += CHUNK) { await drain(dc); dc.send(u8.subarray(i, i + CHUNK)); if (p && k === 'b' && u8.length > 262144) { p.xfer = { dir: 'out', at: Math.min(u8.length, i + CHUNK), n: u8.length }; redrawSoon(); } } }
+async function sendBytes(dc, k, u8, p) { const step = dc.label === 'relay' ? 512 * 1024 : CHUNK; dc.send(JSON.stringify({ t: 's', k, n: u8.length })); for (let i = 0; i < u8.length; i += step) { await drain(dc); dc.send(u8.subarray(i, i + step)); if (p && k === 'b' && u8.length > 262144) { p.xfer = { dir: 'out', at: Math.min(u8.length, i + step), n: u8.length }; redrawSoon(); } } }
 function request(ch, o, blobs) { const rq = ch.seq++; const pr = new Promise((resolve, reject) => { ch.pending.set(rq, { resolve, reject }); setTimeout(() => { if (ch.pending.delete(rq)) reject(new Error('no answer')); }, 900000); }); send(ch, { ...o, rq }, blobs).catch(e => { const r = ch.pending.get(rq); if (r) { ch.pending.delete(rq); r.reject(e); } }); return pr; }
 function reply(ch, rq, o) { if (rq) send(ch, { ...o, re: rq }); }
 

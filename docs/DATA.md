@@ -68,7 +68,8 @@ exact addresses can exchange it; the new one only adds). Or use **Save it to a f
 which browsers never send to a server. The other device opens it and confirms. From that secret both devices make a room
 name and an encryption key. They meet on Libi's relay (a Cloudflare Worker, `relay/`) and pass each other a few short
 notes about how to connect, encrypted so the relay can't read or change them. Then they connect directly (WebRTC,
-encrypted) and the models go device to device. Nothing is stored online. The relay keeps nothing, and as a web host it
+encrypted) and the models go device to device. If the networks don't allow that, the models go through the relay in
+frames each device encrypts with the link's key (the relay can't read them; it keeps nothing). Nothing is stored online. The relay keeps nothing, and as a web host it
 sees the devices' IP addresses.
 
 A code works for 10 minutes and can be shown again from Devices. **Scan a code** uses the camera only while its window is open; pictures are read on the device and never kept or sent. Everything received is cleaned like a restored backup, checked for
