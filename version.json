@@ -1,1 +1,1 @@
-{"release": "14.16", "note": "Versions: add a new version of a model and keep the earlier ones (model menu \u2192 Versions\u2026)."}
+{"release": "14.18", "note": "Licence tags on every model (model menu \u2192 Licence\u2026) and zip import: drop a downloaded .zip (Sketchfab etc.) and Libi picks the model, its textures and its licence."}

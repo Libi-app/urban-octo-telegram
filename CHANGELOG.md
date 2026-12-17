@@ -4,6 +4,14 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.18 — 18 Dec 2026
+### Added
+- **Zip import:** drop a zip (for example a Sketchfab download). Libi imports the best model format inside, named after the zip, connects loose textures by name, and fills in the licence from the licence file.
+
+## 14.17 — 18 Dec 2026 (released in 14.18)
+### Added
+- **Licence tags** (model menu → Licence…): record where a model came from and its licence. Libi asks before a client's model, or a bought model's files, leave the app, and reminds you to credit Creative Commons authors.
+
 ## 14.16 — 18 Dec 2026
 ### Added
 - **Versions** (model menu → Versions…): add a new version of a model; earlier versions stay on your device, and you can view, restore, download or delete them. Importing a file with the same name offers to make it a new version.

@@ -49,8 +49,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { browser: chromium, part: files,     suites: 'security imports integrity' }
-          - { browser: chromium, part: storage,   suites: 'protect storage versions link scan devices relayed move' }
+          - { browser: chromium, part: files,     suites: 'security imports zips integrity' }
+          - { browser: chromium, part: storage,   suites: 'protect storage versions licence move' }
+          - { browser: chromium, part: devices,   suites: 'link scan devices relayed' }
           - { browser: chromium, part: app,       suites: 'smoke fixes undo cmdk' }
           - { browser: chromium, part: interface, suites: 'lgui welcome sweep fmts' }
           - { browser: msedge,   part: files,     suites: 'smoke security imports' }

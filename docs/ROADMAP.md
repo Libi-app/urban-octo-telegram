@@ -295,12 +295,12 @@ Reference: Paradigm 3D Viewer. Rules: keep every feature and format, never weake
 - Stored in a shape that can sync to the cloud later without being converted.
 - *Why here:* comparing versions, moving models between devices and cloud sync later all need this. Designing it now avoids moving data around later.
 
-**Part 2: Asset licence tags (Light)**
+**Part 2: Asset licence tags (Light) ✓** *(done, v14.18)*
 - Record each model's source and licence (own work, CC0, bought, client-owned).
 - Libi warns before exporting or sharing something you're not allowed to.
 - It's part of the library's data, so it belongs here; sharing and export later rely on it.
 
-**Part 3: Zip / Sketchfab import revamp**
+**Part 3: Zip / Sketchfab import revamp ✓** *(done, v14.18)*
 - Unzip inside the browser and pick the best format in the archive (glTF > FBX > OBJ). **Import the best one only.**
 - Connect loose textures to the model automatically by name, then show a short summary of what was connected.
 - The licence is recorded on import when the archive includes one.

@@ -93,6 +93,7 @@ async function remove(id, n) {
 }
 async function download(id, n) {
   const a = asset(id), v = await S.db.get('versions', vid(id, n)); if (!a || !v) return;
+  if (!(await S.licenceGate([a], 'file'))) return;   // v14.17: bought / client / non-commercial models ask first
   const stem = (v.from.mainName || a.name).replace(/\.[^.]+$/, ''), ext = (v.from.mainName || '').match(/\.[^.]+$/);
   if (v.files.length === 1) { X.download(`${stem} (version ${n})${ext ? ext[0] : ''}`, new Blob([v.files[0].data], { type: v.files[0].type || 'application/octet-stream' })); return; }
   const { zipSync } = await import('three/addons/libs/fflate.module.js'), entries = {};

@@ -4,6 +4,41 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.18 — Phase 3 · Parts 2 and 3: licence tags and zip import (released together)
+*Released together because Part 3's edits overlapped Part 2's full test run, which then couldn't count for either; one full run covers both.*
+
+### Test note
+The first full run passed 20 of 21 suites. Linked devices failed one check: "after reopening, the phone reconnects by itself", plus the check after it, which depends on it. The test deliberately loses the first two offers. Recovering from that takes two 12 s waits and the 3 s and 8 s retries, then the connection itself, and on a busy machine that went past the test's 60 s budget. The suite then passed 3 of 3 times on its own and once with both CPU cores pegged. The budget is now 90 s. Libi's code is unchanged.
+
+### Part 3: Zip / Sketchfab import
+- **Drop or pick a .zip** like any model file. Libi reads the archive's index itself and unpacks only what it needs: the chosen model, the files it uses and a licence file. It uses the browser's own decompressor, in the background, with no new library. The existing zip-bomb checks (sizes, entry count, growth ratio) run first.
+- **Best format only:** glTF/GLB > FBX > OBJ > DAE > 3MF > STL > PLY; among several of the best format, the largest. Its .bin / .mtl and the archive's images come with it. Folders, `__MACOSX` and hidden files are ignored.
+- **Named after the download** ("Rubber Duck.zip" → "Rubber Duck", not "scene"; a browser's " (1)" is dropped).
+- **Licence on import:** Sketchfab's `license.txt` (or a LICENSE / README) fills in the licence: CC0, CC BY, BY-SA, BY-NC, or a store licence → bought, with author and source page.
+- **Loose textures connected by name:** if the model brought no textures of its own but the archive has images, Smart texture import runs in a new quiet mode. It applies its name matches without asking, doesn't restyle materials, and saves with the model like a manual import.
+- **Summary:** what was imported, what was left out of the archive, how many textures were connected, and the licence found.
+- **Refused with a clear message:** no model inside, password-protected, damaged (an entry doesn't unpack to its stated size), unsupported compression, too large, zip bomb.
+- **Tests:** `tests/zips.py` (13), all built by the test:
+  - a Sketchfab-style glTF + .bin with an extra OBJ, a CC BY license.txt and macOS clutter;
+  - an OBJ with loose BaseColor/Normal PNGs;
+  - no model, locked, damaged, and a 3.5 GB "bomb".
+
+## v14.17 — Phase 3 · Part 2: Licence tags *(released in v14.18)*
+- **Model menu → Licence…** (or **Licence of N selected…**): the licence, who made or owns it, where it came from, and a note. Kinds: my own work, CC0, CC BY, CC BY-SA, CC BY-NC, bought (store licence), client's (confidential), other. Each choice explains what it allows.
+  - Stored on the model (`licence`, cleaned like every other field), kept in backups and synced to linked devices.
+  - The info panel shows it as a link that opens the editor.
+- **Before something leaves Libi:**
+  - Pictures and video (screenshot, turntable, contact sheet): a client's model asks first, naming the client.
+  - The model's own files (downloading a version): bought, client's and CC BY-NC models ask first.
+  - CC BY / BY-SA / BY-NC: no question, but a reminder afterwards to credit the author, with name and source.
+  - Backups and your own linked devices aren't sharing, so they don't ask.
+- Zip import (Part 3) will fill this in from a licence file in the archive.
+- **Tests:** `tests/licence.py` (13).
+  - The info panel, saving, and a client screenshot asking first (Cancel saves nothing, Continue does).
+  - A CC BY screenshot made without asking, with the credit reminder.
+  - A bought model: its picture without asking; downloading its file asks.
+  - Several models at once; kept after reload; clearing it.
+
 ## v14.16 — Phase 3 · Part 1: Versions
 - **Owner (17 Dec):** finish Phase 3, then Phase 5.
 - **Each model has a version number** (`version`, synced between linked devices; the history itself stays on the device). Model menu → **Versions…**:
