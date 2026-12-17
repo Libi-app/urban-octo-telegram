@@ -1,1 +1,1 @@
-{"release": "14.18", "note": "Licence tags on every model (model menu \u2192 Licence\u2026) and zip import: drop a downloaded .zip (Sketchfab etc.) and Libi picks the model, its textures and its licence."}
+{"release": "14.20", "note": "Exploded view (View \u2192 Exploded view): slide parts apart, even inside combined meshes. Tidier model menu and helpful empty library views. Linked devices recover by themselves if a message gets lost."}

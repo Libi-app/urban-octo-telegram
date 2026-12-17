@@ -451,7 +451,10 @@ function wire(link, dev, p, dc) {
   };
   if (dc.readyState === 'open') setTimeout(() => dc.onopen && dc.onopen(), 0);
   dc.onclose = () => { if (p.ch === ch) { p.status = 'away'; p.lastSeen = Date.now(); for (const r of ch.pending.values()) r.reject(new Error('connection closed')); ch.pending.clear(); redraw(); saveLink(link); } };
+  /* the other side stopped answering on this connection: close it and connect again */
+  ch.stall = () => { if (p.ch !== ch) return; console.warn('Libi link: no answer for a minute; connecting again'); dropPeer(link, dev, true); p.status = 'connecting'; redraw(); retry(link, dev); };
   dc.onmessage = e => {
+    ch.lastIn = Date.now();
     if (typeof e.data === 'string') {
       let o; try { o = JSON.parse(e.data); } catch { return; }
       if (o && o.t === 's') { const n = +o.n; if (!(n >= 0 && n <= S.IMPORT_LIM.fileHard * 1.05)) { dc.close(); return; } ch.inStream = { k: o.k, n, buf: new Uint8Array(n), at: 0 }; if (!n) endStream(link, dev, p, ch); return; }
@@ -484,7 +487,16 @@ function send(ch, o, blobs = []) {   /* messages and their files go out one afte
   return ch.queue;
 }
 async function sendBytes(dc, k, u8, p) { const step = dc.label === 'relay' ? 512 * 1024 : CHUNK; dc.send(JSON.stringify({ t: 's', k, n: u8.length })); for (let i = 0; i < u8.length; i += step) { await drain(dc); dc.send(u8.subarray(i, i + step)); if (p && k === 'b' && u8.length > 262144) { p.xfer = { dir: 'out', at: Math.min(u8.length, i + step), n: u8.length }; redrawSoon(); } } }
-function request(ch, o, blobs) { const rq = ch.seq++; const pr = new Promise((resolve, reject) => { ch.pending.set(rq, { resolve, reject }); setTimeout(() => { if (ch.pending.delete(rq)) reject(new Error('no answer')); }, 900000); }); send(ch, { ...o, rq }, blobs).catch(e => { const r = ch.pending.get(rq); if (r) { ch.pending.delete(rq); r.reject(e); } }); return pr; }
+/* v14.19: a request that hears nothing back for a minute (counted once our own part has been sent; anything arriving on the
+   connection counts as hearing back, so a long file coming in is fine) gives up and starts a fresh connection, instead of leaving
+   "bringing your libraries into step…" waiting for up to 15 minutes on one lost message */
+const SILENCE_MS = 60000;
+function request(ch, o, blobs) { const rq = ch.seq++; let sent = 0, dog = 0;
+  const pr = new Promise((resolve, reject) => { ch.pending.set(rq, { resolve: v => { clearInterval(dog); resolve(v); }, reject: e => { clearInterval(dog); reject(e); } });
+    setTimeout(() => { if (ch.pending.has(rq)) ch.pending.get(rq).reject(new Error('no answer')), ch.pending.delete(rq); }, 900000);
+    dog = setInterval(() => { if (!ch.pending.has(rq)) { clearInterval(dog); return; } if (!sent || Date.now() - Math.max(sent, ch.lastIn || 0) < SILENCE_MS) return;
+      const r = ch.pending.get(rq); ch.pending.delete(rq); r.reject(new Error('no answer')); if (ch.stall) ch.stall(); }, 5000); });
+  send(ch, { ...o, rq }, blobs).then(() => { sent = Date.now(); }, e => { const r = ch.pending.get(rq); if (r) { ch.pending.delete(rq); r.reject(e); } }); return pr; }
 function reply(ch, rq, o) { if (rq) send(ch, { ...o, re: rq }); }
 
 /* ---------- what each side does with a message ---------- */

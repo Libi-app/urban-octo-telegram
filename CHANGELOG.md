@@ -4,6 +4,23 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.20 — 18 Dec 2026
+### Added
+- **Exploded view** (View → Exploded view, or command search): slide the parts apart to see hidden and inner parts.
+  - Combined meshes are split into their loose pieces; welded parts stay together.
+  - Tiny bits move with the nearest part.
+  - Mesh check's marks move with their piece, and the panel lists each part's problems.
+  - Can explode only the group picked in Scene.
+  - Nothing on the model changes; Collapse puts everything back.
+### Fixed
+- **Linked devices:** if one message got lost while reconnecting, "bringing your libraries into step…" could wait up to 15 minutes. Libi now notices a minute of silence and connects again by itself.
+
+## 14.19 — 18 Dec 2026 (released in 14.20)
+### Changed
+- **Model menu** (⋯ on a model) is grouped: Open and Find similar first, then Organize, File, and Delete on its own at the bottom. Long menus scroll on small screens.
+- **Empty views explain themselves:** a search or filters with no results name what hid the models and offer Clear search / Clear filters, and inside a collection "Search all models (n)". Empty favorites, recently opened, a collection or a smart collection each say how to fill them. "No collections yet" also offers starter collections.
+- Phase 3 (Library foundation) is complete.
+
 ## 14.18 — 18 Dec 2026
 ### Added
 - **Zip import:** drop a zip (for example a Sketchfab download). Libi imports the best model format inside, named after the zip, connects loose textures by name, and fills in the licence from the licence file.

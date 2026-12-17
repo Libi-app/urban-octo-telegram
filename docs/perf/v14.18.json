@@ -1,0 +1,48 @@
+{
+ "runs": [
+  {
+   "release": "14.18",
+   "when": "2026-12-18",
+   "startup": {
+    "pageBytesUncompressed": 820286,
+    "readyMs": 785
+   },
+   "open": {
+    "triangles": 1920000,
+    "showMs": 304,
+    "firstFrameMs": 127,
+    "repeatShowMs": [
+     184,
+     191
+    ],
+    "repeatFirstFrameMs": [
+     114,
+     112
+    ]
+   },
+   "frame": {
+    "light": {
+     "medianMs": 11.3
+    },
+    "balanced": {
+     "medianMs": 15.5,
+     "repeat": [
+      13.9,
+      13.5
+     ]
+    },
+    "quality": {
+     "medianMs": 15.3
+    }
+   },
+   "freezes": {
+    "over50ms": 0,
+    "worstMs": 0
+   },
+   "memory": {
+    "leaked": []
+   },
+   "note": "Live site, first visit after the release, so the first run includes a cold network load (readyMs 785) and an open time past the limit (304 vs 266 ms). Two repeat runs on the same page: 184 and 191 ms, under v14.16. Startup +14.8 KB (+1.8%, licence and zip code), under the 5% limit. PC busy, as since v14.12."
+  }
+ ]
+}

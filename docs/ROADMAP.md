@@ -287,7 +287,7 @@ Reference: Paradigm 3D Viewer. Rules: keep every feature and format, never weake
   - retest after Microsoft replies.
   - ✓ *closed 17 Dec 2026 by the owner's check: Edge opens the new address without a warning. The Microsoft review for the old address and a written Edge report stay optional.*
 
-## Phase 3: Library foundation ← next
+## Phase 3: Library foundation ✓
 *How models are stored, so versions, moving between devices, cloud sync later and licences all build on the same base.*
 
 **Part 1: Versions in the library (local) ✓** *(done, v14.16)*
@@ -305,8 +305,9 @@ Reference: Paradigm 3D Viewer. Rules: keep every feature and format, never weake
 - Connect loose textures to the model automatically by name, then show a short summary of what was connected.
 - The licence is recorded on import when the archive includes one.
 
-**Part 4: Library polish**
+**Part 4: Library polish ✓** *(done, v14.19)*
 - A tidier Manage menu and better empty states.
+- The model ⋯ menu is grouped (Organize / File, Delete last). The library footer stays Settings only (v14.3 decision after a tester's first try), so no footer Manage menu: Backup & restore and Storage stay in Settings → Library. Empty views say why they're empty and offer Clear search / Clear filters / Show all models / Search all models.
 
 ---
 
@@ -334,11 +335,11 @@ Reference: Paradigm 3D Viewer. Rules: keep every feature and format, never weake
 # Stage B: Core workflow
 *What a 3D artist uses every day.*
 
-## Phase 5: Inspection tools
+## Phase 5: Inspection tools ← next
 *Checking work, including hidden and inner parts, live while modelling.*
 *Needs: Phase 2 (tool homes).*
 
-**Part 1: Exploded view, works on combined models too (Medium)**
+**Part 1: Exploded view, works on combined models too (Medium) ✓** *(done, v14.20; per-piece problem counts are in the Exploded view panel, not yet in the Scene list)*
 - **Separate meshes:** parts slide apart from the model's centre with a slider, so hidden and inner parts become visible.
 - **Fully combined models:** even when everything is one merged mesh, Libi finds the loose pieces inside it: groups of faces that don't share vertices, such as a wheel, bolt or seat that was combined but never welded. Each piece explodes on its own.
   - This uses the same welded-topology analysis Mesh check already runs in the background.

@@ -194,8 +194,13 @@ async def main():
         await B.close(); B = await cB.new_page(); B.on('pageerror', lambda e: eB.append(str(e)[:200])); await start(B)
         await edit(A, did, "a.tags = [...a.tags, 'apartA']; a.name = 'Name on computer'"); await edit(B, did, "a.tags = [...a.tags, 'apartB']; a.name = 'Name on phone'")
         GATE['open'] = True; GATE['drop'] = 2   # and the first offers after reconnecting get lost
-        r = await until(lambda: A.evaluate("(id => { const a = window.__viewer.lib.assets.find(x => x.id === id); return a.tags.includes('apartB') && a.tags.includes('apartA'); })(" + json.dumps(did) + ")"), 90)  # two lost offers cost two 12 s waits plus the 3 s and 8 s retries, so a busy machine needs more than 60 s
+        r = await until(lambda: A.evaluate("(id => { const a = window.__viewer.lib.assets.find(x => x.id === id); return a.tags.includes('apartB') && a.tags.includes('apartA'); })(" + json.dumps(did) + ")"), 150)  # 150 s: also covers a lost sync message, which Libi notices after 60 s of silence and reconnects (v14.19)  # two lost offers cost two 12 s waits plus the 3 s and 8 s retries, so a busy machine needs more than 60 s
         da = next(a for a in await assets(A) if a['id'] == did); db_ = next(a for a in await assets(B) if a['id'] == did)
+        if not r:   # say what each side thought, so a failure can be read
+            for nm, pg_ in (('computer', A), ('phone', B)):
+                try: print('  state on the ' + nm + ':', json.dumps(await status(pg_))[:900])
+                except Exception as ex: print('  state on the ' + nm + ': unreadable', ex)
+            print('  relay gate:', GATE)
         ok('after reopening, the phone reconnects by itself', r)
         ok('a change on both while apart ends the same on both, tags from each kept', da['name'] == db_['name'] and {'apartA', 'apartB'} <= set(da['tags']) and set(da['tags']) == set(db_['tags']), (da, db_))
 

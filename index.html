@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-kKyW6Qfpbqy3y9HJ4IlXyFWql/K4oqGu1BA63OUMRzY=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-DhiqYGowqF+cK4Aow4hm++IwUZ5MuWL7m+X1stLKYuU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://libi-relay.huangswork.workers.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-reXu3SEOdvyCE/gJUB3NQoKiEb30272C1PT822X4xqg=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-icsKaADJb73TgXy5gRbcCYOFu7Q2sfAATQJdtV5IvVU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://libi-relay.huangswork.workers.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
 <meta name="libi-relay" content="wss://libi-relay.huangswork.workers.dev">
 <meta charset="utf-8">
-<meta name="release" content="14.18">
+<meta name="release" content="14.20">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Libi — 3D asset library</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -30,8 +30,9 @@
   "./diag/bench.js": "./diag/bench.js?v=7G4wFZM5R2",
   "./diag/diagnostics.js": "./diag/diagnostics.js?v=WsUffvrm5c",
   "./features/command-search.js": "./features/command-search.js?v=qTTf2TeKAZ",
-  "./features/link.js": "./features/link.js?v=3QhyIo31D3",
-  "./features/meshcheck.js": "./features/meshcheck.js?v=zQGoIzJi02",
+  "./features/explode.js": "./features/explode.js?v=fjgypvipYc",
+  "./features/link.js": "./features/link.js?v=hnEENBU3bt",
+  "./features/meshcheck.js": "./features/meshcheck.js?v=vnvYN69pBc",
   "./features/versions.js": "./features/versions.js?v=1pPQ0pFH3v",
   "./features/welcome.js": "./features/welcome.js?v=D3CaDevZbQ",
   "./workers/fbx.js": "./workers/fbx.js?v=tijvutFgk9",
@@ -46,6 +47,7 @@
   "./workers/opt-core.js": "./workers/opt-core.js?v=ChXwkEvcgF",
   "./workers/opt.js": "./workers/opt.js?v=H56l6IUFkO",
   "./workers/parse.js": "./workers/parse.js?v=qNLaN4CzEj",
+  "./workers/pieces.js": "./workers/pieces.js?v=P2ruMeRhrV",
   "./workers/qrscan.js": "./workers/qrscan.js?v=rn3ItLMlEV"
 }, "integrity": {
   "./core/libi-core.js": "sha256-yoTFBX8lun00hn8IQscEJjijH1bLCcMakWljH8bTZeU=",
@@ -55,8 +57,9 @@
   "./diag/bench.js": "sha256-7G4w+FZM5R2D5ER/ySQQHEYVGUaeZjOjYcL9Noe6Zgk=",
   "./diag/diagnostics.js": "sha256-W/sUffvrm5cQhIOxVk8oolY5Dt2ULwkhvpCwrtrHgpE=",
   "./features/command-search.js": "sha256-qTTf2TeKAZE5Pph3/UliTSgwz+GGhc/dmS8qrkEllFE=",
-  "./features/link.js": "sha256-3QhyIo31+D3z6wS7BXBaWG2wOsqxfE1LHLruu2G527E=",
-  "./features/meshcheck.js": "sha256-zQGoIzJi02q2tl6r8N3EDn3yluXnVkgHLQDkTapo/0k=",
+  "./features/explode.js": "sha256-fjgypvipYcBZpX1w0+qW8p94mzVxIega4iDOg/+Ir54=",
+  "./features/link.js": "sha256-hnEENBU3btjIQ5bIyScDxpJsgWz0fR1BBM6RwWieH9E=",
+  "./features/meshcheck.js": "sha256-vnvYN69pBcOjJ3WT40T+nfrA5J/Zc/vdd4l4D79fIWk=",
   "./features/versions.js": "sha256-1pPQ0pFH3vqrPZ9raC8quVwPvwySYMvMnnu2chzul6w=",
   "./features/welcome.js": "sha256-D3CaDevZbQqR0ZAHPi7KOd8A0iaTq2zVKpBhCjdGuEU=",
   "./vendor/three/build/three.core.js": "sha256-YT43D3Zjj974OSZkK/JW3JYVaEki3hzh9jqFg+XXhXg=",
@@ -125,6 +128,7 @@
   "./workers/opt-core.js": "sha256-ChXwkEvcgFEcWW0e5uY+u1ysbfhukj1W+uqcCnjq4ls=",
   "./workers/opt.js": "sha256-H56l6IUFkOWuUsW8nvJIi7oAElZ+FDFPBRRUq6nMewE=",
   "./workers/parse.js": "sha256-qNLaN4CzEjGmlwepIOirfji6SHLIzn1KMXjUIeNl7ME=",
+  "./workers/pieces.js": "sha256-P2ruMeRhrVndTQeBjvP+hc2Oyoo+N3kPE5N/+1wvMwE=",
   "./workers/qrscan.js": "sha256-rn3ItLMlEVtbF9WwzJ60FZK1pyLmEsMsy4XN2ULWFaU=",
   "./core/libi-core.js?v=yoTFBX8lun": "sha256-yoTFBX8lun00hn8IQscEJjijH1bLCcMakWljH8bTZeU=",
   "./core/qr.js?v=GdFi94mapZ": "sha256-+GdFi94mapZOBYqIZuTcGy7QQUDq4YPZANKBwmlxbiY=",
@@ -133,8 +137,9 @@
   "./diag/bench.js?v=7G4wFZM5R2": "sha256-7G4w+FZM5R2D5ER/ySQQHEYVGUaeZjOjYcL9Noe6Zgk=",
   "./diag/diagnostics.js?v=WsUffvrm5c": "sha256-W/sUffvrm5cQhIOxVk8oolY5Dt2ULwkhvpCwrtrHgpE=",
   "./features/command-search.js?v=qTTf2TeKAZ": "sha256-qTTf2TeKAZE5Pph3/UliTSgwz+GGhc/dmS8qrkEllFE=",
-  "./features/link.js?v=3QhyIo31D3": "sha256-3QhyIo31+D3z6wS7BXBaWG2wOsqxfE1LHLruu2G527E=",
-  "./features/meshcheck.js?v=zQGoIzJi02": "sha256-zQGoIzJi02q2tl6r8N3EDn3yluXnVkgHLQDkTapo/0k=",
+  "./features/explode.js?v=fjgypvipYc": "sha256-fjgypvipYcBZpX1w0+qW8p94mzVxIega4iDOg/+Ir54=",
+  "./features/link.js?v=hnEENBU3bt": "sha256-hnEENBU3btjIQ5bIyScDxpJsgWz0fR1BBM6RwWieH9E=",
+  "./features/meshcheck.js?v=vnvYN69pBc": "sha256-vnvYN69pBcOjJ3WT40T+nfrA5J/Zc/vdd4l4D79fIWk=",
   "./features/versions.js?v=1pPQ0pFH3v": "sha256-1pPQ0pFH3vqrPZ9raC8quVwPvwySYMvMnnu2chzul6w=",
   "./features/welcome.js?v=D3CaDevZbQ": "sha256-D3CaDevZbQqR0ZAHPi7KOd8A0iaTq2zVKpBhCjdGuEU=",
   "./workers/fbx.js?v=tijvutFgk9": "sha256-tijvutFgk9ImaWQEY6il1Uys4Xh66bvLppxAzqLy6cI=",
@@ -149,6 +154,7 @@
   "./workers/opt-core.js?v=ChXwkEvcgF": "sha256-ChXwkEvcgFEcWW0e5uY+u1ysbfhukj1W+uqcCnjq4ls=",
   "./workers/opt.js?v=H56l6IUFkO": "sha256-H56l6IUFkOWuUsW8nvJIi7oAElZ+FDFPBRRUq6nMewE=",
   "./workers/parse.js?v=qNLaN4CzEj": "sha256-qNLaN4CzEjGmlwepIOirfji6SHLIzn1KMXjUIeNl7ME=",
+  "./workers/pieces.js?v=P2ruMeRhrV": "sha256-P2ruMeRhrVndTQeBjvP+hc2Oyoo+N3kPE5N/+1wvMwE=",
   "./workers/qrscan.js?v=rn3ItLMlEV": "sha256-rn3ItLMlEVtbF9WwzJ60FZK1pyLmEsMsy4XN2ULWFaU="
 } }
 </script>
@@ -385,6 +391,13 @@ body.in-lib #library{display:flex}
 .mi{display:block;width:100%;text-align:left;background:none;border:0;color:var(--text);padding:10px 12px;border-radius:8px;cursor:pointer;font:inherit}
 .mi:hover{background:#2a3140}
 .mi.danger{color:#ff7b7b}
+.xp-row{display:flex;align-items:center;gap:10px}.xp-row>span{min-width:58px;color:var(--muted)}.xp-row input[type=range],.xp-row select{flex:1;min-width:0}
+.xp-sum{margin:8px 0 4px}.xp-h{margin:10px 0 4px;font-weight:600}
+.xp-p{display:flex;align-items:center;gap:8px;padding:3px 0}.xp-p span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.xp-p .btn{min-height:30px;padding:3px 10px}
+.menu .mh{padding:8px 12px 2px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.menu .msep{height:1px;background:var(--line);margin:4px 6px}
+.menu{max-height:calc(100vh - 16px);overflow-y:auto}
+.libempty .acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
 .modal-ov{position:fixed;inset:0;z-index:80;background:rgba(5,7,10,.7);display:flex;align-items:center;justify-content:center;padding:16px}
 .modal{background:#1a1d24;border:1px solid var(--line);border-radius:14px;width:100%;max-width:420px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.6);max-height:85vh;overflow:auto}
 .modal h4{margin:0 0 10px;font-size:16px}
@@ -1492,6 +1505,7 @@ html[data-lay=phone] .vtools .btn{min-height:30px;padding:3px 8px;font-size:11px
     <div class="row"><label for="rotSpeed">Rotation speed</label><input type="range" id="rotSpeed" min="0.2" max="8" step="0.1" value="1.5"></div>
   </details>
   <details class="grp" data-g="mcheck" open><summary>Mesh check</summary><div id="mckBox"><p class="hint">Open a model to check it.</p></div></details>
+  <details class="grp" data-g="explode"><summary>Exploded view</summary><div id="xpBox"><p class="hint">Open a model to explode it.</p></div></details>
   <details class="grp" data-g="perf"><summary>Performance</summary>
   <div id="pfDetailBox" hidden>
     <div class="row"><label>Model detail</label><span class="seg" id="pfDetail"><button data-v="orig">Original</button><button data-v="opt">Optimized</button></span></div>
@@ -3516,7 +3530,7 @@ function syncSceneBtns() {
 function selectNode(o, focus = true) {
   if (scn.sel === o) { scn.sel = null; }
   else { scn.sel = o; inspect.sel = null; inspect.multi.clear(); renderMaterials(); if (focus) focusNode(o); }
-  rebuildHighlight(); renderScene(); ghostSync();
+  rebuildHighlight(); renderScene(); ghostSync(); fxEmit('sceneSel');
 }
 /* ---- v12.6: focus on the selected part — everything else becomes a faint see-through ghost (nothing is changed on the model) ----
    The other meshes move to a hidden layer and a light ghost copy (sharing their geometry) is drawn instead; deselecting puts them back. */
@@ -4263,7 +4277,8 @@ function closeMenu() { if (menuEl) { const a = menuEl._anchor; menuEl.remove(); 
 window.addEventListener('keydown', e => { if (e.key === 'Escape' && menuEl) { e.stopPropagation(); closeMenu(); } }, true);   /* Escape closes any pop-up menu */
 function popMenu(anchor, items) {
   closeMenu();
-  const m = h('div', { class: 'menu' }, items.map(it => h('button', { class: 'mi' + (it.danger ? ' danger' : ''), onclick: () => { closeMenu(); it.fn(); } }, it.label)));
+  /* v14.19: an item can also be { head: 'Organize' } (a small section label) or { sep: true } (a line); empty items are skipped */
+  const m = h('div', { class: 'menu' }, items.filter(Boolean).map(it => it.sep ? h('div', { class: 'msep', role: 'separator' }) : it.head ? h('div', { class: 'mh', text: it.head }) : h('button', { class: 'mi' + (it.danger ? ' danger' : ''), onclick: () => { closeMenu(); it.fn(); } }, it.label)));
   document.body.append(m); menuEl = m; m._anchor = anchor; m.setAttribute('role', 'menu'); m.querySelectorAll('.mi').forEach(b => b.setAttribute('role', 'menuitem'));
   { const f = m.querySelector('.mi'); if (f) setTimeout(() => { try { f.focus({ preventScroll: true }); } catch {} }, 0); }
   m.addEventListener('keydown', e => { if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return; e.preventDefault(); const it = [...m.querySelectorAll('.mi')], i = it.indexOf(document.activeElement); const n = it[(i + (e.key === 'ArrowDown' ? 1 : -1) + it.length) % it.length]; if (n) n.focus(); });
@@ -4923,6 +4938,30 @@ function listRow(a) {
     h('div', { class: 'c', text: fmtBytes(a.size) }), h('div', { class: 'c', text: fmtDate(a.importedAt) }),
     h('button', { class: 'more', title: 'Actions', onclick: e => { e.stopPropagation(); assetMenu(e.currentTarget, a); } }, '⋯'));
 }
+/* v14.19 (Phase 3 · Part 4): say why the view is empty and offer the way out */
+function emptyState() {
+  const q = lib.q.trim(), nf = filterCount(), col = lib.col, where = col === 'all' ? '' : colTitle(col);
+  const inCol = col.startsWith('sim:') ? [] : byCol(col, lib.assets);
+  const clearQ = () => { lib.q = ''; const i = $('q'); if (i) i.value = ''; renderGrid(); };
+  const clearF = () => { lib.flt = newFilters(); lib.limit = 120; renderFilters(); renderGrid(); };
+  const showAll = () => { lib.col = 'all'; lib.limit = 120; renderLibrary(); };
+  const btn = (label, fn, primary) => h('button', { class: 'btn' + (primary ? ' primary' : ''), onclick: fn }, label);
+  let big, hint = '', acts = [];
+  if (col.startsWith('sim:')) { big = 'Nothing similar found'; hint = 'No other model is close enough in shape and size.'; acts = [btn('Show all models', showAll, true)]; }
+  else if (inCol.length && (q || nf)) {   /* the models are there; the search or filters hide them */
+    big = q && nf ? `Nothing matches “${q}” with these filters` : q ? `Nothing matches “${q}”` : 'Nothing matches these filters';
+    hint = where ? `Looking in ${where} (${plural(inCol.length, 'model')}).` : `Looking in all ${plural(inCol.length, 'model')}.`;
+    if (q) acts.push(btn('Clear search', clearQ, true));
+    if (nf) acts.push(btn(nf > 1 ? `Clear ${nf} filters` : 'Clear filter', clearF, !q));
+    if (col !== 'all') { const all = lib.assets.filter(x => { const t = q.toLowerCase().split(/\s+/).filter(Boolean); return t.every(k => matchToken(x, k)); }); const fl = compileFilters(); const n = (fl ? all.filter(fl) : all).length; if (n) acts.push(btn(`Search all models (${n})`, showAll)); }
+  } else if (col === 'fav') { big = 'No favorites yet'; hint = 'Tap ☆ on a model’s card, or use its ⋯ menu, to keep it here.'; acts = [btn('Show all models', showAll, true)]; }
+  else if (col === 'recent' || col === 'used') { big = 'Nothing opened yet'; hint = 'Models you open show up here.'; acts = [btn('Show all models', showAll, true)]; }
+  else if (col === 'none') { big = 'Every model is in a collection'; acts = [btn('Show all models', showAll, true)]; }
+  else if (col.startsWith('smart:')) { big = 'No models fit this smart collection'; hint = 'Its saved search and filters don’t match any model right now.'; acts = [btn('Show all models', showAll, true)]; }
+  else if (colById(col)) { big = `${where} is empty`; hint = 'Add models from their ⋯ menu → Collections…, or select several and use Collections in the bar at the bottom.'; acts = [btn('Show all models', showAll, true)]; }
+  else { big = 'Nothing to show here'; acts = [btn('Show all models', showAll, true)]; }
+  return h('div', { class: 'libempty', 'data-empty': q || nf ? 'match' : 'view' }, h('div', { class: 'big', text: big }), hint ? h('div', { class: 'hint', text: hint }) : null, acts.length ? h('div', { class: 'acts' }, ...acts) : null);
+}
 let moreObs = null;
 function renderGrid() {
   const host = $('libGrid'); host.textContent = ''; host.className = '';
@@ -4936,19 +4975,19 @@ function renderGrid() {
       h('div', { class: 'big', text: 'Your library is empty' }),
       h('div', {}, 'Drop 3D files (or a whole folder) here, or tap ', h('b', { text: 'Import' }), '.'),
       h('div', { class: 'hint', text: 'GLB · glTF · FBX · OBJ · STL · PLY — select textures and .mtl / .bin files together with the model.' }),
-      h('div', { style: 'margin-top:16px' }, h('button', { class: 'btn primary', onclick: async () => { await addSample(); const a = lib.assets.find(x => /sample/i.test(x.name)) || lib.assets[0]; if (a) openAsset(a.id); } }, 'Try a sample model'))));
+      h('div', { class: 'acts' }, h('button', { class: 'btn primary', onclick: async () => { await addSample(); const a = lib.assets.find(x => /sample/i.test(x.name)) || lib.assets[0]; if (a) openAsset(a.id); } }, 'Try a sample model'))));
     renderBulk(); renderStatus(); return;
   }
   if (lib.col === 'dash') { lib.cur = []; host.className = 'steamhome'; steamHome(host); renderBulk(); renderStatus(); return; }
   if (lib.col === 'cols') {
     lib.cur = [];
-    if (!lib.cols.length) { host.append(h('div', { class: 'libempty' }, h('div', { class: 'big', text: 'No collections yet' }), h('div', { style: 'margin-top:12px' }, h('button', { class: 'btn primary', onclick: newCollection }, 'New collection')))); renderBulk(); renderStatus(); return; }
+    if (!lib.cols.length) { host.append(h('div', { class: 'libempty' }, h('div', { class: 'big', text: 'No collections yet' }), h('div', { class: 'hint', text: 'Collections group models however you like: by project, client or kit. A model can be in several.' }), h('div', { class: 'acts' }, h('button', { class: 'btn primary', onclick: newCollection }, 'New collection'), h('button', { class: 'btn', onclick: addStarterCollections }, 'Add starter collections')))); renderBulk(); renderStatus(); return; }
     const st = collectionStats(); host.className = 'grid'; lib.cols.forEach(c => host.append(collectionTile(c, st))); renderBulk(); renderStatus(); return;
   }
   const list = filtered(); lib.cur = list;
   const sig = [lib.q, lib.col, lib.sort, lib.view, JSON.stringify([...lib.flt.fmt, ...lib.flt.tags, ...lib.flt.cols, ...lib.flt.colors, lib.flt.fav, lib.flt.tris, lib.flt.verts, lib.flt.size, lib.flt.dim])].join('|');
   if (sig !== lib.sig) { lib.sig = sig; lib.limit = 120; $('libScroll').scrollTop = 0; }
-  if (!list.length) { host.append(h('div', { class: 'libempty' }, 'No assets match this search, collection or filter.')); renderBulk(); renderStatus(); return; }
+  if (!list.length) { host.append(emptyState()); renderBulk(); renderStatus(); return; }
   host.className = (lib.view === 'grid' ? 'grid' : 'list') + (lib.sel.size ? ' selmode' : '');
   if (lib.view === 'list') host.append(h('div', { class: 'lrow lhead' }, h('div'), h('div', { text: 'Name' }), h('div', { text: 'Type' }),
     h('div', { text: 'Faces' }), h('div', { text: 'Size' }), h('div', { text: 'Imported' }), h('div')));
@@ -4983,15 +5022,18 @@ $('libScroll').addEventListener('click', e => { if (e.target === $('libScroll') 
 function assetMenu(anchor, a) {
   popMenu(anchor, [
     { label: 'Open', fn: () => openAsset(a.id) },
+    { label: 'Find similar', fn: () => findSimilar(a) },
+    { head: 'Organize' },   /* v14.19: grouped */
     { label: a.favorite ? '☆ Remove from favorites' : '★ Add to favorites', fn: () => toggleFavorite(a) },
     { label: 'Rename…', fn: () => renameAsset(a) },
     { label: 'Collections…', fn: () => assignCollections(a) },
     ...(lib.cols.some(c => c.id === lib.col) ? [{ label: 'Use as cover of this collection', fn: () => coverFromAsset(a, colById(lib.col)) }] : []),
     { label: 'Tags…', fn: () => editTags(a) },
     lib.sel.size > 1 && lib.sel.has(a.id) ? { label: `Licence of ${lib.sel.size} selected…`, fn: () => editLicence(selList()) } : { label: 'Licence…', fn: () => editLicence([a]) },   /* v14.17 */
+    { head: 'File' },
     { label: (a.version || 1) > 1 ? `Versions (v${a.version})…` : 'Versions…', fn: () => featureLoad('versions').then(api => api.dialog(a.id)) },   /* v14.16 */
-    { label: 'Find similar', fn: () => findSimilar(a) },
     { label: 'Rebuild thumbnails', fn: () => batchThumbs([a], a.name) },
+    { sep: true },
     lib.sel.size > 1 && lib.sel.has(a.id) ? { label: `Delete ${lib.sel.size} selected…`, danger: true, fn: () => bulkDelete(selList()) } : { label: 'Delete…', danger: true, fn: () => deleteAsset(a) },   /* v14.3: on a selection, delete them all */
   ]);
 }
@@ -7300,6 +7342,7 @@ async function perfReplace() {
   const swapped = [];
   try {
     OPT.entries.forEach(e => { if (e.geo && e.mesh.geometry === e.orig) { e.mesh.geometry = e.geo; swapped.push(e); } });
+    fxEmit('beforeExport');   /* v14.20: tools that show the model differently (exploded view) put it back first */
     const { GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js');
     const buf = await new GLTFExporter().parseAsync(currentModel, { binary: true });
     swapped.forEach(e => { e.mesh.geometry = e.orig; });
@@ -7799,6 +7842,8 @@ const FX_CTX = {
   download: (name, blob) => downloadBlob(name, blob),
   ui: VUI,
   showView: v => showView(v),
+  /* v14.20 (Phase 5): the part picked in Scene, the quality in use (light / balanced / quality), and another feature's interface if it is loaded */
+  selected: () => scn.sel, quality: () => PERF.mode === 'auto' ? (PERF.tier === 'low' ? 'light' : PERF.tier === 'high' ? 'quality' : 'balanced') : PERF.mode, feature: id => FX.api.get(id) || null,
   /* v14.12: what the device-linking module needs from the library */
   libx: { get lib() { return lib; }, db, histQuietRun: fn => histQuietRun(fn), removeAssets: list => removeAssets(list), registerThumbs: t => registerThumbs(t),
     renderLibrary: () => renderLibrary(), sanitizeAsset: r => sanitizeAsset(r), repairAsset: r => repairAsset(r), cleanItem: v => cleanItem(v), cleanStr: (v, n) => cleanStr(v, n), cleanNum: v => cleanNum(v),
@@ -7847,6 +7892,11 @@ defineFeature({ id: 'meshcheck', title: 'Mesh check', file: './features/meshchec
   autoLoad: () => { try { return localStorage.getItem('mck.auto') === '1'; } catch { return false; } },
   libi: { id: 'meshcheck', group: 'Inspect', where: ['viewer'], kind: 'read', title: 'Check the mesh for errors', summary: 'N-gons, holes, non-manifold geometry, flipped faces, duplicates and UV problems — marked on the model.', available: lcNeedModel },
   commands: [{ id: 'meshcheck.run', label: 'Check the mesh for errors', run: async () => (await featureLoad('meshcheck')).run() }] });
+/* ---- Exploded view (features/explode.js, v14.20 · Phase 5 Part 1) ---- */
+defineFeature({ id: 'explode', title: 'Exploded view', file: './features/explode.js', home: 'explode', needsModel: true,
+  libi: { id: 'explode', group: 'Inspect', where: ['viewer'], kind: 'read', title: 'Explode the model', summary: 'Slide the parts apart to see hidden and inner parts — combined meshes are split into their loose pieces.', available: lcNeedModel },
+  commands: [{ id: 'explode.open', label: 'Exploded view', keywords: 'explode parts apart inside hidden pieces', run: async () => { const d = document.querySelector('details.grp[data-g="explode"]'); if (d) d.open = true; await (await featureLoad('explode')).set(0.6); } },
+    { id: 'explode.collapse', label: 'Collapse exploded view', run: async () => { if (featureLoaded('explode')) (await featureLoad('explode')).collapse(); } }] });
 
 
 $('vtShot').onclick = () => { const b = $('shotBtn'); if (b) b.click(); };
@@ -8181,7 +8231,7 @@ window.addEventListener('keydown', e => {
   if (document.querySelector('.modal-ov') || recording) return;
   e.preventDefault(); e.stopPropagation(); cmdOpen();
 }, true);
-window.__viewer = { core: LC, ui: VUI, hist: HIST, welcome: () => welcomeStart(), shortcuts: () => shortcutsOpen(), commands: () => cmdList(), cmdk: q => cmdOpen(q), lighting: { swatch: k => lgSwatch(LPRESETS[k].lights(), LPRESETS[k].amb), mood: on => moodSet(on), presets: () => Object.keys(LPRESETS) }, info: appInfo, offline: () => offlineStatus(), backupCheck: () => { renderStatus(); return { due: backupDue(), banner: !$('bkNag').hidden, bannerText: $('bkNag').textContent.slice(0, 120), footer: $('libStat').textContent }; }, setQuality: m => perfSetMode(m), features: FX, featureLoad, mck: () => { const a = FX.api.get('meshcheck'); return a ? a.state() : null; }, mckRun: async () => (await featureLoad('meshcheck')).run(), loading, clearViewer: () => { clearViewer(); vEmptySync(); }, testShow: (o, name) => { showView('viewer'); const st = computeStats(o); show(o, [], name, 0, { id: null, name, ext: 'glb', fileCount: 1, size: 0, unit: 'm', importedAt: Date.now(), openCount: 0, tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size, test: true }); }, gpu: () => ({ IS_GPU, why: GPU.why }), fbx: { off: fbxOff, unpack: fbxUnpack }, ao: () => ao, setRigOn: o => setRigOn(o), loadLightPreset: k => loadLightPreset(k), errs: () => errLog.slice(), importLim: IMPORT_LIM, feature: id => featureLoad(id), relay: () => RELAY_URL, lt: { licence: ids => editLicence(lib.assets.filter(a => ids.includes(a.id))), remove: ids => removeAssets(lib.assets.filter(x => ids.includes(x.id))), put: a => db.put('assets', a), putCol: c => { if (!lib.cols.some(x => x.id === c.id)) lib.cols.push(c); return db.put('collections', c); }, cols: () => lib.cols.slice(), blob: id => db.get('blobs', id), thumbs: id => db.get('thumbs', id) }, bk: { make: async (files, password) => { let out = null; await createBackup(files, { real: false, write: async b => { out = b; return 'library.a3dlib'; } }, { password }); return out; }, read: f => unpackContainer(f), unlock: (f, pw) => decryptBackup(f, pw), snapNow: r => snapshotNow(r), snaps: () => snapList(), snapRestore: sn => restoreSnapshot(sn), safe: (st) => safeOp(st, 'readonly', x => x.getAll()), restore: (b, m) => histQuietRun(() => restoreBackup(b, m)), pack: (hdr, payload) => packContainer(hdr, payload) }, ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, applyRigAll, SHD, HUDP, renderer, sceneSel: () => scn.sel, ghostCount: () => GHOST.hidden.length, perf: { PERF, LOD, OPT, PF_MODES, tickOnce: () => { if (lightCompileWait()) return 'wait'; drawScene(); needsRender = false; return 'drawn'; }, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
+window.__viewer = { core: LC, ui: VUI, hist: HIST, welcome: () => welcomeStart(), shortcuts: () => shortcutsOpen(), commands: () => cmdList(), cmdk: q => cmdOpen(q), lighting: { swatch: k => lgSwatch(LPRESETS[k].lights(), LPRESETS[k].amb), mood: on => moodSet(on), presets: () => Object.keys(LPRESETS) }, info: appInfo, offline: () => offlineStatus(), backupCheck: () => { renderStatus(); return { due: backupDue(), banner: !$('bkNag').hidden, bannerText: $('bkNag').textContent.slice(0, 120), footer: $('libStat').textContent }; }, setQuality: m => perfSetMode(m), features: FX, featureLoad, mck: () => { const a = FX.api.get('meshcheck'); return a ? a.state() : null; }, mckRun: async () => (await featureLoad('meshcheck')).run(), loading, clearViewer: () => { clearViewer(); vEmptySync(); }, testShow: (o, name) => { showView('viewer'); const st = computeStats(o); show(o, [], name, 0, { id: null, name, ext: 'glb', fileCount: 1, size: 0, unit: 'm', importedAt: Date.now(), openCount: 0, tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size, test: true }); }, gpu: () => ({ IS_GPU, why: GPU.why }), fbx: { off: fbxOff, unpack: fbxUnpack }, ao: () => ao, setRigOn: o => setRigOn(o), loadLightPreset: k => loadLightPreset(k), errs: () => errLog.slice(), importLim: IMPORT_LIM, feature: id => featureLoad(id), relay: () => RELAY_URL, lt: { render: () => renderLibrary(), licence: ids => editLicence(lib.assets.filter(a => ids.includes(a.id))), remove: ids => removeAssets(lib.assets.filter(x => ids.includes(x.id))), put: a => db.put('assets', a), putCol: c => { if (!lib.cols.some(x => x.id === c.id)) lib.cols.push(c); return db.put('collections', c); }, cols: () => lib.cols.slice(), blob: id => db.get('blobs', id), thumbs: id => db.get('thumbs', id) }, bk: { make: async (files, password) => { let out = null; await createBackup(files, { real: false, write: async b => { out = b; return 'library.a3dlib'; } }, { password }); return out; }, read: f => unpackContainer(f), unlock: (f, pw) => decryptBackup(f, pw), snapNow: r => snapshotNow(r), snaps: () => snapList(), snapRestore: sn => restoreSnapshot(sn), safe: (st) => safeOp(st, 'readonly', x => x.getAll()), restore: (b, m) => histQuietRun(() => restoreBackup(b, m)), pack: (hdr, payload) => packContainer(hdr, payload) }, ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, applyRigAll, SHD, HUDP, renderer, sceneSel: () => scn.sel, ghostCount: () => GHOST.hidden.length, perf: { PERF, LOD, OPT, PF_MODES, tickOnce: () => { if (lightCompileWait()) return 'wait'; drawScene(); needsRender = false; return 'drawn'; }, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
 
 
 /* ---------- v5.0: floating HUD windows (drag, minimise, remember position) ---------- */

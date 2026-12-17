@@ -72,9 +72,11 @@ function mckItems(t) {   /* every problem of one type, as { mesh, kind, ids } pe
   R.list.forEach(x => { if (x.r && x.r[t] && x.r[t].length) L.push({ mesh: x.mesh, ids: x.r[t], x }); }); return L;
 }
 function mckCount(t) { if (t === 'ngon') { const P = MCK.res && MCK.res.poly; return P && P.info ? P.ngon : null; } return mckItems(t).reduce((s, it) => s + (MCK_T.find(x => x[0] === t)[3] === 'edge' ? it.ids.length / 2 : it.ids.length), 0); }
+/* v14.20: the positions the mesh is drawn with right now (an exploded view moves pieces of a combined mesh), else the checked copy */
+function mckPos(x) { const a = x.mesh.geometry && x.mesh.geometry.attributes.position; return a && !a.isInterleavedBufferAttribute && a.array instanceof Float32Array && a.count * 3 === x.pos.length ? a.array : x.pos; }
 function mckDraw() {
   mckClear(); if (!MCK.res) return; const grp = new THREE.Group(); grp.name = 'libi-meshcheck'; X.markOv(grp, true); grp.renderOrder = 998;
-  MCK_T.forEach(([t, , col, kind]) => { mckItems(t).forEach(it => { const x = MCK.res.list.find(y => y.mesh === it.mesh); if (!x || !x.pos) return; const P = x.pos, I = x.idx, vi = k => I ? I[k] : k, arr = [];
+  MCK_T.forEach(([t, , col, kind]) => { mckItems(t).forEach(it => { const x = MCK.res.list.find(y => y.mesh === it.mesh); if (!x || !x.pos) return; const P = mckPos(x), I = x.idx, vi = k => I ? I[k] : k, arr = [];
     if (kind === 'edge') it.ids.forEach(v => arr.push(P[v * 3], P[v * 3 + 1], P[v * 3 + 2]));
     else if (kind === 'vert') it.ids.forEach(v => arr.push(P[v * 3], P[v * 3 + 1], P[v * 3 + 2]));
     else it.ids.forEach(f => { for (let k = 0; k < 3; k++) { const v = vi(f * 3 + k); arr.push(P[v * 3], P[v * 3 + 1], P[v * 3 + 2]); } });
@@ -87,7 +89,7 @@ function mckDraw() {
 }
 /* frame the next problem of a type */
 function mckGo(t) {
-  const L = mckItems(t), kind = MCK_T.find(x => x[0] === t)[3], spots = []; L.forEach(it => { const x = MCK.res.list.find(y => y.mesh === it.mesh), P = x.pos, I = x.idx, vi = k => I ? I[k] : k, w = it.mesh.matrixWorld;
+  const L = mckItems(t), kind = MCK_T.find(x => x[0] === t)[3], spots = []; L.forEach(it => { const x = MCK.res.list.find(y => y.mesh === it.mesh), P = mckPos(x), I = x.idx, vi = k => I ? I[k] : k, w = it.mesh.matrixWorld;
     if (kind === 'face') it.ids.forEach(f => { const c = new THREE.Vector3(); for (let k = 0; k < 3; k++) { const v = vi(f * 3 + k); c.x += P[v * 3] / 3; c.y += P[v * 3 + 1] / 3; c.z += P[v * 3 + 2] / 3; } spots.push(c.applyMatrix4(w)); });
     else if (kind === 'edge') for (let j = 0; j < it.ids.length; j += 2) { const a = it.ids[j], b = it.ids[j + 1]; spots.push(new THREE.Vector3((P[a * 3] + P[b * 3]) / 2, (P[a * 3 + 1] + P[b * 3 + 1]) / 2, (P[a * 3 + 2] + P[b * 3 + 2]) / 2).applyMatrix4(w)); }
     else it.ids.forEach(v => spots.push(new THREE.Vector3(P[v * 3], P[v * 3 + 1], P[v * 3 + 2]).applyMatrix4(w))); });
@@ -133,7 +135,7 @@ export function mount(ctx) {
   X.on('model', mckModelChanged);   /* a model was opened or closed */
   mckModelChanged();                 /* set up for the model that is open right now */
   return {
-    run: mckRun, state: () => MCK,
+    run: mckRun, state: () => MCK, redraw: () => { if (MCK.res) mckDraw(); },
     /* ✦ Libi tool */
     async libiRun() { await mckRun(); const R = MCK.res; if (!R) return { title: 'Mesh check failed', items: [] }; const items = MCK_T.map(([t, lab]) => ({ t, lab, n: mckCount(t) })).filter(x => x.n).map(x => ({ text: x.lab + ': ' + X.fmtN(x.n), sub: 'marked on the model — View → Mesh check frames each one' }));
       return { title: items.length ? 'Mesh problems found' : 'No mesh problems found', items, note: R.poly && !R.poly.info ? R.poly.why : 'Counts are measured on the triangles; n-gons come from the original file.' }; },

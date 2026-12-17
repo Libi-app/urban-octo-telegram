@@ -4,8 +4,72 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.20 — Phase 5 · Part 1: exploded view (+ Phase 3 Part 4 and a linked-devices fix, released together)
+*Phase 3 Part 4 was finished, but its full test run showed the linked-devices failure below. That fix and the exploded view were tested in one full run, so all three ship together.*
+
+### Exploded view (`features/explode.js`, `workers/pieces.js`)
+- **Where:** View → **Exploded view**, command search ("Exploded view", "Collapse exploded view") and ✦ Libi (Inspect → Explode the model). Nothing loads until one of these is used.
+- **Spread slider:** parts move away from the centre of the model (or of the selected group) in proportion to their distance from it. At full spread that is 1.5× the distance. Updates are batched to one per frame.
+- **Combined meshes.** `workers/pieces.js` welds vertices by position, the same way as Mesh check: UV seams and hard edges, which split vertices on purpose, don't cut a piece in two. It then joins triangles that share a welded corner (union-find) and returns the piece of each triangle and each vertex.
+  - A wheel, bolt or seat that was merged but never welded becomes its own piece.
+  - Pieces that really were welded stay one piece.
+  - Results are cached per geometry.
+- **Tiny bits:**
+  - A mesh keeps at most 64 parts (24 on Light quality).
+  - Pieces smaller than 4% of the mesh's biggest piece join the part whose centre is nearest, and move with it.
+  - The panel says how many were grouped.
+- **Nothing on the model changes:**
+  - Separate meshes are moved by position and given their exact position back.
+  - A split mesh draws from a temporary geometry: a moved copy of the positions, with normals, UVs, index and material groups shared, not copied. Its own geometry is put back afterwards.
+  - The model is restored on Collapse, at spread 0, when another model opens, and before the "replace original" export (new `beforeExport` event, so future exports can use it too).
+  - While a mesh draws from the temporary geometry, level-of-detail leaves it alone, because LOD only swaps the original geometry.
+- **Skinned, morphing and instanced meshes** move as a whole, and the panel says so.
+- **Only the selected group:** pick a group in Scene and choose "Only <name>". Scene's existing focus ghosts everything else. The parts are found again when the selection changes.
+- **Mesh check together:**
+  - Mesh check now draws its marks from the positions the mesh is drawn with right now, so its marks travel with their piece (`mckPos`, plus `redraw()` in its interface).
+  - The panel lists the parts that have problems, with counts per type and a Show button that frames the part.
+  - Counting problems per part in the Scene list itself is not done yet. The counts are in the Exploded view panel.
+- **New in FX_CTX:** `selected()`, `quality()` and `feature(id)`. A `sceneSel` event fires when Scene selection changes.
+- **Speed:** nothing at startup, and nothing per frame when not exploded.
+  - Splitting reads each combined mesh once, in a worker.
+  - While the slider moves, each split mesh rewrites its moved-position copy once per frame.
+
+### Linked devices: a lost sync message no longer stalls for 15 minutes
+- **What the test showed:** the reconnect check failed in about 1 of 5 runs. The diagnostics added for it showed the reconnect itself had worked, but the phone stayed on "bringing your libraries into step…" with the computer showing "connected" and no stats. One sync request had been lost while two connection attempts overlapped, and requests waited up to 15 minutes for an answer.
+- **Fix:** a request that hears nothing back for 60 s gives up and starts a fresh connection.
+  - The 60 s are counted from when its own data has finished sending.
+  - Anything arriving on the connection counts as hearing back, so a long incoming file doesn't trip it.
+  - It logs a console warning, not an error.
+- **Not fully proven:** the exact way the message got lost wasn't pinned down. The fix makes any lost message recover on its own, whatever the cause. The test now allows 150 s for "reconnects by itself", and prints both devices' link state if it fails.
+
+### Tests
+- New `tests/explode.py` (21 checks, desktop and phone sizes). It builds its own GLB: a separate mesh, and a combined mesh made of three loose boxes, two boxes welded along a face, an open box, and 30 tiny bits. All boxes have split corners, like a UV-mapped box.
+- What it checks: nothing loads before use; the piece and part counts; the welding rules; tiny-bit grouping; that parts really move; the hole is counted on the open box alone; marks move with their piece; Collapse, export and opening another model restore everything exactly; splitting off; the phone layout.
+- CI: `tidy` and `explode` added to the chromium "interface" group.
+
+## v14.19 — Phase 3 · Part 4: library polish (Phase 3 complete; released in v14.20)
+- `popMenu` takes `{ head }` (a small section label) and `{ sep: true }` (a line). Falsy items are skipped. Arrow keys move only between real items, and a tall menu scrolls inside the window.
+- `assetMenu` order: Open, Find similar · Organize (favorite, Rename, Collections, cover, Tags, Licence) · File (Versions, Rebuild thumbnails) · line · Delete.
+- **No footer Manage menu.** I first added a **Manage ▾** button to the library footer. The fixes suite caught that this undid the v14.3 decision (after a tester's first try) to keep the footer to Settings only, with Backup & restore and Storage in Settings → Library and Diagnostics in Settings → Help. It was taken out before release, and `tests/tidy.py` now checks that the footer stays Settings only.
+- `emptyState()` replaces the one generic "No assets match…" line:
+  - It works out whether the collection itself is empty or the search and filters are hiding models.
+  - It names the case and offers the matching way out: Clear search, Clear n filters, Show all models, or Search all models (n). The last one appears only when the same search would find something in the whole library.
+  - Each kind of view (favorites, recent/used, uncollected, smart, collection, similar) has its own message.
+  - The empty-library and "No collections yet" screens use the same `.acts` button row.
+- Test hook `__viewer.lt.render()`.
+- New suite `tests/tidy.py` (22 checks, desktop + phone sizes): menu grouping with nothing lost, arrow keys, menus fit the screen, footer still Settings only, every empty case and its buttons doing what they say.
+- Speed: menus and empty states are built only when shown, so nothing runs at startup or per frame.
+
 ## v14.18 — Phase 3 · Parts 2 and 3: licence tags and zip import (released together)
 *Released together because Part 3's edits overlapped Part 2's full test run, which then couldn't count for either; one full run covers both.*
+
+### Live and speed (v14.18)
+- Live on the new address: release 14.18, the Licence dialog opens with all eight kinds, no errors logged. The owner's library is intact (2 models).
+- Speed: startup 820 KB (+1.8%).
+  - Open time on the first run was 304 ms against 266 ms, past the limit, but that run included the cold first visit. Two repeat runs gave 184 and 191 ms.
+  - First frame 112–127 ms.
+  - Frame time on balanced: 13.5–15.5 ms. No freezes, no leaks.
+  - Saved in docs/perf/v14.18.json.
 
 ### Test note
 The first full run passed 20 of 21 suites. Linked devices failed one check: "after reopening, the phone reconnects by itself", plus the check after it, which depends on it. The test deliberately loses the first two offers. Recovering from that takes two 12 s waits and the 3 s and 8 s retries, then the connection itself, and on a busy machine that went past the test's 60 s budget. The suite then passed 3 of 3 times on its own and once with both CPU cores pegged. The budget is now 90 s. Libi's code is unchanged.

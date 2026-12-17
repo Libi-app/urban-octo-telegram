@@ -53,7 +53,7 @@ jobs:
           - { browser: chromium, part: storage,   suites: 'protect storage versions licence move' }
           - { browser: chromium, part: devices,   suites: 'link scan devices relayed' }
           - { browser: chromium, part: app,       suites: 'smoke fixes undo cmdk' }
-          - { browser: chromium, part: interface, suites: 'lgui welcome sweep fmts' }
+          - { browser: chromium, part: interface, suites: 'lgui welcome sweep fmts tidy explode' }
           - { browser: msedge,   part: files,     suites: 'smoke security imports' }
           - { browser: msedge,   part: storage,   suites: 'protect storage link' }
     steps:
