@@ -1,0 +1,66 @@
+{
+ "runs": [
+  {
+   "release": "14.20",
+   "when": "2026-12-18",
+   "startup": {
+    "pageBytesUncompressed": 826455,
+    "readyMs": 1084
+   },
+   "open": {
+    "triangles": 1920000,
+    "showMs": [
+     224,
+     169,
+     150
+    ],
+    "firstFrameMs": [
+     135,
+     107,
+     113
+    ]
+   },
+   "frame": {
+    "light": {
+     "medianMs": [
+      9.9,
+      9.2,
+      6.6
+     ]
+    },
+    "balanced": {
+     "medianMs": [
+      16.2,
+      13.7,
+      13.5
+     ]
+    },
+    "quality": {
+     "medianMs": [
+      12.8,
+      14.9,
+      13.2
+     ]
+    }
+   },
+   "freezes": {
+    "over50ms": 0,
+    "worstMs": 0
+   },
+   "memory": {
+    "leaked": []
+   },
+   "explode": {
+    "model": "owner's Ferrari 296 GT3 (71K tris shown)",
+    "parts": 1283,
+    "separateMeshes": 98,
+    "combinedMeshes": 106,
+    "pieces": 1185,
+    "tinyGrouped": 477,
+    "buildMs": 627,
+    "temporaryCopiesAfterCollapse": 0
+   },
+   "note": "Live site, three runs after the exploded view had been used and collapsed on the owner's Ferrari. Startup +6.2 KB (+0.75%) over v14.18: under the 5% limit. readyMs includes a cold first visit. PC busy, as since v14.12."
+  }
+ ]
+}

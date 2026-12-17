@@ -42,6 +42,11 @@ Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
   - It logs a console warning, not an error.
 - **Not fully proven:** the exact way the message got lost wasn't pinned down. The fix makes any lost message recover on its own, whatever the cause. The test now allows 150 s for "reconnects by itself", and prints both devices' link state if it fails.
 
+### Live and speed
+- Live on the new address: release 14.20. On the owner's Ferrari 296 GT3, the exploded view found 1,283 parts in 0.63 s: 98 separate meshes, and 1,185 pieces inside 106 combined meshes, with 477 tiny bits grouped. Wheels, wing, roll cage and interior separate cleanly.
+- After Collapse no temporary copies remain (106 while exploded, 0 after). No errors logged.
+- Speed after using it: startup 826 KB (+0.75%). Open 150–224 ms, first frame 107–135 ms. Frame time on balanced 13.5–16.2 ms. No freezes, no leaks. Saved in docs/perf/v14.20.json.
+
 ### Tests
 - New `tests/explode.py` (21 checks, desktop and phone sizes). It builds its own GLB: a separate mesh, and a combined mesh made of three loose boxes, two boxes welded along a face, an open box, and 30 tiny bits. All boxes have split corners, like a UV-mapped box.
 - What it checks: nothing loads before use; the piece and part counts; the welding rules; tiny-bit grouping; that parts really move; the hole is counted on the open box alone; marks move with their piece; Collapse, export and opening another model restore everything exactly; splitting off; the phone layout.
