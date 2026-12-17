@@ -12,6 +12,7 @@ Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 - **Relay (worker):** now accepts binary frames (≤ 1 MiB) with their own limit (3,000 a minute per device) and a 3 GB per-room daily cap. The free plan stops, never charges, beyond its daily allowance (100,000 requests; incoming messages count 20:1). Notes keep their old limits. Cloudflare redeploys it from `relay/` on push.
 - **Status:** "Connected through Libi's relay (slower)" in Devices. "Can't reach it" now says to check both are online with Libi open (networks are no longer the limit).
 - **Fixed on the way:** a routine hello would have torn down a working relay connection (the "already connected" check only looked at direct connections).
+- **Live:** the redeployed relay forwarded a 512 KB data frame between two connections from the live site; app 14.15 with no errors. Speed: page size unchanged (the relay code loads only with linking), no freezes, no leaks, first frame 107 ms; frame and opening times inflated by a busy PC, so the quiet-PC re-check is still owed.
 - **Tests:** `tests/relayed.py` (10). Browsers that can't make direct connections (no UDP, like a strict network): the library comes across complete (a 1.4 MB model and the duck); frames are ≤ 1 MB; no file contents in any frame; the status says relay; edits both ways; noticing a closed device; reconnecting through the relay. `tests/link.py` (27) now also checks that no data goes through the relay when a direct connection works.
 
 ## v14.14.2 — no more stale module copies after an update

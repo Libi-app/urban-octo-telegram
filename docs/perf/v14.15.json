@@ -1,0 +1,47 @@
+{
+ "runs": [
+  {
+   "release": "14.15",
+   "when": "2026-12-17",
+   "env": {
+    "renderer": "WebGPU",
+    "gpu": "intel \u00b7 gen-12lp"
+   },
+   "startup": {
+    "pageBytesUncompressed": 801791,
+    "readyMs": 357
+   },
+   "open": {
+    "triangles": 1920000,
+    "showMs": 290,
+    "firstFrameMs": 107
+   },
+   "frame": {
+    "light": {
+     "medianMs": 7.8
+    },
+    "balanced": {
+     "medianMs": 15.5
+    },
+    "quality": {
+     "medianMs": 13.6
+    }
+   },
+   "freezes": {
+    "over50ms": 0,
+    "worstMs": 0,
+    "lightingSwitchMs": [
+     88,
+     160,
+     95,
+     73,
+     180
+    ]
+   },
+   "memory": {
+    "leaked": []
+   },
+   "note": "Page unchanged in size (relay code is in the on-demand linking module). PC busy again; frame/open to re-run when quiet."
+  }
+ ]
+}
