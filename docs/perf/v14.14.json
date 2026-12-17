@@ -1,0 +1,47 @@
+{
+ "runs": [
+  {
+   "release": "14.14.2",
+   "when": "2026-12-17",
+   "env": {
+    "renderer": "WebGPU",
+    "gpu": "intel \u00b7 gen-12lp"
+   },
+   "startup": {
+    "pageBytesUncompressed": 801793,
+    "readyMs": 91
+   },
+   "open": {
+    "triangles": 1920000,
+    "showMs": 295,
+    "firstFrameMs": 111
+   },
+   "frame": {
+    "light": {
+     "medianMs": 10.3
+    },
+    "balanced": {
+     "medianMs": 10.4
+    },
+    "quality": {
+     "medianMs": 11.6
+    }
+   },
+   "freezes": {
+    "over50ms": 0,
+    "worstMs": 0,
+    "lightingSwitchMs": [
+     163,
+     187,
+     354,
+     271,
+     278
+    ]
+   },
+   "memory": {
+    "leaked": []
+   },
+   "note": "PC busy (frame times about 1.6x the quiet baseline everywhere, as in v14.12-14.13). Frame and open times to re-run on a quiet PC; nothing in 14.14 runs while a model is viewed."
+  }
+ ]
+}
