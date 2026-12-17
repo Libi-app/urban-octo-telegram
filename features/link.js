@@ -21,6 +21,8 @@ const st = { links: new Map(), invite: null, panels: new Set(), started: false, 
 const DEVICE = (() => { try { let d = localStorage.getItem('link.device'); if (!d || !/^[a-z0-9]{12}$/.test(d)) { d = [...crypto.getRandomValues(new Uint8Array(12))].map(b => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join(''); localStorage.setItem('link.device', d); } return d; } catch { return 'unknown00000'; } })();
 const ownName = () => { try { return (localStorage.getItem('link.name') || '').replace(/[^\p{L}\p{N} ._()'-]/gu, '').trim().slice(0, 40); } catch { return ''; } };
 const deviceName = () => ownName() || autoName();
+/* a random number for this opening of Libi: connection offers must name it, so one from before a reload can't be replayed (no clocks involved) */
+const SESSION = [...crypto.getRandomValues(new Uint8Array(8))].map(b => b.toString(16).padStart(2, '0')).join('');
 /* v14.14: does this device keep every model's files ('all'), or bring them over when a model is opened ('opened')? Phones default to 'opened'. */
 const isPhone = () => matchMedia('(pointer: coarse)').matches && Math.max(screen.width, screen.height) < 1100;
 const myMode = () => { try { const m = localStorage.getItem('link.mode'); return m === 'all' || m === 'opened' ? m : isPhone() ? 'opened' : 'all'; } catch { return 'all'; } };
@@ -64,6 +66,8 @@ async function open(link, text) {
     const p = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64u(j.iv), additionalData: enc.encode(link.room) }, link.key, unb64u(j.c));
     const o = JSON.parse(dec.decode(p)); if (!o || typeof o.t !== 'string' || typeof o.from !== 'string' || !/^[a-z0-9]{12}$/.test(o.from) || o.from === DEVICE) return null;
     if (Math.abs(Date.now() - (o.ts || 0)) > 15 * 60000) return null;   // an old note replayed by someone in between
+    const seen = link.seen || (link.seen = new Set()); if (seen.has(j.iv)) return null;   // the same note sent again (replayed): ignore it
+    seen.add(j.iv); if (seen.size > 2000) seen.delete(seen.values().next().value);
     return o; } catch { return null; }
 }
 
@@ -209,7 +213,7 @@ function autoRetry(link, dev, p) {
 }
 function retry(link, dev, auto) {
   const p = link.peers.get(dev); if (!p) return; if (!auto) p.tries = 0; p.status = 'connecting'; p.pcAt = 0; redraw();
-  if (!link.ws) connect(link); else { signal(link, { t: 'hello', name: deviceName(), to: dev }); if (DEVICE < dev) makeOffer(link, dev, p); }
+  if (!link.ws) connect(link); else { signal(link, { t: 'hello', name: deviceName(), sid: SESSION, to: dev }); if (DEVICE < dev) makeOffer(link, dev, p); }
 }
 async function unlink(link, dev) {
   const p = link.peers.get(dev); if (!p) return;
@@ -290,11 +294,11 @@ function connect(link) {
   const base = relayOk(); if (!base || link.ws) return;
   let ws; try { ws = new WebSocket(`${base}/v1/room/${link.room}`); } catch (e) { X.logErr('link relay', e); return; }
   link.ws = ws; ws.binaryType = 'arraybuffer';
-  ws.onopen = () => { link.wsTries = 0; signal(link, { t: 'hello', name: deviceName() }); };
+  ws.onopen = () => { link.wsTries = 0; signal(link, { t: 'hello', name: deviceName(), sid: SESSION }); };
   ws.onmessage = async e => {
     if (e.data instanceof ArrayBuffer) { onFrame(link, e.data); return; }
     if (typeof e.data !== 'string' || e.data.length > 70000) return;
-    if (e.data === '{"relay":"join"}') { signal(link, { t: 'hello', name: deviceName() }); return; }
+    if (e.data === '{"relay":"join"}') { signal(link, { t: 'hello', name: deviceName(), sid: SESSION }); return; }
     if (e.data === '{"relay":"leave"}') { for (const p of link.peers.values()) if (p.dc && p.dc.label === 'relay') p.dc.probe(); return; }
     const o = await open(link, e.data); if (!o || (o.to && o.to !== DEVICE)) return;
     onNote(link, o).catch(err => X.logErr('link note', err));
@@ -316,16 +320,18 @@ async function onNote(link, o) {
       p = { name: S.cleanStr(o.name, 40).replace(/[^\p{L}\p{N} ._()'-]/gu, '') || 'Device', lastSeen: Date.now(), state: { assets: {}, cols: {} }, status: 'connecting', tentative: true };   // listed once a connection opens
       link.peers.set(dev, p);
     } else if (o.name) { const nm = S.cleanStr(o.name, 40).replace(/[^\p{L}\p{N} ._()'-]/gu, '') || p.name; if (nm !== p.name) { p.name = nm; saveLink(link); } }
-    if (!o.re) signal(link, { t: 'hello', name: deviceName(), re: 1, to: dev });
+    if (typeof o.sid === 'string' && /^[0-9a-f]{16}$/.test(o.sid)) p.sid = o.sid;
+    if (!o.re) signal(link, { t: 'hello', name: deviceName(), sid: SESSION, re: 1, to: dev });
     if (p.dc && p.dc.readyState === 'open') return;   // already connected (directly or through the relay)
     if (DEVICE < dev && !(p.pc && Date.now() - (p.pcAt || 0) < 8000)) await makeOffer(link, dev, p);
     redraw();
   } else if (o.t === 'offer' && typeof o.sdp === 'string' && o.sdp.length < 60000) {
     const p = link.peers.get(dev); if (!p || DEVICE < dev) return;
+    if (o.for !== SESSION) return;   // an offer made for an earlier session of this page (replayed, or stale) must not break a working connection
     dropPeer(link, dev, true); const pc = newPC(link, dev, p);
     await pc.setRemoteDescription({ type: 'offer', sdp: o.sdp }); await pc.setLocalDescription(await pc.createAnswer()); await iceDone(pc);
-    await signal(link, { t: 'answer', sdp: pc.localDescription.sdp, to: dev });
-  } else if (o.t === 'answer' && typeof o.sdp === 'string' && o.sdp.length < 60000) {
+    await signal(link, { t: 'answer', sdp: pc.localDescription.sdp, to: dev, for: p.sid });
+  } else if (o.t === 'answer' && typeof o.sdp === 'string' && o.sdp.length < 60000 && o.for === SESSION) {
     const p = link.peers.get(dev); if (!p || !p.pc || p.pc.signalingState !== 'have-local-offer') return;
     await p.pc.setRemoteDescription({ type: 'answer', sdp: o.sdp });
   } else if (o.t === 'relay-open' || o.t === 'relay-ok') {   /* v14.15: no direct connection: carry the data through Libi's relay */
@@ -350,7 +356,7 @@ async function makeOffer(link, dev, p) {
   dropPeer(link, dev, true); const pc = newPC(link, dev, p);
   wire(link, dev, p, pc.createDataChannel('libi', { ordered: true }));
   await pc.setLocalDescription(await pc.createOffer()); await iceDone(pc);
-  await signal(link, { t: 'offer', sdp: pc.localDescription.sdp, to: dev });
+  await signal(link, { t: 'offer', sdp: pc.localDescription.sdp, to: dev, for: p.sid });
   setTimeout(() => { if (p.pc === pc && (!p.dc || p.dc.readyState !== 'open') && pc.connectionState !== 'connected') { dropPeer(link, dev, true); useRelay(link, dev, p); } }, 12000);
 }
 function dropPeer(link, dev, keepStatus) {
@@ -431,7 +437,7 @@ function wire(link, dev, p, dc) {
   dc.binaryType = 'arraybuffer'; dc.bufferedAmountLowThreshold = 1024 * 1024; p.dc = dc;
   const ch = p.ch = { dc, pending: new Map(), seq: 1, inStream: null, blobs: [], waiters: [], queue: Promise.resolve(), busy: false, again: false, peer: p };
   dc.onopen = async () => {
-    p.status = 'connected'; p.lastSeen = Date.now(); p.tentative = false; p.tries = 0; redraw();
+    p.status = 'connected'; p.lastSeen = Date.now(); p.openedAt = Date.now(); p.tentative = false; p.tries = 0; redraw();
     if (!link.saved) { link.saved = true; await saveLink(link); start(); X.toast(`Linked with ${p.name}.`, 'info', 5000); }
     else saveLink(link);
     if (DEVICE < dev) leaderSync(link, dev, p); else send(ch, { t: 'poke' });
@@ -646,7 +652,7 @@ async function rename() {
   const nm = await S.askText('Name this device', ownName() || autoName(), 'e.g. Studio PC, My Pixel', 'Save'); if (nm === null) return;
   const clean = nm.replace(/[^\p{L}\p{N} ._()'-]/gu, '').trim().slice(0, 40);
   try { if (clean && clean !== autoName()) localStorage.setItem('link.name', clean); else localStorage.removeItem('link.name'); } catch {}
-  for (const link of st.links.values()) signal(link, { t: 'hello', name: deviceName(), re: 1 });
+  for (const link of st.links.values()) signal(link, { t: 'hello', name: deviceName(), sid: SESSION, re: 1 });
   redraw(); X.toast(`This device is now “${deviceName()}” on your other devices.`, 'info', 4000);
 }
 function setMode(m) {
@@ -665,7 +671,7 @@ function changed() {
 }
 function start() {
   if (st.started) return; st.started = true;
-  document.addEventListener('visibilitychange', () => { if (document.hidden) return; for (const link of st.links.values()) { if (!link.ws) connect(link); else for (const [dev, p] of link.peers) if (!p.ch || p.ch.dc.readyState !== 'open') signal(link, { t: 'hello', name: deviceName(), to: dev }); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) return; for (const link of st.links.values()) { if (!link.ws) connect(link); else for (const [dev, p] of link.peers) if (!p.ch || p.ch.dc.readyState !== 'open') signal(link, { t: 'hello', name: deviceName(), sid: SESSION, to: dev }); } });
 }
 async function resume() { await loadLinks(); if (!st.links.size) return; start(); for (const link of st.links.values()) connect(link); }
 

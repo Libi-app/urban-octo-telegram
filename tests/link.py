@@ -192,7 +192,8 @@ async def main():
         # outsiders
         SEEN_N = len(SEEN); room = list(ROOMS.keys())[0]
         for o in list(ROOMS[room]):
-            o.send('{"v":1,"iv":"AAAAAAAAAAAAAAAA","c":"bm90IGEgcmVhbCBub3Rl"}'); o.send('not json'); o.send(SEEN[0][1])
+            o.send('{"v":1,"iv":"AAAAAAAAAAAAAAAA","c":"bm90IGEgcmVhbCBub3Rl"}'); o.send('not json')
+            for _, old in SEEN[:SEEN_N]: o.send(old)   # every earlier note again, offers and answers included
         await asyncio.sleep(2)
         ok('forged, broken and replayed notes are ignored', not eA and not eB and (await status(A))[0]['peers'][0]['status'] in ('connected', 'syncing'), (eA, eB))
         # a code that is no longer shown is useless, even to someone who kept the address

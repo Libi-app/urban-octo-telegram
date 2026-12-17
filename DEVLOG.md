@@ -4,6 +4,14 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.15.1 — replayed notes can't break a connection
+- **Found by GitHub's Edge run of 14.15** (one check: "forged, broken and replayed notes are ignored"). Someone in the middle (the relay, or anyone on its path) could resend an old connection offer. The device would answer it and drop a working connection: no data exposed, but a disruption. Chromium had replayed a harmless note first; Edge happened to hit an offer.
+- **Fix, with no clocks involved:**
+  - every note's random IV is remembered, so an exact repeat is dropped;
+  - every opening of Libi picks a random session number and sends it in its hello. A connection offer or answer must name the receiver's current session, so one made before a reload is refused.
+  - (A first fix used a 60-second freshness rule; it was replaced because a phone with its clock a minute off would never connect.)
+- The test now replays every earlier note, offers and answers included, after the phone page has been closed and reopened. Linking 27/27, devices 18/18, relayed 10/10, scanning 17/17.
+
 ## v14.15 — Phase 4 · Part 3: linking across networks (through Libi's relay)
 - **Owner's choice (17 Dec):** the free route, using the relay already set up, rather than Cloudflare's TURN service ($0.05/GB after 1,000 GB a month).
 - **How it works:** devices still try a direct connection first. If it hasn't opened within 12 s (or fails), one asks the other (encrypted note `relay-open` / `relay-ok`) to carry the data through Libi's relay. A **relay channel** behaves like the direct one (send, readyState, bufferedAmount, low-buffer event, open/close/message), so the whole sync runs over it unchanged.
