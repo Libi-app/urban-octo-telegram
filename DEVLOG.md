@@ -4,6 +4,24 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.11 — Phase 4 · Part 2: Sync folder
+- **Settings → Library → Sync folder** (Chrome and Edge on computers). Choose a folder inside OneDrive, Google Drive, Dropbox or iCloud Drive; Libi keeps a `Libi Library` folder there and every computer that chooses the same folder sees the same library. No server: the cloud app copies the files.
+- **Folder layout:** `models/<id>/` holds the original files, the four pictures, edited textures and `record.json` (written last, so a model is complete when its record is there); `collections/<id>.json`; a README.
+- **How it decides:** a three-way comparison per model — the library here, the folder, and a fingerprint of the model's details from the last time they agreed (kept in `libi-safety` → `sync`, database v2). That separates an edit here, an edit elsewhere, a deletion on either side, and a conflict.
+  - Conflict (both changed): this computer's details win, tags and collections from both are kept.
+  - Copies a cloud app makes when two computers write at once (`record (1).json` etc.) are merged and tidied away.
+  - Opening a model is not an edit (open counts are kept as the higher of the two, not synced as changes).
+  - Fingerprints are taken of the cleaned record on both sides, and never trusted from the folder.
+- **Untrusted folder:** records go through the same cleaning as a restored backup; file names inside a record can't leave the model's folder; files are size-checked; a model is only used once every file has fully arrived ("still arriving" otherwise); opened models still pass every import check.
+- **When it runs:** on connect, about 4 s after a change to the library, every 60 s while Libi is visible, and when you come back to the tab. One sync at a time.
+- **Permission:** if Chrome withdraws access to the folder (it can after a restart), sync pauses and Settings shows **Reconnect**.
+- **Not synced:** the sample model, models kept for one session only (storage full).
+- **Zero cost when off:** `features/sync.js` (lazy feature module) loads only when a folder is chosen or sync was on at start. Opening Settings doesn't load it.
+- **Settings:** Storage… and Erase all moved to a new **Data & privacy** section with links to the privacy statement and DATA.md.
+- **Tests:** `tests/sync.py` (31 checks) — two browser profiles share a pretend cloud folder (same calls as Chrome's folder handles): send, receive, edits, conflicts, collections, cloud conflicted copies, files still arriving, hostile records, deletions both ways, permission withdrawn, automatic send, Stop. Added to the GitHub run (Chromium and Edge).
+- **Not testable here:** Chrome's real folder picker and its permission prompts after a restart (the pretend folder can't be stored the way a real one is). Checked live on the owner's PC instead.
+- **Bookkeeping:** S8 closed by the owner's check (Edge opens the new address without a warning); release tags are `libi-X.Y`.
+
 ## v14.10 — Security S7: documents and maintenance (owner's checklist, Priority 6)
 - **SECURITY.md:**
   - private reporting through GitHub's "Report a vulnerability" form (the owner switches it on);

@@ -285,6 +285,7 @@ Reference: Paradigm 3D Viewer. Rules: keep every feature and format, never weake
   - check the SmartScreen status of both addresses;
   - the Microsoft review request (form prepared, the owner submits);
   - retest after Microsoft replies.
+  - ✓ *closed 17 Dec 2026 by the owner's check: Edge opens the new address without a warning. The Microsoft review for the old address and a written Edge report stay optional.*
 
 ## Phase 3: Library foundation ← next
 *How models are stored, so versions, moving between devices, cloud sync later and licences all build on the same base.*
@@ -317,10 +318,11 @@ Reference: Paradigm 3D Viewer. Rules: keep every feature and format, never weake
 - Send it any way you like: email, Drive, USB, or the phone's share sheet.
 - Opening the file on the other device adds the models, without duplicates.
 
-**Part 2: Sync folder (computers, Chrome or Edge)**
+**Part 2: Sync folder (computers, Chrome or Edge)** ✓ *done in v14.11*
 - Pick a folder inside OneDrive, Google Drive, Dropbox or iCloud Drive.
 - Libi keeps your models there and picks up models added by your other computers.
 - Phones can't watch a folder, so they use Part 1.
+- Done as: Settings → Library → Sync folder. Edits, deletions and collections travel both ways; a change on two computers keeps this computer's details and the tags from both; models still being copied by the cloud app are waited for. Storage and Erase moved to a new **Data & privacy** section.
 
 ---
 

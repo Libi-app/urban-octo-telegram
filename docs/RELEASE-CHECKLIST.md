@@ -8,7 +8,7 @@ its address can keep offering the library move.
 
 | Channel | What it is | Where |
 |---|---|---|
-| **Stable** | A version that passed every step below, including the GitHub test run and the live check | GitHub **Release** (e.g. `v14.10`), tagged on `main`; announced in `CHANGELOG.md` |
+| **Stable** | A version that passed every step below, including the GitHub test run and the live check | GitHub **Release** (e.g. `libi-14.10`), tagged on `main`; announced in `CHANGELOG.md` |
 | **Testing** | Work in progress: a commit on `main` between releases, or a build marked **pre-release** on GitHub | the claude.ai preview copy; GitHub pre-releases (`v14.11-test.1`) |
 
 Users only ever see a new version when `version.json` changes, which happens only in a stable release, so in-between
@@ -31,9 +31,9 @@ commits (tests, documents) do not prompt anyone to update. A security fix sets `
 9. **Live check** — open both addresses in a real browser on the owner's PC: right version, 0 errors in Libi's log, the
    changed feature works, the old address shows the move bar.
 10. **Publish** — update the claude.ai preview copy (without the security policy and fingerprints).
-11. **Release** — the owner creates the GitHub Release in the repository's **Releases → Draft a new release**: tag `vX.Y`
-    on `main`, title "Libi X.Y", notes = that version's `CHANGELOG.md` section. A testing build uses a tag like
-    `vX.Y-test.1` with "Set as a pre-release" ticked. (Claude's sessions are not allowed to create releases.)
+11. **Release** — the owner creates the GitHub Release in the repository's **Releases → Draft a new release**: tag `libi-X.Y`
+    on `main` (e.g. `libi-14.11`), title "Libi X.Y", notes = that version's `CHANGELOG.md` section. A testing build uses a tag like
+    `libi-X.Y-test.1` with "Set as a pre-release" ticked. (Claude's sessions are not allowed to create releases.)
 12. **Report** — what changed, what was tested, what could not be tested, and what the owner needs to do.
 
 ## If something goes wrong after release

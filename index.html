@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-d1DiSHIeWSF9VHF7gUArNiqk9K4aNdxD525iTcoRWzo=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-4au+63rWxEhIZidmvPeBoqvEfFNbXkaaf3wTfabs4H8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8BOaSOaRWHKY4OMhV7Ggoh/U3fT54RBgmoY6zswEMTQ=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-FH1lWwwjV8aNyM6cWURl/6g0EdvpQhFl3SaXGJQRE7Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
 <meta charset="utf-8">
-<meta name="release" content="14.10">
+<meta name="release" content="14.11">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Libi — 3D asset library</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -29,6 +29,7 @@
   "./diag/diagnostics.js": "sha256-W/sUffvrm5cQhIOxVk8oolY5Dt2ULwkhvpCwrtrHgpE=",
   "./features/command-search.js": "sha256-qTTf2TeKAZE5Pph3/UliTSgwz+GGhc/dmS8qrkEllFE=",
   "./features/meshcheck.js": "sha256-zQGoIzJi02q2tl6r8N3EDn3yluXnVkgHLQDkTapo/0k=",
+  "./features/sync.js": "sha256-7bNKlujxharPNnqP/BMgeddK9yLegtDkKa9vnYFc4Zs=",
   "./features/welcome.js": "sha256-D3CaDevZbQqR0ZAHPi7KOd8A0iaTq2zVKpBhCjdGuEU=",
   "./vendor/three/build/three.core.js": "sha256-YT43D3Zjj974OSZkK/JW3JYVaEki3hzh9jqFg+XXhXg=",
   "./vendor/three/build/three.module.js": "sha256-EE9WFFiZciCUVWSQ14eq4GF8wvwzgvMd8C1yTqGu40E=",
@@ -1262,6 +1263,7 @@ html[data-lay=phone] .vtools .btn{min-height:30px;padding:3px 8px;font-size:11px
 #tstrip{display:none!important}   /* Info → Overview already shows these views */
   #moveBar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 24px);padding:10px 14px;border-radius:12px;background:#1d2a3d;border:1px solid #35527c;color:#e8eef7;box-shadow:0 8px 30px rgba(0,0,0,.45);font-size:14px}
   #moveBar a.btn{text-decoration:none}
+  .syncbox{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:4px 0 10px}.syncbox .syncst{margin:4px 0 8px}.syncbox .syncst.ok{color:#7fd99a}.syncbox .syncst.warn{color:#ffb45c}.syncbox .syncst.err{color:#ff8a80}
   @media (max-width:700px){#moveBar{bottom:auto;top:62px;width:calc(100vw - 20px);padding:8px 10px;gap:6px 8px;font-size:13px}#moveBar span{flex:1 1 100%;text-align:center}}
 </style>
 </head>
@@ -2169,8 +2171,8 @@ function storeFull() {
   toast('Browser storage is full — this change is kept only until you close Libi. Free space in Settings → Library → Storage…, or make a backup.', 'err', 10000);
 }
 function safeDB() {
-  return new Promise(res => { try { const rq = indexedDB.open(SAFE_DB, 1);
-    rq.onupgradeneeded = () => { const d = rq.result; if (!d.objectStoreNames.contains('snapshots')) d.createObjectStore('snapshots', { keyPath: 'id' }); if (!d.objectStoreNames.contains('quarantine')) d.createObjectStore('quarantine', { autoIncrement: true }); };
+  return new Promise(res => { try { const rq = indexedDB.open(SAFE_DB, 2);   /* v2 (v14.11): + 'sync' (the sync folder and what was last synced) */
+    rq.onupgradeneeded = () => { const d = rq.result; if (!d.objectStoreNames.contains('snapshots')) d.createObjectStore('snapshots', { keyPath: 'id' }); if (!d.objectStoreNames.contains('quarantine')) d.createObjectStore('quarantine', { autoIncrement: true }); if (!d.objectStoreNames.contains('sync')) d.createObjectStore('sync', { keyPath: 'id' }); };
     rq.onsuccess = () => res(rq.result); rq.onerror = () => res(null); rq.onblocked = () => res(null); } catch { res(null); } });
 }
 async function safeOp(store, mode, fn) { const d = await safeDB(); if (!d) return null; try { const t = d.transaction(store, mode), r = fn(t.objectStore(store)); const out = r && 'onsuccess' in r ? await reqP(r) : undefined; await txDone(t); return out; } catch (e) { logErr('libi-safety ' + store, e); return null; } finally { d.close(); } }
@@ -2304,6 +2306,8 @@ const db = {
     await txDone(t);
   },
 };
+/* v14.11: library writes nudge the Sync folder (does nothing unless it is set up and loaded) */
+for (const m of ['put', 'putMany', 'delMany']) { const f = db[m]; db[m] = async function (...a) { const r = await f.apply(db, a); try { const api = FX.api.get('sync'); if (api && api.changed) api.changed(a); } catch {} return r; }; }
 const toBlob = x => (x instanceof Blob ? x : new Blob([x.data], { type: x.type || 'application/octet-stream' }));
 
 /* ---------- thumbnails (rendered with the main WebGL context) ---------- */
@@ -5096,7 +5100,12 @@ function openSettings() { let qh;
     row('Quality', sel([['auto', 'Auto (' + PF_MODES[PERF.tier === 'low' ? 'light' : PERF.tier === 'high' ? 'quality' : 'balanced'].label + ')'], ['light', 'Low — older phones'], ['balanced', 'Medium'], ['quality', 'High']], PERF.mode, v => { perfSetMode(v); const pm = $('pfMode'); if (pm) pm.value = v; qh.textContent = gfxHint(); })),
     (qh = h('p', { class: 'hint', text: gfxHint() })),
     sec('Library'),
-    h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => { close(); openBackupDialog(); } }, 'Backup & restore…'), h('button', { class: 'btn', onclick: () => { close(); openStorageManager(); } }, 'Storage…'), h('button', { class: 'btn danger', id: 'eraseAll', onclick: () => { close(); eraseAllData(); } }, 'Erase all Libi data…')),
+    syncRow(close),
+    h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => { close(); openBackupDialog(); } }, 'Backup & restore…')),
+    sec('Data & privacy'),
+    h('p', { class: 'hint', text: 'Everything Libi keeps stays in this browser on this device (and in your sync folder, if you set one up).' }),
+    h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => { close(); openStorageManager(); } }, 'Storage…'), h('button', { class: 'btn danger', id: 'eraseAll', onclick: () => { close(); eraseAllData(); } }, 'Erase all Libi data…')),
+    h('p', { class: 'hint' }, h('a', { href: 'privacy.html', target: '_blank', rel: 'noopener' }, 'Privacy statement'), ' · ', h('a', { href: 'https://github.com/Libi-app/urban-octo-telegram/blob/main/docs/DATA.md', target: '_blank', rel: 'noopener noreferrer' }, 'What Libi stores')),
     sec('Offline'),
     h('p', { id: 'offStat', class: 'hint', text: 'Checking…' }),
     h('div', { class: 'row' }, h('button', { class: 'btn', id: 'offSave', onclick: offlineSaveNow }, 'Save for offline now')),
@@ -5436,6 +5445,18 @@ async function eraseAllData() {
     location.reload();
   } catch (err) { loading(false); logErr('erase', err); toast('Erase failed: ' + (err && err.message || err)); }
 }
+/* v14.11: the Sync folder row in Settings → Library. Static (no module loaded) until a folder is chosen or sync is on. */
+const SYNC_OK = 'showDirectoryPicker' in window && !/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+function syncRow(closeSettings) {
+  const box = h('div', { id: 'syncBox', class: 'syncbox' });
+  if (!SYNC_OK) { box.append(h('div', { style: 'font-weight:600' }, 'Sync folder'), h('p', { class: 'hint', text: 'Keeping the library in a OneDrive, Google Drive, Dropbox or iCloud Drive folder works in Chrome and Edge on a computer. Here, use Backup & restore to move models.' })); return box; }
+  if (FX.api.has('sync')) { FX.api.get('sync').panel(box, closeSettings); return box; }
+  box.append(h('div', { style: 'font-weight:600' }, 'Sync folder'),
+    h('p', { class: 'hint', text: 'Keep your library in a folder inside OneDrive, Google Drive, Dropbox or iCloud Drive, and choose the same folder in Libi on your other computers — they all see the same library. Nothing goes through Libi; your cloud app does the copying.' }),
+    h('div', { class: 'row' }, h('button', { class: 'btn primary', id: 'syncChoose', onclick: async () => { try { const api = await featureLoad('sync'); await api.choose(); box.textContent = ''; api.panel(box, closeSettings); } catch (e) { if (e && e.name !== 'AbortError') toast('Sync folder: ' + (e.message || e), 'err'); } } }, 'Choose sync folder…')));
+  if (localStorage.getItem('sync.on') === '1') featureLoad('sync').then(api => { box.textContent = ''; api.panel(box, closeSettings); }).catch(() => {});
+  return box;
+}
 function openBackupDialog() {
   const ov = h('div', { class: 'modal-ov' }), close = () => { ov.remove(); window.removeEventListener('keydown', onKey, true); };
   const onKey = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
@@ -5630,6 +5651,7 @@ async function startLibrary() {
     if (setAside || fixed) { logErr('library check', `${setAside} set aside, ${fixed} repaired`); toast(`Library check: ${setAside ? plural(setAside, 'damaged record') + ' set aside (kept, not deleted)' : ''}${setAside && fixed ? '; ' : ''}${fixed ? plural(fixed, 'record') + ' repaired' : ''}.`, 'info', 8000); }
   } catch (err) { logErr('initLibrary', err); toast('Could not read the saved library: ' + err.message); }
   setTimeout(() => snapshotDaily(), 4000);
+  try { if (localStorage.getItem('sync.on') === '1') setTimeout(() => featureLoad('sync').then(api => api.resume()).catch(() => {}), 1500); } catch {}
   try { if (sessionStorage.getItem('libi.erased')) { sessionStorage.removeItem('libi.erased'); setTimeout(() => toast('All Libi data in this browser was erased.', 'ok', 6000), 600); } } catch {}
   renderLibrary(); histResync('lib');
   setTimeout(() => backfillPalettes(), 2000);
@@ -7535,6 +7557,11 @@ const FX_CTX = {
   download: (name, blob) => downloadBlob(name, blob),
   ui: VUI,
   showView: v => showView(v),
+  /* v14.11: what the Sync folder module needs from the library */
+  sync: { get lib() { return lib; }, db, histQuietRun: fn => histQuietRun(fn), removeAssets: list => removeAssets(list), registerThumbs: t => registerThumbs(t),
+    renderLibrary: () => renderLibrary(), sanitizeAsset: r => sanitizeAsset(r), repairAsset: r => repairAsset(r), cleanItem: v => cleanItem(v), cleanStr: (v, n) => cleanStr(v, n), cleanNum: v => cleanNum(v),
+    BK_ASSET_FIELDS, VIEW_KEYS, BK_THUMB_TYPES, IMPORT_LIM, MEM_ONLY, safeOp: (st, m, fn) => safeOp(st, m, fn), fmtBytes: n => fmtBytes(n), fmtDateTime: t => fmtDateTime(t),
+    currentId: () => (currentAsset ? currentAsset.id : null), clearViewer: () => clearViewer(), thumbURLs, openSettings: () => openSettings() },
   openFirst: async () => { if (!lib.assets.length) await addSample(); const a = lib.assets.find(x => /sample/i.test(x.name)) || lib.assets[0]; if (a) await openAsset(a.id); },
   /* v13.7: a feature that changes something registers it here so Ctrl+Z covers it (see docs/FEATURES.md) */
   commands: () => cmdList(),
@@ -7823,6 +7850,7 @@ window.addEventListener('keydown', e => {
    opened. The command list is built here, fresh each time it opens, from what's on screen and in the library.
    Feature modules add commands through `commands` in defineFeature(), and ✦ Libi tools are listed too. */
 defineFeature({ id: 'cmdk', title: 'Command search', file: './features/command-search.js' });
+defineFeature({ id: 'sync', title: 'Sync folder', file: './features/sync.js' });   /* v14.11 (Phase 4 · Part 2): loaded only when a sync folder is set up or chosen */
 /* v14.0: first-run welcome tour and the keyboard-shortcuts sheet (features/welcome.js), loaded only when needed */
 defineFeature({ id: 'welcome', title: 'Welcome', file: './features/welcome.js' });
 async function welcomeStart() { try { (await featureLoad('welcome')).start(); } catch {} }
@@ -7904,7 +7932,7 @@ window.addEventListener('keydown', e => {
   if (document.querySelector('.modal-ov') || recording) return;
   e.preventDefault(); e.stopPropagation(); cmdOpen();
 }, true);
-window.__viewer = { core: LC, ui: VUI, hist: HIST, welcome: () => welcomeStart(), shortcuts: () => shortcutsOpen(), commands: () => cmdList(), cmdk: q => cmdOpen(q), lighting: { swatch: k => lgSwatch(LPRESETS[k].lights(), LPRESETS[k].amb), mood: on => moodSet(on), presets: () => Object.keys(LPRESETS) }, info: appInfo, offline: () => offlineStatus(), backupCheck: () => { renderStatus(); return { due: backupDue(), banner: !$('bkNag').hidden, bannerText: $('bkNag').textContent.slice(0, 120), footer: $('libStat').textContent }; }, setQuality: m => perfSetMode(m), features: FX, featureLoad, mck: () => { const a = FX.api.get('meshcheck'); return a ? a.state() : null; }, mckRun: async () => (await featureLoad('meshcheck')).run(), loading, clearViewer: () => { clearViewer(); vEmptySync(); }, testShow: (o, name) => { showView('viewer'); const st = computeStats(o); show(o, [], name, 0, { id: null, name, ext: 'glb', fileCount: 1, size: 0, unit: 'm', importedAt: Date.now(), openCount: 0, tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size, test: true }); }, gpu: () => ({ IS_GPU, why: GPU.why }), fbx: { off: fbxOff, unpack: fbxUnpack }, ao: () => ao, setRigOn: o => setRigOn(o), loadLightPreset: k => loadLightPreset(k), errs: () => errLog.slice(), importLim: IMPORT_LIM, bk: { make: async (files, password) => { let out = null; await createBackup(files, { real: false, write: async b => { out = b; return 'library.a3dlib'; } }, { password }); return out; }, read: f => unpackContainer(f), unlock: (f, pw) => decryptBackup(f, pw), snapNow: r => snapshotNow(r), snaps: () => snapList(), snapRestore: sn => restoreSnapshot(sn), safe: (st) => safeOp(st, 'readonly', x => x.getAll()), restore: (b, m) => histQuietRun(() => restoreBackup(b, m)), pack: (hdr, payload) => packContainer(hdr, payload) }, ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, applyRigAll, SHD, HUDP, renderer, sceneSel: () => scn.sel, ghostCount: () => GHOST.hidden.length, perf: { PERF, LOD, OPT, PF_MODES, tickOnce: () => { if (lightCompileWait()) return 'wait'; drawScene(); needsRender = false; return 'drawn'; }, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
+window.__viewer = { core: LC, ui: VUI, hist: HIST, welcome: () => welcomeStart(), shortcuts: () => shortcutsOpen(), commands: () => cmdList(), cmdk: q => cmdOpen(q), lighting: { swatch: k => lgSwatch(LPRESETS[k].lights(), LPRESETS[k].amb), mood: on => moodSet(on), presets: () => Object.keys(LPRESETS) }, info: appInfo, offline: () => offlineStatus(), backupCheck: () => { renderStatus(); return { due: backupDue(), banner: !$('bkNag').hidden, bannerText: $('bkNag').textContent.slice(0, 120), footer: $('libStat').textContent }; }, setQuality: m => perfSetMode(m), features: FX, featureLoad, mck: () => { const a = FX.api.get('meshcheck'); return a ? a.state() : null; }, mckRun: async () => (await featureLoad('meshcheck')).run(), loading, clearViewer: () => { clearViewer(); vEmptySync(); }, testShow: (o, name) => { showView('viewer'); const st = computeStats(o); show(o, [], name, 0, { id: null, name, ext: 'glb', fileCount: 1, size: 0, unit: 'm', importedAt: Date.now(), openCount: 0, tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size, test: true }); }, gpu: () => ({ IS_GPU, why: GPU.why }), fbx: { off: fbxOff, unpack: fbxUnpack }, ao: () => ao, setRigOn: o => setRigOn(o), loadLightPreset: k => loadLightPreset(k), errs: () => errLog.slice(), importLim: IMPORT_LIM, feature: id => featureLoad(id), lt: { remove: ids => removeAssets(lib.assets.filter(x => ids.includes(x.id))), put: a => db.put('assets', a), putCol: c => { if (!lib.cols.some(x => x.id === c.id)) lib.cols.push(c); return db.put('collections', c); }, cols: () => lib.cols.slice(), blob: id => db.get('blobs', id), thumbs: id => db.get('thumbs', id) }, bk: { make: async (files, password) => { let out = null; await createBackup(files, { real: false, write: async b => { out = b; return 'library.a3dlib'; } }, { password }); return out; }, read: f => unpackContainer(f), unlock: (f, pw) => decryptBackup(f, pw), snapNow: r => snapshotNow(r), snaps: () => snapList(), snapRestore: sn => restoreSnapshot(sn), safe: (st) => safeOp(st, 'readonly', x => x.getAll()), restore: (b, m) => histQuietRun(() => restoreBackup(b, m)), pack: (hdr, payload) => packContainer(hdr, payload) }, ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, applyRigAll, SHD, HUDP, renderer, sceneSel: () => scn.sel, ghostCount: () => GHOST.hidden.length, perf: { PERF, LOD, OPT, PF_MODES, tickOnce: () => { if (lightCompileWait()) return 'wait'; drawScene(); needsRender = false; return 'drawn'; }, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
 
 
 /* ---------- v5.0: floating HUD windows (drag, minimise, remember position) ---------- */

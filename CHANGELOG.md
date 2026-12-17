@@ -4,6 +4,14 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.11 — 17 Dec 2026
+### Added
+- **Sync folder** (Settings → Library, Chrome and Edge on computers): keep your library in a OneDrive, Google Drive, Dropbox or iCloud Drive folder and use it from all your computers. Edits, deletions and collections travel both ways.
+### Changed
+- Storage… and Erase all Libi data moved to a new **Data & privacy** section in Settings.
+### Security
+- Everything read from the sync folder is treated as untrusted: cleaned like a restored backup, file names confined to the model's folder, sizes limited, and only used once complete.
+
 ## 14.10 — 17 Dec 2026 · stable
 ### Security
 - The update notice is built from text, not HTML, and only accepts a plain version number. Security releases now show a red "Security update … ready" notice with a one-line note.
