@@ -1,4 +1,7 @@
+# Libi security contact (RFC 9116). Please report security problems privately.
+Contact: https://github.com/Libi-app/urban-octo-telegram/security/advisories/new
 Contact: https://github.com/Libi-app/urban-octo-telegram/issues
+Policy: https://github.com/Libi-app/urban-octo-telegram/blob/main/SECURITY.md
 Expires: 2027-12-01T00:00:00.000Z
 Preferred-Languages: en
 Canonical: https://libi-app.github.io/urban-octo-telegram/.well-known/security.txt

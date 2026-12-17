@@ -1,0 +1,67 @@
+# What Libi stores, and what happens to the files you open
+
+Libi runs entirely in your browser. It has no server, no account, no analytics and no cookies, and it never uploads your
+files anywhere. Everything below lives in **your browser's storage on your device**, separately for each browser and each
+address (the old and the new Libi address have separate storage — see "Moving a library").
+
+## Where your data is kept
+
+| Place (browser storage) | What is in it |
+|---|---|
+| IndexedDB `asset-library-v1` → `assets` | one record per model: name, type, size, counts (triangles, parts, materials, textures), dimensions and unit, tags, notes, favourite, collections, pins, colour palette, per-model lighting, missing-file list, import date, when and how often it was opened |
+| IndexedDB `asset-library-v1` → `blobs` | the **original files exactly as you imported them** (model and its textures), unchanged |
+| IndexedDB `asset-library-v1` → `thumbs` | four small pictures per model (hero, front, side, top), made when you import it |
+| IndexedDB `asset-library-v1` → `extras` | edited or added textures, and the optimiser's cached results for a model |
+| IndexedDB `asset-library-v1` → `collections` | your collections and their cover pictures |
+| IndexedDB `libi-safety` → `snapshots` | the last 10 automatic snapshots of the library's **details** (names, tags, notes, collections, pins — not the files): daily, and before big changes |
+| IndexedDB `libi-safety` → `quarantine` | records found damaged at start that could not be repaired — kept, not deleted |
+| localStorage | settings and view preferences (layout, sort, panel positions, lighting favourites, display options), backup reminder dates, whether the tour was seen |
+| Cache storage `app-…`, `three-…` | Libi's own program files, so it works offline (each file checked against its SHA-256) |
+
+GitHub Pages, which serves Libi's program files, may keep ordinary web-server logs (such as IP addresses) — see
+GitHub's privacy statement. Libi itself receives nothing. The full privacy statement is `privacy.html` on the site.
+
+## What happens when you open a file
+
+1. **Your browser reads the file on your device.** Nothing is sent anywhere.
+2. **It is checked before use** (`tests/imports.py` proves each step):
+   - its real type is read from its first bytes, not its name;
+   - size limits by device: 2 GB (1 GB on low-memory devices), asking first above 400 MB (150 MB);
+   - 3MF files (zip) are measured before unpacking: over 20,000 files, over 2 GB (1 GB) unpacked, or growing more than 200× is refused;
+   - parts nested more than 1,000 levels deep, more than 200,000 parts, or more than 100 million (30 million) triangles are refused; heavy but valid models open with a warning;
+   - textures larger than 8192 px (4096 px) or than the graphics card allows are scaled down for display — the stored file is unchanged;
+   - a file the model mentions but you did not supply gets an empty stand-in: **a model can never make the browser contact a website**;
+   - you can cancel at any time (button or Escape), and a job stops by itself after 10 minutes.
+3. **Reading** happens in background workers where possible (OBJ, STL, PLY, large FBX), so the page stays responsive.
+4. **If anything fails or you cancel, nothing is kept**: the model is released and nothing is saved.
+5. **If it succeeds**, the original files, the record and four thumbnails are saved together in one step (all or nothing).
+   If the browser's storage is full, the model stays open for this session and Libi says so.
+6. **Deleting** a model removes its record, files, thumbnails, textures and optimiser results — nothing of it is left
+   (`tests/storage.py` checks every storage area).
+
+## Backups
+
+**Settings → Library → Backup & restore** writes one `.a3dlib` file that you keep wherever you like.
+
+- **Format:** an 8-byte marker `A3DLIB01`, the header length, a JSON header (records, collections, settings, and where each
+  file sits), then the files themselves.
+- **Restoring** checks the whole file before writing anything: header size (64 MB max), model count (100,000 max), every
+  file position, repeated or unreadable records, image types. Problems are listed and skipped. **Replace** writes the backup
+  first and removes models that are not in it only after everything succeeded; if anything fails, nothing old is removed.
+- **Password protection (optional):** marker `A3DLIBE1`; AES-256-GCM; the key is made from your password with PBKDF2-SHA-256
+  (600,000 rounds, random 16-byte salt); the file is encrypted in 8 MB parts, each with its own nonce and with the header and
+  its position bound into its check — so a changed byte, a cut-off file, extra data or reordered parts are all refused.
+  **Libi never stores the password. If it is forgotten, the backup cannot be opened by anyone.**
+- **Automatic snapshots** (Backup & restore → Automatic snapshots → Put back) restore names, tags, notes, collections and
+  pins on the models you still have; they do not contain model files.
+
+## Moving a library
+
+Libi moved to a new address in December 2026. Browser storage belongs to an address, so the old address offers
+**Move my library there**: it makes a backup in memory and hands it to the new address inside your browser (only these two
+exact addresses can exchange it; the new one only adds). Or use **Save it to a file instead**.
+
+## Erasing
+
+**Settings → Library → Erase all Libi data…** (type ERASE) deletes everything above for this address in this browser —
+library, files, snapshots, settings and the offline copy. Clearing the site's data in your browser's settings does the same.

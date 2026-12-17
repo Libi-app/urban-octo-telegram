@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-d1DiSHIeWSF9VHF7gUArNiqk9K4aNdxD525iTcoRWzo=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-PCv8z0vBSSn+PbcNTTtKDEs/VAYXWmCT3bkOqhY5ZMM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-d1DiSHIeWSF9VHF7gUArNiqk9K4aNdxD525iTcoRWzo=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-4au+63rWxEhIZidmvPeBoqvEfFNbXkaaf3wTfabs4H8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
 <meta charset="utf-8">
-<meta name="release" content="14.9.1">
+<meta name="release" content="14.10">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Libi — 3D asset library</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -8464,7 +8464,18 @@ if (SW_OK) {
   // Update notice: compares the release number (<meta name="release"> vs version.json). The number only changes when a finished update is published, so the notice is rare.
   const myRel = (document.querySelector('meta[name=release]') || {}).content;
   let told = false;
-  const check = async () => { if (told || !myRel) return; try { const j = await (await fetch('version.json', { cache: 'no-store' })).json(); if (j.release && j.release !== myRel) { told = true; const b = document.createElement('div'); b.style.cssText = 'position:fixed;left:50%;top:60px;transform:translateX(-50%);z-index:99;background:#2c6be0;color:#fff;padding:9px 14px;border-radius:10px;font:13px system-ui;box-shadow:0 4px 18px #0008;cursor:pointer'; b.innerHTML = 'New version ' + j.release + ' ready — <u>tap to update</u>'; b.onclick = () => location.reload(); document.body.appendChild(b); } } catch {} };
+  /* v14.10 (S7): built from text, not HTML; a release marked "security" in version.json gets a red notice and its one-line note */
+  const check = async () => { if (told || !myRel) return; try {
+    const j = await (await fetch('version.json', { cache: 'no-store' })).json(), rel = String(j.release || '').slice(0, 20);
+    if (!rel || rel === myRel || !/^[\w.\-]+$/.test(rel)) return; told = true;
+    const sec = j.security === true, note = typeof j.note === 'string' ? j.note.slice(0, 160) : '';
+    const b = document.createElement('div'); b.id = 'updNotice'; b.setAttribute('role', 'status');
+    b.style.cssText = `position:fixed;left:50%;top:60px;transform:translateX(-50%);z-index:99;max-width:min(92vw,520px);background:${sec ? '#b3261e' : '#2c6be0'};color:#fff;padding:9px 14px;border-radius:10px;font:13px system-ui;box-shadow:0 4px 18px #0008;cursor:pointer;text-align:center`;
+    const t = document.createElement('b'); t.textContent = (sec ? 'Security update ' : 'New version ') + rel + ' ready — ';
+    const u = document.createElement('u'); u.textContent = 'tap to update';
+    b.append(t, u); if (note) { const n = document.createElement('div'); n.style.cssText = 'opacity:.9;margin-top:3px'; n.textContent = note; b.append(n); }
+    b.onclick = () => location.reload(); document.body.appendChild(b);
+  } catch {} };
   setTimeout(check, 4000); setInterval(check, 30 * 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
 }
 </script>

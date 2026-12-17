@@ -111,6 +111,21 @@ async def main():
         ok('page has no uncaught errors', not perr, perr[:3])
         await ctx.close()
 
+        # --- update notice: built from text; security releases are red; a bad release number shows nothing
+        async def notice(payload):
+            c2 = await b.new_context(viewport={'width': 1366, 'height': 800})
+            async def fake(route): await route.fulfill(status=200, content_type='application/json', body=payload)
+            await c2.route('**/version.json', fake)
+            p2 = await c2.new_page(); await p2.goto('http://localhost:8765/?v=upd'); await p2.wait_for_timeout(6000)
+            r = await p2.evaluate("(() => { const n = document.getElementById('updNotice'); return n ? { text: n.textContent, bg: getComputedStyle(n).backgroundColor, imgs: n.querySelectorAll('img').length, xss: window.__upd || null } : null; })()")
+            await c2.close(); return r
+        r = await notice('{"release":"99.0","security":true,"note":"<img src=x onerror=\\"window.__upd=1\\">Fixes things"}')
+        ok('security update notice: red, note shown as plain text, nothing runs', r and r['bg'] == 'rgb(179, 38, 30)' and 'Security update 99.0' in r['text'] and '<img src=x' in r['text'] and r['imgs'] == 0 and not r['xss'], r)
+        r = await notice('{"release":"99.1"}')
+        ok('ordinary update notice: blue "New version"', r and r['bg'] == 'rgb(44, 107, 224)' and 'New version 99.1' in r['text'], r)
+        r = await notice('{"release":"<b>1</b>"}')
+        ok('a release number that is not a plain version shows no notice', r is None, r)
+
         # --- frame guard on a github.io address (served locally under that name)
         ctx = await b.new_context()
         async def serve(route):

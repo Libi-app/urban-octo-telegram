@@ -1,0 +1,63 @@
+# Changelog
+
+Notable changes to Libi, newest first. **Security** sections list fixes and protections (details in
+`docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
+Report security problems privately — see `SECURITY.md`.
+
+## 14.10 — 17 Dec 2026 · stable
+### Security
+- The update notice is built from text, not HTML, and only accepts a plain version number. Security releases now show a red "Security update … ready" notice with a one-line note.
+### Added
+- `SECURITY.md` (how to report a problem, what is in scope, supported versions), an updated `security.txt`.
+- `docs/DATA.md` — everything Libi stores and what happens to an opened file; `docs/DEPENDENCIES.md` — third-party inventory, generated from the lock; `docs/SECURITY-FIXES.md`; `docs/RELEASE-CHECKLIST.md` (stable and testing channels).
+- The privacy statement now lists snapshots, set-aside records, password backups and Erase all.
+
+## 14.9.1 — 17 Dec 2026
+### Added
+- Automated tests on GitHub after every push, weekly and on demand: about 470 checks in Chromium and Microsoft Edge, release checks, and a vulnerability scan of the third-party code. No third-party actions; read-only token.
+
+## 14.9 — 16 Dec 2026
+### Security
+- Optional **password-protected backups** (AES-256-GCM, PBKDF2-SHA-256 600,000 rounds, tamper-evident parts).
+- Damaged library records are repaired or set aside instead of stopping Libi; a database that will not open can be repaired.
+- Storage-full is handled per save (clear message, later saves still work); dropped storage connections are reopened.
+- Backups over 16 GB (4 GB on low-memory devices) are refused up front.
+### Added
+- Automatic snapshots of the library's details (daily and before big changes, last 10 kept) with **Put back**.
+- **Erase all Libi data** in Settings → Library.
+
+## 14.8 — 16 Dec 2026
+### Security
+- **Trusted Types**: every piece of HTML inserted into the page passes a cleaner; worker scripts only from Libi; text never runs as code.
+- Libi refuses to run inside another site's frame on its own addresses.
+- Fixed temporary-link leaks (screenshot viewer; embedded images in small FBX files).
+- Background workers answer malformed messages with an error.
+### Removed
+- An unused worker file.
+
+## 14.7 — 16 Dec 2026
+### Security
+- Every third-party file is listed with its SHA-256 (`deps.lock.json`) and checked at release, by the browser (import-map integrity) and by the offline cache. Software bill of materials (`sbom.cdx.json`). Dependabot watches three.js.
+
+## 14.6 — 16 Dec 2026
+### Security
+- Real file type checked from the first bytes; size, texture, triangle, part and nesting limits; 3MF zip-bomb guard; models never make network requests; Cancel, Escape and a 10-minute limit; failed imports leave nothing behind.
+
+## 14.5 — 16 Dec 2026
+### Changed
+- **New address: https://libi-app.github.io/urban-octo-telegram/.** The old address offers a one-click library move (or a backup file).
+### Added
+- Privacy statement (`privacy.html`).
+
+## 14.4 — 16 Dec 2026
+### Security
+- Restore → Replace no longer erases first; backups are checked in full before anything is written.
+- Text that was inserted as HTML without escaping in three places is now escaped.
+
+## 14.3 — 16 Dec 2026
+### Security
+- Removed the offline download (a zip with launcher scripts) that led Microsoft SmartScreen to list the old address.
+### Changed
+- Fixes from the first outside tester (start screen, pins, materials, lighting reset, bulk delete, camera).
+
+Earlier versions: see `DEVLOG.md`.

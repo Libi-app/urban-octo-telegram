@@ -270,7 +270,7 @@ Reference: Paradigm 3D Viewer. Rules: keep every feature and format, never weake
 - **S6 ✓ (v14.9.1) — Priority 5, automated security testing:**
   - GitHub Actions running the bad-file, import, backup, storage-quota and CSP tests on every push;
   - automatic dependency scans.
-- **S7 — Priority 6, documents and maintenance:**
+- **S7 ✓ (v14.10) — Priority 6, documents and maintenance:**
   - SECURITY.md with how to report a problem;
   - security.txt;
   - what Libi stores and what happens to imported files;
