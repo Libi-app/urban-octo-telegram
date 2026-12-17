@@ -4,6 +4,13 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.16 — 18 Dec 2026
+### Added
+- **Versions** (model menu → Versions…): add a new version of a model; earlier versions stay on your device, and you can view, restore, download or delete them. Importing a file with the same name offers to make it a new version.
+- Settings → Library → how many earlier versions to keep (default 5).
+### Changed
+- Linked devices now receive a model's new files when a new version is added.
+
 ## 14.15.2 — 17 Dec 2026
 ### Security
 - Closed the last way an old, replayed connection message could interrupt a link.

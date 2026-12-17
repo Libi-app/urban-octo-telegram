@@ -50,7 +50,7 @@ jobs:
       matrix:
         include:
           - { browser: chromium, part: files,     suites: 'security imports integrity' }
-          - { browser: chromium, part: storage,   suites: 'protect storage link scan devices relayed move' }
+          - { browser: chromium, part: storage,   suites: 'protect storage versions link scan devices relayed move' }
           - { browser: chromium, part: app,       suites: 'smoke fixes undo cmdk' }
           - { browser: chromium, part: interface, suites: 'lgui welcome sweep fmts' }
           - { browser: msedge,   part: files,     suites: 'smoke security imports' }

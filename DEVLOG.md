@@ -4,6 +4,23 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.16 — Phase 3 · Part 1: Versions
+- **Owner (17 Dec):** finish Phase 3, then Phase 5.
+- **Each model has a version number** (`version`, synced between linked devices; the history itself stays on the device). Model menu → **Versions…**:
+  - **Add a new version…** picks the new file(s). They go through the normal import (all safety checks, pictures), and the result is folded into the existing model: same id, name, tags, notes, collections.
+  - The previous files, all four pictures, edited textures and file details are kept in the new `versions` store (database v3) as `<model id>~<number>`: one self-contained record each, ready for a later cloud step.
+  - **View** opens an old version without changing anything; a bar offers **Restore this version** and **Back to the current version**.
+  - **Restore** brings an old version back as a new, newest version, so nothing is overwritten.
+  - **Download** gives its file (several files as a zip).
+  - **Delete** removes one saved version.
+- **Same-name import:** importing one model whose file name matches a model already here adds a button to the import message: "Make it a new version of “…”". The import itself isn't blocked.
+- **Settings → Library → Earlier versions to keep:** None, 1, 2, 3, 5 (default), 10 or 20. Older ones are removed when a new one is added. Deleting a model deletes its versions.
+- **Linked devices:** a changed model whose files changed (version, main file, size or file count) now travels with its files, not only its details. A phone set to "Bring models when opened" drops the outdated files and marks the model as on the other device.
+- **Toasts** can carry one action button.
+- **Costs nothing until used:** `features/versions.js` loads on first use. Saved versions take storage space; the Versions window shows how much.
+- **Not included:** backups don't hold earlier versions (only the current one), and safety snapshots hold details only, as before.
+- **Tests:** `tests/versions.py` (18): adding through the file picker (same model, name, tags; v1 kept with pictures; it opens), the same-name import offer, viewing v1 without changes, Back, restoring v1 as v4 with v1's file, downloading v2, keeping 2, deleting one, deleting the model removes its versions, loads only when used. `tests/link.py` (29) adds a new version reaching the phone with its new file, without the temporary import appearing there.
+
 ## v14.15.2 — replayed notes can't break a connection (the remaining case)
 - **Found by GitHub's runs of 14.15.1** (Edge and once Chromium): after replaying old notes, the computer showed "connecting" and the phone "away". Diagnostics (now printed by the test) showed it happened only when the phone made the offers, and when the computer had **never received** some of the phone's offers (lost while its relay connection blipped). Replayed later, those offers looked fresh.
 - **Fix:** an offer is taken only if it comes from the sender's current session, is newer than the last offer taken from it, and, while a connection is open, is newer than the last note received from that device before the connection opened. Only the sender's own timestamps are compared with each other, never two devices' clocks. An answer must echo a random number from the offer it answers. A device's session number only moves forward.

@@ -46,6 +46,8 @@ const memo = new Map();
 const hashOf = a => { const raw = stable(recOf(a)); let h = memo.get(raw); if (!h) { if (memo.size > 4000) memo.clear(); const c = S.sanitizeAsset({ ...a }); h = c ? fp(recOf(c)) : fp(raw); memo.set(raw, h); } return h; };
 const cleanCol = (c, id) => { const r = { id, name: S.cleanStr(c && c.name, 120) || 'Collection', createdAt: S.cleanNum(c && c.createdAt) || Date.now() }; if (c && typeof c.cover === 'string' && /^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/=]*$/.test(c.cover) && c.cover.length < 400000) r.cover = c.cover; return r; };
 const colHash = c => fp(colOf(c));
+/* v14.16: what identifies a model's files: when this differs, the files travel too, not only the details (a new version) */
+const fileSig = r => [r.version || 1, r.mainName || '', r.size || 0, r.fileCount || 1].join('|');
 const eligible = () => S.lib.assets.filter(a => !a.test && !SAMPLE.test(a.name || '') && !S.MEM_ONLY.has(a.id) && safeId(a.id));
 async function applying(fn) { st.applying++; try { return await S.histQuietRun(fn); } finally { st.applying--; } }
 
@@ -547,7 +549,9 @@ async function receive(ch, o, p) {
   r.openCount = Math.max(S.cleanNum(o.oc) || 0, have ? have.openCount || 0 : 0); r.lastOpenedAt = Math.max(S.cleanNum(o.lo) || 0, have ? have.lastOpenedAt || 0 : 0) || undefined;
   const colIds = new Set(S.lib.cols.map(c => c.id)); r.collectionIds = r.collectionIds.filter(c => colIds.has(c));
   const rows = [['assets', r]];
-  const haveFiles = lite && !!(await S.db.get('blobs', id));
+  let haveFiles = lite && !!(await S.db.get('blobs', id));
+  const staleFiles = haveFiles && have && fileSig(have) !== fileSig(r);   // v14.16: a new version came as a picture: the files here are the old version's
+  if (staleFiles) haveFiles = false;
   if (lite) { if (haveFiles) delete r.away; else r.away = S.cleanStr(o.from, 40).replace(/[^\p{L}\p{N} ._()'-]/gu, '') || (p && p.name) || 'another device'; }
   if (files && !lite) delete r.away;
   if (files) {
@@ -562,6 +566,7 @@ async function receive(ch, o, p) {
   } else if (!have) return 'missing';
   if (have && (!files || lite)) for (const k2 of Object.keys(have)) if (r[k2] === undefined && !S.BK_ASSET_FIELDS.includes(k2) && !(k2 === 'away' && (haveFiles || (files && !lite)))) r[k2] = have[k2];
   const ok = await applying(() => S.db.putMany(rows)); if (ok === false) return 'space';
+  if (staleFiles) await applying(() => S.db.delMany([['blobs', id], ['extras', id]]));
   const th = rows.find(x => x[0] === 'thumbs'); if (th) S.registerThumbs(th[1]);
   const k3 = S.lib.assets.findIndex(a => a.id === id); if (k3 >= 0) S.lib.assets[k3] = r; else { S.lib.assets.push(r); try { S.newIds().add(id); } catch {} }
   return 'ok';
@@ -604,13 +609,15 @@ async function leaderSync(link, dev, p) {
         if ((R.oc || 0) > (L.openCount || 0) || (R.lo || 0) > (L.lastOpenedAt || 0)) { L.openCount = Math.max(L.openCount || 0, S.cleanNum(R.oc)); L.lastOpenedAt = Math.max(L.lastOpenedAt || 0, S.cleanNum(R.lo)) || undefined; await applying(() => S.db.put('assets', L)); }
         if ((L.openCount || 0) > (R.oc || 0) || (L.lastOpenedAt || 0) > (R.lo || 0)) send(ch, { t: 'oc', id, oc: L.openCount || 0, lo: L.lastOpenedAt || 0 });
         if (Lh === Rh) { state.assets[id] = Lh; continue; }
-        if (Lh === Sh) { const r = await receive(ch, { t: 'put', id, rec: R.rec, oc: R.oc, lo: R.lo, files: null }, p); if (r === 'ok') { state.assets[id] = Rh; stats.got++; } continue; }   // changed there
+        if (Lh === Sh) {   // changed there
+          if (fileSig(R.rec) !== fileSig(L)) { const r = await request(ch, { t: 'get', id, files: myMode() === 'opened' ? 'lite' : true }); if (r === 'ok') { state.assets[id] = Rh; stats.got++; } continue; }
+          const r = await receive(ch, { t: 'put', id, rec: R.rec, oc: R.oc, lo: R.lo, files: null }, p); if (r === 'ok') { state.assets[id] = Rh; stats.got++; } continue; }
         if (Rh !== Sh) {   // changed on both: the details here win, tags and collections from both are kept
           const rr = R.rec || {}; L.tags = [...new Set([...(L.tags || []), ...(Array.isArray(rr.tags) ? rr.tags : []).filter(t => typeof t === 'string')])].slice(0, 50);
           const cids = new Set(lib.cols.map(c => c.id)); L.collectionIds = [...new Set([...(L.collectionIds || []), ...(Array.isArray(rr.collectionIds) ? rr.collectionIds : []).filter(c => cids.has(c))])];
           await applying(() => S.db.put('assets', L));
         }
-        const res = await sendModel(ch, L, false); if (res && res.r === 'ok') { state.assets[id] = hashOf(L); stats.sent++; }
+        const res = await sendModel(ch, L, fileSig(L) !== fileSig(R.rec || {}) ? (p.mode === 'opened' ? 'lite' : true) : false); if (res && res.r === 'ok') { state.assets[id] = hashOf(L); stats.sent++; }
       } else if (L) {
         if (Sh && Lh === Sh) { await applying(() => S.removeAssets([L])); delete state.assets[id]; stats.gone++; }   // deleted there
         else { const res = await sendModel(ch, L, p.mode === 'opened' ? 'lite' : true); const r = res && res.r; if (p.plan) p.plan.done++; if (r === 'ok') { state.assets[id] = Lh; stats.sent++; } else if (r === 'space') stats.space++; else stats.skipped++; }

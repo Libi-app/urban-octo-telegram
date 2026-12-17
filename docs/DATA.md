@@ -62,6 +62,12 @@ Libi moved to a new address in December 2026. Browser storage belongs to an addr
 **Move my library there**: it makes a backup in memory and hands it to the new address inside your browser (only these two
 exact addresses can exchange it; the new one only adds). Or use **Save it to a file instead**.
 
+## Versions
+
+IndexedDB `asset-library-v1` → `versions` (since v14.16): each model's earlier versions, as many as Settings → Library →
+Earlier versions to keep allows (default 5). Each holds that version's original files, pictures, edited textures and file details.
+They stay on this device; backups hold only the current version. Deleting a model deletes its versions.
+
 ## Linked devices
 
 **Settings → Library → Linked devices.** One device shows a QR code. Its secret is in the part of the address after "#",

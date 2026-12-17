@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-Tx5jsFMZFhVCAfNkSAM6X/rzSEg5CwUxpRBnznrLWqY=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-TF5+TM30Vi+FNmnDIwcVt9ceucOqqkg5SIP1AjEzc1k='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://libi-relay.huangswork.workers.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-I6SuB5wv2a2dckKHP/RwUGN/AEwBtXcrwXwsc4JE7iM=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-G8NqHepGLtRoSboSxMx+mOzjbwFZ5ch/FsHZqsJgbc4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://libi-relay.huangswork.workers.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
 <meta name="libi-relay" content="wss://libi-relay.huangswork.workers.dev">
 <meta charset="utf-8">
-<meta name="release" content="14.15.2">
+<meta name="release" content="14.16">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Libi — 3D asset library</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -30,8 +30,9 @@
   "./diag/bench.js": "./diag/bench.js?v=7G4wFZM5R2",
   "./diag/diagnostics.js": "./diag/diagnostics.js?v=WsUffvrm5c",
   "./features/command-search.js": "./features/command-search.js?v=qTTf2TeKAZ",
-  "./features/link.js": "./features/link.js?v=W7MVuwimtY",
+  "./features/link.js": "./features/link.js?v=3QhyIo31D3",
   "./features/meshcheck.js": "./features/meshcheck.js?v=zQGoIzJi02",
+  "./features/versions.js": "./features/versions.js?v=mMv0COUKLo",
   "./features/welcome.js": "./features/welcome.js?v=D3CaDevZbQ",
   "./workers/fbx.js": "./workers/fbx.js?v=tijvutFgk9",
   "./workers/loaders/BufferGeometryUtils.js": "./workers/loaders/BufferGeometryUtils.js?v=XDc8X1BiUU",
@@ -54,8 +55,9 @@
   "./diag/bench.js": "sha256-7G4w+FZM5R2D5ER/ySQQHEYVGUaeZjOjYcL9Noe6Zgk=",
   "./diag/diagnostics.js": "sha256-W/sUffvrm5cQhIOxVk8oolY5Dt2ULwkhvpCwrtrHgpE=",
   "./features/command-search.js": "sha256-qTTf2TeKAZE5Pph3/UliTSgwz+GGhc/dmS8qrkEllFE=",
-  "./features/link.js": "sha256-W+7MVuwim+tYwSlOrEDSH2waA8AK7vqlPMK7biWZCDA=",
+  "./features/link.js": "sha256-3QhyIo31+D3z6wS7BXBaWG2wOsqxfE1LHLruu2G527E=",
   "./features/meshcheck.js": "sha256-zQGoIzJi02q2tl6r8N3EDn3yluXnVkgHLQDkTapo/0k=",
+  "./features/versions.js": "sha256-mMv0COUKLooHqgkgClSHfX/A+CKPrjzY9kf5KkSyNkM=",
   "./features/welcome.js": "sha256-D3CaDevZbQqR0ZAHPi7KOd8A0iaTq2zVKpBhCjdGuEU=",
   "./vendor/three/build/three.core.js": "sha256-YT43D3Zjj974OSZkK/JW3JYVaEki3hzh9jqFg+XXhXg=",
   "./vendor/three/build/three.module.js": "sha256-EE9WFFiZciCUVWSQ14eq4GF8wvwzgvMd8C1yTqGu40E=",
@@ -131,8 +133,9 @@
   "./diag/bench.js?v=7G4wFZM5R2": "sha256-7G4w+FZM5R2D5ER/ySQQHEYVGUaeZjOjYcL9Noe6Zgk=",
   "./diag/diagnostics.js?v=WsUffvrm5c": "sha256-W/sUffvrm5cQhIOxVk8oolY5Dt2ULwkhvpCwrtrHgpE=",
   "./features/command-search.js?v=qTTf2TeKAZ": "sha256-qTTf2TeKAZE5Pph3/UliTSgwz+GGhc/dmS8qrkEllFE=",
-  "./features/link.js?v=W7MVuwimtY": "sha256-W+7MVuwim+tYwSlOrEDSH2waA8AK7vqlPMK7biWZCDA=",
+  "./features/link.js?v=3QhyIo31D3": "sha256-3QhyIo31+D3z6wS7BXBaWG2wOsqxfE1LHLruu2G527E=",
   "./features/meshcheck.js?v=zQGoIzJi02": "sha256-zQGoIzJi02q2tl6r8N3EDn3yluXnVkgHLQDkTapo/0k=",
+  "./features/versions.js?v=mMv0COUKLo": "sha256-mMv0COUKLooHqgkgClSHfX/A+CKPrjzY9kf5KkSyNkM=",
   "./features/welcome.js?v=D3CaDevZbQ": "sha256-D3CaDevZbQqR0ZAHPi7KOd8A0iaTq2zVKpBhCjdGuEU=",
   "./workers/fbx.js?v=tijvutFgk9": "sha256-tijvutFgk9ImaWQEY6il1Uys4Xh66bvLppxAzqLy6cI=",
   "./workers/loaders/BufferGeometryUtils.js?v=XDc8X1BiUU": "sha256-XDc8X1BiUULXTg4Kjxy4raqOQT0bVd5szzSbg/vS2YI=",
@@ -1315,6 +1318,7 @@ html[data-lay=phone] .vtools .btn{min-height:30px;padding:3px 8px;font-size:11px
   #moveBar a.btn{text-decoration:none}
   .syncbox{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:4px 0 10px}.scanbox{display:flex;flex-direction:column;gap:8px;width:100%}.scanview{position:relative;background:#000;border-radius:10px;overflow:hidden;aspect-ratio:4/3}.scanvid{width:100%;height:100%;object-fit:cover;display:block}.scanframe{position:absolute;inset:14%;border:3px solid rgba(255,255,255,.85);border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.28)}.scanmsg{margin:0;min-height:2.6em}.scanmsg.err{color:#ff8a80}.linkhub{border:0;padding:0;margin:0;width:100%;box-sizing:border-box}.modal:has(.linkhub),.modal:has(.scanbox){width:min(480px,94vw);max-width:94vw;box-sizing:border-box}.linkhub .row{flex-wrap:wrap}
   .awayb{position:absolute;left:8px;bottom:78px;z-index:1;pointer-events:none;font-size:11px;padding:2px 7px;border-radius:999px;background:rgba(20,40,70,.85);color:#bcd6ff;border:1px solid rgba(127,180,255,.35);max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#devBtn.linkbusy{position:relative}#devBtn.linkbusy::after{content:'';position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:#5aa9ff;animation:linkpulse 1.2s ease-in-out infinite}@keyframes linkpulse{50%{opacity:.25}}.linkprog{width:100%;height:6px;margin-top:4px}.linkme{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 6px}.linkmode{display:flex;flex-direction:column;gap:2px;margin:4px 0 8px}.linkmode label{display:flex;flex-wrap:wrap;gap:2px 6px;align-items:center}.linkmode label .hint{flex-basis:100%;padding-left:22px;margin:0}.linkhub{min-width:0;overflow-wrap:anywhere}.linkhub .linkrow{flex-wrap:wrap}.linkhub .linkrow>div:first-child{min-width:0}.linkme b{overflow-wrap:anywhere}
+  .verbox{width:100%;display:flex;flex-direction:column;gap:2px}.verbox>.row{flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}.verrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 0;border-top:1px solid var(--line)}.verrow .row{flex-wrap:wrap;gap:4px}.verrow .btn{padding:4px 9px}.modal:has(.verbox){width:min(560px,94vw);max-width:94vw;box-sizing:border-box}#verBar{position:fixed;left:50%;bottom:58px;transform:translateX(-50%);z-index:60;display:flex;flex-wrap:wrap;align-items:center;gap:8px;max-width:min(760px,94vw);padding:8px 12px;border-radius:12px;background:rgba(18,26,40,.95);border:1px solid rgba(127,180,255,.35);box-shadow:0 8px 30px rgba(0,0,0,.4)}.toast .toastact{margin-left:8px;padding:3px 9px}
   .linkrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line)}.linkrow .linkname{font-weight:600}.linkrow .linkst{margin:2px 0 0}.linkinv{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:360px}.linkinv ol{margin:0;padding-left:18px;align-self:stretch}.linkinv p{align-self:stretch;margin:0}.linkqr{background:#fff;padding:8px;border-radius:10px;line-height:0}.linkqr svg{max-width:70vw;height:auto}#linkInvSt{white-space:pre-line;text-align:center}.modal .hint a{color:var(--accent,#7fb4ff)}.syncbox .syncst{margin:4px 0 8px}.syncbox .syncst.ok{color:#7fd99a}.syncbox .syncst.warn{color:#ffb45c}.syncbox .syncst.err{color:#ff8a80}
   @media (max-width:700px){#moveBar{bottom:auto;top:62px;width:calc(100vw - 20px);padding:8px 10px;gap:6px 8px;font-size:13px}#moveBar span{flex:1 1 100%;text-align:center}}
 </style>
@@ -1788,8 +1792,9 @@ resize();
 
 /* ---------- helpers ---------- */
 const toastEl = $('toast'); let toastT;
-function toast(msg, kind = 'err', ms = 5000) {
+function toast(msg, kind = 'err', ms = 5000, action = null) {
   toastEl.textContent = msg; toastEl.className = 'toast show ' + (kind === 'err' ? 'err' : kind === 'ok' ? 'ok' : 'info');
+  if (action) { toastEl.append(' ', h('button', { class: 'btn toastact', onclick: () => { toastEl.classList.remove('show'); action.fn(); } }, action.label)); }   /* v14.16 */
   clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('show'), ms);
 }
 /* loading screen: appears after a short delay (quick jobs never flash it); splits "Opening X" into a label and a title; shows a real
@@ -2193,7 +2198,7 @@ function groupFiles(files) {
 }
 
 /* ---------- library storage (IndexedDB, with in-memory fallback) ---------- */
-const DB_NAME = 'asset-library-v1', STORES = ['assets', 'blobs', 'thumbs', 'collections', 'extras'];
+const DB_NAME = 'asset-library-v1', STORES = ['assets', 'blobs', 'thumbs', 'collections', 'extras', 'versions'];   /* v14.16: + versions (a model's earlier files) */
 let idb = null, persistent = false;
 const mem = Object.fromEntries(STORES.map(n => [n, new Map()]));
 const MEM_ONLY = new Set();
@@ -2204,7 +2209,7 @@ function openDB() {
     const fin = v => { if (!done) { done = true; clearTimeout(t); res(v); } };
     const t = setTimeout(() => { storageWarn = 'Browser storage did not respond — the library will be lost when this page closes.'; fin(null); }, 4000);
     try {
-      const rq = indexedDB.open(DB_NAME, 2);
+      const rq = indexedDB.open(DB_NAME, 3);
       rq.onupgradeneeded = () => { STORES.forEach(n => { if (!rq.result.objectStoreNames.contains(n)) rq.result.createObjectStore(n, { keyPath: 'id' }); }); };
       rq.onsuccess = () => fin(rq.result);
       rq.onerror = () => { logErr('indexedDB.open', rq.error); DB_OPEN_ERR = rq.error || new Error('unknown'); fin(null); };
@@ -2327,6 +2332,11 @@ const db = {
     mem[n].forEach((v, id) => { if (!k.includes(id)) k.push(id); }); return k;
   },
   async put(n, v) { return db.putMany([[n, v]]); },
+  /* v14.16: every record whose id starts with prefix (e.g. a model's versions: "<model id>~<number>") */
+  async range(n, prefix) {
+    let a = []; if (idb) { try { a = await reqP(idb.transaction(n, 'readonly').objectStore(n).getAll(IDBKeyRange.bound(prefix, prefix + '\uffff'))); } catch (e) { logErr('db.range ' + n, e); } }
+    const ids = new Set(a.map(x => x.id)); mem[n].forEach((v, id) => { if (id.startsWith(prefix) && !ids.has(id)) a.push(v); }); return a;
+  },
   /** Returns true when written to IndexedDB, false when kept in memory (session only). */
   async putMany(entries, retried = false) {
     /* a record without a usable id (e.g. a model shown but never added to the library) is skipped. It used to make the whole
@@ -2586,6 +2596,9 @@ async function importFiles(fileList, opts = {}) {
     setTimeout(() => document.querySelectorAll('.card.new,.lrow.new').forEach(c => c.classList.remove('new')), 4000);
     if (!opts.quiet) await openAsset(added[added.length - 1].id);          // v9.5: a new import opens straight away (not the first-run sample: v14.3)
   }
+  /* v14.16: one model imported under the same file name as a model already here: offer to make it a new version of that one */
+  const twin = added.length === 1 && !opts.quiet ? lib.assets.find(x => x.id !== added[0].id && (x.mainName || '').toLowerCase() === (added[0].mainName || '').toLowerCase() && !MEM_ONLY.has(x.id)) : null;
+  if (twin && !errors.length) { toast(`“${added[0].mainName}” is already in your library.`, 'info', 12000, { label: `Make it a new version of “${twin.name}”`, fn: () => featureLoad('versions').then(api => api.fold(twin.id, added[0].id)) }); return; }
   const stopped = errors.filter(m => /: Cancelled\.$/.test(m)), real = errors.filter(m => !/: Cancelled\.$/.test(m) && !/ more not imported$/.test(m));
   if (real.length) toast(`Import problem — ${real.join(' | ')}`, 'err', 12000);
   else if (stopped.length) toast('Import cancelled.' + (added.length ? ` ${plural(added.length, 'model')} imported before that.` : ''), 'info', 4000);
@@ -4224,6 +4237,7 @@ async function removeAssets(list) {
     const part = list.slice(i, i + 25);
     await db.delMany(part.flatMap(a => [['assets', a.id], ['blobs', a.id], ['thumbs', a.id], ['extras', a.id], ['extras', 'opt:' + a.id], ['extras', 'optshot:' + a.id]]));
     part.forEach(a => { const t = thumbURLs.get(a.id); if (t) Object.values(t).forEach(u => URL.revokeObjectURL(u)); thumbURLs.delete(a.id); newIds.delete(a.id); lib.sel.delete(a.id); });
+    for (const a of part) { const vs = await db.range('versions', a.id + '~'); if (vs.length) await db.delMany(vs.map(v => ['versions', v.id])); }   /* v14.16: and its saved versions */
   }
   const gone = new Set(list.map(a => a.id)); lib.assets = lib.assets.filter(a => !gone.has(a.id));
   if (currentAsset && gone.has(currentAsset.id)) clearViewer();
@@ -4830,6 +4844,7 @@ function assetMenu(anchor, a) {
     { label: 'Collections…', fn: () => assignCollections(a) },
     ...(lib.cols.some(c => c.id === lib.col) ? [{ label: 'Use as cover of this collection', fn: () => coverFromAsset(a, colById(lib.col)) }] : []),
     { label: 'Tags…', fn: () => editTags(a) },
+    { label: (a.version || 1) > 1 ? `Versions (v${a.version})…` : 'Versions…', fn: () => featureLoad('versions').then(api => api.dialog(a.id)) },   /* v14.16 */
     { label: 'Find similar', fn: () => findSimilar(a) },
     { label: 'Rebuild thumbnails', fn: () => batchThumbs([a], a.name) },
     lib.sel.size > 1 && lib.sel.has(a.id) ? { label: `Delete ${lib.sel.size} selected…`, danger: true, fn: () => bulkDelete(selList()) } : { label: 'Delete…', danger: true, fn: () => deleteAsset(a) },   /* v14.3: on a selection, delete them all */
@@ -5112,7 +5127,7 @@ function tuneAO() {
 }
 
 const SETTINGS_KEY = 'viewer.settings';
-const DEFAULT_SETTINGS = { theme: 'dark', wireColor: '#2ecc71', vtxColor: '#ffd633', edgColor: '#ff9f1a', defUnit: '', shotRes: '2048', shotAlpha: false, shotHelpers: false, preset: 'studio', bg: '#0f1115', hudColor: '#35e0ff', hudColor2: '#8b5cff', wireBright: 0.7 };
+const DEFAULT_SETTINGS = { keepVersions: 5, theme: 'dark', wireColor: '#2ecc71', vtxColor: '#ffd633', edgColor: '#ff9f1a', defUnit: '', shotRes: '2048', shotAlpha: false, shotHelpers: false, preset: 'studio', bg: '#0f1115', hudColor: '#35e0ff', hudColor2: '#8b5cff', wireBright: 0.7 };
 let settings = { ...DEFAULT_SETTINGS };
 function loadSettings() {
   settings = { ...DEFAULT_SETTINGS };
@@ -5167,6 +5182,8 @@ function openSettings() { let qh;
     (qh = h('p', { class: 'hint', text: gfxHint() })),
     sec('Library'),
     linkRow(close),
+    h('div', { class: 'row' }, h('label', { for: 'setKeepVer', text: 'Earlier versions to keep for each model' }),
+      h('select', { id: 'setKeepVer', onchange: e => set('keepVersions', +e.target.value) }, ...[0, 1, 2, 3, 5, 10, 20].map(n => h('option', { value: String(n), selected: settings.keepVersions === n ? '' : null }, n ? String(n) : 'None (don\'t keep)')))),
     h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => { close(); openBackupDialog(); } }, 'Backup & restore…')),
     sec('Data & privacy'),
     h('p', { class: 'hint', text: 'Everything Libi keeps stays in this browser on this device, and on devices you link yourself.' }),
@@ -5248,7 +5265,7 @@ function backupNagSync() {
 const APP_VERSION = 'v0.6';
 const BK_MAGIC = 'A3DLIB01', BK_SETTING_KEYS = ['lib.view', 'lib.sort', 'dispUnit', 'viewer.settings'];
 const BK_ASSET_FIELDS = ['id', 'name', 'ext', 'mainName', 'size', 'fileCount', 'tris', 'verts', 'meshes', 'materials', 'textures', 'dims', 'unit', 'importedAt',
-  'collectionIds', 'openCount', 'lastOpenedAt', 'notes', 'notesHtml', 'tags', 'favorite', 'missing', 'pins', 'palette', 'lighting'];
+  'collectionIds', 'openCount', 'lastOpenedAt', 'notes', 'notesHtml', 'tags', 'favorite', 'missing', 'pins', 'palette', 'lighting', 'version'];
 function packContainer(hdr, payload) {
   const hj = new TextEncoder().encode(JSON.stringify(hdr)), pre = new Uint8Array(16);
   pre.set(new TextEncoder().encode(BK_MAGIC), 0);
@@ -5405,7 +5422,8 @@ function sanitizeAsset(r) {
     lighting: r.lighting && typeof r.lighting === 'object' ? cleanRig(r.lighting) : undefined,
     palette: (Array.isArray(r.palette) ? r.palette : []).filter(c => /^#[0-9a-f]{6}$/i.test(c)).slice(0, 5),
     pins: (Array.isArray(r.pins) ? r.pins : []).slice(0, 200).map(p => ({ id: cleanStr(p && p.id, 40) || uid(), p: vec3(p && p.p), n: vec3(p && p.n), t: cleanStr(p && p.t, 500), k: !!(p && p.k) })),
-    missing: (Array.isArray(r.missing) ? r.missing : []).slice(0, 50).map(m => ({ name: cleanStr(m && m.name, 200), kind: ['texture', 'mtl', 'resource'].includes(m && m.kind) ? m.kind : 'resource' })).filter(m => m.name) };
+    missing: (Array.isArray(r.missing) ? r.missing : []).slice(0, 50).map(m => ({ name: cleanStr(m && m.name, 200), kind: ['texture', 'mtl', 'resource'].includes(m && m.kind) ? m.kind : 'resource' })).filter(m => m.name),
+    version: Math.max(1, Math.min(100000, Math.floor(cleanNum(r.version)) || 1)) };   /* v14.16 */
 }
 async function restoreBackup(bk, mode) {
   /* v14.4 (S1): Replace no longer erases the library first. The backup is written over it, and models that are not in
@@ -7635,6 +7653,8 @@ const FX_CTX = {
     renderLibrary: () => renderLibrary(), sanitizeAsset: r => sanitizeAsset(r), repairAsset: r => repairAsset(r), cleanItem: v => cleanItem(v), cleanStr: (v, n) => cleanStr(v, n), cleanNum: v => cleanNum(v),
     BK_ASSET_FIELDS, VIEW_KEYS, BK_THUMB_TYPES, IMPORT_LIM, MEM_ONLY, safeOp: (st, m, fn) => safeOp(st, m, fn), fmtBytes: n => fmtBytes(n), fmtDateTime: t => fmtDateTime(t),
     currentId: () => (currentAsset ? currentAsset.id : null), clearViewer: () => clearViewer(), thumbURLs, openSettings: () => openSettings(),
+    importOne: (g, label) => importOne(g, label), groupFiles: f => groupFiles(f), openAsset: id => openAsset(id), parseModel: (m, s, j) => parseModel(m, s, j), jobRun: fn => jobRun(fn),
+    show: (...a) => show(...a), saveAsset: a => saveAsset(a), loading: (on, t) => loading(on, t), get settings() { return settings; }, fmtDate: t => fmtDate(t), currentAsset: () => currentAsset,
     relay: () => RELAY_URL, modal: o => modal(o), confirmBox: (...a) => confirmBox(...a), newIds: () => newIds, askText: (...a) => askText(...a) },
   openFirst: async () => { if (!lib.assets.length) await addSample(); const a = lib.assets.find(x => /sample/i.test(x.name)) || lib.assets[0]; if (a) await openAsset(a.id); },
   /* v13.7: a feature that changes something registers it here so Ctrl+Z covers it (see docs/FEATURES.md) */
@@ -7925,6 +7945,7 @@ window.addEventListener('keydown', e => {
    Feature modules add commands through `commands` in defineFeature(), and ✦ Libi tools are listed too. */
 defineFeature({ id: 'cmdk', title: 'Command search', file: './features/command-search.js' });
 defineFeature({ id: 'link', title: 'Linked devices', file: './features/link.js' });   /* v14.12 (Phase 4): loaded only when a device is linked or being linked */
+defineFeature({ id: 'versions', title: 'Versions', file: './features/versions.js' });   /* v14.16 (Phase 3 · Part 1): loaded when Versions is used */
 /* v14.0: first-run welcome tour and the keyboard-shortcuts sheet (features/welcome.js), loaded only when needed */
 defineFeature({ id: 'welcome', title: 'Welcome', file: './features/welcome.js' });
 async function welcomeStart() { try { (await featureLoad('welcome')).start(); } catch {} }

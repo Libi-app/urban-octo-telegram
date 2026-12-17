@@ -167,6 +167,14 @@ async def main():
         await B.evaluate("window.__viewer.lt.putCol({ id: 'colphone1', name: 'Phone set', createdAt: Date.now() })"); await edit(B, did, "a.collectionIds = ['colphone1']")
         r = await until(lambda: A.evaluate("(id => window.__viewer.lt.cols().some(c => c.name === 'Phone set') && window.__viewer.lib.assets.find(x => x.id === id).collectionIds.includes('colphone1'))(" + json.dumps(did) + ")"), 25)
         ok('a collection made on the phone reaches the computer', r)
+        # v14.16: a new version made on the computer reaches the phone with its new file
+        await import_and_wait(A, [FIX + 'bad/Stork.glb']); await A.wait_for_timeout(600)
+        sk = await A.evaluate("window.__viewer.lib.assets.find(a => a.mainName === 'Stork.glb').id")
+        await A.evaluate("([t, n]) => window.__viewer.feature('versions').then(api => api.fold(t, n))", [did, sk])
+        stork = len(open(FIX + 'bad/Stork.glb', 'rb').read())
+        r = await until(lambda: B.evaluate("(async id => { const a = window.__viewer.lib.assets.find(x => x.id === id); const b = await window.__viewer.lt.blob(id); return a && a.version === 2 && b && b.files[0].data.byteLength === " + str(stork) + "; })(" + json.dumps(did) + ")"), 40)
+        ok('a new version made on the computer reaches the phone with its new file', r)
+        ok('…and the temporary import never reaches the phone as a separate model', not await B.evaluate("window.__viewer.lib.assets.some(a => a.mainName === 'Stork.glb' && a.id !== " + json.dumps(did) + ")"))
         st0 = (await status(A))[0]['peers'][0]['stats']
         await edit(A, did, "a.openCount = (a.openCount || 0) + 3")
         await asyncio.sleep(6); st1 = (await status(A))[0]['peers'][0]['stats']
