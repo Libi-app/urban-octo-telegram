@@ -19,6 +19,7 @@ Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 - **Toasts** can carry one action button.
 - **Costs nothing until used:** `features/versions.js` loads on first use. Saved versions take storage space; the Versions window shows how much.
 - **Not included:** backups don't hold earlier versions (only the current one), and safety snapshots hold details only, as before.
+- **Live (owner's PC):** 14.16 with no errors; an existing library upgraded to database v3; the Versions window shows the right details. Speed: startup +0.5% size, no freezes, no leaks, first frame 106 ms; frame times again inflated by a busy PC.
 - **Tests:** `tests/versions.py` (18): adding through the file picker (same model, name, tags; v1 kept with pictures; it opens), the same-name import offer, viewing v1 without changes, Back, restoring v1 as v4 with v1's file, downloading v2, keeping 2, deleting one, deleting the model removes its versions, loads only when used. `tests/link.py` (29) adds a new version reaching the phone with its new file, without the temporary import appearing there.
 
 ## v14.15.2 — replayed notes can't break a connection (the remaining case)

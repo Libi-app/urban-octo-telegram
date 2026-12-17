@@ -1,0 +1,36 @@
+{
+ "runs": [
+  {
+   "release": "14.16",
+   "when": "2026-12-18",
+   "startup": {
+    "pageBytesUncompressed": 805481,
+    "readyMs": 101
+   },
+   "open": {
+    "triangles": 1920000,
+    "showMs": 266,
+    "firstFrameMs": 106
+   },
+   "frame": {
+    "light": {
+     "medianMs": 10.3
+    },
+    "balanced": {
+     "medianMs": 12.9
+    },
+    "quality": {
+     "medianMs": 15.2
+    }
+   },
+   "freezes": {
+    "over50ms": 0,
+    "worstMs": 0
+   },
+   "memory": {
+    "leaked": []
+   },
+   "note": "PC busy (frame times inflated everywhere, as since v14.12). Versions code loads only on use."
+  }
+ ]
+}
