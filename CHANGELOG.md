@@ -4,6 +4,15 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.14 — 17 Dec 2026
+### Added
+- Phones get every model's picture and details first and bring a model's files when you open it, so they don't fill up. Each device can choose **Keep all models here** or **Bring models when opened** (Library → Devices).
+- Progress while models move between devices, and a dot on the Devices button while it's busy.
+- **Rename** your devices (Library → Devices).
+### Fixed
+- Linked devices retry by themselves if a connection doesn't work at the first try.
+- Two models arriving at the same moment could be refused.
+
 ## 14.13 — 17 Dec 2026
 ### Added
 - **Scan a code**: a camera inside Libi (Library → Devices), like WhatsApp's "Link a device". Point it at the code on your other device and it links. Works on iPhone and Android.

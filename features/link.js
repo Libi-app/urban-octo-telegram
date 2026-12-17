@@ -17,9 +17,14 @@
 let X = null, S = null;
 const SAMPLE = /^Sample - Torus Knot$/, CHUNK = 64 * 1024, HIGH_WATER = 4 * 1024 * 1024, ICE = [{ urls: 'stun:stun.cloudflare.com:3478' }];
 const enc = new TextEncoder(), dec = new TextDecoder();
-const st = { links: new Map(), invite: null, panels: new Set(), started: false, applying: 0 };
+const st = { links: new Map(), invite: null, panels: new Set(), started: false, applying: 0, fetch: null, fill: null };
 const DEVICE = (() => { try { let d = localStorage.getItem('link.device'); if (!d || !/^[a-z0-9]{12}$/.test(d)) { d = [...crypto.getRandomValues(new Uint8Array(12))].map(b => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join(''); localStorage.setItem('link.device', d); } return d; } catch { return 'unknown00000'; } })();
-const deviceName = () => { const u = navigator.userAgent; return /iPad/.test(u) ? 'iPad' : /iPhone/.test(u) ? 'iPhone' : /Android/.test(u) ? (/Mobile/.test(u) ? 'Android phone' : 'Android tablet') : /Windows/.test(u) ? 'Windows PC' : /Mac OS X/.test(u) ? 'Mac' : /CrOS/.test(u) ? 'Chromebook' : /Linux/.test(u) ? 'Linux computer' : 'Computer'; };
+const ownName = () => { try { return (localStorage.getItem('link.name') || '').replace(/[^\p{L}\p{N} ._()'-]/gu, '').trim().slice(0, 40); } catch { return ''; } };
+const deviceName = () => ownName() || autoName();
+/* v14.14: does this device keep every model's files ('all'), or bring them over when a model is opened ('opened')? Phones default to 'opened'. */
+const isPhone = () => matchMedia('(pointer: coarse)').matches && Math.max(screen.width, screen.height) < 1100;
+const myMode = () => { try { const m = localStorage.getItem('link.mode'); return m === 'all' || m === 'opened' ? m : isPhone() ? 'opened' : 'all'; } catch { return 'all'; } };
+const autoName = () => { const u = navigator.userAgent; return /iPad/.test(u) ? 'iPad' : /iPhone/.test(u) ? 'iPhone' : /Android/.test(u) ? (/Mobile/.test(u) ? 'Android phone' : 'Android tablet') : /Windows/.test(u) ? 'Windows PC' : /Mac OS X/.test(u) ? 'Mac' : /CrOS/.test(u) ? 'Chromebook' : /Linux/.test(u) ? 'Linux computer' : 'Computer'; };
 
 /* ---------- small helpers ---------- */
 const b64u = u8 => btoa(String.fromCharCode(...u8)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -85,9 +90,17 @@ async function loadLinks() {
 function newLink(room, key, saved) { return { room, key, saved, peers: new Map(), ws: null, wsTries: 0, wsTimer: 0, createdAt: Date.now() }; }
 
 /* ---------- status and the Settings panel ---------- */
-function redraw() { for (const p of st.panels) { try { p(); } catch {} } if (st.invite && st.invite.draw) st.invite.draw(); }
+function redraw() {
+  for (const p of st.panels) { try { p(); } catch {} } if (st.invite && st.invite.draw) st.invite.draw();
+  /* the Devices button shows a pulsing dot while models are coming or going */
+  try { const b = document.getElementById('devBtn'), busy = [...st.links.values()].some(l => [...l.peers.values()].some(p => p.status === 'syncing' || p.xfer)) || !!st.fill;
+    if (b) { b.classList.toggle('linkbusy', busy); b.title = busy ? 'Devices — bringing your libraries into step…' : 'Your devices: show or scan a code to have this library on your phone or another computer'; } } catch {}
+}
+let redrawT = 0; const redrawSoon = () => { if (!redrawT) redrawT = setTimeout(() => { redrawT = 0; redraw(); }, 300); };
+const MB = n => (n / 1048576).toFixed(n < 10485760 ? 1 : 0);
 const ago = t => { if (!t) return 'never'; const s = Math.round((Date.now() - t) / 1000); return s < 60 ? 'just now' : s < 3600 ? `${Math.round(s / 60)} min ago` : s < 86400 ? `${Math.round(s / 3600)} h ago` : S.fmtDateTime(t); };
 function peerLine(p) {
+  if (p.xfer && p.xfer.n) return `Connected · ${p.xfer.dir === 'in' ? 'receiving' : 'sending'}${p.plan ? ` model ${Math.min(p.plan.done + 1, p.plan.total)} of ${p.plan.total}` : ''} · ${MB(p.xfer.at)} of ${MB(p.xfer.n)} MB`;
   if (p.status === 'syncing') return 'Connected · bringing your libraries into step…' + (p.progress ? ' ' + p.progress : '');
   if (p.status === 'connected') return 'Connected · in step' + (p.lastStats ? ' · ' + p.lastStats : '');
   if (p.status === 'connecting') return 'Connecting…';
@@ -99,11 +112,18 @@ function panel(box, closeSettings) {
   const draw = () => {
     if (!box.isConnected) { if (box.dataset.shown) { st.panels.delete(draw); return; } } else box.dataset.shown = '1';   // gone once it was on screen and left it
     box.textContent = '';
+    box.append(h('div', { class: 'linkme' }, h('div', {}, h('span', { class: 'hint', text: 'This device: ' }), h('b', { id: 'linkMyName', text: deviceName() })), h('button', { class: 'btn', id: 'linkRename', onclick: rename }, 'Rename')));
+    const mode = myMode(), radio = (v, label, hint) => h('label', {}, h('input', { type: 'radio', name: 'linkmode', value: v, checked: mode === v ? '' : null, onchange: () => setMode(v) }), h('span', { text: label }), h('span', { class: 'hint', text: hint }));
+    const awayN = S.lib.assets.filter(a => a.away).length;
+    box.append(h('div', { class: 'linkmode', role: 'radiogroup', 'aria-label': 'Models on this device' },
+      radio('all', 'Keep all models here', ''), radio('opened', 'Bring models when opened', '— saves space (pictures and details come first)'),
+      awayN ? h('span', { class: 'hint', id: 'linkAwayN', text: st.fill ? `Bringing files here: ${st.fill.done} of ${st.fill.total}…` : `${awayN} ${awayN === 1 ? 'model has' : 'models have'} only a picture here; ${mode === 'all' ? 'their files come when a device that has them is connected' : 'files come when you open one'}.` }) : null));
     box.append(h('div', { style: 'font-weight:600' }, 'Linked devices'));
     const rows = [];
     for (const link of st.links.values()) for (const [dev, p] of link.peers) {
       if (p.tentative) continue;
-      rows.push(h('div', { class: 'linkrow' }, h('div', {}, h('div', { class: 'linkname', text: p.name }), h('div', { class: 'hint linkst', text: peerLine(p) })),
+      const bar = p.plan && p.plan.total ? h('progress', { class: 'linkprog', max: String(p.plan.total), value: String(p.plan.done) }) : p.xfer && p.xfer.n ? h('progress', { class: 'linkprog', max: String(p.xfer.n), value: String(p.xfer.at) }) : null;
+      rows.push(h('div', { class: 'linkrow' }, h('div', { style: 'flex:1' }, h('div', { class: 'linkname', text: p.name }), h('div', { class: 'hint linkst', text: peerLine(p) }), bar),
         h('div', { class: 'row' }, p.status === 'failed' || p.status === 'away' ? h('button', { class: 'btn', title: 'Try to reach it now', onclick: () => retry(link, dev) }, 'Try again') : null,
           h('button', { class: 'btn', title: 'Stop keeping this device in step', onclick: () => unlink(link, dev) }, 'Unlink'))));
     }
@@ -179,8 +199,15 @@ async function accept(secretB64, nameEnc) {
     X.toast('Couldn\'t reach the other device. Is Libi still showing the code there? Show a new code and scan again.', 'err', 9000);
     disconnect(link); st.links.delete(room); await S.safeOp('sync', 'readwrite', o => o.delete(recKey(room))); countLinks(); redraw(); } }, 30000);
 }
-function retry(link, dev) {
-  const p = link.peers.get(dev); if (!p) return; p.status = 'connecting'; redraw();
+/* a connection attempt that didn't work is tried again by itself a few times (3 s, 8 s, 20 s) before "Can't reach it" is shown */
+function autoRetry(link, dev, p) {
+  p.tries = (p.tries || 0) + 1;
+  if (p.tries > 3) { p.status = 'failed'; redraw(); return; }
+  p.status = 'connecting'; redraw();
+  clearTimeout(p.retryT); p.retryT = setTimeout(() => { if (!st.links.has(link.room) || (p.dc && p.dc.readyState === 'open')) return; retry(link, dev, true); }, [3000, 8000, 20000][p.tries - 1]);
+}
+function retry(link, dev, auto) {
+  const p = link.peers.get(dev); if (!p) return; if (!auto) p.tries = 0; p.status = 'connecting'; p.pcAt = 0; redraw();
   if (!link.ws) connect(link); else { signal(link, { t: 'hello', name: deviceName(), to: dev }); if (DEVICE < dev) makeOffer(link, dev, p); }
 }
 async function unlink(link, dev) {
@@ -284,9 +311,9 @@ async function onNote(link, o) {
                    scanned it (no partner yet). A code seen later by someone else is useless. */
       const inviting = st.invite && st.invite.room === link.room && Date.now() < st.invite.until;
       if (!inviting && !(link.saved && !link.peers.size && Date.now() - link.createdAt < 15 * 60000)) return;
-      p = { name: S.cleanStr(o.name, 40).replace(/[^\p{L}\p{N} ._()-]/gu, '') || 'Device', lastSeen: Date.now(), state: { assets: {}, cols: {} }, status: 'connecting', tentative: true };   // listed once a connection opens
+      p = { name: S.cleanStr(o.name, 40).replace(/[^\p{L}\p{N} ._()'-]/gu, '') || 'Device', lastSeen: Date.now(), state: { assets: {}, cols: {} }, status: 'connecting', tentative: true };   // listed once a connection opens
       link.peers.set(dev, p);
-    } else if (o.name) p.name = S.cleanStr(o.name, 40).replace(/[^\p{L}\p{N} ._()-]/gu, '') || p.name;
+    } else if (o.name) { const nm = S.cleanStr(o.name, 40).replace(/[^\p{L}\p{N} ._()'-]/gu, '') || p.name; if (nm !== p.name) { p.name = nm; saveLink(link); } }
     if (!o.re) signal(link, { t: 'hello', name: deviceName(), re: 1, to: dev });
     if (p.pc && p.dc && p.dc.readyState === 'open') return;   // already connected
     if (DEVICE < dev && !(p.pc && Date.now() - (p.pcAt || 0) < 8000)) await makeOffer(link, dev, p);
@@ -308,7 +335,7 @@ async function onNote(link, o) {
 function iceDone(pc) { return new Promise(res => { if (pc.iceGatheringState === 'complete') return res(); const t = setTimeout(res, 4000); pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); res(); } }); }); }
 function newPC(link, dev, p) {
   const pc = new RTCPeerConnection({ iceServers: ICE }); p.pc = pc; p.pcAt = Date.now(); p.status = 'connecting';
-  pc.onconnectionstatechange = () => { if (p.pc !== pc) return; if (pc.connectionState === 'failed') { p.status = 'failed'; dropPeer(link, dev, true); redraw(); } else if (pc.connectionState === 'disconnected' || pc.connectionState === 'closed') { p.status = 'away'; redraw(); } };
+  pc.onconnectionstatechange = () => { if (p.pc !== pc) return; if (pc.connectionState === 'failed') { dropPeer(link, dev, true); autoRetry(link, dev, p); } else if (pc.connectionState === 'disconnected' || pc.connectionState === 'closed') { p.status = 'away'; redraw(); } };
   pc.ondatachannel = e => wire(link, dev, p, e.channel);
   return pc;
 }
@@ -317,7 +344,7 @@ async function makeOffer(link, dev, p) {
   wire(link, dev, p, pc.createDataChannel('libi', { ordered: true }));
   await pc.setLocalDescription(await pc.createOffer()); await iceDone(pc);
   await signal(link, { t: 'offer', sdp: pc.localDescription.sdp, to: dev });
-  setTimeout(() => { if (p.pc === pc && (!p.dc || p.dc.readyState !== 'open') && pc.connectionState !== 'connected') { p.status = 'failed'; redraw(); } }, 25000);
+  setTimeout(() => { if (p.pc === pc && (!p.dc || p.dc.readyState !== 'open') && pc.connectionState !== 'connected') { dropPeer(link, dev, true); autoRetry(link, dev, p); } }, 25000);
 }
 function dropPeer(link, dev, keepStatus) {
   const p = link.peers.get(dev); if (!p) return;
@@ -329,9 +356,9 @@ function dropPeer(link, dev, keepStatus) {
 /* ---------- the direct connection: messages and file streams ---------- */
 function wire(link, dev, p, dc) {
   dc.binaryType = 'arraybuffer'; dc.bufferedAmountLowThreshold = 1024 * 1024; p.dc = dc;
-  const ch = p.ch = { dc, pending: new Map(), seq: 1, inStream: null, blobs: [], waiters: [], queue: Promise.resolve(), busy: false, again: false };
+  const ch = p.ch = { dc, pending: new Map(), seq: 1, inStream: null, blobs: [], waiters: [], queue: Promise.resolve(), busy: false, again: false, peer: p };
   dc.onopen = async () => {
-    p.status = 'connected'; p.lastSeen = Date.now(); p.tentative = false; redraw();
+    p.status = 'connected'; p.lastSeen = Date.now(); p.tentative = false; p.tries = 0; redraw();
     if (!link.saved) { link.saved = true; await saveLink(link); start(); X.toast(`Linked with ${p.name}.`, 'info', 5000); }
     else saveLink(link);
     if (DEVICE < dev) leaderSync(link, dev, p); else send(ch, { t: 'poke' });
@@ -346,7 +373,9 @@ function wire(link, dev, p, dc) {
     } else {
       const s = ch.inStream; if (!s) return; const u = new Uint8Array(e.data);
       if (s.at + u.length > s.n) { dc.close(); return; }
-      s.buf.set(u, s.at); s.at += u.length; if (s.at === s.n) endStream(link, dev, p, ch);
+      s.buf.set(u, s.at); s.at += u.length;
+      if (s.k === 'b' && s.n > 262144) { p.xfer = { dir: 'in', at: s.at, n: s.n }; if (st.fetch && st.fetch.ch === ch) st.fetch.tick(s.at, s.n); redrawSoon(); }
+      if (s.at === s.n) { if (p.xfer && p.xfer.dir === 'in') p.xfer = null; endStream(link, dev, p, ch); }
     }
   };
 }
@@ -362,12 +391,13 @@ function send(ch, o, blobs = []) {   /* messages and their files go out one afte
     const dc = ch.dc; if (dc.readyState !== 'open') throw new Error('connection closed');
     const s = JSON.stringify(o);
     if (s.length < 60000) dc.send(s); else await sendBytes(dc, 'j', enc.encode(s));
-    for (const b of blobs) await sendBytes(dc, 'b', await bytesOf(b));
+    for (const b of blobs) await sendBytes(dc, 'b', await bytesOf(b), ch.peer);
+    if (ch.peer && ch.peer.xfer && ch.peer.xfer.dir === 'out') { ch.peer.xfer = null; redrawSoon(); }
   });
   ch.queue.catch(() => {});
   return ch.queue;
 }
-async function sendBytes(dc, k, u8) { dc.send(JSON.stringify({ t: 's', k, n: u8.length })); for (let i = 0; i < u8.length; i += CHUNK) { await drain(dc); dc.send(u8.subarray(i, i + CHUNK)); } }
+async function sendBytes(dc, k, u8, p) { dc.send(JSON.stringify({ t: 's', k, n: u8.length })); for (let i = 0; i < u8.length; i += CHUNK) { await drain(dc); dc.send(u8.subarray(i, i + CHUNK)); if (p && k === 'b' && u8.length > 262144) { p.xfer = { dir: 'out', at: Math.min(u8.length, i + CHUNK), n: u8.length }; redrawSoon(); } } }
 function request(ch, o, blobs) { const rq = ch.seq++; const pr = new Promise((resolve, reject) => { ch.pending.set(rq, { resolve, reject }); setTimeout(() => { if (ch.pending.delete(rq)) reject(new Error('no answer')); }, 900000); }); send(ch, { ...o, rq }, blobs).catch(e => { const r = ch.pending.get(rq); if (r) { ch.pending.delete(rq); r.reject(e); } }); return pr; }
 function reply(ch, rq, o) { if (rq) send(ch, { ...o, re: rq }); }
 
@@ -378,17 +408,18 @@ async function handle(link, dev, p, ch, o) {
   try {
     if (o.t === 'poke') { if (DEVICE < dev) schedule(link, dev, p, 300); else send(ch, { t: 'poke' }); }
     else if (o.t === 'man') reply(ch, o.rq, { t: 'man', ...manifest() });
-    else if (o.t === 'put') { const r = await receive(ch, o, p); if (o.re && ch.pending.has(o.re)) { const w = ch.pending.get(o.re); ch.pending.delete(o.re); w.resolve(r); } else reply(ch, o.rq, { t: 'ok', r }); }
-    else if (o.t === 'get') { const a = S.lib.assets.find(x => x.id === o.id); if (!a) reply(ch, o.rq, { t: 'ok', r: 'missing' }); else await sendModel(ch, a, !!o.files, { re: o.rq }); }
+    else if (o.t === 'put') { const r = await receive(ch, o, p); if (p.plan && (o.files !== null || o.lite) && !o.re) { p.plan.done++; redrawSoon(); } if (o.re && ch.pending.has(o.re)) { const w = ch.pending.get(o.re); ch.pending.delete(o.re); w.resolve(r); } else reply(ch, o.rq, { t: 'ok', r }); }
+    else if (o.t === 'get') { const a = S.lib.assets.find(x => x.id === o.id); if (!a) reply(ch, o.rq, { t: 'ok', r: 'missing' }); else await sendModel(ch, a, o.files === 'lite' ? 'lite' : !!o.files, { re: o.rq, strict: !!o.strict }); }
+    else if (o.t === 'plan') { p.plan = { total: Math.max(0, Math.min(100000, S.cleanNum(o.total) || 0)), done: 0 }; redrawSoon(); }
     else if (o.t === 'del') { const ids = (Array.isArray(o.ids) ? o.ids : []).filter(safeId), list = S.lib.assets.filter(a => ids.includes(a.id)); if (list.length) { await applying(() => S.removeAssets(list)); S.renderLibrary(); } reply(ch, o.rq, { t: 'ok' }); }
     else if (o.t === 'cols') { await applyCols(o); reply(ch, o.rq, { t: 'ok' }); }
     else if (o.t === 'oc') { const a = S.lib.assets.find(x => x.id === o.id); if (a) { const oc = S.cleanNum(o.oc), lo = S.cleanNum(o.lo); if (oc > (a.openCount || 0) || lo > (a.lastOpenedAt || 0)) { a.openCount = Math.max(a.openCount || 0, oc); a.lastOpenedAt = Math.max(a.lastOpenedAt || 0, lo) || undefined; await applying(() => S.db.put('assets', a)); } } }
-    else if (o.t === 'done') { p.lastStats = typeof o.stats === 'string' ? o.stats.slice(0, 80) : ''; p.status = 'connected'; p.lastSeen = Date.now(); redraw(); if (o.arrived > 0) { X.toast(`${o.arrived} ${o.arrived === 1 ? 'model' : 'models'} arrived from ${p.name}.`, 'info', 5000); S.renderLibrary(); } }
+    else if (o.t === 'done') { p.plan = null; p.xfer = null; if (myMode() === 'all') setTimeout(fillIn, 500); p.lastStats = typeof o.stats === 'string' ? o.stats.slice(0, 80) : ''; p.status = 'connected'; p.lastSeen = Date.now(); redraw(); if (o.arrived > 0) { X.toast(`${o.arrived} ${o.arrived === 1 ? 'model' : 'models'} arrived from ${p.name}.`, 'info', 5000); S.renderLibrary(); } }
   } catch (e) { X.logErr('link ' + o.t, e); if (o.rq) reply(ch, o.rq, { t: 'ok', r: 'failed' }); }
 }
 function manifest() {
   const assets = eligible().map(a => ({ id: a.id, rec: recOf(a), oc: a.openCount || 0, lo: a.lastOpenedAt || 0 }));
-  return { assets, cols: S.lib.cols.filter(c => safeId(c.id)).map(colOf) };
+  return { assets, cols: S.lib.cols.filter(c => safeId(c.id)).map(colOf), mode: myMode() };
 }
 async function applyCols(o) {
   const lib = S.lib; let ch = false;
@@ -397,28 +428,34 @@ async function applyCols(o) {
   if (del.length) { await applying(() => S.db.delMany(del.map(id => ['collections', id]))); lib.cols = lib.cols.filter(c => !del.includes(c.id)); lib.assets.forEach(a => { if (a.collectionIds) a.collectionIds = a.collectionIds.filter(x => !del.includes(x)); }); ch = true; }
   if (ch) { lib.cols.sort((p, q) => p.createdAt - q.createdAt); S.renderLibrary(); }
 }
-/* send one model: its details, and (files) its original files, pictures and edited textures */
+/* send one model: its details, and (files = true) its original files, pictures and edited textures, or ('lite') its details and
+   pictures only, for a device that brings files over when a model is opened. A model whose files aren't here goes as 'lite'. */
 async function sendModel(ch, a, files, extra = {}) {
-  const head = { t: 'put', id: a.id, rec: recOf(a), oc: a.openCount || 0, lo: a.lastOpenedAt || 0, files: null, ...extra }, blobs = [];
+  const { strict, ...ex } = extra;
+  const head = { t: 'put', id: a.id, rec: recOf(a), oc: a.openCount || 0, lo: a.lastOpenedAt || 0, files: null, ...ex }, blobs = [];
   if (files) {
-    const b = await S.db.get('blobs', a.id); if (!b || !Array.isArray(b.files)) { if (extra.re) send(ch, { t: 'ok', r: 'missing', re: extra.re }); return { r: 'missing' }; }
-    head.files = b.files.map(f => ({ name: S.cleanStr(f.name, 300), type: S.cleanStr(f.type || '', 100), size: sizeOf(f.data) })); blobs.push(...b.files.map(f => f.data));
+    const b = files === true ? await S.db.get('blobs', a.id) : null;
+    if (files === true && (!b || !Array.isArray(b.files))) { if (strict || !a.away) { if (ex.re) send(ch, { t: 'ok', r: 'missing', re: ex.re }); return { r: 'missing' }; } files = 'lite'; }
+    if (files === true) { head.files = b.files.map(f => ({ name: S.cleanStr(f.name, 300), type: S.cleanStr(f.type || '', 100), size: sizeOf(f.data) })); blobs.push(...b.files.map(f => f.data)); }
+    else { head.lite = true; head.from = a.away || deviceName(); }
     const t = await S.db.get('thumbs', a.id); head.thumbs = [];
     if (t) for (const k of S.VIEW_KEYS) { const d = t[k] instanceof Blob ? t[k] : t[k] && t[k].data; if (d) { head.thumbs.push({ view: k, type: t[k].type || 'image/webp', size: sizeOf(d) }); blobs.push(d); } }
-    const x = await S.db.get('extras', a.id); head.extras = [];
-    if (x && Array.isArray(x.items)) for (const it of x.items) { const { data, ...meta } = it; if (data) { head.extras.push({ meta: S.cleanItem(meta), size: sizeOf(data) }); blobs.push(data); } }
+    head.extras = [];
+    if (files === true) { const x = await S.db.get('extras', a.id); if (x && Array.isArray(x.items)) for (const it of x.items) { const { data, ...meta } = it; if (data) { head.extras.push({ meta: S.cleanItem(meta), size: sizeOf(data) }); blobs.push(data); } } }
   }
-  if (extra.re) await send(ch, head, blobs); else return request(ch, head, blobs);
+  if (ex.re) await send(ch, head, blobs); else return request(ch, head, blobs);
 }
 /* receive one model; everything is treated as untrusted */
 async function receive(ch, o, p) {
-  const id = safeId(o.id), files = Array.isArray(o.files) ? o.files : null, thumbs = files && Array.isArray(o.thumbs) ? o.thumbs.slice(0, 8) : [], extras = files && Array.isArray(o.extras) ? o.extras.slice(0, 5000) : [];
+  const lite = o.lite === true, id = safeId(o.id), files = Array.isArray(o.files) ? o.files : lite ? [] : null, thumbs = files && Array.isArray(o.thumbs) ? o.thumbs.slice(0, 8) : [], extras = files && !lite && Array.isArray(o.extras) ? o.extras.slice(0, 5000) : [];
   const nBlobs = files ? files.length + thumbs.length + extras.length : 0;
   const total = files ? [...files, ...thumbs, ...extras].reduce((s, f) => s + (S.cleanNum(f && f.size) || 0), 0) : 0;
-  const bad = !id || (files && (!files.length || files.length > 5000 || files.some(f => !(S.cleanNum(f.size) >= 0) || f.size > S.IMPORT_LIM.fileHard)) || total > S.IMPORT_LIM.fileHard * 2);
+  const bad = !id || (files && ((!lite && !files.length) || files.length > 5000 || files.some(f => !(S.cleanNum(f.size) >= 0) || f.size > S.IMPORT_LIM.fileHard)) || total > S.IMPORT_LIM.fileHard * 2);
+  /* claim this model's files in the stream now, before anything is awaited: models arriving back to back must not take each other's files */
+  const claims = []; for (let i = 0; i < nBlobs; i++) claims.push(nextBlob(ch));
   let room = true;
   if (!bad && files) { try { const e = await navigator.storage.estimate(); if (e && e.quota && e.quota - e.usage < total * 1.3 + 50e6) room = false; } catch {} }
-  const got = []; for (let i = 0; i < nBlobs; i++) got.push(await nextBlob(ch));   // always read them, so the stream stays in order
+  const got = []; for (const c of claims) got.push(await c);   // always read them, so the stream stays in order
   if (bad) return 'refused';
   if (!room) return 'space';
   const r = S.sanitizeAsset({ ...(o.rec || {}), id }); if (!r) return 'refused';
@@ -426,16 +463,20 @@ async function receive(ch, o, p) {
   r.openCount = Math.max(S.cleanNum(o.oc) || 0, have ? have.openCount || 0 : 0); r.lastOpenedAt = Math.max(S.cleanNum(o.lo) || 0, have ? have.lastOpenedAt || 0 : 0) || undefined;
   const colIds = new Set(S.lib.cols.map(c => c.id)); r.collectionIds = r.collectionIds.filter(c => colIds.has(c));
   const rows = [['assets', r]];
+  const haveFiles = lite && !!(await S.db.get('blobs', id));
+  if (lite) { if (haveFiles) delete r.away; else r.away = S.cleanStr(o.from, 40).replace(/[^\p{L}\p{N} ._()'-]/gu, '') || (p && p.name) || 'another device'; }
+  if (files && !lite) delete r.away;
   if (files) {
     for (let i = 0; i < files.length; i++) if (got[i].length !== S.cleanNum(files[i].size)) return 'refused';
-    rows.push(['blobs', { id, files: files.map((f, i) => ({ name: S.cleanStr(f.name, 300) || 'file', type: S.cleanStr(f.type || '', 100), data: got[i].buffer.slice(got[i].byteOffset, got[i].byteOffset + got[i].byteLength) })) }]);
+    if (!lite) rows.push(['blobs', { id, files: files.map((f, i) => ({ name: S.cleanStr(f.name, 300) || 'file', type: S.cleanStr(f.type || '', 100), data: got[i].buffer.slice(got[i].byteOffset, got[i].byteOffset + got[i].byteLength) })) }]);
+    if (have && have.away && !lite) delete have.away;
     const th = { id }; let k = files.length, nth = 0;
     for (const t of thumbs) { const b = got[k++]; if (S.VIEW_KEYS.includes(t.view) && b.length && b.length < 8e6) { th[t.view] = { type: S.BK_THUMB_TYPES.includes(t.type) ? t.type : 'image/webp', data: b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) }; nth++; } }
     if (nth) rows.push(['thumbs', th]);
     const items = []; for (const x of extras) { const b = got[k++]; items.push({ ...S.cleanItem(x.meta || {}), data: b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) }); }
     if (items.length) rows.push(['extras', { id, items }]);
   } else if (!have) return 'missing';
-  else for (const k2 of Object.keys(have)) if (r[k2] === undefined && !S.BK_ASSET_FIELDS.includes(k2)) r[k2] = have[k2];
+  if (have && (!files || lite)) for (const k2 of Object.keys(have)) if (r[k2] === undefined && !S.BK_ASSET_FIELDS.includes(k2) && !(k2 === 'away' && (haveFiles || (files && !lite)))) r[k2] = have[k2];
   const ok = await applying(() => S.db.putMany(rows)); if (ok === false) return 'space';
   const th = rows.find(x => x[0] === 'thumbs'); if (th) S.registerThumbs(th[1]);
   const k3 = S.lib.assets.findIndex(a => a.id === id); if (k3 >= 0) S.lib.assets[k3] = r; else { S.lib.assets.push(r); try { S.newIds().add(id); } catch {} }
@@ -450,7 +491,7 @@ async function leaderSync(link, dev, p) {
   ch.busy = true; p.status = 'syncing'; p.progress = ''; redraw();
   const stats = { sent: 0, got: 0, gone: 0, space: 0, skipped: 0 }, state = p.state || (p.state = { assets: {}, cols: {} });
   try {
-    const man = await request(ch, { t: 'man' });
+    const man = await request(ch, { t: 'man' }); p.mode = man.mode === 'opened' ? 'opened' : 'all';
     /* collections */
     const lib = S.lib, Lc = new Map(lib.cols.filter(c => safeId(c.id)).map(c => [c.id, c])), Rc = new Map();
     for (const c of Array.isArray(man.cols) ? man.cols.slice(0, 5000) : []) { const id = safeId(c && c.id); if (id) Rc.set(id, cleanCol(c, id)); }
@@ -467,6 +508,9 @@ async function leaderSync(link, dev, p) {
     const local = new Map(eligible().map(a => [a.id, a])), remote = new Map();
     for (const m of Array.isArray(man.assets) ? man.assets.slice(0, 100000) : []) { const id = safeId(m && m.id); if (id && m.rec) remote.set(id, m); }
     const ids = [...new Set([...local.keys(), ...remote.keys()])]; let i = 0;
+    { let toThem = 0, fromThem = 0; for (const id of ids) { const L = local.get(id), R = remote.get(id), Sh = state.assets[id];
+        if (L && !R && !(Sh && hashOf(L) === Sh)) toThem++; else if (R && !L && !(Sh && hashOf({ ...R.rec, id }) === Sh)) fromThem++; }
+      p.plan = toThem + fromThem ? { total: toThem + fromThem, done: 0 } : null; if (toThem) send(ch, { t: 'plan', total: toThem }); redraw(); }
     for (const id of ids) {
       if (++i % 3 === 0) { p.progress = `${i} / ${ids.length}`; redraw(); await yieldUI(); }
       if (ch.dc.readyState !== 'open') throw new Error('connection closed');
@@ -485,22 +529,57 @@ async function leaderSync(link, dev, p) {
         const res = await sendModel(ch, L, false); if (res && res.r === 'ok') { state.assets[id] = hashOf(L); stats.sent++; }
       } else if (L) {
         if (Sh && Lh === Sh) { await applying(() => S.removeAssets([L])); delete state.assets[id]; stats.gone++; }   // deleted there
-        else { const res = await sendModel(ch, L, true); const r = res && res.r; if (r === 'ok') { state.assets[id] = Lh; stats.sent++; } else if (r === 'space') stats.space++; else stats.skipped++; }
+        else { const res = await sendModel(ch, L, p.mode === 'opened' ? 'lite' : true); const r = res && res.r; if (p.plan) p.plan.done++; if (r === 'ok') { state.assets[id] = Lh; stats.sent++; } else if (r === 'space') stats.space++; else stats.skipped++; }
       } else {
         if (Sh && Rh === Sh) { await request(ch, { t: 'del', ids: [id] }); delete state.assets[id]; stats.gone++; }   // deleted here
-        else { const r = await request(ch, { t: 'get', id, files: true }); if (r === 'ok') { state.assets[id] = Rh; stats.got++; } else if (r === 'space') stats.space++; else stats.skipped++; }
+        else { const r = await request(ch, { t: 'get', id, files: myMode() === 'opened' ? 'lite' : true }); if (p.plan) p.plan.done++; if (r === 'ok') { state.assets[id] = Rh; stats.got++; } else if (r === 'space') stats.space++; else stats.skipped++; }
       }
     }
     for (const id of Object.keys(state.assets)) if (!local.has(id) && !remote.has(id) && !S.lib.assets.some(a => a.id === id)) delete state.assets[id];
     p.lastSeen = Date.now(); await saveLink(link);
     const bits = []; if (stats.sent) bits.push(`${stats.sent} sent`); if (stats.got) bits.push(`${stats.got} received`); if (stats.gone) bits.push(`${stats.gone} removed`); if (stats.space) bits.push(`${stats.space} didn't fit on ${p.name}`); if (stats.skipped) bits.push(`${stats.skipped} skipped`);
-    p.lastStats = bits.join(', '); p.stats = stats; p.status = 'connected'; p.progress = '';
+    p.lastStats = bits.join(', '); p.stats = stats; p.status = 'connected'; p.progress = ''; p.plan = null; p.xfer = null;
     send(ch, { t: 'done', stats: p.lastStats, arrived: stats.sent });
     if (stats.got || stats.gone) S.renderLibrary();
     if (stats.got) X.toast(`${stats.got} ${stats.got === 1 ? 'model' : 'models'} arrived from ${p.name}.`, 'info', 5000);
     if (stats.space) X.toast(`${stats.space} ${stats.space === 1 ? 'model' : 'models'} didn't fit in ${p.name}'s browser storage.`, 'err', 7000);
   } catch (e) { X.logErr('link sync', e); if (p.status === 'syncing') p.status = ch.dc.readyState === 'open' ? 'connected' : 'away'; }
-  finally { ch.busy = false; redraw(); if (ch.again) { ch.again = false; schedule(link, dev, p, 500); } }
+  finally { ch.busy = false; p.plan = null; redraw(); if (st.fill === null && myMode() === 'all') fillIn(); if (ch.again) { ch.again = false; schedule(link, dev, p, 500); } }
+}
+
+/* ---------- files on demand (v14.14) ---------- */
+const openPeers = () => { const out = []; for (const link of st.links.values()) for (const p of link.peers.values()) if (p.ch && p.ch.dc.readyState === 'open') out.push(p); return out; };
+async function fetchModel(id, progress = () => {}) {
+  const a = S.lib.assets.find(x => x.id === id); if (!a) return null;
+  const peers = openPeers().sort((x, y) => (x.name === a.away ? -1 : 0) - (y.name === a.away ? -1 : 0));
+  if (!peers.length) throw new Error(`its files are on ${a.away || 'another device'}. Open Libi there (same Wi-Fi is best) and try again — it will come across.`);
+  for (const p of peers) {
+    const ch = p.ch; progress(`Bringing ${a.name} from ${p.name}…`);
+    st.fetch = { ch, tick: (at, n) => progress(`Bringing ${a.name} from ${p.name} · ${MB(at)} of ${MB(n)} MB`) };
+    try { const r = await request(ch, { t: 'get', id, files: true, strict: true }); if (r === 'ok') { S.renderLibrary(); return S.db.get('blobs', id); } if (r === 'space') throw new Error('there isn\'t enough room in this browser\'s storage for it.'); }
+    catch (e) { if (/room in this browser/.test(e.message)) throw e; }
+    finally { st.fetch = null; }
+  }
+  throw new Error(`its files aren't on ${peers.map(p => p.name).join(' or ')} either — open Libi on the device that has them.`);
+}
+async function fillIn() {   /* a device set to keep everything brings over the files of models it only has the picture of */
+  if (st.fill || myMode() !== 'all') return;
+  const away = S.lib.assets.filter(a => a.away); if (!away.length || !openPeers().length) return;
+  st.fill = { done: 0, total: away.length }; redraw();
+  try { for (const a of away) { if (myMode() !== 'all' || !openPeers().length) break; try { if (!(await S.db.get('blobs', a.id))) await fetchModel(a.id); } catch {} st.fill.done++; redrawSoon(); } }
+  finally { st.fill = null; redraw(); }
+}
+async function rename() {
+  const nm = await S.askText('Name this device', ownName() || autoName(), 'e.g. Studio PC, My Pixel', 'Save'); if (nm === null) return;
+  const clean = nm.replace(/[^\p{L}\p{N} ._()'-]/gu, '').trim().slice(0, 40);
+  try { if (clean && clean !== autoName()) localStorage.setItem('link.name', clean); else localStorage.removeItem('link.name'); } catch {}
+  for (const link of st.links.values()) signal(link, { t: 'hello', name: deviceName(), re: 1 });
+  redraw(); X.toast(`This device is now “${deviceName()}” on your other devices.`, 'info', 4000);
+}
+function setMode(m) {
+  try { localStorage.setItem('link.mode', m); } catch {}
+  for (const link of st.links.values()) for (const [dev, p] of link.peers) if (p.ch && p.ch.dc.readyState === 'open') { if (DEVICE < dev) schedule(link, dev, p, 300); else send(p.ch, { t: 'poke' }); }
+  if (m === 'all') fillIn(); redraw();
 }
 
 /* ---------- life cycle ---------- */
@@ -522,5 +601,5 @@ export async function mount(ctx) {
   await loadLinks();
   return { invite, accept, resume, changed, panel, unlink: (room, dev) => { const l = st.links.get(room); return l && unlink(l, dev); },
     status: () => [...st.links.values()].map(l => ({ room: l.room, saved: l.saved, ws: !!(l.ws && l.ws.readyState === 1), peers: [...l.peers].filter(([, p]) => !p.tentative).map(([d, p]) => ({ dev: d, name: p.name, status: p.status, stats: p.stats || null, busy: !!(p.ch && p.ch.busy) })) })),
-    hub, scan, showInvite, parseCode, device: DEVICE, inviteUrl: () => (st.invite ? st.invite.url : null), endInvite: () => { closeInvite(); redraw(); }, get applying() { return st.applying > 0; } };
+    hub, scan, showInvite, parseCode, fetchModel, fillIn, mode: myMode, setMode, name: deviceName, device: DEVICE, inviteUrl: () => (st.invite ? st.invite.url : null), endInvite: () => { closeInvite(); redraw(); }, get applying() { return st.applying > 0; } };
 }

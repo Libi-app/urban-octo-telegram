@@ -319,12 +319,12 @@ Reference: Paradigm 3D Viewer. Rules: keep every feature and format, never weake
 - Private: models go directly device to device, encrypted. The relay (Cloudflare, owner's account) only passes encrypted notes. A code works for 10 minutes and can be shown again.
 - *Replaced the v14.11 Sync folder (owner: setting up a cloud folder is too complicated, and phones couldn't use it).*
 
-**Part 2: Living with linked devices** ← next update
+**Part 2: Living with linked devices ✓** *(done, v14.14)*
 - Name your devices yourself (shown on your other devices).
 - See progress while a big library comes across (on the Devices button and in the Devices window).
 - Phones get every model's picture and details first, and fetch a model's files when you open it, so a phone's space isn't filled. Computers keep everything. Each device can switch between "keep all models here" and "bring models when opened".
 
-**Part 3: Across different networks (mobile data, office Wi-Fi)** *(later)*
+**Part 3: Across different networks (mobile data, office Wi-Fi)** ← next in Phase 4 (needs a decision on a paid relay)
 - Some networks block direct connections. Decide whether to add a paid relay that passes the encrypted data through when that happens.
 
 **Dropped:** "Send file" (a file you email to yourself) is covered by linking; Backup & restore still makes files when needed.

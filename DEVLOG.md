@@ -4,6 +4,28 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.14 — Phase 4 · Part 2: Living with linked devices
+- **Pictures first, files when opened.** Each device has a setting in Devices: **Keep all models here** (default on computers) or **Bring models when opened** (default on phones: coarse pointer and a screen under 1100 px). A device set to "when opened" receives each model's details and pictures only. The model is marked `away` (device-only field: never synced, never part of the fingerprint) and its card shows "⇣ on Studio PC".
+  - Opening it (or comparing with it) asks a connected device for the files, with progress in the loading message ("Bringing Terrain from Studio PC · 1.2 of 3.0 MB"). The mark then goes and the model stays on the device.
+  - If no device that has the files is open: "its files are on Studio PC. Open Libi there (same Wi-Fi is best) and try again".
+  - Switching to "Keep all models here" brings the remaining files whenever a device that has them is connected.
+  - Rebuilding pictures skips models whose files aren't here (their picture came with them).
+- **Progress.** The leading device announces how many models will travel. The Devices window shows "receiving model 3 of 12 · 45 of 120 MB" with a bar. The **Devices** button shows a pulsing dot while anything is moving.
+- **Names.** Devices → This device → **Rename** (e.g. "Studio PC", "My Pixel"). The new name is sent to linked devices straight away and saved there.
+- **Fixed on the way:**
+  - Two models arriving back to back could take each other's files from the stream: whichever finished a storage check first read first. Each model now claims its files the moment its message arrives. Found while testing fill-in running alongside a sync.
+  - A reconnect that didn't work at the first try left a device "Can't reach it" until Try again. It now retries by itself after 3, 8 and 20 s first. Found by repeating the new suite (it failed about 1 run in 2 before, 0 in 5 after).
+- **Tests:** `tests/devices.py` (18). A computer with two models, one ~3 MB; a phone-sized touch browser links. Checked:
+  - the phone gets both as pictures and details with no files, and the badges show;
+  - opening one brings its files with an MB progress message, and the model opens;
+  - the Devices button showed it was busy;
+  - renaming the phone shows on the computer;
+  - with the computer closed, the message says where the files are;
+  - after reopening, "Keep all models here" brings the rest;
+  - the computer's own models are never marked away.
+  - Linking 26/26 and scanning 17/17 still pass.
+- **Known limit:** a backup made on a device set to "when opened" holds the details and pictures of models whose files aren't on that device, but not those files. Make backups on a computer that keeps everything.
+
 ## Plan update — 17 Dec 2026
 - Owner linked his own phone with v14.13: works. Roadmap: Phase 4 Part 1 (linking) marked done; Part 2 next; Phase 3 waits until after Phase 4.
 

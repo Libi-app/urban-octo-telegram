@@ -73,7 +73,7 @@ sees the devices' IP addresses.
 
 A code works for 10 minutes and can be shown again from Devices. **Scan a code** uses the camera only while its window is open; pictures are read on the device and never kept or sent. Everything received is cleaned like a restored backup, checked for
 size, and still passes every import check when opened. **Unlink** stops it on both devices; models already copied stay
-where they are. The sample model and models kept for one session only aren't shared.
+where they are. The sample model and models kept for one session only aren't shared. A device set to **Bring models when opened** keeps only pictures and details until a model is opened; this device's name, that setting and the device's own id are kept in the browser's local settings (`link.name`, `link.mode`, `link.device`).
 
 ## Erasing
 

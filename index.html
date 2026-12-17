@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-39gJulww8qLlN0n02YRm2c8kttm6nC1dgMpBQJ8AEJA=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-p/ne5lPKReFEEO48yokcYFqt+IMZUl+RVvQ+1dHDndk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://libi-relay.huangswork.workers.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-mlfzpm1LADBpuXV2BerZ3PuCta62IOThZUoiiKHMpr0=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-TF5+TM30Vi+FNmnDIwcVt9ceucOqqkg5SIP1AjEzc1k='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://libi-relay.huangswork.workers.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
 <meta name="libi-relay" content="wss://libi-relay.huangswork.workers.dev">
 <meta charset="utf-8">
-<meta name="release" content="14.13">
+<meta name="release" content="14.14">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Libi — 3D asset library</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -31,7 +31,7 @@
   "./diag/bench.js": "sha256-7G4w+FZM5R2D5ER/ySQQHEYVGUaeZjOjYcL9Noe6Zgk=",
   "./diag/diagnostics.js": "sha256-W/sUffvrm5cQhIOxVk8oolY5Dt2ULwkhvpCwrtrHgpE=",
   "./features/command-search.js": "sha256-qTTf2TeKAZE5Pph3/UliTSgwz+GGhc/dmS8qrkEllFE=",
-  "./features/link.js": "sha256-Fdtmj/a45GdBo74xUklucerD73vESqKw19+FiOw0CcE=",
+  "./features/link.js": "sha256-ZedZKyO6s7wG7DziUT6n3/o9cKMMqP/qJeJW2wPc47w=",
   "./features/meshcheck.js": "sha256-zQGoIzJi02q2tl6r8N3EDn3yluXnVkgHLQDkTapo/0k=",
   "./features/welcome.js": "sha256-D3CaDevZbQqR0ZAHPi7KOd8A0iaTq2zVKpBhCjdGuEU=",
   "./vendor/three/build/three.core.js": "sha256-YT43D3Zjj974OSZkK/JW3JYVaEki3hzh9jqFg+XXhXg=",
@@ -1268,6 +1268,7 @@ html[data-lay=phone] .vtools .btn{min-height:30px;padding:3px 8px;font-size:11px
   #moveBar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 24px);padding:10px 14px;border-radius:12px;background:#1d2a3d;border:1px solid #35527c;color:#e8eef7;box-shadow:0 8px 30px rgba(0,0,0,.45);font-size:14px}
   #moveBar a.btn{text-decoration:none}
   .syncbox{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:4px 0 10px}.scanbox{display:flex;flex-direction:column;gap:8px;width:min(420px,82vw)}.scanview{position:relative;background:#000;border-radius:10px;overflow:hidden;aspect-ratio:4/3}.scanvid{width:100%;height:100%;object-fit:cover;display:block}.scanframe{position:absolute;inset:14%;border:3px solid rgba(255,255,255,.85);border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.28)}.scanmsg{margin:0;min-height:2.6em}.scanmsg.err{color:#ff8a80}.linkhub{border:0;padding:0;margin:0;width:min(440px,84vw)}.linkhub .row{flex-wrap:wrap}
+  .awayb{position:absolute;left:8px;bottom:78px;z-index:1;pointer-events:none;font-size:11px;padding:2px 7px;border-radius:999px;background:rgba(20,40,70,.85);color:#bcd6ff;border:1px solid rgba(127,180,255,.35);max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#devBtn.linkbusy{position:relative}#devBtn.linkbusy::after{content:'';position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:#5aa9ff;animation:linkpulse 1.2s ease-in-out infinite}@keyframes linkpulse{50%{opacity:.25}}.linkprog{width:100%;height:6px;margin-top:4px}.linkme{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 6px}.linkmode{display:flex;flex-direction:column;gap:2px;margin:4px 0 8px}.linkmode label{display:flex;gap:6px;align-items:center}
   .linkrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line)}.linkrow .linkname{font-weight:600}.linkrow .linkst{margin:2px 0 0}.linkinv{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:360px}.linkinv ol{margin:0;padding-left:18px;align-self:stretch}.linkinv p{align-self:stretch;margin:0}.linkqr{background:#fff;padding:8px;border-radius:10px;line-height:0}.linkqr svg{max-width:70vw;height:auto}#linkInvSt{white-space:pre-line;text-align:center}.modal .hint a{color:var(--accent,#7fb4ff)}.syncbox .syncst{margin:4px 0 8px}.syncbox .syncst.ok{color:#7fd99a}.syncbox .syncst.warn{color:#ffb45c}.syncbox .syncst.err{color:#ff8a80}
   @media (max-width:700px){#moveBar{bottom:auto;top:62px;width:calc(100vw - 20px);padding:8px 10px;gap:6px 8px;font-size:13px}#moveBar span{flex:1 1 100%;text-align:center}}
 </style>
@@ -4028,11 +4029,18 @@ window.addEventListener('hashchange', () => {
 });
 $('backBtn').onclick = () => showView('lib');
 
+/* v14.14: a model's files — from this device, or (if they are on a linked device) brought over now, with progress */
+async function modelFiles(id, a) {
+  const rec = await db.get('blobs', id); if (rec) return rec;
+  if (!a || !a.away) return null;
+  const api = await featureLoad('link');
+  return api.fetchModel(id, text => loading(true, text));
+}
 async function openAsset(id) {
   const a = lib.assets.find(x => x.id === id); if (!a) return;
   loading(true, 'Opening ' + a.name);
   try {
-    const rec = await db.get('blobs', id);
+    const rec = await modelFiles(id, a);
     if (!rec) throw new Error('The stored file is missing.');
     const files = rec.files.map(f => new File([f.data || f.blob], f.name, { type: f.type }));
     const main = files.find(f => f.name === a.mainName) || files[0];
@@ -4684,7 +4692,9 @@ function collectionTile(c, st) {
 }
 
 /* --- cards / rows --- */
-const warnBadge = a => (a.missing && a.missing.length ? h('span', { class: 'warnb', title: 'Missing: ' + a.missing.map(m => m.name).join(', ') }, '⚠ ' + a.missing.length + ' missing') : null);
+const warnBadge = a => (a.missing && a.missing.length ? h('span', { class: 'warnb', title: 'Missing: ' + a.missing.map(m => m.name).join(', ') }, '⚠ ' + a.missing.length + ' missing') : a.away ? awayBadge(a) : null);
+/* v14.14: a model whose files are on a linked device (this device has its picture and details; opening it brings the files) */
+const awayBadge = a => h('span', { class: 'awayb', title: `The files are on ${a.away}. Opening it brings them here while ${a.away} has Libi open.` }, '⇣ on ' + a.away);
 function gridCard(a) {
   return h('div', { class: 'card' + (newIds.has(a.id) ? ' new' : '') + (lib.sel.has(a.id) ? ' sel' : ''), 'data-id': a.id, tabindex: '0', draggable: 'true',
       onclick: ev => cardClick(a, ev), ondragstart: ev => dragStartAssets(ev, a), ondragend: dragEndAssets,
@@ -4870,6 +4880,7 @@ async function batchThumbs(list, what) {
     for (const a of list) {
       if (pd.cancelled) break; pd.update(done, list.length, a.name); await nextFrame();
       try {
+        if (a.away && !(await db.get('blobs', a.id))) { done++; continue; }   // v14.14: files on a linked device: its picture came with it
         const rec = await db.get('blobs', a.id); if (!rec) throw new Error('stored file missing');
         const files = rec.files.map(f => new File([f.data || f.blob], f.name, { type: f.type })), main = files.find(f => f.name === a.mainName) || files[0];
         const { obj, anims } = await parseModel(main, files.filter(f => f !== main));
@@ -6202,7 +6213,7 @@ async function loadCompare(id) {
   if (!b || !currentModel || !A || !curStats) { toast('Open a library asset first, then pick one to compare.', 'info', 3500); $('cmpSel').value = ''; return; }
   const tok = cmpTok; loading(true, `Loading ${b.name}…`);
   try {
-    const rec = await db.get('blobs', id); if (!rec) throw new Error('stored file missing');
+    const rec = await modelFiles(id, b); if (!rec) throw new Error('stored file missing');
     const files = rec.files.map(f => new File([f.data || f.blob], f.name, { type: f.type })), main = files.find(f => f.name === b.mainName) || files[0];
     const { obj } = await parseModel(main, files.filter(f => f !== main));
     if (tok !== cmpTok || currentAsset !== A) { disposeObject(obj); return; }
@@ -7578,7 +7589,7 @@ const FX_CTX = {
     renderLibrary: () => renderLibrary(), sanitizeAsset: r => sanitizeAsset(r), repairAsset: r => repairAsset(r), cleanItem: v => cleanItem(v), cleanStr: (v, n) => cleanStr(v, n), cleanNum: v => cleanNum(v),
     BK_ASSET_FIELDS, VIEW_KEYS, BK_THUMB_TYPES, IMPORT_LIM, MEM_ONLY, safeOp: (st, m, fn) => safeOp(st, m, fn), fmtBytes: n => fmtBytes(n), fmtDateTime: t => fmtDateTime(t),
     currentId: () => (currentAsset ? currentAsset.id : null), clearViewer: () => clearViewer(), thumbURLs, openSettings: () => openSettings(),
-    relay: () => RELAY_URL, modal: o => modal(o), confirmBox: (...a) => confirmBox(...a), newIds: () => newIds },
+    relay: () => RELAY_URL, modal: o => modal(o), confirmBox: (...a) => confirmBox(...a), newIds: () => newIds, askText: (...a) => askText(...a) },
   openFirst: async () => { if (!lib.assets.length) await addSample(); const a = lib.assets.find(x => /sample/i.test(x.name)) || lib.assets[0]; if (a) await openAsset(a.id); },
   /* v13.7: a feature that changes something registers it here so Ctrl+Z covers it (see docs/FEATURES.md) */
   commands: () => cmdList(),
