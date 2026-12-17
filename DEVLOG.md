@@ -4,6 +4,9 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## Plan update — 17 Dec 2026
+- Owner linked his own phone with v14.13: works. Roadmap: Phase 4 Part 1 (linking) marked done; Part 2 next; Phase 3 waits until after Phase 4.
+
 ## v14.13 — Scan a code (camera inside Libi), and getting a code back
 - **Owner's request:** a camera inside Libi like WhatsApp's "Link a device" (most people wouldn't think to open the phone's own camera), and the code shouldn't vanish for good after Done.
 - **Devices** button in the Library toolbar (also Settings → Library, and command search: "Link a phone or computer", "Scan a link code"). One window lists linked devices with **Scan a code** and **Show a code**; on phones Scan is the main button.

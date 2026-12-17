@@ -287,7 +287,7 @@ Reference: Paradigm 3D Viewer. Rules: keep every feature and format, never weake
   - retest after Microsoft replies.
   - ✓ *closed 17 Dec 2026 by the owner's check: Edge opens the new address without a warning. The Microsoft review for the old address and a written Edge report stay optional.*
 
-## Phase 3: Library foundation ← next
+## Phase 3: Library foundation *(not started; after Phase 4)*
 *How models are stored, so versions, moving between devices, cloud sync later and licences all build on the same base.*
 
 **Part 1: Versions in the library (local)**
@@ -310,20 +310,21 @@ Reference: Paradigm 3D Viewer. Rules: keep every feature and format, never weake
 
 ---
 
-## Phase 4: Your library on all your devices (added 16 Dec 2026, replaces the removed Maya Live Link; changed 17 Dec 2026)
+## Phase 4: Your library on all your devices ← now (added 16 Dec 2026, replaces the removed Maya Live Link; changed 17 Dec 2026)
 *Like linking WhatsApp to a computer: show a QR code, scan it with the phone, and the library appears there. Models go directly between your own devices, encrypted, with no account. A tiny relay (Cloudflare, free) only introduces the devices. **Personal only:** your models, your devices, with no collaboration (owner, 16 Dec 2026). The owner allowed this one outside service on 17 Dec 2026.*
 
-**Part 1: Link by QR code, same Wi-Fi** *(v14.12)*
-- Settings → Library → Linked devices → "Link a phone or computer…" shows a code; the phone's camera opens Libi and asks to confirm.
-- The library is copied across; afterwards edits, deletions and collections stay in step whenever both have Libi open.
-- *Replaces the v14.11 Sync folder (owner: setting up a cloud folder is too complicated, and phones couldn't use it).*
+**Part 1: Linking by QR code ✓** *(done, v14.12–v14.13; owner linked his own phone on 17 Dec 2026: "it works")*
+- **Library → Devices:** one device shows a code, the other scans it with the camera inside Libi (or the phone's own camera). It confirms "Link this device?" and the library comes across.
+- Edits, new models, deletions and collections stay in step both ways, by themselves, whenever both have Libi open. Changes made while apart are merged.
+- Private: models go directly device to device, encrypted. The relay (Cloudflare, owner's account) only passes encrypted notes. A code works for 10 minutes and can be shown again.
+- *Replaced the v14.11 Sync folder (owner: setting up a cloud folder is too complicated, and phones couldn't use it).*
 
-**Part 1b: Scan a code inside Libi** *(v14.13, owner's request)* — a camera in Libi like WhatsApp's; codes can be shown again.
+**Part 2: Living with linked devices** ← next update
+- Name your devices yourself (shown on your other devices).
+- See progress while a big library comes across (on the Devices button and in the Devices window).
+- Phones get every model's picture and details first, and fetch a model's files when you open it, so a phone's space isn't filled. Computers keep everything. Each device can switch between "keep all models here" and "bring models when opened".
 
-**Part 2: Living with linked devices**
-- Polish from real use: device names you choose, progress for big libraries, models brought to a phone only when opened (pictures and details first) so a phone's space isn't filled.
-
-**Part 3: Across different networks (mobile data, office Wi-Fi)**
+**Part 3: Across different networks (mobile data, office Wi-Fi)** *(later)*
 - Some networks block direct connections. Decide whether to add a paid relay that passes the encrypted data through when that happens.
 
 **Dropped:** "Send file" (a file you email to yourself) is covered by linking; Backup & restore still makes files when needed.
