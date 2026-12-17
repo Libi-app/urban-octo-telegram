@@ -1,0 +1,47 @@
+{
+ "runs": [
+  {
+   "release": "14.13",
+   "when": "2026-12-17",
+   "env": {
+    "renderer": "WebGPU",
+    "gpu": "intel \u00b7 gen-12lp"
+   },
+   "startup": {
+    "pageBytesUncompressed": 796016,
+    "readyMs": 366
+   },
+   "open": {
+    "triangles": 1920000,
+    "showMs": 235,
+    "firstFrameMs": 103
+   },
+   "frame": {
+    "light": {
+     "medianMs": 11.3
+    },
+    "balanced": {
+     "medianMs": 15.8
+    },
+    "quality": {
+     "medianMs": 20.7
+    }
+   },
+   "freezes": {
+    "over50ms": 0,
+    "worstMs": 0,
+    "lightingSwitchMs": [
+     72,
+     135,
+     122,
+     142,
+     290
+    ]
+   },
+   "memory": {
+    "leaked": []
+   },
+   "note": "PC busy: frame times not comparable (same-page A/B of identical copies on 17 Dec gave 15-16 ms vs 6.5 ms when quiet). To re-run on a quiet PC."
+  }
+ ]
+}

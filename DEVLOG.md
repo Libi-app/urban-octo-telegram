@@ -16,6 +16,7 @@ Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 - **Tests:**
   - `tests/scan.py` (17): the reader on the 189 pictures (`tests/tools/`); then a filmed Libi code fed to Chromium as a fake camera, so a "phone" scans the "computer's" code with the in-app camera, links and receives the library; also another website's code, a camera that won't start, getting the code back after Done, and the on-screen code read back by Libi's reader.
   - `tests/link.py` updated (26).
+- **Speed (owner's PC):** startup +0.4% size, opening 235 ms, first frame 103 ms, no freezes, no leaks. Frame times not comparable (PC busy: identical-copy A/B on the same day gave 15–16 ms vs 6.5 ms quiet); to re-run on a quiet PC, together with the v14.11 opening flag.
 - **Not testable here:** a real phone camera, and iPhone Safari (no built-in QR reader, so it uses Libi's). Live check with the owner.
 
 ## v14.12.1 — fix: error after closing the Link dialog
