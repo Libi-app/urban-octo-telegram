@@ -195,7 +195,12 @@ async def main():
             o.send('{"v":1,"iv":"AAAAAAAAAAAAAAAA","c":"bm90IGEgcmVhbCBub3Rl"}'); o.send('not json')
             for _, old in SEEN[:SEEN_N]: o.send(old)   # every earlier note again, offers and answers included
         await asyncio.sleep(2)
-        ok('forged, broken and replayed notes are ignored', not eA and not eB and (await status(A))[0]['peers'][0]['status'] in ('connected', 'syncing'), (eA, eB))
+        sa_ = await status(A); sb_ = await status(B)
+        good = not eA and not eB and all(p_['status'] in ('connected', 'syncing') for l in sa_ for p_ in l['peers'])
+        if not good:   # tell us what happened (GitHub's Edge run)
+            print('   A:', json.dumps(sa_)[:600]); print('   B:', json.dumps(sb_)[:600])
+            print('   A errs:', json.dumps(await A.evaluate("window.__viewer.errs().slice(-5)"))[:600]); print('   B errs:', json.dumps(await B.evaluate("window.__viewer.errs().slice(-5)"))[:600])
+        ok('forged, broken and replayed notes are ignored', good, (eA, eB))
         # a code that is no longer shown is useless, even to someone who kept the address
         await A.evaluate("(async () => { (await window.__viewer.feature('link')).endInvite(); document.querySelectorAll('.modal .macts .btn').forEach(b => b.textContent === 'Done' && b.click()); })()")
         cC, C, eC = await device('C')
