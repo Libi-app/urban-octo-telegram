@@ -130,10 +130,10 @@ async function invite() {
   const path = document.createElementNS(NS, 'path'); path.setAttribute('d', d); path.setAttribute('fill', '#000'); svg.append(path);
   const h = X.h, stat = h('p', { id: 'linkInvSt', class: 'hint', role: 'status' });
   inv.draw = () => {
-    const left = Math.max(0, Math.round((inv.until - Date.now()) / 60000)), peers = [...link.peers.values()];
+    const left = Math.max(0, Math.round((inv.until - Date.now()) / 60000)), peers = [...link.peers.values()].filter(p => !p.tentative);
     stat.textContent = peers.length ? peers.map(p => `${p.name}: ${peerLine(p)}`).join('\n') : `Waiting for your other device… (this code works for ${left} more min)`;
   };
-  inv.draw(); inv.timer = setInterval(() => { if (Date.now() > inv.until && !link.peers.size) closeInvite(); else inv.draw(); }, 15000);
+  inv.draw(); inv.timer = setInterval(() => { if (Date.now() > inv.until && ![...link.peers.values()].some(p => !p.tentative)) closeInvite(); else if (inv.draw) inv.draw(); }, 15000);   // the dialog may already be closed
   const copy = h('button', { class: 'btn', onclick: async () => { try { await navigator.clipboard.writeText(url); X.toast('Link copied — open it on your other computer.', 'info', 4000); } catch { X.toast('Could not copy the link.', 'err'); } } }, 'Copy link');
   const body = h('div', { class: 'linkinv' }, h('div', { class: 'linkqr' }, svg),
     h('ol', { class: 'hint' }, h('li', { text: 'On your phone, open the camera and point it at this code.' }), h('li', { text: 'Tap the link that appears. Libi opens in the phone\'s browser.' }), h('li', { text: 'Confirm "Link". Your library starts arriving.' })),

@@ -128,6 +128,11 @@ async def main():
             img = cv2.imread('/tmp/libi-link-qr.png', 0); t1 = cv2.QRCodeDetector().detectAndDecode(img)[0]; t2 = cv2.QRCodeDetectorAruco().detectAndDecode(img)[0]
             ok('the QR code on screen reads back as that address (two decoders)', t1 == url and t2 == url, (t1, t2))
 
+        # closing the dialog with Done leaves the code working, without errors (v14.12.1: a timer kept updating the closed dialog)
+        await A.evaluate("[...document.querySelectorAll('.modal .macts .btn')].find(x => x.textContent === 'Done').click()")
+        await A.wait_for_timeout(16500 / _TS)
+        errs = await A.evaluate("window.__viewer.errs().filter(e => /link/.test(JSON.stringify(e)))")
+        ok('closing the code dialog keeps the code working, with no errors', not errs and await A.evaluate("(async () => !!(await window.__viewer.feature('link')).inviteUrl())()"), errs)
         # B "scans" it: opens the address, confirms
         await B.goto(url); await B.wait_for_timeout(1500)
         await B.evaluate("document.getElementById('lbStart') && document.getElementById('lbStart').click()")

@@ -4,6 +4,11 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.12.1 — fix: error after closing the Link dialog
+- Found by the owner on the first real use: after **Done**, the 15-second timer that refreshes the dialog's status line kept calling it, and logged an error every 15 s. The code itself kept working. Fixed, and the waiting line no longer counts a device that hasn't connected yet.
+- New check in `tests/link.py` (26): close the dialog, wait past the timer, no errors, code still valid.
+- GitHub test fixes in the same push: OpenCV installed on the runners (the QR read-back check), and the update-notice test waits for the notice instead of a fixed 6 s (GitHub's Edge runner).
+
 ## v14.12 — Phase 4 · Part 1: Linked devices (QR code), replaces the Sync folder
 - **Owner's direction (17 Dec):** the Sync folder needed a cloud app set up, and phones couldn't use it. Wanted instead: "like WhatsApp" — scan a code and the library is on the phone. The owner allowed one outside service for this (a relay on his Cloudflare account, free plan).
 - **Settings → Library → Linked devices → Link a phone or computer…** shows a QR code (Libi's own encoder, `core/qr.js`: byte mode, level M, versions 1–10, checked against two decoders). The phone's camera opens Libi, which removes the secret from the address bar and asks "Link this device?", naming the other device. **Copy link** does the same for another computer.

@@ -1,1 +1,1 @@
-{"release": "14.12", "note": "Linked devices: show a QR code, scan it with your phone, and your library is there too."}
+{"release": "14.12.1", "note": "Fixes an error that repeated after closing the Link dialog."}

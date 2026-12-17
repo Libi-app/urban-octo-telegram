@@ -4,6 +4,10 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.12.1 — 17 Dec 2026
+### Fixed
+- An error that repeated every 15 seconds after closing the Link a phone or computer dialog.
+
 ## 14.12 — 17 Dec 2026
 ### Added
 - **Linked devices** (Settings → Library): show a QR code, scan it with your phone's camera, and your library appears on the phone. It stays in step, both ways, whenever both have Libi open. Models go directly between your devices, encrypted; Libi's relay only introduces them.
