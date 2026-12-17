@@ -17,7 +17,7 @@ Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 - **CHANGELOG.md**, with Security sections for 14.3–14.10.
 - **privacy.html** now covers snapshots, set-aside records, password backups and Erase all, and links to DATA.md and SECURITY.md.
 - **App:** the update notice was built as HTML from version.json and is now built from text, accepting only a plain version number (found while reading the code for this part). A release can set `"security": true` and a `note` in version.json, which shows users a red "Security update … ready" notice. Tests in protect.py (3 new checks, 20 in total).
-- **Releases:** v14.10 is tagged and published as the first GitHub Release under the new process.
+- **Releases:** GitHub Releases are created by the owner (Claude's sessions aren't allowed to create them; a workflow to do it automatically was proposed and correctly blocked, since it would have bypassed that restriction). v14.10 is the first release under the new process.
 
 ## S6 (v14.9.1) — Security S6: automated testing on GitHub (owner's checklist, Priority 5)
 - **Tests run on GitHub after every push, on every pull request (including Dependabot's), weekly and on demand** (`.github/workflows/tests.yml`, Libi-app repository only).

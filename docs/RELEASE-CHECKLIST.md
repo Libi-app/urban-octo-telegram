@@ -31,8 +31,9 @@ commits (tests, documents) do not prompt anyone to update. A security fix sets `
 9. **Live check** — open both addresses in a real browser on the owner's PC: right version, 0 errors in Libi's log, the
    changed feature works, the old address shows the move bar.
 10. **Publish** — update the claude.ai preview copy (without the security policy and fingerprints).
-11. **Release** — tag `vX.Y` on the released commit and create the GitHub Release with the `CHANGELOG.md` section;
-    a testing build is created as a pre-release instead.
+11. **Release** — the owner creates the GitHub Release in the repository's **Releases → Draft a new release**: tag `vX.Y`
+    on `main`, title "Libi X.Y", notes = that version's `CHANGELOG.md` section. A testing build uses a tag like
+    `vX.Y-test.1` with "Set as a pre-release" ticked. (Claude's sessions are not allowed to create releases.)
 12. **Report** — what changed, what was tested, what could not be tested, and what the owner needs to do.
 
 ## If something goes wrong after release
