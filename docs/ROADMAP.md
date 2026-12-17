@@ -318,6 +318,8 @@ Reference: Paradigm 3D Viewer. Rules: keep every feature and format, never weake
 - The library is copied across; afterwards edits, deletions and collections stay in step whenever both have Libi open.
 - *Replaces the v14.11 Sync folder (owner: setting up a cloud folder is too complicated, and phones couldn't use it).*
 
+**Part 1b: Scan a code inside Libi** *(v14.13, owner's request)* — a camera in Libi like WhatsApp's; codes can be shown again.
+
 **Part 2: Living with linked devices**
 - Polish from real use: device names you choose, progress for big libraries, models brought to a phone only when opened (pictures and details first) so a phone's space isn't filled.
 

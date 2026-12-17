@@ -4,6 +4,20 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.13 — Scan a code (camera inside Libi), and getting a code back
+- **Owner's request:** a camera inside Libi like WhatsApp's "Link a device" (most people wouldn't think to open the phone's own camera), and the code shouldn't vanish for good after Done.
+- **Devices** button in the Library toolbar (also Settings → Library, and command search: "Link a phone or computer", "Scan a link code"). One window lists linked devices with **Scan a code** and **Show a code**; on phones Scan is the main button.
+- **Scan a code:** opens the back camera in Libi, inside an aiming frame. Pictures are read about 4 times a second, by the browser's own QR reader where it has one (Android Chrome) and otherwise by **Libi's own reader** (`core/qrread.js`, in a worker: `workers/qrscan.js`). The camera stops as soon as a code is found or the window closes. Only Libi's own addresses are accepted; another website's code says what to scan instead. If the camera isn't allowed, Libi explains where to allow it. Pictures never leave the device.
+- **Libi's QR reader:**
+  - steps: local-contrast black/white, the three corner squares (1:1:3:1:1) checked across both directions, the best triangle (shape plus how many rows saw each square), grid size measured along the code, the small alignment square for perspective (nearest few tried), grid read, format, unmask, Reed–Solomon error correction (Berlekamp–Massey, Chien, Forney), text;
+  - on 189 camera-like pictures (turned, tilted up to 22%, unevenly lit, blurred, noisy, JPEG, busy background): 171 read (90% from a single picture; the camera keeps trying), **never a wrong text**, 6 ms on average, 30 ms worst.
+- **Codes don't vanish:** Show a code reuses the active code (10 min). After Done, Libi says it stays active and where to find it (Library → Devices → Show code / Cancel code). **New code** makes a fresh one. A device that couldn't be reached gets **Try again**.
+- **Fixed on the way:** the Devices list came up empty when drawn before it was on screen.
+- **Tests:**
+  - `tests/scan.py` (17): the reader on the 189 pictures (`tests/tools/`); then a filmed Libi code fed to Chromium as a fake camera, so a "phone" scans the "computer's" code with the in-app camera, links and receives the library; also another website's code, a camera that won't start, getting the code back after Done, and the on-screen code read back by Libi's reader.
+  - `tests/link.py` updated (26).
+- **Not testable here:** a real phone camera, and iPhone Safari (no built-in QR reader, so it uses Libi's). Live check with the owner.
+
 ## v14.12.1 — fix: error after closing the Link dialog
 - Found by the owner on the first real use: after **Done**, the 15-second timer that refreshes the dialog's status line kept calling it, and logged an error every 15 s. The code itself kept working. Fixed, and the waiting line no longer counts a device that hasn't connected yet.
 - New check in `tests/link.py` (26): close the dialog, wait past the timer, no errors, code still valid.

@@ -71,7 +71,7 @@ notes about how to connect, encrypted so the relay can't read or change them. Th
 encrypted) and the models go device to device. Nothing is stored online. The relay keeps nothing, and as a web host it
 sees the devices' IP addresses.
 
-A code only works while it is shown (10 minutes). Everything received is cleaned like a restored backup, checked for
+A code works for 10 minutes and can be shown again from Devices. **Scan a code** uses the camera only while its window is open; pictures are read on the device and never kept or sent. Everything received is cleaned like a restored backup, checked for
 size, and still passes every import check when opened. **Unlink** stops it on both devices; models already copied stay
 where they are. The sample model and models kept for one session only aren't shared.
 

@@ -4,6 +4,13 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.13 — 17 Dec 2026
+### Added
+- **Scan a code**: a camera inside Libi (Library → Devices), like WhatsApp's "Link a device". Point it at the code on your other device and it links. Works on iPhone and Android.
+- **Devices** button in the Library: your linked devices, Scan a code and Show a code in one place.
+### Changed
+- A link code no longer disappears after Done: it stays active for 10 minutes and can be shown again from Devices. New code makes a fresh one.
+
 ## 14.12.1 — 17 Dec 2026
 ### Fixed
 - An error that repeated every 15 seconds after closing the Link a phone or computer dialog.

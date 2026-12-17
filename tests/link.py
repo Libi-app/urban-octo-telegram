@@ -117,7 +117,9 @@ async def main():
 
         # A shows the code
         await A.evaluate("document.getElementById('setBtn').click()"); await A.wait_for_timeout(400)
-        await A.evaluate("document.getElementById('linkStart').click()")
+        await A.evaluate("document.getElementById('linkStart').click()")   # Settings → Link a phone or computer… opens Devices
+        await until(lambda: A.evaluate("!![...document.querySelectorAll('.modal h4')].find(x => x.textContent === 'Your devices') && !!document.querySelector('.linkhub #linkStart')"), 10)
+        await A.evaluate("document.querySelector('.linkhub #linkStart').click()")   # → Show a code
         svg = await until(lambda: A.query_selector('.linkqr svg'), 10)
         ok('Link a phone or computer shows a QR code', svg is not None)
         url = await A.evaluate("(async () => (await window.__viewer.feature('link')).inviteUrl())()")

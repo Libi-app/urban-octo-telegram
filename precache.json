@@ -1,5 +1,5 @@
 {
- "version": "9368f76a5260",
+ "version": "fa9b4ee7790d",
  "app": [
   "./",
   "index.html",
@@ -8,6 +8,7 @@
   "icon-512.png",
   "core/libi-core.js",
   "core/qr.js",
+  "core/qrread.js",
   "features/command-search.js",
   "features/link.js",
   "features/meshcheck.js",
@@ -24,6 +25,7 @@
   "workers/opt-core.js",
   "workers/opt.js",
   "workers/parse.js",
+  "workers/qrscan.js",
   "diag/diagnostics.js"
  ],
  "lib": [
@@ -85,14 +87,15 @@
   "vendor/three/examples/jsm/utils/WorkerPool.js"
  ],
  "sha": {
-  "index.html": "sha256-XvjqiZeZkuahgPbx/HI0ALIRpc6NcH9MFmHTH39Ix/s=",
+  "index.html": "sha256-M+PQusQZkjTi1swCGJvtfYNOnh7uyEal8ry6WqCPXPI=",
   "manifest.webmanifest": "sha256-VPWwx+AU16VXmlual4H2WAed4Aj3iGioNS2fu7lq66w=",
   "icon-192.png": "sha256-ok4WS0WfellIPLuZ1mdy8pni8AE4mJawJHYYzv31aP4=",
   "icon-512.png": "sha256-16MUWfYWeildhfwddUsqEidyJ1uwXp6kjBpb0t09dvY=",
   "core/libi-core.js": "sha256-yoTFBX8lun00hn8IQscEJjijH1bLCcMakWljH8bTZeU=",
   "core/qr.js": "sha256-+GdFi94mapZOBYqIZuTcGy7QQUDq4YPZANKBwmlxbiY=",
+  "core/qrread.js": "sha256-PQYg0hoHwaa4vIkZ3iWGtP62fo4gOVuRpRGx1NelCw4=",
   "features/command-search.js": "sha256-qTTf2TeKAZE5Pph3/UliTSgwz+GGhc/dmS8qrkEllFE=",
-  "features/link.js": "sha256-ufLcKTOHIHVB25mHpkgsWEZUWdyM4BsskNvcfCquvj8=",
+  "features/link.js": "sha256-Fdtmj/a45GdBo74xUklucerD73vESqKw19+FiOw0CcE=",
   "features/meshcheck.js": "sha256-zQGoIzJi02q2tl6r8N3EDn3yluXnVkgHLQDkTapo/0k=",
   "features/welcome.js": "sha256-D3CaDevZbQqR0ZAHPi7KOd8A0iaTq2zVKpBhCjdGuEU=",
   "workers/fbx.js": "sha256-tijvutFgk9ImaWQEY6il1Uys4Xh66bvLppxAzqLy6cI=",
@@ -107,6 +110,7 @@
   "workers/opt-core.js": "sha256-ChXwkEvcgFEcWW0e5uY+u1ysbfhukj1W+uqcCnjq4ls=",
   "workers/opt.js": "sha256-H56l6IUFkOWuUsW8nvJIi7oAElZ+FDFPBRRUq6nMewE=",
   "workers/parse.js": "sha256-qNLaN4CzEjGmlwepIOirfji6SHLIzn1KMXjUIeNl7ME=",
+  "workers/qrscan.js": "sha256-rn3ItLMlEVtbF9WwzJ60FZK1pyLmEsMsy4XN2ULWFaU=",
   "diag/diagnostics.js": "sha256-W/sUffvrm5cQhIOxVk8oolY5Dt2ULwkhvpCwrtrHgpE=",
   "vendor/three/build/three.core.js": "sha256-YT43D3Zjj974OSZkK/JW3JYVaEki3hzh9jqFg+XXhXg=",
   "vendor/three/build/three.module.js": "sha256-EE9WFFiZciCUVWSQ14eq4GF8wvwzgvMd8C1yTqGu40E=",
@@ -165,6 +169,6 @@
   "vendor/three/examples/jsm/utils/SkeletonUtils.js": "sha256-sWMqcDIGw9gw3p/L5RVpZ3DQS3GhXua1CvptLDKYyG8=",
   "vendor/three/examples/jsm/utils/WorkerPool.js": "sha256-WscJX9VmvJrkg3YFX9Zu3yfLnrv54Sadwga/1JM66es="
  },
- "bytes": 8157664,
- "files": 80
+ "bytes": 8184113,
+ "files": 82
 }

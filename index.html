@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-fC3P6z17Mqc9hx2JPs1yHkTB7oaiqg2cHlqT596O1Sw=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-mZesUw5tK2Ss05hU+/iUS95Cw6ZWMC4epjXCEDvlZtQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://libi-relay.huangswork.workers.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-39gJulww8qLlN0n02YRm2c8kttm6nC1dgMpBQJ8AEJA=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-p/ne5lPKReFEEO48yokcYFqt+IMZUl+RVvQ+1dHDndk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://libi-relay.huangswork.workers.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
 <meta name="libi-relay" content="wss://libi-relay.huangswork.workers.dev">
 <meta charset="utf-8">
-<meta name="release" content="14.12.1">
+<meta name="release" content="14.13">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Libi — 3D asset library</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -26,11 +26,12 @@
 }, "integrity": {
   "./core/libi-core.js": "sha256-yoTFBX8lun00hn8IQscEJjijH1bLCcMakWljH8bTZeU=",
   "./core/qr.js": "sha256-+GdFi94mapZOBYqIZuTcGy7QQUDq4YPZANKBwmlxbiY=",
+  "./core/qrread.js": "sha256-PQYg0hoHwaa4vIkZ3iWGtP62fo4gOVuRpRGx1NelCw4=",
   "./diag/ab.js": "sha256-YvwYXClCLheOzjOav2pAFBuYOKCFbG42IKaOkAK5WSk=",
   "./diag/bench.js": "sha256-7G4w+FZM5R2D5ER/ySQQHEYVGUaeZjOjYcL9Noe6Zgk=",
   "./diag/diagnostics.js": "sha256-W/sUffvrm5cQhIOxVk8oolY5Dt2ULwkhvpCwrtrHgpE=",
   "./features/command-search.js": "sha256-qTTf2TeKAZE5Pph3/UliTSgwz+GGhc/dmS8qrkEllFE=",
-  "./features/link.js": "sha256-ufLcKTOHIHVB25mHpkgsWEZUWdyM4BsskNvcfCquvj8=",
+  "./features/link.js": "sha256-Fdtmj/a45GdBo74xUklucerD73vESqKw19+FiOw0CcE=",
   "./features/meshcheck.js": "sha256-zQGoIzJi02q2tl6r8N3EDn3yluXnVkgHLQDkTapo/0k=",
   "./features/welcome.js": "sha256-D3CaDevZbQqR0ZAHPi7KOd8A0iaTq2zVKpBhCjdGuEU=",
   "./vendor/three/build/three.core.js": "sha256-YT43D3Zjj974OSZkK/JW3JYVaEki3hzh9jqFg+XXhXg=",
@@ -98,7 +99,8 @@
   "./workers/meshcheck.js": "sha256-5pl6kmVrVY5GHyWQOuAsi6B+d/kV7ZbD7d3Nu8rggc4=",
   "./workers/opt-core.js": "sha256-ChXwkEvcgFEcWW0e5uY+u1ysbfhukj1W+uqcCnjq4ls=",
   "./workers/opt.js": "sha256-H56l6IUFkOWuUsW8nvJIi7oAElZ+FDFPBRRUq6nMewE=",
-  "./workers/parse.js": "sha256-qNLaN4CzEjGmlwepIOirfji6SHLIzn1KMXjUIeNl7ME="
+  "./workers/parse.js": "sha256-qNLaN4CzEjGmlwepIOirfji6SHLIzn1KMXjUIeNl7ME=",
+  "./workers/qrscan.js": "sha256-rn3ItLMlEVtbF9WwzJ60FZK1pyLmEsMsy4XN2ULWFaU="
 } }
 </script>
 <!-- start every three.js download at once instead of one after another (the browser only finds three.core.js after parsing three.module.js,
@@ -1265,7 +1267,8 @@ html[data-lay=phone] .vtools .btn{min-height:30px;padding:3px 8px;font-size:11px
 #tstrip{display:none!important}   /* Info → Overview already shows these views */
   #moveBar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 24px);padding:10px 14px;border-radius:12px;background:#1d2a3d;border:1px solid #35527c;color:#e8eef7;box-shadow:0 8px 30px rgba(0,0,0,.45);font-size:14px}
   #moveBar a.btn{text-decoration:none}
-  .syncbox{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:4px 0 10px}.linkrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line)}.linkrow .linkname{font-weight:600}.linkrow .linkst{margin:2px 0 0}.linkinv{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:360px}.linkinv ol{margin:0;padding-left:18px;align-self:stretch}.linkinv p{align-self:stretch;margin:0}.linkqr{background:#fff;padding:8px;border-radius:10px;line-height:0}.linkqr svg{max-width:70vw;height:auto}#linkInvSt{white-space:pre-line;text-align:center}.modal .hint a{color:var(--accent,#7fb4ff)}.syncbox .syncst{margin:4px 0 8px}.syncbox .syncst.ok{color:#7fd99a}.syncbox .syncst.warn{color:#ffb45c}.syncbox .syncst.err{color:#ff8a80}
+  .syncbox{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:4px 0 10px}.scanbox{display:flex;flex-direction:column;gap:8px;width:min(420px,82vw)}.scanview{position:relative;background:#000;border-radius:10px;overflow:hidden;aspect-ratio:4/3}.scanvid{width:100%;height:100%;object-fit:cover;display:block}.scanframe{position:absolute;inset:14%;border:3px solid rgba(255,255,255,.85);border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.28)}.scanmsg{margin:0;min-height:2.6em}.scanmsg.err{color:#ff8a80}.linkhub{border:0;padding:0;margin:0;width:min(440px,84vw)}.linkhub .row{flex-wrap:wrap}
+  .linkrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line)}.linkrow .linkname{font-weight:600}.linkrow .linkst{margin:2px 0 0}.linkinv{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:360px}.linkinv ol{margin:0;padding-left:18px;align-self:stretch}.linkinv p{align-self:stretch;margin:0}.linkqr{background:#fff;padding:8px;border-radius:10px;line-height:0}.linkqr svg{max-width:70vw;height:auto}#linkInvSt{white-space:pre-line;text-align:center}.modal .hint a{color:var(--accent,#7fb4ff)}.syncbox .syncst{margin:4px 0 8px}.syncbox .syncst.ok{color:#7fd99a}.syncbox .syncst.warn{color:#ffb45c}.syncbox .syncst.err{color:#ff8a80}
   @media (max-width:700px){#moveBar{bottom:auto;top:62px;width:calc(100vw - 20px);padding:8px 10px;gap:6px 8px;font-size:13px}#moveBar span{flex:1 1 100%;text-align:center}}
 </style>
 </head>
@@ -1304,6 +1307,10 @@ html[data-lay=phone] .vtools .btn{min-height:30px;padding:3px 8px;font-size:11px
       <button id="vGrid" title="Grid view" aria-label="Grid view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/></svg></button>
       <button id="vList" title="List view" aria-label="List view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     </div>
+    <button class="btn" id="devBtn" title="Your devices: show or scan a code to have this library on your phone or another computer" aria-label="Devices">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18h2"/></svg>
+      <span class="lbl">Devices</span>
+    </button>
     <label class="btn primary" for="fileInput">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 10l6-6 6 6M4 20h16"/></svg>
       <span class="lbl">Import</span>
@@ -5447,13 +5454,16 @@ async function eraseAllData() {
     location.reload();
   } catch (err) { loading(false); logErr('erase', err); toast('Erase failed: ' + (err && err.message || err)); }
 }
+/* v14.13: the Library's Devices button (link a phone or computer: show or scan a code) */
+const openDevices = () => featureLoad('link').then(api => api.hub()).catch(e => toast('Devices: ' + (e.message || e), 'err'));
+document.getElementById('devBtn').addEventListener('click', openDevices);
 /* v14.12: Linked devices in Settings → Library. Static (no module loaded) until a device is linked or being linked. */
 function linkRow(closeSettings) {
   const box = h('div', { id: 'linkBox', class: 'syncbox' });
   if (FX.api.has('link')) { FX.api.get('link').panel(box, closeSettings); return box; }
   box.append(h('div', { style: 'font-weight:600' }, 'Linked devices'),
-    h('p', { class: 'hint', text: 'Have your library on your phone and other computers too. Show a code here, scan it with the other device\'s camera, and the two keep each other up to date while both have Libi open. Models go directly between your devices, encrypted — never through a server.' }),
-    h('div', { class: 'row' }, h('button', { class: 'btn primary', id: 'linkStart', onclick: async () => { try { const api = await featureLoad('link'); closeSettings(); api.invite(); } catch (e) { toast('Linking: ' + (e.message || e), 'err'); } } }, 'Link a phone or computer…')));
+    h('p', { class: 'hint', text: 'Have your library on your phone and other computers too. One device shows a code, the other scans it (Devices → Scan a code), and the two keep each other up to date while both have Libi open. Models go directly between your devices, encrypted — never through a server.' }),
+    h('div', { class: 'row' }, h('button', { class: 'btn primary', id: 'linkStart', onclick: async () => { try { const api = await featureLoad('link'); closeSettings(); api.hub(); } catch (e) { toast('Linking: ' + (e.message || e), 'err'); } } }, 'Link a phone or computer…')));
   if (+localStorage.getItem('link.n') > 0) featureLoad('link').then(api => { box.textContent = ''; api.panel(box, closeSettings); }).catch(() => {});
   return box;
 }
@@ -7912,6 +7922,8 @@ function cmdList() {
   /* library */
   add('lib.show', 'Go to the library', 'Library', () => showView('library'), { keywords: 'home models assets back' });
   add('lib.import', 'Import models', 'Library', () => $('fileInput').click(), { keywords: 'open add upload file glb fbx obj', top: true });
+  add('lib.devices', 'Link a phone or computer', 'Library', () => openDevices(), { keywords: 'devices phone sync share qr code pair connect other computer' });
+  add('lib.scan', 'Scan a link code', 'Library', () => featureLoad('link').then(api => api.scan()), { keywords: 'camera qr scan phone link pair' });
   add('lib.newcol', 'New collection', 'Library', () => { showView('library'); newCollection(); }, { keywords: 'folder group' });
   add('lib.fav', 'Show favourites', 'Library', () => { lib.col = 'fav'; showView('library'); renderLibrary(); }, { keywords: 'favorites starred' });
   add('lib.all', 'Show all models', 'Library', () => { lib.col = 'all'; showView('library'); renderLibrary(); }, { keywords: 'assets everything' });

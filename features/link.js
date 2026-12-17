@@ -97,49 +97,67 @@ function peerLine(p) {
 function panel(box, closeSettings) {
   const h = X.h;
   const draw = () => {
-    if (!box.isConnected && st.panels.has(draw)) { st.panels.delete(draw); return; }
+    if (!box.isConnected) { if (box.dataset.shown) { st.panels.delete(draw); return; } } else box.dataset.shown = '1';   // gone once it was on screen and left it
     box.textContent = '';
     box.append(h('div', { style: 'font-weight:600' }, 'Linked devices'));
     const rows = [];
     for (const link of st.links.values()) for (const [dev, p] of link.peers) {
       if (p.tentative) continue;
       rows.push(h('div', { class: 'linkrow' }, h('div', {}, h('div', { class: 'linkname', text: p.name }), h('div', { class: 'hint linkst', text: peerLine(p) })),
-        h('button', { class: 'btn', title: 'Stop keeping this device in step', onclick: () => unlink(link, dev) }, 'Unlink')));
+        h('div', { class: 'row' }, p.status === 'failed' || p.status === 'away' ? h('button', { class: 'btn', title: 'Try to reach it now', onclick: () => retry(link, dev) }, 'Try again') : null,
+          h('button', { class: 'btn', title: 'Stop keeping this device in step', onclick: () => unlink(link, dev) }, 'Unlink'))));
     }
-    if (rows.length) box.append(...rows); else box.append(h('p', { class: 'hint', text: 'No devices linked yet. Show a code here and scan it with your phone\'s camera (or open the link on another computer).' }));
-    box.append(h('div', { class: 'row' }, h('button', { class: 'btn primary', id: 'linkStart', onclick: () => { closeSettings && closeSettings(); invite(); } }, rows.length ? 'Link another device…' : 'Link a phone or computer…')),
-      h('p', { class: 'hint', text: 'Models go directly between your own devices, encrypted. Libi\'s relay only introduces them and never sees your models. Both need Libi open at the same time to stay in step; what arrived stays and works offline.' }));
+    if (rows.length) box.append(...rows); else box.append(h('p', { class: 'hint', text: 'No devices linked yet. On one device press Show a code; on the other, press Scan a code and point it at the code.' }));
+    if (codeLeft()) box.append(h('div', { class: 'linkrow', id: 'linkCodeRow' }, h('div', {}, h('div', { class: 'linkname', text: 'A link code is active' }), h('div', { class: 'hint linkst', text: `Works for ${Math.max(1, Math.ceil(codeLeft() / 60000))} more min.` })),
+      h('div', { class: 'row' }, h('button', { class: 'btn primary', id: 'linkShowCode', onclick: () => { closeSettings && closeSettings(); showInvite(); } }, 'Show code'), h('button', { class: 'btn', onclick: () => { closeInvite(); redraw(); } }, 'Cancel code'))));
+    const phone = matchMedia('(pointer: coarse)').matches;
+    const scanB = h('button', { class: 'btn' + (phone ? ' primary' : ''), id: 'linkScan', onclick: () => { closeSettings && closeSettings(); scan(); } }, 'Scan a code');
+    const showB = codeLeft() ? null : h('button', { class: 'btn' + (phone ? '' : ' primary'), id: 'linkStart', onclick: () => { closeSettings && closeSettings(); invite(); } }, rows.length ? 'Show a code for another device' : 'Show a code');
+    box.append(h('div', { class: 'row' }, ...(phone ? [scanB, showB] : [showB, scanB]).filter(Boolean)),
+      h('p', { class: 'hint', text: 'One device shows a code, the other scans it. Models go directly between your own devices, encrypted. Libi\'s relay only introduces them and never sees your models. Both need Libi open at the same time to stay in step; what arrived stays and works offline.' }));
   };
   st.panels.add(draw); draw();
 }
 
 /* ---------- linking ---------- */
 function relayOk() { const u = S.relay(); return /^wss:\/\/[a-z0-9.-]+(:\d+)?$/i.test(u) ? u : ''; }
-async function invite() {
+const codeLeft = () => (st.invite ? Math.max(0, st.invite.until - Date.now()) : 0);
+async function invite(forceNew = false) {
   if (!relayOk()) { X.toast('Linking devices isn\'t switched on in this copy of Libi.', 'err'); return; }
-  if (st.invite) closeInvite();
-  const secret = crypto.getRandomValues(new Uint8Array(32)), { room, key } = await keysFor(secret);
-  const link = st.links.get(room) || newLink(room, key, false); st.links.set(room, link);
-  const base = location.origin + location.pathname, url = `${base}#link=${b64u(secret)}&n=${encodeURIComponent(deviceName())}`;
-  const inv = st.invite = { room, url, until: Date.now() + 10 * 60000, joined: [], draw: null, timer: 0 };
-  connect(link);
-  const { qrMatrix } = await import('../core/qr.js'), q = qrMatrix(url), m = 4, n = q.size + m * 2, NS = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', `0 0 ${n} ${n}`); const px = Math.max(4, Math.floor(264 / n)) * n; svg.setAttribute('width', String(px)); svg.setAttribute('height', String(px)); svg.setAttribute('shape-rendering', 'crispEdges'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Link code to scan with your phone');
+  if (forceNew || !codeLeft()) {
+    if (st.invite) closeInvite();
+    const secret = crypto.getRandomValues(new Uint8Array(32)), { room, key } = await keysFor(secret);
+    const link = st.links.get(room) || newLink(room, key, false); st.links.set(room, link);
+    const url = `${location.origin}${location.pathname}#link=${b64u(secret)}&n=${encodeURIComponent(deviceName())}`;
+    const inv = st.invite = { room, url, until: Date.now() + 10 * 60000, draw: null, timer: 0 };
+    connect(link);
+    inv.timer = setInterval(() => { if (Date.now() > inv.until && ![...link.peers.values()].some(p => !p.tentative)) { closeInvite(); redraw(); } else if (inv.draw) inv.draw(); else redraw(); }, 15000);   // the dialog may be closed
+  }
+  return showInvite();
+}
+async function showInvite() {
+  const inv = st.invite; if (!inv) return; const link = st.links.get(inv.room); if (!link) return;
+  const { qrMatrix } = await import('../core/qr.js'), q = qrMatrix(inv.url), m = 4, n = q.size + m * 2, NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg'), px = Math.max(4, Math.floor(264 / n)) * n; svg.setAttribute('viewBox', `0 0 ${n} ${n}`); svg.setAttribute('width', String(px)); svg.setAttribute('height', String(px)); svg.setAttribute('shape-rendering', 'crispEdges'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Link code to scan with your phone');
   const bg = document.createElementNS(NS, 'rect'); bg.setAttribute('width', n); bg.setAttribute('height', n); bg.setAttribute('fill', '#fff'); svg.append(bg);
   let d = ''; for (let y = 0; y < q.size; y++) for (let x = 0; x < q.size; x++) if (q.get(x, y)) d += `M${x + m} ${y + m}h1v1h-1z`;
   const path = document.createElementNS(NS, 'path'); path.setAttribute('d', d); path.setAttribute('fill', '#000'); svg.append(path);
   const h = X.h, stat = h('p', { id: 'linkInvSt', class: 'hint', role: 'status' });
   inv.draw = () => {
-    const left = Math.max(0, Math.round((inv.until - Date.now()) / 60000)), peers = [...link.peers.values()].filter(p => !p.tentative);
-    stat.textContent = peers.length ? peers.map(p => `${p.name}: ${peerLine(p)}`).join('\n') : `Waiting for your other device… (this code works for ${left} more min)`;
+    const left = Math.max(1, Math.ceil(codeLeft() / 60000)), peers = [...link.peers.values()].filter(p => !p.tentative);
+    stat.textContent = peers.length ? peers.map(p => `${p.name}: ${peerLine(p)}`).join('\n') : codeLeft() ? `Waiting for your other device… This code works for ${left} more min. You can close this and come back to it from Devices.` : 'This code has run out. Press New code.';
   };
-  inv.draw(); inv.timer = setInterval(() => { if (Date.now() > inv.until && ![...link.peers.values()].some(p => !p.tentative)) closeInvite(); else if (inv.draw) inv.draw(); }, 15000);   // the dialog may already be closed
-  const copy = h('button', { class: 'btn', onclick: async () => { try { await navigator.clipboard.writeText(url); X.toast('Link copied — open it on your other computer.', 'info', 4000); } catch { X.toast('Could not copy the link.', 'err'); } } }, 'Copy link');
+  inv.draw();
+  const copy = h('button', { class: 'btn', onclick: async () => { try { await navigator.clipboard.writeText(inv.url); X.toast('Link copied — open it on your other computer.', 'info', 4000); } catch { X.toast('Could not copy the link.', 'err'); } } }, 'Copy link');
   const body = h('div', { class: 'linkinv' }, h('div', { class: 'linkqr' }, svg),
-    h('ol', { class: 'hint' }, h('li', { text: 'On your phone, open the camera and point it at this code.' }), h('li', { text: 'Tap the link that appears. Libi opens in the phone\'s browser.' }), h('li', { text: 'Confirm "Link". Your library starts arriving.' })),
+    h('ol', { class: 'hint' }, h('li', { text: 'On your phone, open Libi and tap Devices → Scan a code. (Or point the phone\'s own camera at this code and tap the link.)' }), h('li', { text: 'Confirm "Link". Your library starts arriving.' })),
     h('p', { class: 'hint', text: 'Linking another computer? Press Copy link and open it there. Only link your own devices: whoever opens this code gets a copy of your library.' }), copy, stat);
-  await S.modal({ title: 'Link a phone or computer', body, buttons: [{ label: 'Done', kind: 'primary', value: true }] });
+  const r = await S.modal({ title: 'Link a phone or computer', body, buttons: [{ label: 'New code', value: 'new' }, { label: 'Done', kind: 'primary', value: true }] });
   inv.draw = null;
+  if (r === 'new') return invite(true);
+  if (st.invite === inv && codeLeft() && ![...link.peers.values()].some(p => !p.tentative))
+    X.toast(`Your code stays active for ${Math.max(1, Math.ceil(codeLeft() / 60000))} more min. To show it again: Library → Devices.`, 'info', 6000);
+  redraw();
 }
 function closeInvite() {
   const inv = st.invite; if (!inv) return; st.invite = null; clearInterval(inv.timer);
@@ -161,6 +179,10 @@ async function accept(secretB64, nameEnc) {
     X.toast('Couldn\'t reach the other device. Is Libi still showing the code there? Show a new code and scan again.', 'err', 9000);
     disconnect(link); st.links.delete(room); await S.safeOp('sync', 'readwrite', o => o.delete(recKey(room))); countLinks(); redraw(); } }, 30000);
 }
+function retry(link, dev) {
+  const p = link.peers.get(dev); if (!p) return; p.status = 'connecting'; redraw();
+  if (!link.ws) connect(link); else { signal(link, { t: 'hello', name: deviceName(), to: dev }); if (DEVICE < dev) makeOffer(link, dev, p); }
+}
 async function unlink(link, dev) {
   const p = link.peers.get(dev); if (!p) return;
   if (!(await S.confirmBox('Unlink device?', `${p.name} will stop being kept in step with this device. Models already on either device stay there.`, 'Unlink'))) return;
@@ -169,6 +191,70 @@ async function unlink(link, dev) {
   if (!link.peers.size && !(st.invite && st.invite.room === link.room)) { disconnect(link); st.links.delete(link.room); await S.safeOp('sync', 'readwrite', o => o.delete(recKey(link.room))); countLinks(); }
   else await saveLink(link);
   redraw();
+}
+
+/* ---------- Devices: one place for everything (the Library's Devices button) ---------- */
+async function hub() {
+  const box = X.h('div', { class: 'syncbox linkhub' }); let close = null;
+  panel(box, () => { if (close) close(); });
+  const p = S.modal({ title: 'Your devices', body: box, buttons: [{ label: 'Close', kind: 'primary', value: true }] });
+  close = () => { const b = box.closest('.modal'); const x = b && b.querySelector('.mx'); if (x) x.click(); };
+  await p;
+}
+
+/* ---------- Scan a code: the camera inside Libi (like WhatsApp's "Link a device") ---------- */
+const OUR_PAGES = ['https://libi-app.github.io/urban-octo-telegram/', 'https://huangswork-ops.github.io/Huangs/'];
+function parseCode(text) {
+  const m = /^(https?:\/\/[^#\s]+)#link=([A-Za-z0-9_-]{43})(?:&n=([^&#\s]{0,80}))?$/.exec(String(text || '').trim()); if (!m) return null;
+  const page = m[1].split('?')[0], here = location.origin + location.pathname;
+  return OUR_PAGES.includes(page) || page === here ? { secret: m[2], name: m[3] || '' } : null;
+}
+async function scan() {
+  if (!relayOk()) { X.toast('Linking devices isn\'t switched on in this copy of Libi.', 'err'); return; }
+  const h = X.h, video = h('video', { class: 'scanvid', playsinline: '', muted: '', autoplay: '', 'aria-label': 'Camera picture' });
+  video.muted = true; video.setAttribute('playsinline', '');
+  const msg = h('p', { class: 'hint scanmsg', id: 'scanMsg', role: 'status', text: 'Starting the camera…' });
+  const body = h('div', { class: 'scanbox' }, h('div', { class: 'scanview' }, video, h('div', { class: 'scanframe', 'aria-hidden': 'true' })), msg,
+    h('p', { class: 'hint', text: 'On your other device: Libi → Devices → Show a code. Point this camera at it. The picture stays on this device.' }));
+  let stream = null, timer = 0, worker = null, det = null, busy = false, done = false, lastBad = 0, closeIt = null;
+  const stop = () => { done = true; clearInterval(timer); try { stream && stream.getTracks().forEach(t => t.stop()); } catch {} try { worker && worker.terminate(); } catch {} video.srcObject = null; };
+  const shown = S.modal({ title: 'Scan a code', body, buttons: [{ label: 'Cancel', value: null }] });
+  closeIt = () => { const b = body.closest('.modal'); const x = b && b.querySelector('.mx'); if (x) x.click(); };
+  shown.then(stop);
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { msg.textContent = 'This browser can\'t use the camera here. Use the phone\'s own camera on the code instead, or open the link with Copy link.'; return shown; }
+  try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }); }
+  catch (e) {
+    msg.textContent = e && e.name === 'NotAllowedError' ? 'Libi isn\'t allowed to use the camera. Allow it in the browser\'s site settings (the icon next to the address), then tap Scan a code again.'
+      : e && (e.name === 'NotFoundError' || e.name === 'OverconstrainedError') ? 'No camera was found on this device. Use Show a code here and scan it from your phone instead.'
+      : 'The camera couldn\'t start (it may be in use by another app).';
+    msg.classList.add('err'); return shown;
+  }
+  if (done) { stop(); return shown; }
+  video.srcObject = stream; try { await video.play(); } catch {}
+  msg.textContent = 'Point the camera at the code on your other device.';
+  try { if ('BarcodeDetector' in window && (await window.BarcodeDetector.getSupportedFormats()).includes('qr_code')) det = new window.BarcodeDetector({ formats: ['qr_code'] }); } catch { det = null; }
+  if (!det) { try { worker = new Worker(new URL('workers/qrscan.js', location.href), { type: 'module' }); } catch { worker = null; } }
+  const canvas = document.createElement('canvas'), cx = canvas.getContext('2d', { willReadFrequently: true });
+  let seq = 0;
+  const found = async text => {
+    if (done) return;
+    const code = parseCode(text);
+    if (!code) { if (Date.now() - lastBad > 3000) { lastBad = Date.now(); msg.textContent = 'That code isn\'t a Libi link code. On your other device, open Libi → Devices → Show a code.'; } return; }
+    done = true; try { navigator.vibrate && navigator.vibrate(40); } catch {}
+    msg.textContent = 'Code found.'; closeIt(); await shown; accept(code.secret, code.name);
+  };
+  if (worker) worker.onmessage = e => { busy = false; if (e.data && e.data.id === seq && e.data.text) found(e.data.text); };
+  timer = setInterval(async () => {
+    if (done || busy || video.readyState < 2 || !video.videoWidth) return;
+    const sc = Math.min(1, 720 / Math.max(video.videoWidth, video.videoHeight)), w = Math.round(video.videoWidth * sc), hh = Math.round(video.videoHeight * sc);
+    if (canvas.width !== w) canvas.width = w; if (canvas.height !== hh) canvas.height = hh;
+    cx.drawImage(video, 0, 0, w, hh);
+    busy = true;
+    if (det) { try { const r = await det.detect(canvas); busy = false; if (r && r[0] && r[0].rawValue) found(r[0].rawValue); } catch { busy = false; } }
+    else if (worker) { const img = cx.getImageData(0, 0, w, hh); seq++; worker.postMessage({ id: seq, w, h: hh, rgba: img.data.buffer }, [img.data.buffer]); setTimeout(() => { busy = false; }, 2000); }
+    else busy = false;
+  }, 220);
+  return shown;
 }
 
 /* ---------- the relay (encrypted notes only) ---------- */
@@ -436,5 +522,5 @@ export async function mount(ctx) {
   await loadLinks();
   return { invite, accept, resume, changed, panel, unlink: (room, dev) => { const l = st.links.get(room); return l && unlink(l, dev); },
     status: () => [...st.links.values()].map(l => ({ room: l.room, saved: l.saved, ws: !!(l.ws && l.ws.readyState === 1), peers: [...l.peers].filter(([, p]) => !p.tentative).map(([d, p]) => ({ dev: d, name: p.name, status: p.status, stats: p.stats || null, busy: !!(p.ch && p.ch.busy) })) })),
-    device: DEVICE, inviteUrl: () => (st.invite ? st.invite.url : null), endInvite: () => closeInvite(), get applying() { return st.applying > 0; } };
+    hub, scan, showInvite, parseCode, device: DEVICE, inviteUrl: () => (st.invite ? st.invite.url : null), endInvite: () => { closeInvite(); redraw(); }, get applying() { return st.applying > 0; } };
 }
