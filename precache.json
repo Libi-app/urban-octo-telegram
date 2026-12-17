@@ -1,5 +1,5 @@
 {
- "version": "9b0a6042041b",
+ "version": "8b761e481852",
  "app": [
   "./",
   "index.html",
@@ -87,7 +87,7 @@
   "vendor/three/examples/jsm/utils/WorkerPool.js"
  ],
  "sha": {
-  "index.html": "sha256-+rtSLVBw5ogbAiaS4UM11xE7TonhDNEmOyQIoS8gasA=",
+  "index.html": "sha256-/QQr1V5EerbFtClT2QJyR+o/5cQ0AuHcYbsWs0c8CY8=",
   "manifest.webmanifest": "sha256-VPWwx+AU16VXmlual4H2WAed4Aj3iGioNS2fu7lq66w=",
   "icon-192.png": "sha256-ok4WS0WfellIPLuZ1mdy8pni8AE4mJawJHYYzv31aP4=",
   "icon-512.png": "sha256-16MUWfYWeildhfwddUsqEidyJ1uwXp6kjBpb0t09dvY=",
@@ -169,6 +169,6 @@
   "vendor/three/examples/jsm/utils/SkeletonUtils.js": "sha256-sWMqcDIGw9gw3p/L5RVpZ3DQS3GhXua1CvptLDKYyG8=",
   "vendor/three/examples/jsm/utils/WorkerPool.js": "sha256-WscJX9VmvJrkg3YFX9Zu3yfLnrv54Sadwga/1JM66es="
  },
- "bytes": 8195184,
+ "bytes": 8198972,
  "files": 82
 }

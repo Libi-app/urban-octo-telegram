@@ -4,6 +4,12 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.14.2 — no more stale module copies after an update
+- **Found in the live check of 14.14.1:** opening Devices said "Failed to fetch dynamically imported module features/link.js". GitHub Pages lets browsers keep files for 10 minutes. The new page asked for `link.js`, the browser reused the copy it had fetched minutes earlier, and the fingerprint check (correctly) refused it. Anyone opening Libi within minutes of a release could hit this for any on-demand part (Devices, command search, mesh check, welcome tour, diagnostics).
+- **Fix:** `tools/seal.mjs` now maps each of Libi's own modules (core, features, diag, workers) to an address carrying its content hash (`./features/link.js` → `./features/link.js?v=MwscV2tuaa`) and files its fingerprint under that address. The import map applies to every module the page loads, nested imports included, so a changed file always gets a fresh address. three.js keeps plain addresses (it only changes with an upgrade). With offline mode on, the service worker already fetched app files fresh, and its offline fallback ignores the `?v=`.
+- Checked by planting a stale copy at the plain address: the page loads the current module from its versioned address, and so does the module's own import (`core/qr.js?v=…`).
+- Known gap: worker scripts aren't covered by the import map. A stale worker copy would run older code for up to 10 minutes (no fingerprint, so nothing fails).
+
 ## v14.14.1 — Devices window fits
 - Live check found the Devices window wider than its dialog on a desktop window: the long hint beside "Bring models when opened" pushed Rename and Scan a code off the edge. The content now fills the dialog (a little wider for Devices and Scan), and hints wrap under their option. Checked at 1100 px and 390 px wide: nothing overflows.
 

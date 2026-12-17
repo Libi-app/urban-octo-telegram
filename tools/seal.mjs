@@ -21,8 +21,16 @@ const sri = f => 'sha256-' + crypto.createHash('sha256').update(fs.readFileSync(
 function integrity(html) {
   const files = ['vendor/three', 'core', 'features', 'diag', 'workers'].flatMap(walkJs).map(f => f.split(path.sep).join('/')).sort();
   const map = Object.fromEntries(files.map(f => ['./' + f, sri(f)]));
+  /* v14.14.1: Libi's own modules get an address that changes with their content (./features/link.js → ./features/link.js?v=…),
+     so a browser can never pair a new page with a copy of a module it cached minutes earlier (GitHub Pages lets browsers keep
+     files for 10 minutes; the fingerprint check then refused the old copy). The import map applies to every module the page
+     loads, nested imports included. three.js keeps plain addresses: it only changes with an upgrade. */
+  const own = files.filter(f => !f.startsWith('vendor/')), ver = f => map['./' + f].slice(7).replace(/[^A-Za-z0-9]/g, '').slice(0, 10);
+  for (const f of own) map[`./${f}?v=${ver(f)}`] = map['./' + f];
   html = html.replace(/<script type="importmap">\n?([\s\S]*?)<\/script>/, (m, body) => {
     const j = JSON.parse(body); j.integrity = map;
+    for (const k of Object.keys(j.imports)) if (/^\.\/(core|features|diag|workers)\//.test(k)) delete j.imports[k];
+    for (const f of own) j.imports['./' + f] = `./${f}?v=${ver(f)}`;
     const lines = ['{ "imports": {', Object.entries(j.imports).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(',\n'), '}, "integrity": {',
       Object.entries(map).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(',\n'), '} }'];
     return '<script type="importmap">\n' + lines.join('\n') + '\n</script>';

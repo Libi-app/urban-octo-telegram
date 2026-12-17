@@ -4,6 +4,10 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.14.2 — 17 Dec 2026
+### Fixed
+- Right after an update, parts that load on demand (Devices, command search, mesh check, welcome tour) could fail to load until the browser's 10-minute cache ran out.
+
 ## 14.14.1 — 17 Dec 2026
 ### Fixed
 - The Devices window no longer runs off the side of the screen on computers.
