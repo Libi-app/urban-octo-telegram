@@ -116,7 +116,7 @@ function panel(box, closeSettings) {
     const mode = myMode(), radio = (v, label, hint) => h('label', {}, h('input', { type: 'radio', name: 'linkmode', value: v, checked: mode === v ? '' : null, onchange: () => setMode(v) }), h('span', { text: label }), h('span', { class: 'hint', text: hint }));
     const awayN = S.lib.assets.filter(a => a.away).length;
     box.append(h('div', { class: 'linkmode', role: 'radiogroup', 'aria-label': 'Models on this device' },
-      radio('all', 'Keep all models here', ''), radio('opened', 'Bring models when opened', '— saves space (pictures and details come first)'),
+      radio('all', 'Keep all models here', ''), radio('opened', 'Bring models when opened', 'Saves space: pictures and details come first, files when you open a model.'),
       awayN ? h('span', { class: 'hint', id: 'linkAwayN', text: st.fill ? `Bringing files here: ${st.fill.done} of ${st.fill.total}…` : `${awayN} ${awayN === 1 ? 'model has' : 'models have'} only a picture here; ${mode === 'all' ? 'their files come when a device that has them is connected' : 'files come when you open one'}.` }) : null));
     box.append(h('div', { style: 'font-weight:600' }, 'Linked devices'));
     const rows = [];

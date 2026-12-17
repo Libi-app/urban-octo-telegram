@@ -4,6 +4,10 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.14.1 — 17 Dec 2026
+### Fixed
+- The Devices window no longer runs off the side of the screen on computers.
+
 ## 14.14 — 17 Dec 2026
 ### Added
 - Phones get every model's picture and details first and bring a model's files when you open it, so they don't fill up. Each device can choose **Keep all models here** or **Bring models when opened** (Library → Devices).

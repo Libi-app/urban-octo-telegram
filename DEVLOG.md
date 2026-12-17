@@ -4,6 +4,9 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.14.1 — Devices window fits
+- Live check found the Devices window wider than its dialog on a desktop window: the long hint beside "Bring models when opened" pushed Rename and Scan a code off the edge. The content now fills the dialog (a little wider for Devices and Scan), and hints wrap under their option. Checked at 1100 px and 390 px wide: nothing overflows.
+
 ## v14.14 — Phase 4 · Part 2: Living with linked devices
 - **Pictures first, files when opened.** Each device has a setting in Devices: **Keep all models here** (default on computers) or **Bring models when opened** (default on phones: coarse pointer and a screen under 1100 px). A device set to "when opened" receives each model's details and pictures only. The model is marked `away` (device-only field: never synced, never part of the fingerprint) and its card shows "⇣ on Studio PC".
   - Opening it (or comparing with it) asks a connected device for the files, with progress in the loading message ("Bringing Terrain from Studio PC · 1.2 of 3.0 MB"). The mark then goes and the model stays on the device.
