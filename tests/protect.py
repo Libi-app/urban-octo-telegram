@@ -116,7 +116,11 @@ async def main():
             c2 = await b.new_context(viewport={'width': 1366, 'height': 800})
             async def fake(route): await route.fulfill(status=200, content_type='application/json', body=payload)
             await c2.route('**/version.json', fake)
-            p2 = await c2.new_page(); await p2.goto('http://localhost:8765/?v=upd'); await p2.wait_for_timeout(6000)
+            p2 = await c2.new_page(); await p2.goto('http://localhost:8765/?v=upd')
+            for _ in range(60):   # wait until the notice is there (GitHub's Edge runner can take longer than 6 s), polled from the test side
+                if await p2.evaluate("!!document.getElementById('updNotice')"): break
+                await p2.wait_for_timeout(500)
+            await p2.wait_for_timeout(500)
             r = await p2.evaluate("(() => { const n = document.getElementById('updNotice'); return n ? { text: n.textContent, bg: getComputedStyle(n).backgroundColor, imgs: n.querySelectorAll('img').length, xss: window.__upd || null } : null; })()")
             await c2.close(); return r
         r = await notice('{"release":"99.0","security":true,"note":"<img src=x onerror=\\"window.__upd=1\\">Fixes things"}')
