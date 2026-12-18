@@ -141,12 +141,15 @@ const kidsOf = n => P.state === 'ready' && n >= 0 ? dkids(n) : [];
    - every move is measured: at full spread the part clears its base, and the part ahead of it, by a gap;
    - assembly order: the slider moves the big assemblies first, then their sub-parts follow. */
 const XS = { style: (() => { try { return localStorage.getItem('xp.style') === 'out' ? 'out' : 'axes'; } catch { return 'axes'; } })(),
-  detail: (() => { try { const d = +localStorage.getItem('xp.detail'); return d >= 1 && d <= 4 ? d : 3; } catch { return 3; } })(), scope: 'all', lay: null, key: '' };
-const xroot = () => XS.scope === 'sel' && V.sel !== null ? V.sel : P.root;
+  detail: (() => { try { const d = +localStorage.getItem('xp.detail'); return d >= 1 && d <= 4 ? d : 3; } catch { return 3; } })(), scope: 'all', lay: null, key: '',
+  look: (() => { try { return localStorage.getItem('xp.look') === 'model' ? 'model' : 'blueprint'; } catch { return 'blueprint'; } })() };
+/* v14.24: a selected part is what explodes. It stays exactly where it is (its own base holds still) and the rest of the model is
+   hidden while it's exploded, so the part being studied never moves away. With nothing selected the whole model explodes. */
+const xroot = () => V.sel !== null ? V.sel : P.root;
 const holds = (a, b) => P.lo[a] <= P.lo[b] && P.hi[b] <= P.hi[a];   /* a's part of the tree holds b */
 const detailCap = () => X.quality() === 'light' ? Math.min(XS.detail, 2) : XS.detail;
-function frontier() {
-  const F = []; if (P.root < 0) return F; const R = xroot(), cap = detailCap(), exploding = V.spread > 0;
+function frontier(exploding = V.spread > 0) {
+  const F = []; if (P.root < 0) return F; const R = xroot(), cap = detailCap();
   const walk = (n, d) => {   /* d: levels below the exploded root, or -1 outside it */
     const k = dkids(n), inR = d >= 0, onPath = !inR && n !== R && holds(n, R);
     if (k.length && (n === P.root || P.open.has(n) || onPath || (inR && exploding && d < cap))) k.forEach(c => walk(c, inR ? d + 1 : c === R ? 0 : -1)); else F.push(n); };
@@ -156,14 +159,14 @@ const bx = (n, k) => P.box[n * 6 + k];
 const vol = n => Math.max(1e-12, (bx(n, 3) - bx(n, 0)) * (bx(n, 4) - bx(n, 1)) * (bx(n, 5) - bx(n, 2))) + P.tris[n] * 1e-12;
 const dia = n => Math.hypot(bx(n, 3) - bx(n, 0), bx(n, 4) - bx(n, 1), bx(n, 5) - bx(n, 2));
 /* where each shown part goes at full spread, relative to its assembly (computed once per tree shape, style and root) */
-function layout() {
-  const R = xroot(), F = V.front || [], key = `${XS.style}|${R}|${F.join(',')}`;
+function layout(F = V.front || []) {
+  const R = xroot(), key = `${XS.style}|${R}|${F.join(',')}`;
   if (XS.key === key && XS.lay) return XS.lay;
   const rel = new Map(), lvl = new Map(); let L = 0; const fset = new Set(F);
   const visit = (n, d) => {
     if (fset.has(n)) return; const k = dkids(n); if (k.length < 2 || !F.some(f => f !== n && holds(n, f))) return;
     let base = k[0]; for (const c of k) if (vol(c) > vol(base)) base = c;
-    const D = dia(n) || 1, gapOf = c => 0.1 * D + 0.25 * dia(c), cn = centre(n), cr = centre(P.root);
+    const D = dia(n) || 1, gapOf = c => 0.04 * D + 0.15 * dia(c), cn = centre(n), cr = centre(P.root);   /* drawing-like spacing: close, never touching */
     if (XS.style === 'out') {
       const cb = centre(base), hb = [0, 1, 2].map(a => (bx(base, a + 3) - bx(base, a)) / 2);
       for (const c of k) { if (c === base) continue; const cc = centre(c), dir = cc.clone().sub(cb); if (dir.lengthSq() < (D * 1e-4) ** 2) dir.set(0, 1, 0); dir.normalize();
@@ -178,7 +181,7 @@ function layout() {
         if (inside) { let best = Infinity;   /* the shortest way out, preferring up */
           for (let a = 0; a < 3; a++) for (const g of [1, -1]) { const out = g > 0 ? bx(base, a + 3) - bx(c, a) : bx(c, a + 3) - bx(base, a), off = (cn.getComponent(a) - cr.getComponent(a)) * g;
             /* prefer the side that faces away from the model's centre (a rim leaves its tyre outwards, not into the car), then up */
-            const w = out * (off > dia(P.root) * 0.02 ? 0.6 : 1) * (a === 1 && g > 0 ? 0.8 : 1); if (w < best) { best = w; ax = a; sg = g; } } }
+            const w = out * (off > dia(P.root) * 0.02 ? 0.6 : 1) * (a === 1 ? (g > 0 ? 0.55 : 2.5) : 1); if (w < best) { best = w; ax = a; sg = g; } } }   /* parts inside lift out of the top, as in a drawing; never down through the floor */
         else { let best = -1; for (let a = 0; a < 3; a++) { const h = Math.max((bx(base, a + 3) - bx(base, a)) / 2, D * 1e-3), r = Math.abs(cc.getComponent(a) - cb.getComponent(a)) / h; if (r > best) { best = r; ax = a; sg = cc.getComponent(a) >= cb.getComponent(a) ? 1 : -1; } } }
         const key2 = ax * 2 + (sg > 0 ? 0 : 1); if (!lanes.has(key2)) lanes.set(key2, []); lanes.get(key2).push(c); }
       lanes.forEach((L2, key2) => { const ax = key2 >> 1, sg = key2 & 1 ? -1 : 1, lo = n2 => sg > 0 ? bx(n2, ax) : -bx(n2, ax + 3), hi = n2 => sg > 0 ? bx(n2, ax + 3) : -bx(n2, ax);
@@ -196,10 +199,16 @@ function layout() {
 }
 /* how far along its move a part at level l is, for the slider's value: level 1 starts first, deeper levels follow and all arrive at 1 */
 function stage(l, L) { const s = V.spread, k = 0.6, t = Math.max(0, Math.min(1, s * (1 + k * (L - 1)) - k * (l - 1))); return t * t * (3 - 2 * t); }
-function offsetOf(n) {
-  const lay = layout(), v = new THREE.Vector3(); if (V.spread <= 0) return v;
-  for (let x = n; x !== undefined && x !== lay.R; x = P.par.get(x)) { if (x === P.root) return new THREE.Vector3(); const r = lay.rel.get(x); if (r) v.addScaledVector(r, stage(lay.lvl.get(x) || 1, lay.L)); }
+function offsetOf(n, lay = layout(), full = false) {
+  const v = new THREE.Vector3(); if (!full && V.spread <= 0) return v;
+  for (let x = n; x !== undefined && x !== lay.R; x = P.par.get(x)) { if (x === P.root) return new THREE.Vector3(); const r = lay.rel.get(x); if (r) v.addScaledVector(r, full ? 1 : stage(lay.lvl.get(x) || 1, lay.L)); }
   return v;
+}
+/* the box the selected part (or the model) fills once fully exploded: the camera frames this once, so dragging never leaves the view */
+function fullExtent(n) {
+  const F = frontier(true), lay = layout(F), b = new THREE.Box3(), t = new THREE.Box3();
+  for (const f of F) { if (!within(f, n)) continue; const o = offsetOf(f, lay, true); t.min.set(bx(f, 0), bx(f, 1), bx(f, 2)).add(o); t.max.set(bx(f, 3), bx(f, 4), bx(f, 5)).add(o); b.union(t); }
+  XS.key = ''; return b.isEmpty() ? null : b;
 }
 function within(n, anc) { for (let x = n; x !== undefined; x = P.par.get(x)) { if (x === anc) return true; if (x === P.root) break; } return n === anc; }
 const centre = n => new THREE.Vector3((P.box[n * 6] + P.box[n * 6 + 3]) / 2, (P.box[n * 6 + 1] + P.box[n * 6 + 4]) / 2, (P.box[n * 6 + 2] + P.box[n * 6 + 5]) / 2);
@@ -244,20 +253,76 @@ function add(c, m, geo, made) {
   px.userData.libiPart = c.userData.node; px.userData.mat = m.material; px.name = m.name; c.add(px); if (made) V.made.push(geo);
 }
 function drop() {
+  bpDrop();
   if (V.grp) { X.scene.remove(V.grp); V.grp = null; } V.conts.clear(); V.sig = ''; V.front = null;
   V.made.forEach(g => { for (const k of Object.keys(g.attributes)) g.deleteAttribute(k); g.dispose(); }); V.made = [];   /* frees only our triangle lists, never the model's data */
   V.orig.forEach(m => { m.layers.disable(3); m.layers.enable(0); }); V.orig = [];
 }
-function place() { V.conts.forEach((c, f) => { c.position.copy(offsetOf(f)); }); }
+function place() { V.conts.forEach((c, f) => { c.position.copy(offsetOf(f)); }); if (V.bp) { bpTrails(); posLabels(); } }
 function look() {
   if (!V.ghost) V.ghost = new THREE.MeshBasicMaterial({ color: 0xa9bfd6, transparent: true, opacity: 0.1, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
   V.conts.forEach((c, f) => {
     let vis = true; for (let x = f; x !== undefined; x = P.par.get(x)) { if (V.hidden.has(x)) { vis = false; break; } if (x === P.root) break; }
     if (V.iso !== null && !within(f, V.iso)) vis = false;
-    c.visible = vis; const gh = V.sel !== null && !within(f, V.sel);
-    c.children.forEach(px => { px.material = gh ? V.ghost : px.userData.mat; px.castShadow = !gh && (px.userData.cast ?? (px.userData.cast = px.castShadow)); px.renderOrder = gh ? 2 : 0; });
+    const inSel = V.sel === null || within(f, V.sel);
+    if (!inSel && V.spread > 0) vis = false;   /* exploding a selected part: only that part is shown */
+    c.visible = vis; const gh = !inSel, bpo = bpOn() && !gh;
+    c.children.forEach(px => { if (!px.isMesh) return; px.material = gh ? V.ghost : bpo ? bpMat().fill : px.userData.mat; px.castShadow = !gh && !bpo && (px.userData.cast ?? (px.userData.cast = px.castShadow)); px.renderOrder = gh ? 2 : 0;
+      if (bpo) bpEdges(px); if (px.userData.edge) px.userData.edge.visible = bpo; });
   });
+  bpScene();
 }
+/* ---------------- blueprint look (v14.24) ----------------
+   While exploded: a navy background, every part a flat fill with light outlines, dashed trails from each part back to where it
+   belongs, and numbered callouts that match the parts list in View → Exploded view. Outlines are made once per stand-in and kept. */
+const bpOn = () => XS.look === 'blueprint' && V.spread > 0 && !!V.grp;
+function bpMat() {
+  if (!V.bp) V.bp = { fill: new THREE.MeshBasicMaterial({ color: 0x1b4675, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, toneMapped: false }),
+    line: new THREE.LineBasicMaterial({ color: 0xdcebff, toneMapped: false }), trail: new THREE.LineDashedMaterial({ color: 0x8fb8ff, dashSize: 1, gapSize: 0.6, transparent: true, opacity: 0.75, toneMapped: false }),
+    edges: new Map(), trails: null, bg: undefined, ovr: undefined, edgeTris: 0 };
+  return V.bp;
+}
+function bpEdges(px) {
+  if (px.userData.edge) return; const B = bpMat(); let eg = B.edges.get(px.geometry);
+  if (!eg) { const t = px.geometry.index ? px.geometry.index.count / 3 : px.geometry.attributes.position.count / 3;
+    if (B.edgeTris + t > 3e6) return;   /* very heavy models: fill only beyond 3 million triangles of outlines */
+    B.edgeTris += t; eg = new THREE.EdgesGeometry(px.geometry, 30); B.edges.set(px.geometry, eg); }
+  const l = new THREE.LineSegments(eg, B.line); l.matrixAutoUpdate = false; l.raycast = () => {}; px.add(l); px.userData.edge = l;
+}
+function bpScene() {
+  const on = bpOn(), B = on || V.bp ? bpMat() : null; if (!B) return;
+  if (on && B.bg === undefined) { B.bg = X.scene.background; B.ovr = X.scene.overrideMaterial; X.scene.background = new THREE.Color(0x0d2747); X.scene.overrideMaterial = null; }
+  if (!on && B.bg !== undefined) { X.scene.background = B.bg; X.scene.overrideMaterial = B.ovr; B.bg = undefined; B.ovr = undefined; }
+  bpTrails(); bpLabels();
+}
+function bpTrails() {
+  const B = V.bp; if (!B) return; const on = bpOn();
+  if (!on) { if (B.trails) B.trails.visible = false; return; }
+  const F = V.front || [], pts = [];
+  for (const f of F) { const c = V.conts.get(f); if (!c || !c.visible || c.position.lengthSq() < 1e-12) continue; const a = centre(f); pts.push(a.x, a.y, a.z, a.x + c.position.x, a.y + c.position.y, a.z + c.position.z); }
+  if (!B.trails || B.trails.parent !== V.grp) { const g = new THREE.BufferGeometry(); B.trails = new THREE.LineSegments(g, B.trail); B.trails.frustumCulled = false; B.trails.raycast = () => {}; V.grp.add(B.trails); }
+  const g = B.trails.geometry; g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); B.trails.computeLineDistances(); B.trails.visible = pts.length > 0;
+  const D = dia(xroot()) || 1; B.trail.dashSize = D * 0.012; B.trail.gapSize = D * 0.008;
+}
+/* numbered callouts on the exploded part's own parts, matching the list in the panel */
+function bpCallouts() { if (!bpOn()) return []; const R = xroot(); return dkids(R).filter(c => { const k = V.conts.get(c); return !k || k.visible; }).slice(0, 12); }
+function bpLabels() {
+  let host = document.getElementById('xpLabels'); const list = bpCallouts();
+  if (!list.length) { if (host) host.textContent = ''; return; }
+  if (!host) { const stage = (X.renderer && X.renderer.domElement && X.renderer.domElement.parentElement) || document.getElementById('stage'); if (!stage) return; host = X.h('div', { id: 'xpLabels', class: 'xp-labels' }); stage.append(host); }
+  if (host.childElementCount !== list.length || host.dataset.sig !== list.join(',')) { host.textContent = ''; host.dataset.sig = list.join(',');
+    list.forEach((c, i) => host.append(X.h('button', { class: 'xp-call', title: nameOf(c) + ' — open it', 'data-node': c, text: String(i + 1), onclick: () => select(c) }))); }
+  posLabels();
+}
+function posLabels() {
+  const host = document.getElementById('xpLabels'); if (!host || !host.childElementCount) return; const cv = X.renderer && X.renderer.domElement; if (!cv) return;
+  const r = cv.getBoundingClientRect(), hr = host.getBoundingClientRect(), off = offsetOf; const lay = layout();
+  [...host.children].forEach(el => { const n = +el.dataset.node, p = new THREE.Vector3((bx(n, 0) + bx(n, 3)) / 2, bx(n, 4), (bx(n, 2) + bx(n, 5)) / 2).add(off(n, lay)).project(X.camera);
+    const vis = p.z < 1 && Math.abs(p.x) < 1.05 && Math.abs(p.y) < 1.05; el.style.display = vis ? '' : 'none';
+    el.style.transform = `translate(${(p.x + 1) / 2 * r.width + r.left - hr.left - 11}px, ${(1 - p.y) / 2 * r.height + r.top - hr.top - 26}px)`; });
+}
+function bpDrop() { const B = V.bp; if (!B) return; B.edges.forEach(g => g.dispose()); B.edges.clear(); B.edgeTris = 0; if (B.trails) { B.trails.geometry.dispose(); B.trails = null; } const host = document.getElementById('xpLabels'); if (host) host.textContent = '';
+  if (B.bg !== undefined) { X.scene.background = B.bg; X.scene.overrideMaterial = B.ovr; B.bg = undefined; B.ovr = undefined; } }
 function reset() { drop(); P.model = null; P.state = 'idle'; P.items = []; P.ents = new Map(); P.N = 0; P.root = -1; P.dk = new Map(); P.par = new Map(); P.nm = new Map(); P.open = new Set(); P.mk = null; P.mkRes = null;
   V.hidden = new Set(); V.iso = null; V.sel = null; V.spread = 0; }
 
@@ -285,7 +350,16 @@ function markShift(mesh) {
 function marksSoon(ms = 150) { clearTimeout(V.marksT); V.marksT = setTimeout(() => { const a = X.feature('meshcheck'); if (a && a.redraw) a.redraw(); if (a && a.marks) a.marks(true); }, ms); }
 
 /* ---------------- what the user does ---------------- */
-function select(n) { V.sel = V.sel === n ? null : n; if (V.sel !== null) focus(V.sel, true); sync(); drawAll(); }
+function select(n) {
+  V.sel = V.sel === n ? null : n; sync();
+  if (V.sel !== null) { const b = fullExtent(V.sel); frame(b, V.sel); }   /* framed once for the whole explode: dragging never moves the camera */
+  sync(); marksSoon(); drawAll();
+}
+function frame(b, n) {
+  if (!b) { focus(n, true); return; } const c = b.getCenter(new THREE.Vector3()), d = b.getSize(new THREE.Vector3()).length() || 1;
+  const dir = X.camera.position.clone().sub(X.controls.target); if (dir.lengthSq() < 1e-12) dir.set(1, 0.7, 1);
+  const fov = (X.camera.fov || 45) * Math.PI / 180; X.flyTo(c.clone().add(dir.normalize().multiplyScalar(d / 2 / Math.tan(fov / 2) * 1.4 + 0.001)), c);
+}
 function focus(n, quiet) {
   if (n === null || n === undefined || P.root < 0) return; const off = offsets()(n), c = centre(n).add(off);
   const d = Math.hypot(P.box[n * 6 + 3] - P.box[n * 6], P.box[n * 6 + 4] - P.box[n * 6 + 1], P.box[n * 6 + 5] - P.box[n * 6 + 2]) || 1;
@@ -349,7 +423,8 @@ function panel() {   /* View → Exploded view */
       <label class="row xp-row"><span>Spread</span><input type="range" id="xpSpread" min="0" max="100" step="1" value="${Math.round(V.spread * 100)}" aria-label="Spread"></label>
       <div class="row xp-row"><span>Style</span><div class="scnseg" id="xpStyle" role="radiogroup" aria-label="Exploded view style"><button data-v="axes" role="radio" title="Each part slides along X, Y or Z, out of the part it sits in">Along axes</button><button data-v="out" role="radio" title="Each part moves straight away from the centre of its assembly, like an engine's cylinders">Outward</button></div></div>
       <label class="row xp-row"><span>Detail</span><input type="range" id="xpDetail" min="1" max="4" step="1" value="${XS.detail}" aria-label="Levels of parts that come apart"><em id="xpDetailV" class="xp-v"></em></label>
-      <label class="row xp-row"><span>Explode</span><select id="xpScope"><option value="all">The whole model</option><option value="sel">The selected part</option></select></label>
+      <div class="row xp-row"><span>Look</span><div class="scnseg" id="xpLook" role="radiogroup" aria-label="Look while exploded"><button data-v="blueprint" role="radio" title="Navy background, outlines, dashed trails and numbered parts — like an exploded-view drawing">Blueprint</button><button data-v="model" role="radio" title="The model's own materials">Model</button></div></div>
+      <div class="xp-what" id="xpWhat"></div><ol class="xp-legend" id="xpLegend"></ol>
       <p class="hint" id="xpStat"></p><div class="tree xp-tree" id="xpTree"></div>
       <div class="aic-btns"><button class="btn" id="xpCollapse">Collapse</button></div>`;
     const sl = h.querySelector('#xpSpread'), mc = () => X.feature('meshcheck');
@@ -359,11 +434,17 @@ function panel() {   /* View → Exploded view */
     h.querySelector('#xpCollapse').onclick = () => { sl.value = 0; setSpread(0); marksSoon(0); syncCollapse(); };
     h.querySelectorAll('#xpStyle button').forEach(b => b.onclick = () => { XS.style = b.dataset.v; try { localStorage.setItem('xp.style', XS.style); } catch {} XS.key = ''; sync(); marksSoon(); drawAll(); });
     h.querySelector('#xpDetail').oninput = e => { XS.detail = +e.target.value; try { localStorage.setItem('xp.detail', String(XS.detail)); } catch {} sync(); marksSoon(); drawAll(); };
-    h.querySelector('#xpScope').onchange = e => { XS.scope = e.target.value; sync(); marksSoon(); drawAll(); };
+    h.querySelectorAll('#xpLook button').forEach(b => b.onclick = () => { XS.look = b.dataset.v; try { localStorage.setItem('xp.look', XS.look); } catch {} sync(); drawAll(); });
   }
   h.querySelectorAll('#xpStyle button').forEach(b => { const on = b.dataset.v === XS.style; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
   const dv = h.querySelector('#xpDetailV'); if (dv) dv.textContent = ['', 'Assemblies', 'Sub-assemblies', 'Parts', 'Every piece'][XS.detail] + (detailCap() < XS.detail ? ' (2 on Light)' : '');
-  const sc = h.querySelector('#xpScope'); if (sc) { const so = sc.querySelector('option[value=sel]'); so.disabled = V.sel === null; so.textContent = V.sel === null ? 'The selected part (pick one in Scene → Parts)' : 'Only ' + nameOf(V.sel); sc.value = XS.scope === 'sel' && V.sel !== null ? 'sel' : 'all'; }
+  h.querySelectorAll('#xpLook button').forEach(b => { const on = b.dataset.v === XS.look; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+  const wh = h.querySelector('#xpWhat'), lg = h.querySelector('#xpLegend');
+  if (wh) { wh.textContent = ''; if (P.state === 'ready' && P.root >= 0) {
+    if (V.sel === null) wh.append(X.h('span', { text: 'Exploding the whole model. Pick a part (in the list below or Scene → Parts) to explode just that part.' }));
+    else { const up = P.par.get(V.sel); wh.append(X.h('span', { text: 'Exploding ' }), X.h('b', { text: nameOf(V.sel) }), X.h('span', { text: ' — it stays in place, the rest is hidden while exploded. ' }),
+      up !== undefined && up !== P.root ? X.h('button', { class: 'linkbtn', text: 'Up to ' + nameOf(up), onclick: () => select(up) }) : null, X.h('button', { class: 'linkbtn', text: 'Whole model', onclick: () => select(V.sel) })); } } }
+  if (lg) { lg.textContent = ''; if (P.state === 'ready' && P.root >= 0) dkids(xroot()).slice(0, 12).forEach(c => lg.append(X.h('li', {}, X.h('button', { class: 'linkbtn', text: nameOf(c), title: 'Explode just this part', onclick: () => select(c) })))); }
   const st = h.querySelector('#xpStat');
   st.textContent = P.state === 'ready' && P.root >= 0 ? (V.front && V.spread > 0 ? `${X.plural(V.front.length, 'part')} coming apart, from ${X.plural(P.N, 'piece')}.` : `${X.plural(P.N, 'piece')} in ${X.plural(dkids(P.root).length, 'group')} at the top.`) : '';
   treeInto(h.querySelector('#xpTree')); syncCollapse();
@@ -375,6 +456,7 @@ function drawAll() { if (drawQ) return; drawQ = requestAnimationFrame(() => { dr
 export function mount(ctx) {
   X = ctx;
   X.markShift = markShift;
+  if (X.controls && X.controls.addEventListener) X.controls.addEventListener('change', () => { if (V.bp && bpOn()) posLabels(); });   /* callouts follow the camera */
   X.on('model', () => { reset(); drawAll(); });
   X.on('clearSel', () => { if (V.sel !== null) { V.sel = null; sync(); drawAll(); } });
   X.on('meshcheck', () => { P.mk = null; drawAll(); });
@@ -398,10 +480,12 @@ export function mount(ctx) {
       if (f === undefined) return false; select(f); return true; },
     /* View → Exploded view, command search, Libi, tests */
     style: v => { XS.style = v === 'out' ? 'out' : 'axes'; XS.key = ''; sync(); drawAll(); }, detail: d => { XS.detail = Math.max(1, Math.min(4, d | 0)); sync(); drawAll(); }, scope: v => { XS.scope = v === 'sel' ? 'sel' : 'all'; sync(); drawAll(); },
-    state: () => ({ state: P.state, spread: V.spread, style: XS.style, detail: XS.detail, xroot: P.root >= 0 ? xroot() : null, exploded: V.spread > 0 && !!V.grp, standIns: !!V.grp, pieces: P.N, fixed: P.fixed, top: P.state === 'ready' && P.root >= 0 ? dkids(P.root).map(n => ({ n, name: nameOf(n), pieces: P.hi[n] - P.lo[n], tris: P.tris[n] })) : [],
+    look: v => { XS.look = v === 'model' ? 'model' : 'blueprint'; sync(); drawAll(); },
+    state: () => ({ state: P.state, spread: V.spread, style: XS.style, look: XS.look, blueprint: bpOn(), callouts: bpCallouts().length, trails: V.bp && V.bp.trails && V.bp.trails.visible ? V.bp.trails.geometry.attributes.position.count / 2 : 0, background: X.scene.background && X.scene.background.isColor ? X.scene.background.getHexString() : null, detail: XS.detail, xroot: P.root >= 0 ? xroot() : null, exploded: V.spread > 0 && !!V.grp, standIns: !!V.grp, pieces: P.N, fixed: P.fixed, top: P.state === 'ready' && P.root >= 0 ? dkids(P.root).map(n => ({ n, name: nameOf(n), pieces: P.hi[n] - P.lo[n], tris: P.tris[n] })) : [],
       sel: V.sel, iso: V.iso, hidden: [...V.hidden], open: [...P.open], frontier: V.front ? V.front.slice() : null, builds: V.builds, ms: P.ms || null, hiddenOriginals: V.orig.length, standInGeometries: V.made.length,
       parts: V.grp ? [...V.conts.entries()].map(([n, c]) => ({ n, name: nameOf(n), off: c.position.toArray(), visible: c.visible, ghost: c.children.some(px => px.material === V.ghost), meshes: c.children.length })) : [] }),
     box: n => Array.from(P.box.subarray(n * 6, n * 6 + 6)),
+    extent: n => { const b = fullExtent(n === undefined ? xroot() : n); return b ? [...b.min.toArray(), ...b.max.toArray()] : null; },
     async ready() { await analyze(); while (P.busyP) await P.busyP; return P.state; },
     kids: n => kidsOf(n === undefined ? P.root : n).map(k => ({ n: k, name: nameOf(k), pieces: P.hi[k] - P.lo[k], tris: P.tris[k] })),
     async set(spread) { await this.ready(); setSpread(spread); marksSoon(0); drawAll(); return this.state(); },

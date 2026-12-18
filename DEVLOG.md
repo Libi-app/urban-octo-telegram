@@ -4,6 +4,42 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.24 — Blueprint exploded view; a selected part explodes in place; Mesh check readable (owner's notes)
+**What the owner reported:**
+- With a seat selected, the whole F40 exploded into a tall tower, and the selected part flew away with everything else.
+- He wants a blueprint-style exploded view: isolate and focus on the selected part, which stays put while the spread slider is dragged.
+- Mesh check marks drew through the whole car, so it was hard to see where errors were.
+- The v14.22 switch threw the results away, so every toggle needed a re-check.
+- Reference: an image search for "exploded view blueprint" (technical illustrations: line-art parts on a blueprint background, laid out along axes, dashed trails, numbered balloons with a parts list).
+
+### Exploded view
+- **The selected part is what explodes.** Selecting a part (Scene → Parts, the 3D view, or the new parts list in the panel) makes it the explode root.
+  - It stays exactly where it is: its own base holds still and its parts slide out of it.
+  - The rest of the model is hidden while exploded, and ghosted at rest.
+  - **The camera frames the part's full exploded extent once, when it's selected** (`fullExtent()` works out the layout at spread 1 ahead of time), with 40% margin. Dragging never moves the camera. The panel's Explode dropdown is gone: selection decides.
+  - The panel says what's exploding, with "Up to <parent>" and "Whole model" links.
+- **Blueprint look** (default; Look: Blueprint | Model, remembered). While exploded:
+  - navy background (#0d2747); Clay/Wire's override material is held aside;
+  - flat fill with light outlines (`EdgesGeometry` at 30°, made once per stand-in, skipped beyond 3 million triangles of outlines);
+  - dashed trails from each moved part's original centre;
+  - numbered callouts (DOM, following the camera) on the exploded part's own parts, up to 12;
+  - a matching numbered parts list in the panel. Clicking a number or name explodes just that part.
+  - Everything goes back on Collapse, on a new model, or when switching to Model.
+- **Tighter spacing:** gap = 4% of the assembly + 15% of the part (was 10% + 25%), so lanes no longer build towers.
+- **Parts inside their base** lift out of the top: up preferred ×0.55, down penalised ×2.5. The test car's seats were leaving through the floor because that way was 0.16 m shorter.
+- **Tests** (`tests/explode.py`, 51 checks):
+  - a selected wheel: only its parts move, its main part stays at 0 at four slider positions, the rest is hidden, and the camera doesn't move while the spread changes;
+  - the blueprint background, trails, callouts and parts list, and Model look restoring them;
+  - seats lift up;
+  - thresholds adjusted to the tighter spacing;
+  - the marks check compares all meshes' marks, because the body's marks now rightly stay put.
+
+### Mesh check
+- **The switch** ("Show problems on the model") only shows or hides the marks. Results are kept and turning it on is instant. An older "off" setting migrates to "marks hidden". Asking for a check shows the marks.
+- **Marks are hidden behind the model.** They're drawn with the model on layer 0 with depth testing, nudged 0.15% of the mesh size along its vertex normals so they sit on the surface without flickering. **See through the model** (switch, remembered) draws them on top as before.
+- **Only** on each kind of problem shows just that kind, with "Show every kind" to undo. The existing Shown/Hidden and Next › stay.
+- Commands: "Hide / Show Mesh check marks".
+
 ## v14.23 — Exploded view, CAD style (owner's request)
 **What the owner said:** with his F40 the exploded view looked wrong. He wants an exploded view "like SOLIDWORKS but the model is already automatically sorted out": parts separated along logical axes, internals visible, the assembly order readable, nothing overlapping. He sent a radial-engine reference and a YouTube link; the fetch service's limit on YouTube kept me from reading the video page, twice.
 

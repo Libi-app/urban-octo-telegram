@@ -4,6 +4,17 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.24 — 18 Dec 2026
+### Changed
+- **Exploded view, blueprint style:**
+  - Select a part and it explodes on its own, staying exactly where it is, while the rest of the model hides. The camera frames it once and doesn't move as you drag.
+  - Blueprint look: outlines on navy, dashed lines back to where each part belongs, and numbered parts matching a list in the panel.
+  - Tighter spacing, and parts inside lift out of the top.
+- **Mesh check:**
+  - Marks no longer show through the model; turn on "See through the model" to see hidden ones.
+  - The switch just hides or shows the marks and keeps the results.
+  - "Only" shows one kind of problem at a time.
+
 ## 14.23 — 18 Dec 2026
 ### Changed
 - **Exploded view now works like a CAD exploded view:**

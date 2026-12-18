@@ -176,7 +176,9 @@ async def main():
                 wp = [x for x in s['parts'] if any(t['n'] == x['n'] for t in wheels)]
                 bodyp = next(x for x in s['parts'] if x['n'] == body['n'])
                 ok('the main part (the body) stays where it is', bodyp['off'] == [0, 0, 0], bodyp['off'])
-                ok('the wheels slide out sideways along one axis, each to its own side', len(wp) == 4 and all(sum(1 for v in x['off'] if abs(v) > 1e-6) == 1 and abs(x['off'][2]) > 0.2 for x in wp) and len(set(x['off'][2] > 0 for x in wp)) == 2, [x['off'] for x in wp])
+                seats = [x for x in s['parts'] if x['name'].startswith('Seat Leather')]
+                ok('parts inside the body (the seats) lift out of the top, not down through the floor', len(seats) == 2 and all(x['off'][1] > 0 and abs(x['off'][0]) < 1e-6 and abs(x['off'][2]) < 1e-6 for x in seats), [x['off'] for x in seats])
+                ok('the wheels slide out sideways along one axis, each to its own side', len(wp) == 4 and all(sum(1 for v in x['off'] if abs(v) > 1e-6) == 1 and abs(x['off'][2]) > 0.1 for x in wp) and len(set(x['off'][2] > 0 for x in wp)) == 2, [x['off'] for x in wp])
                 # dragging
                 await pg.evaluate("(() => { const d = document.querySelector('details.grp[data-g=\"view\"]'); if (d) d.open = true; document.querySelector('.ritem[data-sec=view]').click(); })()"); await pg.wait_for_timeout(400)
                 drag = await pg.evaluate("""(async () => { const sl = document.getElementById('xpSpread'); const t = []; sl.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); await new Promise(r => setTimeout(r, 300)); const sh0 = window.__viewer.shadowRefreshes();
@@ -216,12 +218,30 @@ async def main():
                 wo = [x for x in so['parts'] if x['n'] in wk][0]
                 ok('the Outward style moves parts straight away from their assembly (not along one axis)', sum(1 for v in wo['off'] if abs(v) > 1e-6) >= 2, wo['off'])
                 await api(pg, "a.style('axes'); return 1;")
-                # only the selected part
-                await api(pg, f"a.select({wheels[2]['n']}); a.scope('sel'); return 1;"); ss = await api(pg, "return await a.set(1);")
+                # a selected part explodes on its own, anchored where it is; the rest hides; the camera stays put while dragging (v14.24)
+                await api(pg, "await a.set(0); return 1;")
+                await api(pg, f"a.select({wheels[2]['n']}); await new Promise(r => setTimeout(r, 900)); return 1;")
+                cam0 = await pg.evaluate("window.__viewer.camera.position.toArray().concat(window.__viewer.controls.target.toArray())")
+                offs = []
+                for sp in (0.2, 0.5, 0.8, 1.0):
+                    st_ = await api(pg, f"await a.set({sp}); return a.state();"); offs.append(st_)
+                cam1 = await pg.evaluate("window.__viewer.camera.position.toArray().concat(window.__viewer.controls.target.toArray())")
+                ss = offs[-1]
                 wk2 = await api(pg, f"return a.kids({wheels[2]['n']}).map(k => k.n);")
+                base2 = max(wk2, key=lambda n: (lambda b: (b[3]-b[0])*(b[4]-b[1])*(b[5]-b[2]))(boxes.get(n) or [0]*6))
                 moving = [x for x in ss['parts'] if any(abs(v) > 1e-6 for v in x['off'])]
-                ok('Explode: the selected part — only that wheel comes apart, the rest stays (ghosted)', ss['xroot'] == wheels[2]['n'] and len(moving) >= 4 and all(x['n'] in wk2 for x in moving) and all(x['ghost'] == (x['n'] not in wk2) for x in ss['parts']), [len(moving), ss['xroot']])
-                await api(pg, f"a.scope('all'); a.select({wheels[2]['n']}); a.detail(1); await a.set(0.6); return 1;")
+                ok('a selected wheel explodes on its own: only its parts move', ss['xroot'] == wheels[2]['n'] and len(moving) >= 4 and all(x['n'] in wk2 for x in moving), [len(moving), ss['xroot']])
+                ok('…its main part stays exactly where it is at every step of the slider', all(next(x for x in o['parts'] if x['n'] == base2)['off'] == [0, 0, 0] for o in offs), base2)
+                ok('…the rest of the model is hidden while it is exploded', all(x['visible'] == (x['n'] in wk2) for x in ss['parts']), sum(1 for x in ss['parts'] if x['visible']))
+                ok('…and the camera does not move while the spread changes', max(abs(a_ - b_) for a_, b_ in zip(cam0, cam1)) < 1e-6, [cam0, cam1])
+                # blueprint look
+                ok('Blueprint look: navy background, dashed trails, numbered callouts on the parts', ss['look'] == 'blueprint' and ss['blueprint'] and ss['background'] == '0d2747' and ss['trails'] >= 4 and ss['callouts'] == len(wk2) and await pg.evaluate("document.querySelectorAll('#xpLabels .xp-call').length") == len(wk2), [ss['background'], ss['trails'], ss['callouts']])
+                ok('…with a matching parts list in the panel that opens a part', await pg.evaluate("document.querySelectorAll('#xpLegend li').length") == len(wk2))
+                await api(pg, "a.look('model'); return 1;")
+                s4 = await api(pg, "return a.state();")
+                ok('Model look puts the background and materials back', not s4['blueprint'] and s4['background'] != '0d2747' and s4['callouts'] == 0, s4['background'])
+                await api(pg, "a.look('blueprint'); return 1;")
+                await api(pg, f"a.select({wheels[2]['n']}); a.detail(1); await a.set(0.6); return 1;")   # deselect, back to the whole model
                 # Scene: select, hide, isolate
                 await pg.evaluate("document.querySelector('.ritem[data-sec=scene]').click()"); await pg.wait_for_timeout(500)
                 seat = next(t['n'] for t in top if t['name'].startswith('Seat Leather'))
@@ -240,24 +260,30 @@ async def main():
                 # Mesh check together
                 await pg.evaluate("window.__viewer.mckRun()"); await until(lambda: pg.evaluate("!!(window.__viewer.mck() || {}).res"), 30); await pg.wait_for_timeout(500)
                 ok('after Mesh check each part shows its count of problems', await until(lambda: pg.evaluate("document.querySelectorAll('#scnTree .pbad').length >= 4"), 10))
-                m0 = await pg.evaluate("(() => { const g = window.__viewer.mck().grp; const o = g && g.children.find(c => c.userData.t === 'dup'); return o ? Array.from(o.geometry.attributes.position.array) : null; })()")
+                await api(pg, "if (a.state().sel !== null) a.select(a.state().sel); await a.set(1); await new Promise(r => setTimeout(r, 400)); return 1;")   # the whole model (a selected seat alone has no parts to move)
+                m0 = await pg.evaluate("(() => { const g = window.__viewer.mck().grp; const L = g ? g.children.filter(c => c.userData.t === 'dup') : []; return L.length ? L.flatMap(o => Array.from(o.geometry.attributes.position.array)) : null; })()")   # all meshes' marks: the body's stay put now
                 await api(pg, "await a.set(0.0001); return 1;"); await pg.wait_for_timeout(500)
-                m1 = await pg.evaluate("(() => { const g = window.__viewer.mck().grp; const o = g && g.children.find(c => c.userData.t === 'dup'); return o ? Array.from(o.geometry.attributes.position.array) : null; })()")
-                ok('Mesh check marks move with their part', m0 and m1 and max(abs(a - b) for a, b in zip(m0, m1)) > 0.3, (m0 or [])[:3])
-                # Mesh check off / on (v14.22)
+                m1 = await pg.evaluate("(() => { const g = window.__viewer.mck().grp; const L = g ? g.children.filter(c => c.userData.t === 'dup') : []; return L.length ? L.flatMap(o => Array.from(o.geometry.attributes.position.array)) : null; })()")   # all meshes' marks: the body's stay put now
+                ok('Mesh check marks move with their part', m0 and m1 and max(abs(a - b) for a, b in zip(m0, m1)) > 0.05, (m0 or [])[:3])
+                # Mesh check marks: show / hide keeps the results; hidden behind the model unless See through; Only (v14.24)
                 await pg.evaluate("(() => { document.querySelector('.ritem[data-sec=view]').click(); const d = document.querySelector('details.grp[data-g=\"mcheck\"]'); if (d) d.open = true; })()"); await pg.wait_for_timeout(400)
-                await pg.evaluate("(() => { const c = document.getElementById('mckOn'); c.checked = false; c.dispatchEvent(new Event('change', { bubbles: true })); })()"); await pg.wait_for_timeout(500)
-                off = await pg.evaluate("(() => { const m = window.__viewer.mck(); return { off: m.off, res: !!m.res, marks: !!(m.grp && m.grp.parent), saved: localStorage.getItem('mck.off'), panel: document.getElementById('mckBox').textContent.slice(0, 80), go: !!document.getElementById('mckGo') }; })()")
-                ok('the Mesh check switch turns it off: results and marks gone, no Check button, remembered', off['off'] and not off['res'] and not off['marks'] and off['saved'] == '1' and not off['go'] and 'Off:' in off['panel'], off)
-                await pg.evaluate("document.querySelector('.ritem[data-sec=scene]').click()"); await pg.wait_for_timeout(600)
-                ok('…and Scene → Parts shows no problem counts while it is off', await pg.evaluate("document.querySelectorAll('#scnTree .pbad').length === 0"))
-                await pg.evaluate("(() => { localStorage.setItem('mck.auto', '1'); window.__viewer.mck().auto = true; })()")
-                await import_and_wait(pg, [f]); await pg.wait_for_timeout(1500)
-                ok('…and nothing is checked automatically while it is off, even with “check every model” on', await pg.evaluate("(() => { const m = window.__viewer.mck(); return m.auto && !m.res && !m.busy; })()"))
-                await pg.evaluate("window.__viewer.mckRun()"); await until(lambda: pg.evaluate("!!(window.__viewer.mck() || {}).res"), 30)
-                ok('asking for a check turns Mesh check back on', await pg.evaluate("(() => { const m = window.__viewer.mck(); return !m.off && !!m.res && localStorage.getItem('mck.off') === '0' && document.getElementById('mckOn') && document.getElementById('mckOn').checked; })()"))
-                await pg.evaluate("(() => { localStorage.setItem('mck.auto', '0'); window.__viewer.mck().auto = false; })()")
-                ok('command search has Turn Mesh check off / on', await pg.evaluate("['Turn Mesh check off', 'Turn Mesh check on'].every(t => window.__viewer.commands().some(c => c.title === t))"))
+                await pg.evaluate("window.__viewer.mck().res.__probe = 1")
+                await pg.evaluate("(() => { const c = document.getElementById('mckOn'); c.checked = false; c.dispatchEvent(new Event('change', { bubbles: true })); })()"); await pg.wait_for_timeout(400)
+                off = await pg.evaluate("(() => { const m = window.__viewer.mck(); return { kept: !!(m.res && m.res.__probe), hidden: !!m.grp && m.grp.visible === false, saved: localStorage.getItem('mck.show') }; })()")
+                ok('the Mesh check switch hides the marks but keeps the results', off['kept'] and off['hidden'] and off['saved'] == '0', off)
+                await pg.evaluate("(() => { const c = document.getElementById('mckOn'); c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); })()"); await pg.wait_for_timeout(400)
+                on = await pg.evaluate("(() => { const m = window.__viewer.mck(); return { same: !!(m.res && m.res.__probe), shown: !!m.grp && m.grp.visible, busy: m.busy }; })()")
+                ok('…and turning it back on shows them at once, without checking again', on['same'] and on['shown'] and not on['busy'], on)
+                dep = await pg.evaluate("(() => { const g = window.__viewer.mck().grp; const L = g.children.filter(o => o.userData.t !== undefined); return { n: L.length, behind: L.every(o => o.layers.isEnabled(0) && o.material.depthTest !== false) }; })()")
+                ok('marks are hidden behind the model (drawn with it, depth-tested), not shown through it', dep['n'] > 0 and dep['behind'], dep)
+                await pg.evaluate("(() => { const c = document.getElementById('mckXray'); c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); })()"); await pg.wait_for_timeout(400)
+                xr = await pg.evaluate("(() => { const g = window.__viewer.mck().grp; const L = g.children.filter(o => o.userData.t !== undefined); return L.length && L.every(o => o.layers.isEnabled(1) && o.material.depthTest === false); })()")
+                ok('“See through the model” draws them on top again', xr)
+                await pg.evaluate("(() => { const c = document.getElementById('mckXray'); c.checked = false; c.dispatchEvent(new Event('change', { bubbles: true })); })()"); await pg.wait_for_timeout(300)
+                only = await pg.evaluate("(() => { const b = document.querySelector('#mckBox [data-only]'); if (!b) return null; const t = b.dataset.only; b.click(); const g = window.__viewer.mck().grp; return { t, ok: g.children.filter(o => o.userData.t !== undefined).every(o => o.visible === (o.userData.t === t)), all: !!document.getElementById('mckAll') }; })()")
+                ok('“Only” shows just one kind of problem, and “Show every kind” is offered', only and only['ok'] and only['all'], only)
+                await pg.evaluate("document.getElementById('mckAll') && document.getElementById('mckAll').click()")
+                ok('command search has Hide / Show Mesh check marks', await pg.evaluate("['Hide Mesh check marks', 'Show Mesh check marks'].every(t => window.__viewer.commands().some(c => c.title === t))"))
                 await api(pg, "await a.ready(); return 1;")
                 # Collapse
                 await api(pg, "if (a.state().sel !== null) a.select(a.state().sel); a.collapse(); await new Promise(r => setTimeout(r, 300)); return 1;")   # nothing selected, spread 0
