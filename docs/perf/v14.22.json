@@ -1,0 +1,33 @@
+{
+ "runs": [
+  {
+   "release": "14.22.1",
+   "when": "2026-12-18",
+   "startup": {
+    "pageBytesUncompressed": 832594
+   },
+   "open": {
+    "showMs": 223,
+    "firstFrameMs": 116
+   },
+   "frame": {
+    "light": {
+     "medianMs": 5.9
+    },
+    "balanced": {
+     "medianMs": 9.6
+    },
+    "quality": {
+     "medianMs": 9.0
+    }
+   },
+   "freezes": {
+    "over50ms": 0
+   },
+   "memory": {
+    "leaked": []
+   },
+   "note": "Startup +460 bytes over v14.21.2 (the switch). Live: switch shown on, matches Grid/Axes, no errors."
+  }
+ ]
+}
