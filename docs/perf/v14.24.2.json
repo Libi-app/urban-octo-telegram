@@ -1,0 +1,33 @@
+{
+ "runs": [
+  {
+   "release": "14.24.2",
+   "when": "2026-12-18",
+   "startup": {
+    "pageBytesUncompressed": 833673
+   },
+   "open": {
+    "showMs": 212,
+    "firstFrameMs": 110
+   },
+   "frame": {
+    "light": {
+     "medianMs": 8.4
+    },
+    "balanced": {
+     "medianMs": 14.0
+    },
+    "quality": {
+     "medianMs": 10.9
+    }
+   },
+   "freezes": {
+    "over50ms": 0
+   },
+   "memory": {
+    "leaked": []
+   },
+   "note": "Startup +113 bytes over v14.24. Live: Mesh check rows clean at the owner panel width (282 px), marks stay on the Ferrari after See through on/off."
+  }
+ ]
+}
