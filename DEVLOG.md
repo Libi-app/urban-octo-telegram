@@ -10,7 +10,9 @@ Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
   - Only parts within 15% of the centre on every axis use the previous rule: the shortest way out, preferring away from the model, then up. A rim in its tyre still leaves outwards.
 - **The sphere he described is the existing Outward style.** The report points to it.
 - **Test:** the seats now leave sideways in opposite directions instead of both lifting up. 54/54.
-- **Note:** v14.25.1's Pages deploy failed, twice, with "in progress deployment 3dd798b", although that deploy had finished. v14.25.2's push deploys both changes.
+- **Deploy:** v14.25.1's and v14.25.2's Pages deploys were blocked for about 25 minutes. GitHub reported 3dd798b's deployment as still in progress, although it had finished. Cancelling it through the API isn't allowed from this session, so I waited and re-ran; the re-run succeeded, and v14.25.2 carries both changes.
+- **Live, on the Ferrari at Detail 2:** parts went 34 X+, 17 X−, 11 Z−, 8 Z+, 8 Y+, 1 Y−. Before, most of the interior went up. The parts keep their own materials and the background is unchanged.
+- **Speed:** startup +9 bytes, open 231 ms, Balanced 14 ms, no freezes, no leaks. Full suite 25/25 passed.
 
 ## v14.25.1 — quieter guide lines
 - **Live check of v14.25 on the Ferrari:** with depth testing off, the trails from the interior parts formed a white curtain over the car.

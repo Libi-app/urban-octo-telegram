@@ -1,0 +1,45 @@
+{
+ "runs": [
+  {
+   "release": "14.25.2",
+   "when": "2026-12-18",
+   "startup": {
+    "pageBytesUncompressed": 833682
+   },
+   "open": {
+    "showMs": 231,
+    "firstFrameMs": 127
+   },
+   "frame": {
+    "light": {
+     "medianMs": 6.9
+    },
+    "balanced": {
+     "medianMs": 14.0
+    },
+    "quality": {
+     "medianMs": 9.8
+    }
+   },
+   "freezes": {
+    "over50ms": 0
+   },
+   "memory": {
+    "leaked": []
+   },
+   "live": {
+    "ferrariDetail2Directions": {
+     "X+": 34,
+     "X-": 17,
+     "Z-": 11,
+     "Z+": 8,
+     "Y+": 8,
+     "Y-": 1
+    },
+    "materials": "own",
+    "background": "unchanged"
+   },
+   "note": "Startup +9 bytes over v14.24.2. Full suite 25/25 passed locally before release. Pages deploy was blocked ~25 min by a stuck in-progress deployment of 3dd798b; re-run succeeded."
+  }
+ ]
+}
