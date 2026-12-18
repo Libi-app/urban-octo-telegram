@@ -1,171 +1,337 @@
-/* Libi feature module: Exploded view (roadmap Phase 5 · Part 1).
-   Parts slide away from the model's centre with a slider, so hidden and inner parts can be seen.
-   - Separate meshes move as a whole.
-   - Combined meshes are split into their loose pieces (groups of faces that share no vertex, found in workers/pieces.js on welded
-     vertices). A wheel, bolt or seat that was merged into one mesh but never welded moves on its own. Welded parts stay one piece.
-   - Tiny bits join the nearest bigger part, so the view stays readable (fewer parts on Light quality).
-   - Mesh check marks move with their piece, and each part's problems are counted here.
-   Nothing on the model changes: separate meshes get their position back, and combined meshes get their own geometry back on
-   Collapse, when another model opens, and before anything is exported. While exploded, a combined mesh draws from a temporary
-   copy of its positions (normals, UVs and indices are shared, not copied). Loaded the first time View → Exploded view is shown. */
+/* Libi feature module: Parts & exploded view (roadmap Phase 5 · Part 1, reworked in v14.21).
+
+   The parts map
+   - Every mesh is read once in a worker (workers/pieces.js). Combined meshes are split into their loose pieces (faces that share
+     no welded vertex). Then every piece of the model is grouped into a tree of assemblies: pieces that sit together and stay
+     compact join first (a tyre, its rim, brake and bolts), so the top of the tree is a handful of meaningful groups instead of
+     a thousand shards.
+   - The tree is shown in Scene → Parts and in View → Exploded view: about ten groups at the top, each opening into up to eight
+     sub-parts, down to single pieces. Names come from the materials and mesh names inside each group.
+
+   Showing parts
+   - Nothing changes on the model. While parts are exploded, hidden, isolated or selected, the model is drawn through stand-in
+     meshes, one per (mesh × shown part). They share the model's vertex data (only a list of which triangles belong to the part
+     is new). The original meshes are moved to a layer that isn't drawn. With everything back to normal the stand-ins are removed.
+   - Exploding moves only the shown parts' containers, so dragging the slider is cheap at any model size. Open a part in the tree
+     and its sub-parts spread inside it.
+   - Mesh check marks follow their part when the slider is let go, and each part shows its count of problems. */
 import * as THREE from 'three';
 let X = null;
-const XP = { worker: null, seq: 0, wait: new Map(), cache: new WeakMap(), parts: [], meshes: new Map(), spread: 0, built: false, busy: false, prog: '', root: null, info: null, raf: 0, mckT: 0,
-  split: (() => { try { return localStorage.getItem('xp.split') !== '0'; } catch { return true; } })(), scope: 'all' };
-const KM = 1.5;   /* how far parts travel at full spread, in model-centre distances */
+const KM = 1.25, ROWS = 600, SAMPLES = 200000;
+const P = { model: null, state: 'idle', prog: '', err: '', items: [], ents: new Map(), fixed: 0, N: 0, A: null, B: null, cost: null, box: null, tris: null, lo: null, hi: null, order: null, root: 0,
+  dk: new Map(), par: new Map(), nm: new Map(), open: new Set(), cache: new WeakMap(), worker: null, seq: 0, wait: new Map(), busyP: null, mk: null, mkRes: null };
+const V = { grp: null, conts: new Map(), orig: [], made: [], sig: '', front: null, hidden: new Set(), iso: null, sel: null, spread: 0, raf: 0, ghost: null, drag: false, marksT: 0, builds: 0 };
 
-/* ---- finding the pieces ---- */
-function arr3(a) {   /* positions as a plain Float32Array (copied: the worker takes ownership) */
+/* ---------------- reading the meshes ---------------- */
+function ask(msg, transfer) {
+  if (!P.worker) { P.worker = new Worker('workers/pieces.js'); P.worker.onmessage = e => { const f = P.wait.get(e.data.id); if (f) { P.wait.delete(e.data.id); f(e.data); } };
+    P.worker.onerror = e => { X.logErr('parts worker', e.message || e); P.wait.forEach(f => f({ error: 'worker failed' })); P.wait.clear(); }; }
+  return new Promise(res => { const id = ++P.seq; P.wait.set(id, res); P.worker.postMessage(Object.assign({ id }, msg), transfer); });
+}
+function arr3(a) {
   if (!a.isInterleavedBufferAttribute && a.array instanceof Float32Array && a.count * 3 === a.array.length) return a.array.slice();
   const o = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) { o[i * 3] = a.getX(i); o[i * 3 + 1] = a.getY(i); o[i * 3 + 2] = a.getZ(i); } return o;
 }
-function ask(msg, transfer) {
-  if (!XP.worker) { XP.worker = new Worker('workers/pieces.js'); XP.worker.onmessage = e => { const f = XP.wait.get(e.data.id); if (f) { XP.wait.delete(e.data.id); f(e.data); } };
-    XP.worker.onerror = e => { X.logErr('pieces worker', e.message || e); XP.wait.forEach(f => f({ error: 'worker failed' })); XP.wait.clear(); }; }
-  return new Promise(res => { const id = ++XP.seq; XP.wait.set(id, res); XP.worker.postMessage(Object.assign({ id }, msg), transfer); });
-}
-async function piecesOf(mesh, g) {
-  if (XP.cache.has(g)) return XP.cache.get(g);
+async function piecesOf(m) {
+  const g = m.geometry; if (P.cache.has(g)) return P.cache.get(g);
   const pos = arr3(g.attributes.position), idx = g.index ? Uint32Array.from(g.index.array.subarray(0, g.index.count)) : null;
-  const r = await ask({ pos, idx }, idx ? [pos.buffer, idx.buffer] : [pos.buffer]);
-  const out = r.r || null; if (r.error) X.logErr('exploded view pieces', r.error); XP.cache.set(g, out); return out;
+  const groups = Array.isArray(m.material) && g.groups.length > 1 ? Int32Array.from(g.groups.flatMap(x => [x.start, x.count, x.materialIndex || 0])) : null;
+  const tr = [pos.buffer]; if (idx) tr.push(idx.buffer); if (groups) tr.push(groups.buffer);
+  const r = await ask({ type: 'pieces', pos, idx, groups }, tr);
+  if (r.error) { X.logErr('parts', r.error); P.cache.set(g, null); return null; } P.cache.set(g, r.r); return r.r;
 }
-const splittable = m => !m.isSkinnedMesh && !m.isInstancedMesh && !(m.geometry.morphAttributes && m.geometry.morphAttributes.position && m.geometry.morphAttributes.position.length);
-function meshesIn(root) { const L = []; root.traverse(o => { if (o.isMesh && !X.isOv(o) && !(o.userData && o.userData.ov) && o.geometry && o.geometry.attributes.position && o.visible !== false) L.push(o); }); return L; }
+/* a readable name from a mesh or material name ('' when it is only numbers or a default) */
+const clean = s => { if (!s) return ''; let t = String(s).replace(/\.(fbx|obj|glb|gltf|dae|3ds|max|blend)$/i, '').replace(/#\s*\d*/g, ' ').replace(/([._\s-]+\d+)+$/g, '').replace(/[_.]+/g, ' ')
+  .replace(/\b(mat|mtl|material|materials|mesh|object|obj|node|geo|geometry|polysurface\d*|group|default|defaultmaterial|primitive|submesh|shape)\b/gi, ' ').replace(/\s+/g, ' ').trim();
+  if (!t || /^[\d\s-]+$/.test(t) || t.length < 2) return ''; return t[0].toUpperCase() + t.slice(1); };
+const visibleChain = o => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
 
-/* group a mesh's pieces into parts: the biggest stay on their own, small ones join the nearest big one */
-function groupPieces(g, r, cap) {
-  const P = g.attributes.position, n = r.n, b = new Float32Array(n * 6).fill(Infinity); for (let p = 0; p < n; p++) { b[p * 6 + 3] = b[p * 6 + 4] = b[p * 6 + 5] = -Infinity; }
-  for (let v = 0; v < r.vert.length; v++) { const p = r.vert[v]; if (p < 0) continue; const x = P.getX(v), y = P.getY(v), z = P.getZ(v), o = p * 6;
-    if (x < b[o]) b[o] = x; if (y < b[o + 1]) b[o + 1] = y; if (z < b[o + 2]) b[o + 2] = z; if (x > b[o + 3]) b[o + 3] = x; if (y > b[o + 4]) b[o + 4] = y; if (z > b[o + 5]) b[o + 5] = z; }
-  const size = p => Math.hypot(b[p * 6 + 3] - b[p * 6], b[p * 6 + 4] - b[p * 6 + 1], b[p * 6 + 5] - b[p * 6 + 2]) || 0;
-  const ctr = p => [(b[p * 6] + b[p * 6 + 3]) / 2, (b[p * 6 + 1] + b[p * 6 + 4]) / 2, (b[p * 6 + 2] + b[p * 6 + 5]) / 2];
-  let all = 0; for (let p = 0; p < n; p++) all = Math.max(all, size(p));
-  const order = [...Array(n).keys()].sort((p, q) => size(q) - size(p));
-  const major = order.filter((p, i) => i < cap && size(p) >= all * 0.04); if (!major.length) major.push(order[0]);
-  const partOf = new Int32Array(n).fill(-1); major.forEach((p, i) => { partOf[p] = i; });
-  const mc = major.map(ctr);
-  let tiny = 0; for (let p = 0; p < n; p++) { if (partOf[p] >= 0) continue; tiny++; const c = ctr(p); let best = 0, bd = Infinity;
-    mc.forEach((m, i) => { const d = (m[0] - c[0]) ** 2 + (m[1] - c[1]) ** 2 + (m[2] - c[2]) ** 2; if (d < bd) { bd = d; best = i; } }); partOf[p] = best;
-    const o = major[best] * 6; for (let k = 0; k < 3; k++) { b[o + k] = Math.min(b[o + k], b[p * 6 + k]); b[o + 3 + k] = Math.max(b[o + 3 + k], b[p * 6 + 3 + k]); } }
-  return { parts: major.map(p => ({ c: new THREE.Vector3(...ctr(p)) })), partOf, tiny };
+async function analyze() {
+  const model = X.model(); if (!model) return;
+  if (P.model === model && (P.state === 'ready' || P.state === 'busy')) return P.busyP;
+  reset(); P.model = model; P.state = 'busy'; P.prog = 'Finding parts…'; drawAll();
+  P.busyP = (async () => {
+    try {
+      model.updateMatrixWorld(true);
+      const meshes = []; model.traverse(o => { if (o.isMesh && !X.isOv(o) && !(o.userData && o.userData.ov) && o.geometry && o.geometry.attributes.position && o.geometry.attributes.position.count) meshes.push(o); });
+      const items = []; let fixed = 0, t0 = performance.now(); const c8 = new THREE.Vector3();
+      for (let i = 0; i < meshes.length; i++) { const m = meshes[i];
+        if (m.isSkinnedMesh || m.isInstancedMesh) { fixed++; continue; }   /* animated or instanced: left as they are */
+        if (performance.now() - t0 > 120) { P.prog = `Finding parts: ${i + 1} of ${meshes.length} meshes`; drawAll(); t0 = performance.now(); }
+        const r = await piecesOf(m); if (P.model !== X.model()) return; if (!r) continue;
+        const e = { mesh: m, r, item0: items.length }; P.ents.set(m, e);
+        const mats = Array.isArray(m.material) ? m.material : [m.material], mw = m.matrixWorld, mn = clean(m.name) || clean(m.parent && m.parent !== model ? m.parent.name : '');
+        for (let p = 0; p < r.n; p++) {
+          const b = new Float32Array(6).fill(Infinity); b[3] = b[4] = b[5] = -Infinity;
+          for (let k = 0; k < 8; k++) { c8.set(r.box[p * 6 + (k & 1 ? 3 : 0)], r.box[p * 6 + 1 + (k & 2 ? 3 : 0)], r.box[p * 6 + 2 + (k & 4 ? 3 : 0)]).applyMatrix4(mw);
+            b[0] = Math.min(b[0], c8.x); b[1] = Math.min(b[1], c8.y); b[2] = Math.min(b[2], c8.z); b[3] = Math.max(b[3], c8.x); b[4] = Math.max(b[4], c8.y); b[5] = Math.max(b[5], c8.z); }
+          const ns = r.soff[p + 1] - r.soff[p], s = new Float32Array(ns * 3); for (let k = 0; k < ns; k++) { c8.fromArray(r.samp, (r.soff[p] + k) * 3).applyMatrix4(mw); c8.toArray(s, k * 3); }
+          if (!isFinite(b[0])) { b.fill(0); }
+          const mat = mats[r.mat[p] >= 0 ? r.mat[p] : 0] || mats[0];
+          items.push({ e, p, tris: r.tris[p], box: b, samp: s, meshName: mn, matName: clean(mat && mat.name) });
+        }
+      }
+      P.items = items; P.fixed = fixed; const N = P.N = items.length;
+      if (!N) { P.state = 'ready'; P.root = -1; return; }
+      P.prog = `Grouping ${X.fmtN(N)} pieces…`; drawAll();
+      /* every piece's sample points, thinned evenly if there are more than SAMPLES in all (each piece keeps at least 12) */
+      let tot = 0; items.forEach(it => { tot += it.samp.length / 3; }); const keep = Math.min(1, SAMPLES / Math.max(1, tot));
+      const cnt = items.map(it => { const c = it.samp.length / 3; return Math.min(c, Math.max(12, Math.round(c * keep))); }), soff = new Uint32Array(N + 1); cnt.forEach((c, i) => { soff[i + 1] = soff[i] + c; });
+      const box = new Float32Array(N * 6), samp = new Float32Array(soff[N] * 3);
+      items.forEach((it, i) => { box.set(it.box, i * 6); const c = it.samp.length / 3, k = cnt[i]; for (let j = 0; j < k; j++) { const src = Math.floor((j + 0.5) * c / k); samp[(soff[i] + j) * 3] = it.samp[src * 3]; samp[(soff[i] + j) * 3 + 1] = it.samp[src * 3 + 1]; samp[(soff[i] + j) * 3 + 2] = it.samp[src * 3 + 2]; } it.samp = null; });
+      const res = await ask({ type: 'cluster', box, samp, soff }, [box.buffer, samp.buffer, soff.buffer]); if (P.model !== X.model()) return;
+      if (res.error) throw new Error(res.error);
+      buildTree(res.r.merges, res.r.cost);
+      P.state = 'ready';
+    } catch (e) { P.state = 'error'; P.err = String(e.message || e); X.logErr('parts', e); }
+    finally { P.busyP = null; if (P.model === X.model()) { sync(); drawAll(); } }
+  })();
+  return P.busyP;
+}
+function buildTree(M, C) {
+  const N = P.N, K = C.length, T = N + Math.max(K, 0);
+  let A = new Int32Array(T).fill(-1), B = new Int32Array(T).fill(-1), cost = Array.from(C);
+  for (let k = 0; k < K; k++) { A[N + k] = M[k * 2]; B[N + k] = M[k * 2 + 1]; }
+  /* if anything was left unjoined, join the leftovers at the top */
+  const hasPar = new Uint8Array(T); for (let t = N; t < T; t++) { hasPar[A[t]] = 1; hasPar[B[t]] = 1; }
+  const roots = []; for (let t = 0; t < T; t++) if (!hasPar[t]) roots.push(t);
+  let all = T; if (roots.length > 1) { const extra = roots.length - 1, A2 = new Int32Array(T + extra), B2 = new Int32Array(T + extra); A2.set(A); B2.set(B);
+    let cur = roots[0]; for (let i = 1; i < roots.length; i++) { A2[all] = cur; B2[all] = roots[i]; cost.push(1e9); cur = all++; } A = A2; B = B2; }
+  P.A = A; P.B = B; P.cost = Float64Array.from(cost); P.root = all - 1;
+  const box = P.box = new Float64Array(all * 6), tris = P.tris = new Float64Array(all);
+  P.items.forEach((it, i) => { box.set(it.box, i * 6); tris[i] = it.tris; });
+  for (let t = N; t < all; t++) { const a = A[t], b = B[t]; tris[t] = tris[a] + tris[b]; for (let k = 0; k < 3; k++) { box[t * 6 + k] = Math.min(box[a * 6 + k], box[b * 6 + k]); box[t * 6 + 3 + k] = Math.max(box[a * 6 + 3 + k], box[b * 6 + 3 + k]); } }
+  /* leaves in tree order: each node covers one run of this list */
+  const order = P.order = new Int32Array(N), lo = P.lo = new Int32Array(all), hi = P.hi = new Int32Array(all); let at = 0;
+  const st = [[P.root, 0]]; while (st.length) { const top = st[st.length - 1], n = top[0];
+    if (n < N) { lo[n] = at; order[at++] = n; hi[n] = at; st.pop(); continue; }
+    if (top[1] === 0) { lo[n] = at; top[1] = 1; st.push([A[n], 0]); } else if (top[1] === 1) { top[1] = 2; st.push([B[n], 0]); } else { hi[n] = at; st.pop(); } }
+  P.nm.set(P.root, (X.asset() && X.asset().name) || 'Model');
 }
 
-async function build() {
-  if (XP.busy || !X.model()) return; XP.busy = true; collapse(true); XP.parts = []; XP.meshes.clear(); XP.built = false; render();
-  const sel = XP.scope === 'sel' ? X.selected() : null, root = sel || X.model(); XP.root = root;
-  const cap = X.quality() === 'light' ? 24 : 64; let found = 0, tiny = 0, combined = 0, skipped = 0;
-  try {
-    X.model().updateMatrixWorld(true); const list = meshesIn(root);
-    for (let i = 0; i < list.length; i++) { const m = list[i], g = m.geometry;
-      let r = null;
-      if (XP.split && splittable(m)) { XP.prog = `Finding loose pieces ${i + 1} / ${list.length}: ${m.name || 'mesh'}`; render(); r = await piecesOf(m, g); if (!X.model()) return; }
-      else if (XP.split && !splittable(m)) skipped++;
-      if (r && r.n > 1) { const G = groupPieces(g, r, cap); combined++; found += G.parts.length; tiny += G.tiny;
-        const e = { mesh: m, orig: g, r, partOf: G.partOf, parts: [], xgeo: null };
-        G.parts.forEach((p, k) => { const part = { mesh: m, kind: 'piece', k, entry: e, local: p.c, world: p.c.clone().applyMatrix4(m.matrixWorld), name: `${m.name || 'mesh'} · piece ${k + 1}` }; e.parts.push(part); XP.parts.push(part); });
-        XP.meshes.set(m, e); }
-      else { if (!g.boundingBox) g.computeBoundingBox(); const c = g.boundingBox.getCenter(new THREE.Vector3());
-        XP.parts.push({ mesh: m, kind: 'mesh', world: c.applyMatrix4(m.matrixWorld), name: m.name || 'mesh' }); }
+/* ---------------- the tree as shown ---------------- */
+function dkids(n) {
+  if (P.dk.has(n)) return P.dk.get(n);
+  let L = [];
+  if (n >= P.N) { L = [n]; const cap = n === P.root ? 10 : 8;
+    while (L.length < cap) { let bi = -1, bc = -Infinity; for (let i = 0; i < L.length; i++) { const x = L[i]; if (x >= P.N && P.cost[x - P.N] > bc) { bc = P.cost[x - P.N]; bi = i; } }
+      if (bi < 0 || (bc <= 1e-9 && L.length >= 2)) break; const x = L[bi]; L.splice(bi, 1, P.A[x], P.B[x]); }
+    L.sort((a, b) => P.tris[b] - P.tris[a]); }
+  P.dk.set(n, L); L.forEach(c => P.par.set(c, n));
+  const raw = L.map(label), seen = new Map(); raw.forEach(s => seen.set(s, (seen.get(s) || 0) + 1)); const num = new Map();
+  L.forEach((c, i) => { const s = raw[i]; if (seen.get(s) > 1) { const k = (num.get(s) || 0) + 1; num.set(s, k); P.nm.set(c, `${s} ${k}`); } else P.nm.set(c, s); });
+  return L;
+}
+function label(n) {
+  if (n < P.N) { const it = P.items[n]; return it.meshName || it.matName || 'Piece'; }
+  const t = new Map(); let tot = 0;
+  for (let i = P.lo[n]; i < P.hi[n]; i++) { const it = P.items[P.order[i]], w = it.tris + 1; tot += w; const k = it.matName || it.meshName; if (k) t.set(k, (t.get(k) || 0) + w); }
+  const s = [...t.entries()].sort((a, b) => b[1] - a[1]); if (!s.length) return 'Part';
+  if (s.length === 1 || s[0][1] >= 0.6 * tot) return s[0][0];
+  return `${s[0][0]} & ${s[1][0]}${s.length > 2 ? ' …' : ''}`;
+}
+const nameOf = n => P.nm.get(n) || label(n);
+const kidsOf = n => P.state === 'ready' && n >= 0 ? dkids(n) : [];
+function frontier() { const F = []; if (P.root < 0) return F; const walk = n => { const k = dkids(n); if ((n === P.root || P.open.has(n)) && k.length) k.forEach(walk); else F.push(n); }; walk(P.root); return F; }
+function within(n, anc) { for (let x = n; x !== undefined; x = P.par.get(x)) { if (x === anc) return true; if (x === P.root) break; } return n === anc; }
+const centre = n => new THREE.Vector3((P.box[n * 6] + P.box[n * 6 + 3]) / 2, (P.box[n * 6 + 1] + P.box[n * 6 + 4]) / 2, (P.box[n * 6 + 2] + P.box[n * 6 + 5]) / 2);
+function offsets() { const out = new Map(); const off = n => { if (out.has(n)) return out.get(n); let v;
+  if (n === P.root || !P.par.has(n)) v = new THREE.Vector3(); else { const p = P.par.get(n); v = off(p).clone().add(centre(n).sub(centre(p)).multiplyScalar(V.spread * KM)); }
+  out.set(n, v); return v; }; return off; }
+
+/* ---------------- stand-in meshes ---------------- */
+const needed = () => P.state === 'ready' && P.root >= 0 && (V.spread > 0 || V.hidden.size > 0 || V.iso !== null || V.sel !== null);
+function sync() {
+  if (!needed()) { if (V.grp) drop(); X.redraw(); return; }
+  const F = frontier(), sig = F.join(','); if (!V.grp || sig !== V.sig) build(F);
+  place(); look(); X.redraw();
+}
+function build(F) {
+  drop(); X.clearSel();
+  const g = new THREE.Group(); g.name = 'libi-parts'; const fi = new Int32Array(P.N).fill(-1);
+  F.forEach((f, k) => { for (let i = P.lo[f]; i < P.hi[f]; i++) fi[P.order[i]] = k; const c = new THREE.Group(); c.userData.node = f; g.add(c); V.conts.set(f, c); });
+  P.model.updateMatrixWorld(true);
+  P.ents.forEach(e => {
+    const m = e.mesh, r = e.r; if (!visibleChain(m) || !m.layers.isEnabled(0)) return;
+    const pf = new Int32Array(r.n); let one = true; for (let p = 0; p < r.n; p++) { pf[p] = fi[e.item0 + p]; if (pf[p] !== pf[0]) one = false; }
+    if (one) add(V.conts.get(F[pf[0]]), m, m.geometry, false);
+    else {
+      const g0 = m.geometry, T = r.tri.length, ix = g0.index, multi = Array.isArray(m.material) && g0.groups.length > 1, tm = multi ? new Uint8Array(T) : null;
+      if (multi) g0.groups.forEach(gr => { const s = gr.start / 3 | 0, c = gr.count / 3 | 0; for (let t = s; t < Math.min(T, s + c); t++) tm[t] = Math.min(255, gr.materialIndex || 0); });
+      const per = new Map(); for (let t = 0; t < T; t++) { const k = pf[r.tri[t]] * 256 + (tm ? tm[t] : 0); let L = per.get(k); if (!L) per.set(k, L = []); L.push(t); }
+      const byF = new Map(); per.forEach((L, k) => { const f = Math.floor(k / 256); let a = byF.get(f); if (!a) byF.set(f, a = []); a.push([k % 256, L]); });
+      if (!g0.boundingSphere) g0.computeBoundingSphere(); if (!g0.boundingBox) g0.computeBoundingBox();
+      byF.forEach((parts, f) => { parts.sort((a, b) => a[0] - b[0]); let n = 0; parts.forEach(([, L]) => { n += L.length; });
+        const idx = new Uint32Array(n * 3), geo = new THREE.BufferGeometry(); let o = 0;
+        parts.forEach(([mi, L]) => { const s = o; for (const t of L) for (let k = 0; k < 3; k++) idx[o++] = ix ? ix.getX(t * 3 + k) : t * 3 + k; if (multi) geo.addGroup(s, o - s, mi); });
+        for (const k in g0.attributes) geo.setAttribute(k, g0.attributes[k]); geo.setIndex(new THREE.BufferAttribute(idx, 1));
+        geo.boundingSphere = g0.boundingSphere.clone(); geo.boundingBox = g0.boundingBox.clone(); geo.name = (g0.name || 'part') + ' (part)';
+        add(V.conts.get(F[f]), m, geo, true); });
     }
-    const box = new THREE.Box3(); XP.parts.forEach(p => box.expandByPoint(p.world)); const rb = new THREE.Box3().setFromObject(root);
-    XP.center = (rb.isEmpty() ? box : rb).getCenter(new THREE.Vector3());
-    XP.info = { parts: XP.parts.length, meshes: XP.parts.filter(p => p.kind === 'mesh').length, pieces: found, combined, tiny, skipped, sel: sel ? (sel.name || 'selected group') : '' };
-    XP.built = true;
-  } catch (e) { X.logErr('exploded view', e); X.toast('Exploded view failed: ' + e.message, 'err'); }
-  finally { XP.busy = false; XP.prog = ''; }
-  apply(); render();
-}
-
-/* ---- moving the parts ---- */
-const _m3 = new THREE.Matrix3(), _v = new THREE.Vector3(), _w = new THREE.Vector3();
-function offsetOf(p) { return _v.copy(p.world).sub(XP.center).multiplyScalar(XP.spread * KM); }
-function apply() {
-  if (!XP.built) return; const s = XP.spread;
-  if (s <= 0) { collapse(true); return; }
-  X.model().updateMatrixWorld(true);
-  for (const p of XP.parts) { if (p.kind !== 'mesh') continue; const m = p.mesh;
-    if (!p.orig) { p.orig = m.position.clone(); p.origW = new THREE.Vector3().setFromMatrixPosition(m.matrixWorld); }
-    _w.copy(p.origW).add(offsetOf(p)); if (m.parent) { m.parent.updateMatrixWorld(true); m.parent.worldToLocal(_w); } m.position.copy(_w); m.updateMatrixWorld(true); }
-  XP.meshes.forEach(e => {
-    const m = e.mesh, src = e.orig.attributes.position, V = src.count;
-    if (!e.xgeo) { const g = new THREE.BufferGeometry(); for (const k in e.orig.attributes) if (k !== 'position') g.setAttribute(k, e.orig.attributes[k]);
-      if (e.orig.index) g.setIndex(e.orig.index); e.orig.groups.forEach(gr => g.addGroup(gr.start, gr.count, gr.materialIndex)); g.drawRange = { ...e.orig.drawRange };
-      e.base = arr3(src); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(V * 3), 3)); g.name = (e.orig.name || '') + ' (exploded)'; g.userData.libiExplode = true; e.xgeo = g; }
-    _m3.setFromMatrix4(m.matrixWorld).invert();
-    const off = e.parts.map(p => offsetOf(p).applyMatrix3(_m3).toArray()), a = e.xgeo.attributes.position.array, B = e.base, vp = e.r.vert, po = e.partOf;
-    for (let v = 0; v < V; v++) { const pc = vp[v], o = pc < 0 ? null : off[po[pc]];
-      a[v * 3] = B[v * 3] + (o ? o[0] : 0); a[v * 3 + 1] = B[v * 3 + 1] + (o ? o[1] : 0); a[v * 3 + 2] = B[v * 3 + 2] + (o ? o[2] : 0); }
-    e.xgeo.attributes.position.needsUpdate = true; e.xgeo.computeBoundingBox(); e.xgeo.computeBoundingSphere();
-    if (m.geometry !== e.xgeo) m.geometry = e.xgeo;   /* while exploded the level-of-detail copies leave this mesh alone (they only swap the original) */
+    m.layers.disable(0); m.layers.enable(3); V.orig.push(m);   /* the original stays in the model, just not drawn */
   });
-  X.redraw(); marksSoon();
+  X.scene.add(g); V.grp = g; V.sig = F.join(','); V.front = F; V.builds++;
 }
-/* everything back where it was; keep = keep the analysis (the slider went to 0), otherwise forget it */
-function collapse(keep) {
-  XP.parts.forEach(p => { if (p.kind === 'mesh' && p.orig) { p.mesh.position.copy(p.orig); p.mesh.updateMatrixWorld(true); p.orig = null; } });
-  XP.meshes.forEach(e => { if (e.mesh.geometry === e.xgeo) e.mesh.geometry = e.orig; if (e.xgeo) { e.xgeo.dispose(); e.xgeo = null; e.base = null; } });
-  if (!keep) { XP.spread = 0; }
-  if (X && X.model()) { X.redraw(); marksSoon(); }
+function add(c, m, geo, made) {
+  const px = new THREE.Mesh(geo, m.material); px.matrixAutoUpdate = false; px.matrix.copy(m.matrixWorld);
+  px.castShadow = m.castShadow; px.receiveShadow = m.receiveShadow; px.renderOrder = m.renderOrder; px.frustumCulled = m.frustumCulled;
+  px.userData.libiPart = c.userData.node; px.userData.mat = m.material; px.name = m.name; c.add(px); if (made) V.made.push(geo);
 }
-const exploded = () => XP.built && XP.spread > 0;
-function marksSoon() { clearTimeout(XP.mckT); XP.mckT = setTimeout(() => { const a = X.feature('meshcheck'); if (a && a.redraw) a.redraw(); render(); }, 120); }
+function drop() {
+  if (V.grp) { X.scene.remove(V.grp); V.grp = null; } V.conts.clear(); V.sig = ''; V.front = null;
+  V.made.forEach(g => { for (const k of Object.keys(g.attributes)) g.deleteAttribute(k); g.dispose(); }); V.made = [];   /* frees only our triangle lists, never the model's data */
+  V.orig.forEach(m => { m.layers.disable(3); m.layers.enable(0); }); V.orig = [];
+}
+function place() { const off = offsets(); V.conts.forEach((c, f) => { c.position.copy(off(f)); }); }
+function look() {
+  if (!V.ghost) V.ghost = new THREE.MeshBasicMaterial({ color: 0xa9bfd6, transparent: true, opacity: 0.1, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+  V.conts.forEach((c, f) => {
+    let vis = true; for (let x = f; x !== undefined; x = P.par.get(x)) { if (V.hidden.has(x)) { vis = false; break; } if (x === P.root) break; }
+    if (V.iso !== null && !within(f, V.iso)) vis = false;
+    c.visible = vis; const gh = V.sel !== null && !within(f, V.sel);
+    c.children.forEach(px => { px.material = gh ? V.ghost : px.userData.mat; px.castShadow = !gh && (px.userData.cast ?? (px.userData.cast = px.castShadow)); px.renderOrder = gh ? 2 : 0; });
+  });
+}
+function reset() { drop(); P.model = null; P.state = 'idle'; P.items = []; P.ents = new Map(); P.N = 0; P.root = -1; P.dk = new Map(); P.par = new Map(); P.nm = new Map(); P.open = new Set(); P.mk = null; P.mkRes = null;
+  V.hidden = new Set(); V.iso = null; V.sel = null; V.spread = 0; }
 
-/* ---- Mesh check results per part ---- */
+/* ---------------- Mesh check together ---------------- */
 const KINDS = { ngon: 'face', open: 'edge', nonman: 'edge', nmv: 'vert', flipped: 'face', degen: 'face', dup: 'vert', loose: 'vert', uvZero: 'face' };
-const LABEL = { ngon: 'n-gons', open: 'open edges', nonman: 'non-manifold edges', nmv: 'non-manifold vertices', flipped: 'flipped faces', degen: 'zero-area faces', dup: 'duplicate vertices', loose: 'loose vertices', uvZero: 'collapsed UVs' };
-function problems() {
-  const a = X.feature('meshcheck'), S = a && a.state ? a.state() : null, R = S && S.res; if (!R || !XP.built) return null;
-  const per = new Map(), add = (part, t, n) => { if (!part || !n) return; const o = per.get(part) || {}; o[t] = (o[t] || 0) + n; per.set(part, o); };
-  for (const x of R.list) { if (!x.r) continue; const e = XP.meshes.get(x.mesh), whole = XP.parts.find(p => p.kind === 'mesh' && p.mesh === x.mesh);
-    for (const t in KINDS) { const ids = x.r[t]; if (!ids || !ids.length) continue; const kind = KINDS[t];
-      if (!e) { add(whole, t, kind === 'edge' ? ids.length / 2 : ids.length); continue; }
-      if (kind === 'face') ids.forEach(f => add(e.parts[e.partOf[e.r.tri[f]]], t, 1));
-      else if (kind === 'edge') for (let j = 0; j < ids.length; j += 2) { const pc = e.r.vert[ids[j]]; if (pc >= 0) add(e.parts[e.partOf[pc]], t, 1); }
-      else ids.forEach(v => { const pc = e.r.vert[v]; if (pc >= 0) add(e.parts[e.partOf[pc]], t, 1); }); } }
-  return [...per.entries()].map(([part, c]) => ({ part, c, n: Object.values(c).reduce((s, v) => s + v, 0) })).sort((p, q) => q.n - p.n);
+function problems() {   /* per shown node: number of Mesh check problems inside it (null when Mesh check hasn't run) */
+  const a = X.feature('meshcheck'), R = a && a.state ? a.state().res : null; if (!R || P.state !== 'ready') return null;
+  if (P.mkRes === R && P.mk) return P.mk;
+  const per = new Float64Array(P.N);
+  for (const x of R.list) { const e = P.ents.get(x.mesh); if (!e || !x.r) continue; const r = e.r;
+    for (const t in KINDS) { const ids = x.r[t]; if (!ids || !ids.length) continue; const k = KINDS[t];
+      if (k === 'face') ids.forEach(f => { per[e.item0 + r.tri[f]]++; });
+      else if (k === 'edge') for (let j = 0; j < ids.length; j += 2) { const p = r.vert[ids[j]]; if (p >= 0) per[e.item0 + p]++; }
+      else ids.forEach(v => { const p = r.vert[v]; if (p >= 0) per[e.item0 + p]++; }); } }
+  const pre = new Float64Array(P.N + 1); for (let i = 0; i < P.N; i++) pre[i + 1] = pre[i] + per[P.order[i]];
+  P.mk = n => pre[P.hi[n]] - pre[P.lo[n]]; P.mkRes = R; return P.mk;
 }
-function framePart(part) {
-  const at = part.world.clone(); if (exploded()) at.add(offsetOf(part)); const D = new THREE.Box3().setFromObject(X.model()).getSize(new THREE.Vector3()).length() || 1;
-  const dir = X.camera.position.clone().sub(X.controls.target); if (dir.lengthSq() < 1e-12) dir.set(1, 0.7, 1); X.flyTo(at.clone().add(dir.normalize().multiplyScalar(D * 0.3)), at);
+/* marks drawn by Mesh check use this to follow their part (see features/meshcheck.js) */
+function markShift(mesh) {
+  if (!V.grp || V.spread <= 0 || !V.front) return null; const e = P.ents.get(mesh); if (!e) return null;
+  const inv = new THREE.Matrix3().setFromMatrix4(mesh.matrixWorld).invert(), fi = new Map(); V.front.forEach((f, k) => { for (let i = P.lo[f]; i < P.hi[f]; i++) fi.set(P.order[i], f); });
+  const loc = new Map(); return v => { const p = e.r.vert[v]; if (p < 0) return null; const f = fi.get(e.item0 + p); if (f === undefined) return null;
+    if (!loc.has(f)) loc.set(f, V.conts.get(f).position.clone().applyMatrix3(inv).toArray()); return loc.get(f); };
+}
+function marksSoon(ms = 150) { clearTimeout(V.marksT); V.marksT = setTimeout(() => { const a = X.feature('meshcheck'); if (a && a.redraw) a.redraw(); if (a && a.marks) a.marks(true); }, ms); }
+
+/* ---------------- what the user does ---------------- */
+function select(n) { V.sel = V.sel === n ? null : n; if (V.sel !== null) focus(V.sel, true); sync(); drawAll(); }
+function focus(n, quiet) {
+  if (n === null || n === undefined || P.root < 0) return; const off = offsets()(n), c = centre(n).add(off);
+  const d = Math.hypot(P.box[n * 6 + 3] - P.box[n * 6], P.box[n * 6 + 4] - P.box[n * 6 + 1], P.box[n * 6 + 5] - P.box[n * 6 + 2]) || 1;
+  const dir = X.camera.position.clone().sub(X.controls.target); if (dir.lengthSq() < 1e-12) dir.set(1, 0.7, 1);
+  X.flyTo(c.clone().add(dir.normalize().multiplyScalar(d * 2.2 + 0.001)), c); if (!quiet) drawAll();
+}
+function isolate(n) { V.iso = V.iso === n ? null : n; sync(); drawAll(); }
+function hide(n) { if (V.hidden.has(n)) V.hidden.delete(n); else V.hidden.add(n); sync(); drawAll(); }
+function showAll() { V.hidden.clear(); V.iso = null; sync(); drawAll(); }
+function toggle(n) { if (P.open.has(n)) P.open.delete(n); else P.open.add(n); if (V.grp) { sync(); marksSoon(); } drawAll(); }
+function setSpread(s, live) {
+  V.spread = Math.max(0, Math.min(1, +s || 0));
+  if (P.state !== 'ready') { analyze(); return; }
+  if (live && V.grp) { place(); X.redraw(); return; }   /* while dragging: only move the parts */
+  sync();
 }
 
-/* ---- the View panel block ---- */
-function render() {
-  const h = X.$('xpBox'); if (!h) return;
-  if (!X.model()) { h.innerHTML = '<p class="hint">Open a model to explode it.</p>'; return; }
-  if (XP.busy) { h.innerHTML = `<p class="hint">${X.esc(XP.prog || 'Finding parts…')}</p>`; return; }
-  const sel = X.selected(), I = XP.info, pr = problems();
-  h.innerHTML = `<p class="hint">Slide the parts apart to see hidden and inner parts. Nothing on the model changes.</p>
-    <label class="row xp-row"><span>Spread</span><input type="range" id="xpSpread" min="0" max="100" step="1" value="${Math.round(XP.spread * 100)}" aria-label="Spread"></label>
-    <label class="row"><input type="checkbox" id="xpSplit"${XP.split ? ' checked' : ''}> Split combined meshes into their loose pieces</label>
-    <label class="row xp-row"><span>Explode</span><select id="xpScope"><option value="all"${XP.scope === 'all' ? ' selected' : ''}>The whole model</option><option value="sel"${XP.scope === 'sel' ? ' selected' : ''}${sel ? '' : ' disabled'}>${sel ? 'Only ' + X.esc(sel.name || 'the selected group') : 'Only the group selected in Scene'}</option></select></label>
-    ${I ? `<p class="xp-sum" id="xpSum">${X.plural(I.parts, 'part')}${I.sel ? ' in ' + X.esc(I.sel) : ''}: ${I.meshes ? X.plural(I.meshes, 'separate mesh') : ''}${I.meshes && I.pieces ? ', ' : ''}${I.pieces ? `${X.plural(I.pieces, 'piece')} found inside ${X.plural(I.combined, 'combined mesh')}` : ''}${I.tiny ? ` (${X.plural(I.tiny, 'tiny bit')} moved with the nearest part)` : ''}.</p>` : ''}
-    ${I && I.skipped ? `<p class="hint">${X.plural(I.skipped, 'animated mesh', 'animated meshes')} moved as a whole (skinned or morphing meshes aren't split).</p>` : ''}
-    ${pr ? (pr.length ? `<p class="xp-h">Mesh check problems by part</p>${pr.slice(0, 8).map((x, i) => `<div class="xp-p"><span title="${X.esc(Object.entries(x.c).map(([t, n]) => n + ' ' + LABEL[t]).join(', '))}">${X.esc(x.part.name)}</span><b>${X.fmtN(Math.round(x.n))}</b><button class="btn" data-xpgo="${i}">Show</button></div>`).join('')}${pr.length > 8 ? `<p class="hint">…and ${pr.length - 8} more parts.</p>` : ''}` : '<p class="hint">Mesh check found no problems in these parts.</p>') : '<p class="hint">Run Mesh check to see each part\'s problems here; its marks move with the parts.</p>'}
-    <div class="aic-btns"><button class="btn" id="xpCollapse"${exploded() ? '' : ' disabled'}>Collapse</button></div>`;
-  const g = id => h.querySelector('#' + id);
-  g('xpSpread').oninput = e => { XP.spread = e.target.value / 100; if (!XP.built) { if (XP.spread > 0) build(); return; } if (!XP.raf) XP.raf = requestAnimationFrame(() => { XP.raf = 0; apply(); const c = g('xpCollapse'); if (c) c.disabled = !exploded(); }); };
-  g('xpSplit').onchange = e => { XP.split = e.target.checked; try { localStorage.setItem('xp.split', XP.split ? '1' : '0'); } catch {} rebuild(); };
-  g('xpScope').onchange = e => { XP.scope = e.target.value; rebuild(); };
-  g('xpCollapse').onclick = () => { collapse(); render(); };
-  h.querySelectorAll('[data-xpgo]').forEach(b => b.onclick = () => { const x = pr[+b.dataset.xpgo]; if (x) framePart(x.part); });
+/* ---------------- drawing the lists ---------------- */
+const SVG = { eye: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  off: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c7 0 11 7 11 7a18 18 0 0 1-3.2 4M6.6 6.6A17.6 17.6 0 0 0 1 12s4 7 11 7a10.4 10.4 0 0 0 5.4-1.6"/></svg>',
+  iso: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>' };
+function treeInto(host) {
+  if (!host) return; host.textContent = '';
+  const msg = (t, cls = 'hint') => host.append(X.h('p', { class: cls, style: 'margin:6px 4px', text: t }));
+  if (!X.model()) { msg('Open a model to see its parts.'); return; }
+  if (P.model !== X.model() || P.state === 'idle') { analyze(); msg('Finding parts…'); return; }
+  if (P.state === 'busy') { msg(P.prog || 'Finding parts…'); return; }
+  if (P.state === 'error') { msg('Couldn’t work out the parts: ' + P.err, 'hint err'); return; }
+  if (P.root < 0) { msg('This model has no meshes to split into parts.'); return; }
+  const mk = problems(); let rows = 0, more = 0;
+  const row = (n, depth) => {
+    if (rows >= ROWS) { more++; return; } rows++;
+    const kids = dkids(n), open = n === P.root || P.open.has(n), hid = V.hidden.has(n), cnt = mk ? mk(n) : 0;
+    const r = X.h('div', { class: 'tnode pnode' + (V.sel === n ? ' sel' : '') + (hid ? ' off' : '') + (n === P.root ? ' proot' : ''), style: `padding-left:${4 + Math.min(depth, 5) * 14 + Math.max(0, depth - 5) * 5}px`, 'data-node': n,
+        onclick: () => { if (n !== P.root) select(n); } },
+      kids.length && n !== P.root ? X.h('button', { class: 'tcaret', title: open ? 'Close' : 'Open into its parts', onclick: e => { e.stopPropagation(); toggle(n); } }, open ? '▾' : '▸') : X.h('span', { class: 'tcaret' }),
+      X.h('span', { class: 'tname', text: nameOf(n), title: `${nameOf(n)} · ${X.plural(P.hi[n] - P.lo[n], 'piece')}` }),
+      cnt ? X.h('span', { class: 'pbad', title: 'Mesh check problems in this part', text: X.fmtN(cnt) }) : null,
+      X.h('span', { class: 'tcnt', text: X.fmtN(P.tris[n]), title: 'triangles' }));
+    if (n !== P.root) { const iso = X.h('button', { class: 'tbtn' + (V.iso === n ? ' on' : ''), title: V.iso === n ? 'Show the rest again' : 'Isolate — show only this', onclick: e => { e.stopPropagation(); isolate(n); } }); iso.innerHTML = SVG.iso;
+      const eye = X.h('button', { class: 'tbtn' + (hid ? ' on' : ''), title: hid ? 'Show' : 'Hide', onclick: e => { e.stopPropagation(); hide(n); } }); eye.innerHTML = hid ? SVG.off : SVG.eye; r.append(iso, eye); }
+    host.append(r); if (open) kids.forEach(k => row(k, n === P.root ? 0 : depth + 1));
+  };
+  row(P.root, 0);
+  if (more) msg(`…and ${X.fmtN(more)} more. Close some parts to see them.`);
+  if (P.fixed) msg(P.fixed === 1 ? '1 animated or instanced mesh stays as it is.' : `${X.fmtN(P.fixed)} animated or instanced meshes stay as they are.`);
 }
-function rebuild() { const s = XP.spread; collapse(); XP.built = false; XP.info = null; XP.spread = s; if (s > 0) build(); else render(); }
-function reset() { collapse(); XP.parts = []; XP.meshes.clear(); XP.built = false; XP.info = null; XP.spread = 0; XP.scope = 'all'; render(); }
+function sceneInfo(dl) {
+  if (!dl) return; dl.textContent = ''; const n = V.sel; const add = (k, v) => dl.append(X.h('dt', { text: k }), X.h('dd', { text: v }));
+  if (n === null || P.state !== 'ready') { add('—', 'Nothing selected'); return; }
+  const mats = new Set(), meshes = new Set(); for (let i = P.lo[n]; i < P.hi[n]; i++) { const it = P.items[P.order[i]]; meshes.add(it.e.mesh); if (it.matName) mats.add(it.matName); }
+  const mk = problems(), sz = [0, 1, 2].map(k => P.box[n * 6 + 3 + k] - P.box[n * 6 + k]);
+  add('Name', nameOf(n)); add('Pieces', X.fmtN(P.hi[n] - P.lo[n])); add('Meshes', X.fmtN(meshes.size)); add('Triangles', X.fmtN(P.tris[n]));
+  add('Materials', mats.size ? [...mats].slice(0, 5).join(', ') + (mats.size > 5 ? ` +${mats.size - 5}` : '') : '—'); add('Size', X.fmtSize(sz));
+  if (mk) add('Mesh check', mk(n) ? X.fmtN(mk(n)) + ' problems' : 'No problems');
+}
+function panel() {   /* View → Exploded view */
+  const h = X.$('xpBox'); if (!h) return;
+  if (!h.querySelector('#xpSpread')) {
+    h.innerHTML = `<p class="hint">Slide the parts apart. Open a part in the list to spread its own parts too. Nothing on the model changes.</p>
+      <label class="row xp-row"><span>Spread</span><input type="range" id="xpSpread" min="0" max="100" step="1" value="${Math.round(V.spread * 100)}" aria-label="Spread"></label>
+      <p class="hint" id="xpStat"></p><div class="tree xp-tree" id="xpTree"></div>
+      <div class="aic-btns"><button class="btn" id="xpCollapse">Collapse</button></div>`;
+    const sl = h.querySelector('#xpSpread'), mc = () => X.feature('meshcheck');
+    sl.addEventListener('pointerdown', () => { V.drag = true; const a = mc(); if (a && a.marks) a.marks(false); });   /* marks catch up when the slider is let go */
+    sl.oninput = e => { const v = e.target.value / 100; if (V.raf) cancelAnimationFrame(V.raf); V.raf = requestAnimationFrame(() => { V.raf = 0; setSpread(v, V.drag && !!V.grp); syncCollapse(); }); };
+    sl.onchange = e => { V.drag = false; setSpread(e.target.value / 100, false); marksSoon(0); syncCollapse(); };
+    h.querySelector('#xpCollapse').onclick = () => { sl.value = 0; setSpread(0); marksSoon(0); syncCollapse(); };
+  }
+  const st = h.querySelector('#xpStat');
+  st.textContent = P.state === 'ready' && P.root >= 0 ? `${X.plural(P.N, 'piece')} in ${X.plural(dkids(P.root).length, 'group')} at the top.` : '';
+  treeInto(h.querySelector('#xpTree')); syncCollapse();
+}
+function syncCollapse() { const b = X.$('xpCollapse'), s = X.$('xpSpread'); if (b) b.disabled = !(V.spread > 0); if (s && !V.drag) s.value = String(Math.round(V.spread * 100)); }
+let drawQ = 0;
+function drawAll() { if (drawQ) return; drawQ = requestAnimationFrame(() => { drawQ = 0; panel(); X.sceneRender(); }); }
 
 export function mount(ctx) {
   X = ctx;
-  X.on('model', reset);             /* another model opened (or the viewer was cleared) */
-  X.on('beforeExport', () => { if (exploded()) { collapse(); render(); } });   /* exports always get the model as it really is */
-  X.on('sceneSel', () => { if (XP.scope === 'sel') rebuild(); else render(); });
-  render();
+  X.markShift = markShift;
+  X.on('model', () => { reset(); drawAll(); });
+  X.on('clearSel', () => { if (V.sel !== null) { V.sel = null; sync(); drawAll(); } });
+  X.on('meshcheck', () => { P.mk = null; drawAll(); });
+  drawAll();
   return {
-    state: () => ({ spread: XP.spread, built: XP.built, exploded: exploded(), info: XP.info, parts: XP.parts.map(p => ({ kind: p.kind, name: p.name })), problems: (problems() || []).map(x => ({ name: x.part.name, n: x.n, c: x.c })) }),
-    async set(spread, opts = {}) { if (opts.split !== undefined) XP.split = !!opts.split; if (opts.scope) XP.scope = opts.scope; if (opts.split !== undefined || opts.scope) { collapse(); XP.built = false; }
-      XP.spread = Math.max(0, Math.min(1, +spread || 0)); if (!XP.built && XP.spread > 0) await build(); else { apply(); render(); } return this.state(); },
-    collapse: () => { collapse(); render(); },
-    async libiRun() { await this.set(0.6); const d = document.querySelector('details.grp[data-g="explode"]'); if (d) d.open = true; const I = XP.info;
-      return { title: 'Exploded view', items: I ? [{ text: X.plural(I.parts, 'part'), sub: I.pieces ? `${X.plural(I.pieces, 'piece')} found inside ${X.plural(I.combined, 'combined mesh')}` : 'separate meshes' }] : [], note: 'Use the Spread slider in View → Exploded view. Collapse puts everything back.' }; },
+    /* Scene → Parts (index.html calls these when that view is showing) */
+    sceneTree: host => treeInto(host), sceneInfo: dl => sceneInfo(dl),
+    btns: () => ({ focus: V.sel !== null, iso: V.sel !== null || V.iso !== null, isoLabel: V.iso !== null && (V.sel === null || V.sel === V.iso) ? 'Exit isolate' : 'Isolate', all: V.hidden.size > 0 || V.iso !== null }),
+    focus: () => focus(V.sel), isolate: () => { if (V.sel !== null) isolate(V.sel); else { V.iso = null; sync(); drawAll(); } }, showAll,
+    expandAll: () => { if (P.state !== 'ready') return; let c = 0; const walk = (n, d) => { const k = dkids(n); if (!k.length || d > 3 || c > 300) return; if (n !== P.root) P.open.add(n); c += k.length; k.forEach(x => walk(x, d + 1)); }; walk(P.root, 0); sync(); drawAll(); },
+    collapseAll: () => { P.open.clear(); sync(); drawAll(); },
+    active: () => !!V.grp,
+    pick(ray) {   /* a tap in the 3D view while parts are shown */
+      if (!V.grp) return false; if (V.sel !== null) { select(V.sel); return true; }
+      const hit = ray.intersectObject(V.grp, true).find(x => x.object.parent && x.object.parent.visible);
+      if (!hit) return false; select(hit.object.userData.libiPart); return true; },
+    pickModel(ray) {   /* the same, before any stand-ins are shown: find which part the tapped triangle belongs to */
+      if (P.state !== 'ready' || P.root < 0) return false;
+      const hit = ray.intersectObject(P.model, true).find(x => x.object.isMesh && P.ents.has(x.object) && x.faceIndex != null); if (!hit) return false;
+      const e = P.ents.get(hit.object), it = e.item0 + e.r.tri[hit.faceIndex]; const f = frontier().find(n => { for (let i = P.lo[n]; i < P.hi[n]; i++) if (P.order[i] === it) return true; return false; });
+      if (f === undefined) return false; select(f); return true; },
+    /* View → Exploded view, command search, Libi, tests */
+    state: () => ({ state: P.state, spread: V.spread, exploded: V.spread > 0 && !!V.grp, standIns: !!V.grp, pieces: P.N, fixed: P.fixed, top: P.state === 'ready' && P.root >= 0 ? dkids(P.root).map(n => ({ n, name: nameOf(n), pieces: P.hi[n] - P.lo[n], tris: P.tris[n] })) : [],
+      sel: V.sel, iso: V.iso, hidden: [...V.hidden], open: [...P.open], frontier: V.front ? V.front.slice() : null, builds: V.builds, hiddenOriginals: V.orig.length, standInGeometries: V.made.length,
+      parts: V.grp ? [...V.conts.entries()].map(([n, c]) => ({ n, name: nameOf(n), off: c.position.toArray(), visible: c.visible, ghost: c.children.some(px => px.material === V.ghost), meshes: c.children.length })) : [] }),
+    box: n => Array.from(P.box.subarray(n * 6, n * 6 + 6)),
+    async ready() { await analyze(); while (P.busyP) await P.busyP; return P.state; },
+    kids: n => kidsOf(n === undefined ? P.root : n).map(k => ({ n: k, name: nameOf(k), pieces: P.hi[k] - P.lo[k], tris: P.tris[k] })),
+    async set(spread) { await this.ready(); setSpread(spread); marksSoon(0); drawAll(); return this.state(); },
+    open: n => { if (!P.open.has(n)) toggle(n); }, select, hide, isolateNode: n => isolate(n),
+    collapse: () => { setSpread(0); marksSoon(0); drawAll(); },
+    async libiRun() { const d = document.querySelector('details.grp[data-g="explode"]'); if (d) d.open = true; await this.set(0.6); const s = this.state();
+      return { title: 'Exploded view', items: s.top.slice(0, 6).map(t => ({ text: t.name, sub: X.plural(t.pieces, 'piece') })), note: 'Drag Spread in View → Exploded view. Open a part to spread its own parts. Collapse puts everything back.' }; },
   };
 }

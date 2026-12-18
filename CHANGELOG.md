@@ -4,6 +4,15 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.21 — 18 Dec 2026
+### Changed
+- **Exploded view is smooth and makes sense on whole models.**
+  - Libi now groups the pieces into parts: a wheel's tyre, rim, brake and bolts stay together, even when the file stored all tyres in one mesh and all metal in another. The model spreads as about ten parts instead of confetti.
+  - Open a part to spread its own parts.
+  - Dragging the slider only moves the parts, so it no longer stalls.
+- **Scene → Parts** (new, the default): the same parts as a list. Tap one in the list or in the 3D view to select it (the rest turns see-through), and use Focus, Isolate, hide, and Mesh check counts per part.
+- **Scene → File** reads better: objects named only by numbers show what they're made of, and groups nested one inside another show as one row.
+
 ## 14.20 — 18 Dec 2026
 ### Added
 - **Exploded view** (View → Exploded view, or command search): slide the parts apart to see hidden and inner parts.

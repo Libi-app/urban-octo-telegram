@@ -1,6 +1,7 @@
-"""v14.20 (Phase 5 · Part 1) Exploded view: separate meshes and the loose pieces inside a combined mesh slide apart; welded parts
-stay one piece; tiny bits move with the nearest part; Mesh check problems are counted per part and its marks move with the pieces;
-Collapse, another model and exports put the model back exactly; nothing loads until it is used."""
+"""v14.21 Parts & exploded view. A test car stored the way downloads often are (one mesh per material, each holding pieces from all
+over the car, numbered names, a nested group) must come apart as meaningful parts: four wheels of tyre + rim + disc + 5 bolts each,
+the body, the seats. Exploding moves only stand-ins (the model is untouched), dragging rebuilds nothing, opening a part spreads its own
+parts, Scene → Parts selects / hides / isolates / focuses parts, Mesh check counts follow, and the File tree reads better."""
 # --- paths and browser (set by tests/run.sh on GitHub; the defaults are the original development machine) ---
 import os as _os
 FIX = _os.environ.get('LIBI_FIX', '/home/claude/work/diag').rstrip('/') + '/'
@@ -44,7 +45,7 @@ async def import_and_wait(pg, files, limit=120):
         except Exception: pass
         await _wt(pg, 250)
     await pg.wait_for_timeout(800)
-import asyncio, sys, json, os, struct, tempfile
+import asyncio, sys, json, os, re, struct, tempfile
 from playwright.async_api import async_playwright
 CHECKS = []
 def ok(n, c, i=''): CHECKS.append(bool(c)); print(f"{'PASS' if c else 'FAIL'}  {n}  {str(i)[:170]}")
@@ -67,16 +68,21 @@ def merge(parts):
     for p, i in parts: o = len(P); P += p; I += [k + o for k in i]
     return P, I
 def glb(meshes):
-    bin_, views, accs, gm, nodes = b'', [], [], [], []
-    for name, (P, I) in meshes:
+    bin_, views, accs, gm, nodes, mats = b'', [], [], [], [], []
+    for spec in meshes:
+        name, (P, I) = spec[0], spec[1]; mat = spec[2] if len(spec) > 2 else None
         pos = b''.join(struct.pack('<3f', *p) for p in P); idx = b''.join(struct.pack('<I', k) for k in I)
         mn = [min(p[k] for p in P) for k in range(3)]; mx = [max(p[k] for p in P) for k in range(3)]
         views.append({'buffer': 0, 'byteOffset': len(bin_), 'byteLength': len(pos), 'target': 34962}); bin_ += pos
         accs.append({'bufferView': len(views) - 1, 'componentType': 5126, 'count': len(P), 'type': 'VEC3', 'min': mn, 'max': mx})
         views.append({'buffer': 0, 'byteOffset': len(bin_), 'byteLength': len(idx), 'target': 34963}); bin_ += idx
         accs.append({'bufferView': len(views) - 1, 'componentType': 5125, 'count': len(I), 'type': 'SCALAR'})
-        gm.append({'name': name, 'primitives': [{'attributes': {'POSITION': len(accs) - 2}, 'indices': len(accs) - 1}]}); nodes.append({'name': name, 'mesh': len(gm) - 1})
-    j = json.dumps({'asset': {'version': '2.0'}, 'scene': 0, 'scenes': [{'nodes': list(range(len(nodes)))}], 'nodes': nodes, 'meshes': gm, 'accessors': accs, 'bufferViews': views, 'buffers': [{'byteLength': len(bin_)}]}).encode()
+        prim = {'attributes': {'POSITION': len(accs) - 2}, 'indices': len(accs) - 1}
+        if mat: mats.append({'name': mat, 'pbrMetallicRoughness': {'baseColorFactor': [0.8, 0.8, 0.8, 1]}}); prim['material'] = len(mats) - 1
+        gm.append({'name': name, 'primitives': [prim]}); nodes.append({'name': name, 'mesh': len(gm) - 1})
+        for pn in (spec[3] if len(spec) > 3 else []):   # wrapped in parent groups, the way some exporters nest things (37 › 37 › mesh)
+            nodes.append({'name': pn, 'children': [len(nodes) - 1]})
+    j = json.dumps({'asset': {'version': '2.0'}, 'scene': 0, 'scenes': [{'nodes': [i for i in range(len(nodes)) if not any(i in x.get('children', []) for x in nodes)]}], 'nodes': nodes, 'meshes': gm, **({'materials': mats} if mats else {}), 'accessors': accs, 'bufferViews': views, 'buffers': [{'byteLength': len(bin_)}]}).encode()
     j += b' ' * (-len(j) % 4); bin_ += b'\0' * (-len(bin_) % 4)
     return struct.pack('<III', 0x46546C67, 2, 28 + len(j) + len(bin_)) + struct.pack('<II', len(j), 0x4E4F534A) + j + struct.pack('<II', len(bin_), 0x004E4942) + bin_
 def make():
@@ -87,11 +93,56 @@ def make():
                   box(0, 0, -8, 1, skip=(1, 1))] + tiny)                         # an open box (a hole: Mesh check finds open edges)
     f = os.path.join(TMP, 'Exploded test.glb'); open(f, 'wb').write(glb([('Body', body), ('Combined', comb)])); return f
 
-async def st(pg): return await pg.evaluate("(async () => (await window.__viewer.feature('explode')).state())()")
-async def setx(pg, s, opts=None): return await pg.evaluate("(([s, o]) => window.__viewer.feature('explode').then(a => a.set(s, o)))(" + json.dumps([s, opts or {}]) + ")")
-MESHES = """(() => { const L = {}; window.__viewer.scene.traverse(o => { if (o.isMesh && (o.name === 'Body' || o.name === 'Combined')) L[o.name] = o; }); return L; })()"""
+def cub(c, size, sub=4):
+    """a cuboid whose sides are split into sub×sub squares (its own corners per side, like a UV-mapped mesh), so its sample points cover its surface"""
+    P, I = [], []
+    for ax in range(3):
+        u, v = [(1, 2), (0, 2), (0, 1)][ax]
+        for sg in (-1, 1):
+            base = len(P)
+            for a in range(sub + 1):
+                for b in range(sub + 1):
+                    p = [0, 0, 0]; p[ax] = sg * size[ax] / 2; p[u] = (a / sub - 0.5) * size[u]; p[v] = (b / sub - 0.5) * size[v]
+                    P.append((c[0] + p[0], c[1] + p[1], c[2] + p[2]))
+            for a in range(sub):
+                for b in range(sub):
+                    q = base + a * (sub + 1) + b; tri = [q, q + sub + 1, q + sub + 2, q, q + sub + 2, q + 1]
+                    I += tri if (sg > 0) != (ax == 1) else [tri[0], tri[2], tri[1], tri[3], tri[5], tri[4]]   # outward-facing on every side
+    return P, I
+WHEELS = [(x, -0.35, z) for x in (-1.3, 1.3) for z in (-1.12, 1.12)]   # 10 cm from the body side, like a wheel in its arch
+def car():
+    """a small test car stored the way downloads often are: one mesh per material, each holding pieces from all over the car"""
+    paint = [cub((0, -0.275, 0), (4, 0.05, 1.8)), cub((0, 0.575, 0), (4, 0.05, 1.8)),          # floor, roof
+             cub((0, 0.15, 0.875), (4, 0.8, 0.05)), cub((0, 0.15, -0.875), (4, 0.8, 0.05)),    # sides
+             cub((1.975, 0.15, 0), (0.05, 0.8, 1.7)), cub((-1.975, 0.15, 0), (0.05, 0.8, 1.7)),  # front, back
+             cub((-1.85, 0.95, 0), (0.4, 0.04, 1.6)),                                           # rear wing, on two posts
+             cub((-1.85, 0.76, 0.6), (0.05, 0.34, 0.05)), cub((-1.85, 0.76, -0.6), (0.05, 0.34, 0.05))]
+    rubber = [cub(w, (0.7, 0.7, 0.24)) for w in WHEELS]
+    metal = []
+    for (x, y, z) in WHEELS:
+        s = 1 if z > 0 else -1
+        metal.append(cub((x, y, z), (0.66, 0.66, 0.26)))                    # rim, just inside the tyre
+        metal.append(cub((x, y, z - s * 0.05), (0.56, 0.56, 0.04)))         # brake disc, inside the rim
+        for k in range(5):
+            import math
+            a = k * 2 * math.pi / 5; metal.append(cub((x + 0.12 * math.cos(a), y + 0.12 * math.sin(a), z + s * 0.14), (0.03, 0.03, 0.03), 1))   # wheel bolts
+    leather = [cub((0.1, -0.02, 0.4), (0.5, 0.45, 0.45)), cub((0.1, -0.02, -0.4), (0.5, 0.45, 0.45))]
+    f = os.path.join(TMP, 'Test car.glb')
+    open(f, 'wb').write(glb([('Object_37', merge(paint), 'Car_Paint'), ('Object_38', merge(rubber), 'Tyre_Rubber'), ('Object_39', merge(metal), 'Wheel_Metal'), ('Object_40', merge(leather), 'Seat_Leather', ['281', '281'])]))
+    return f
+async def api(pg, js): return await pg.evaluate("(async () => { const a = await window.__viewer.feature('explode'); " + js + " })()")
+async def until(fn, secs=20, step=250):
+    for _ in range(int(secs * 1000 / step)):
+        try:
+            r = await fn()
+            if r: return r
+        except Exception: pass
+        await asyncio.sleep(step / 1000)
+    return None
+def near(b, w, tol=0.2): return all(abs((b[k] + b[k + 3]) / 2 - w[k]) < tol for k in range(3))
+
 async def main():
-    f = make()
+    f = car()
     async with async_playwright() as p:
         b = await p.chromium.launch(channel=CHANNEL, args=['--enable-unsafe-swiftshader', '--use-angle=swiftshader'])
         for vw, vh, tag in ((1366, 820, 'desktop'), (412, 915, 'phone')):
@@ -101,65 +152,87 @@ async def main():
             await pg.evaluate("document.getElementById('lbStart') && document.getElementById('lbStart').click()"); await pg.wait_for_timeout(2500)
             await import_and_wait(pg, [f]); await pg.wait_for_timeout(800)
             if tag == 'desktop':
-                ok('nothing of the exploded view loads until it is used', not await pg.evaluate("performance.getEntriesByType('resource').some(r => /explode\\.js|pieces\\.js/.test(r.name))"))
-                ok('it is listed in command search and as a Libi tool', await pg.evaluate("window.__viewer.commands().some(c => c.title === 'Exploded view')"))
-                base = await pg.evaluate("(() => { const M = " + MESHES + "; return { body: M.Body.position.toArray(), geo: M.Combined.geometry.uuid, first: Array.from(M.Combined.geometry.attributes.position.array.slice(0, 6)) }; })()")
-            await pg.evaluate("(() => { const d = document.querySelector('details.grp[data-g=\"explode\"]'); d.open = true; d.scrollIntoView(); })()")
-            s = await setx(pg, 0.6)
-            ok(f'View → Exploded view shows the Spread slider at the chosen value ({tag})', await until(lambda: pg.evaluate("(document.getElementById('xpSpread') || {}).value === '60'"), 20))
-            I = s['info'] or {}
+                ok('nothing of the parts map loads until it is used', not await pg.evaluate("performance.getEntriesByType('resource').some(r => /explode\\.js|pieces\\.js/.test(r.name))"))
+                ok('Exploded view is in command search', await pg.evaluate("window.__viewer.commands().some(c => c.title === 'Exploded view')"))
+            await pg.evaluate("document.querySelector('.ritem[data-sec=scene]').click()")
+            ok(f'Scene opens on Parts and lists them ({tag})', await until(lambda: pg.evaluate("document.querySelector('#scnView [data-v=parts]').classList.contains('on') && document.querySelectorAll('#scnTree [data-node]').length >= 8"), 30))
+            top = await api(pg, "await a.ready(); return a.kids().map(k => ({ ...k, box: a.box(k.n), kids: a.kids(k.n).map(x => x.name) }));")
             if tag == 'desktop':
-                ok('a combined mesh is split into its loose pieces; the separate mesh moves as a whole', I.get('combined') == 1 and I.get('meshes') == 1 and I.get('pieces') == 5, I)
-                ok('boxes stored with split corners (UV seams) stay one piece each, and two welded boxes stay one piece', I.get('pieces') == 5, I)
-                ok('tiny bits move with the nearest part instead of cluttering the view', I.get('tiny') == 30 and I.get('parts') == 6, I)
-                now = await pg.evaluate("(() => { const M = " + MESHES + "; const g = M.Combined.geometry; g.computeBoundingBox(); return { body: M.Body.position.toArray(), explodedCopy: !!g.userData.libiExplode, size: g.boundingBox.getSize(g.boundingBox.min.clone()).toArray() }; })()")
-                ok('the parts move apart (the separate mesh moved, the combined one draws from a moved copy)', now['body'] != base['body'] and now['explodedCopy'] and now['size'][0] > 10.5, now)
-                sum_ = await pg.evaluate("(document.getElementById('xpSum') || {}).textContent || ''")
-                ok('the panel says what was found', '6 parts' in sum_ and '5 pieces found inside 1 combined mesh' in sum_ and '30 tiny bits' in sum_, sum_)
-                # Mesh check: problems per part, marks move
-                await pg.evaluate("window.__viewer.mckRun()"); await until(lambda: pg.evaluate("!!(window.__viewer.mck() || {}).res"), 30)
-                await setx(pg, 0.6); await pg.wait_for_timeout(500)
-                s = await st(pg); pr = s['problems']
-                holes = [x for x in pr if x['c'].get('open')]
-                ok('Mesh check problems are counted per part: the hole belongs to the open box alone, not the whole mesh', len(holes) == 1 and 'Combined · piece' in holes[0]['name'] and holes[0]['c']['open'] == 4, holes)
-                ok('…and the two boxes touching along a face are flagged where they touch (non-manifold edges)', any(x['c'].get('nonman') for x in pr), pr)
-                marks = await pg.evaluate("(() => { const g = window.__viewer.mck().grp; const o = g && g.children.find(c => c.userData.t === 'open'); if (!o) return null; const a = o.geometry.attributes.position.array; return Array.from(a.slice(0, 3)); })()")
-                await setx(pg, 0.0001); await pg.wait_for_timeout(500)
-                marks0 = await pg.evaluate("(() => { const g = window.__viewer.mck().grp; const o = g && g.children.find(c => c.userData.t === 'open'); return o ? Array.from(o.geometry.attributes.position.array.slice(0, 3)) : null; })()")
-                ok('Mesh check marks move with their piece', marks and marks0 and abs(marks[2] - marks0[2]) > 1, [marks, marks0])
-                await pg.evaluate("document.querySelector('[data-xpgo=\"0\"]') && document.querySelector('[data-xpgo=\"0\"]').click()")
-                # Collapse: exactly back
-                await setx(pg, 0.8); await pg.evaluate("document.getElementById('xpCollapse').click()"); await pg.wait_for_timeout(400)
-                back = await pg.evaluate("(() => { const M = " + MESHES + "; return { body: M.Body.position.toArray(), geo: M.Combined.geometry.uuid, first: Array.from(M.Combined.geometry.attributes.position.array.slice(0, 6)) }; })()")
-                ok('Collapse puts everything back exactly (position, the original geometry, its untouched positions)', back == base, [back, base])
-                # split off
-                s = await setx(pg, 0.5, {'split': False}); I = s['info'] or {}
-                ok('with splitting off, only separate meshes move', I.get('parts') == 2 and not I.get('pieces'), I)
-                await setx(pg, 0.5, {'split': True})
-                # exports get the real model
-                await pg.evaluate("(window.__viewer.features.on.get('beforeExport') || []).forEach(f => f())"); await pg.wait_for_timeout(300)
-                back = await pg.evaluate("(() => { const M = " + MESHES + "; return { body: M.Body.position.toArray(), geo: M.Combined.geometry.uuid, first: Array.from(M.Combined.geometry.attributes.position.array.slice(0, 6)) }; })()")
-                ok('before anything is exported the model is put back', back == base and not (await st(pg))['exploded'], back)
-                # another model
-                await setx(pg, 0.7)
+                wheels = [t for t in top if t['pieces'] == 8 and sum(1 for k in t['kids'] if k.startswith('Tyre')) == 1]
+                body = max(top, key=lambda t: t['tris']); bc = [(body['box'][k] + body['box'][k + 3]) / 2 for k in range(3)]   # Libi stands the model on the floor, so compare with the body
+                quad = set((((t['box'][0] + t['box'][3]) / 2 > bc[0]), ((t['box'][2] + t['box'][5]) / 2 > bc[2])) for t in wheels)
+                ok('each wheel is one part: its tyre, rim, brake disc and 5 bolts, from three different meshes, one per corner', len(wheels) == 4 and len(quad) == 4, [(t['name'], t['pieces'], t['kids']) for t in top])
+                ok('the two seats are parts of their own, not lumped in with the body', sum(1 for t in top if t['name'].startswith('Seat Leather') and t['pieces'] == 1) == 2, [t['name'] for t in top])
+                ok('the top of the list is a handful of groups, not confetti', 5 <= len(top) <= 10, len(top))
+                ok('parts are named from their materials, never by bare numbers', all(t['name'] and not re.match(r'^(Object|Part)?[\s_]*\d*$', t['name']) for t in top), [t['name'] for t in top])
+                s = await api(pg, "return a.state();")
+                ok('at rest nothing is drawn differently (no stand-ins)', not s['standIns'] and s['hiddenOriginals'] == 0, s['builds'])
+                base = await pg.evaluate("(() => { const L = []; window.__viewer.model().traverse(o => { if (o.isMesh) L.push([o.name, o.geometry.uuid, o.position.toArray().join(), o.geometry.attributes.position.array[0]]); }); return JSON.stringify(L); })()")
+                # explode
+                await pg.evaluate("(() => { const d = document.querySelector('details.grp[data-g=\"explode\"]'); d.open = true; })()")
+                s = await api(pg, "return await a.set(0.6);")
+                ok('exploding shows stand-ins and stops drawing the originals', s['standIns'] and s['hiddenOriginals'] == 4 and s['builds'] == 1, s)
+                ok('the model itself is untouched (same geometry, positions, vertex data)', base == await pg.evaluate("(() => { const L = []; window.__viewer.model().traverse(o => { if (o.isMesh) L.push([o.name, o.geometry.uuid, o.position.toArray().join(), o.geometry.attributes.position.array[0]]); }); return JSON.stringify(L); })()"))
+                wp = [x for x in s['parts'] if any(t['n'] == x['n'] for t in wheels)]
+                ok('the wheels move outwards, each away from the centre on its own side', len(wp) == 4 and all(abs(x['off'][0]) > 0.5 and abs(x['off'][2]) > 0.3 for x in wp), [x['off'] for x in wp])
+                # dragging
+                await pg.evaluate("(() => { const d = document.querySelector('details.grp[data-g=\"view\"]'); if (d) d.open = true; document.querySelector('.ritem[data-sec=view]').click(); })()"); await pg.wait_for_timeout(400)
+                drag = await pg.evaluate("""(async () => { const sl = document.getElementById('xpSpread'); const t = []; sl.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+                    for (let i = 0; i <= 60; i++) { const t0 = performance.now(); sl.value = String(60 + Math.round(40 * Math.sin(i / 6))); sl.dispatchEvent(new Event('input', { bubbles: true })); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); t.push(performance.now() - t0); }
+                    sl.dispatchEvent(new Event('change', { bubbles: true })); const same = sl === document.getElementById('xpSpread'); t.sort((a, b) => a - b); return { med: t[30], same }; })()""")
+                s2 = await api(pg, "return a.state();")
+                ok('dragging the slider back and forth rebuilds nothing and keeps the same slider', s2['builds'] == 1 and drag['same'], [s2['builds'], drag])
+                ok('…and each step is just a frame or two (no loading)', drag['med'] < 120, drag)
+                # opening a part spreads its own parts
+                w0 = wheels[0]['n']; await api(pg, f"a.open({w0}); await new Promise(r => setTimeout(r, 300)); return 1;")
+                s = await api(pg, "return a.state();"); inner = [x for x in s['parts'] if x['n'] != w0 and x['name'] and any(x['name'].startswith(k) for k in ('Tyre', 'Wheel'))]
+                offs = set(tuple(round(v, 3) for v in x['off']) for x in s['parts'] if x['n'] in [k for k in []]) 
+                kids_n = await api(pg, f"return a.kids({w0}).map(k => k.n);")
+                ko = [x['off'] for x in s['parts'] if x['n'] in kids_n]
+                ok('opening a wheel spreads its tyre, rim, disc and bolts apart inside it', s['builds'] == 2 and len(ko) == len(kids_n) == 8 and len(set(tuple(round(v, 3) for v in o) for o in ko)) >= 4, [s['builds'], len(ko)])
+                # Scene: select, hide, isolate
+                await pg.evaluate("document.querySelector('.ritem[data-sec=scene]').click()"); await pg.wait_for_timeout(500)
+                seat = next(t['n'] for t in top if t['name'].startswith('Seat Leather'))
+                await pg.evaluate(f"document.querySelector('#scnTree [data-node=\"{seat}\"]').click()"); await pg.wait_for_timeout(600)
+                s = await api(pg, "return a.state();"); info = await pg.evaluate("[...document.querySelectorAll('#scnInfo dd')].map(d => d.textContent)")
+                ok('tapping a part selects it, shows the rest as ghosts, and fills in Selected', s['sel'] == seat and all(x['ghost'] != (x['n'] == seat) for x in s['parts']) and 'Seat Leather' in ' '.join(info), info)
+                ok('Focus and Isolate become available for the selected part', await pg.evaluate("!document.getElementById('scnFocus').disabled && !document.getElementById('scnIso').disabled"))
+                await pg.evaluate("document.getElementById('scnIso').click()"); await pg.wait_for_timeout(300)
+                s = await api(pg, "return a.state();")
+                ok('Isolate shows only that part', s['iso'] == seat and all(x['visible'] == (x['n'] == seat) for x in s['parts']), [seat, s['sel'], s['iso'], [(x['n'], x['visible']) for x in s['parts'] if x['visible']]])
+                await pg.evaluate("document.getElementById('scnAll').click()"); await pg.wait_for_timeout(300)
+                await pg.evaluate(f"document.querySelector('#scnTree [data-node=\"{wheels[1]['n']}\"] .tbtn:last-child').click()"); await pg.wait_for_timeout(300)
+                s = await api(pg, "return a.state();")
+                ok('the eye hides a part; Show all brings it back', s['iso'] is None and not next(x for x in s['parts'] if x['n'] == wheels[1]['n'])['visible'], s['hidden'])
+                await pg.evaluate("document.getElementById('scnAll').click()"); await pg.wait_for_timeout(300)
+                # Mesh check together
+                await pg.evaluate("window.__viewer.mckRun()"); await until(lambda: pg.evaluate("!!(window.__viewer.mck() || {}).res"), 30); await pg.wait_for_timeout(500)
+                ok('after Mesh check each part shows its count of problems', await until(lambda: pg.evaluate("document.querySelectorAll('#scnTree .pbad').length >= 4"), 10))
+                m0 = await pg.evaluate("(() => { const g = window.__viewer.mck().grp; const o = g && g.children.find(c => c.userData.t === 'dup'); return o ? Array.from(o.geometry.attributes.position.array) : null; })()")
+                await api(pg, "await a.set(0.0001); return 1;"); await pg.wait_for_timeout(500)
+                m1 = await pg.evaluate("(() => { const g = window.__viewer.mck().grp; const o = g && g.children.find(c => c.userData.t === 'dup'); return o ? Array.from(o.geometry.attributes.position.array) : null; })()")
+                ok('Mesh check marks move with their part', m0 and m1 and max(abs(a - b) for a, b in zip(m0, m1)) > 0.3, (m0 or [])[:3])
+                # Collapse
+                await api(pg, "if (a.state().sel !== null) a.select(a.state().sel); a.collapse(); await new Promise(r => setTimeout(r, 300)); return 1;")   # nothing selected, spread 0
+                s = await api(pg, "return a.state();")
+                ok('Collapse removes the stand-ins and draws the originals again', not s['standIns'] and s['standInGeometries'] == 0 and await pg.evaluate("(() => { let ok = true; window.__viewer.model().traverse(o => { if (o.isMesh && !o.layers.isEnabled(0)) ok = false; }); return ok; })()"))
+                # File tree
+                await pg.evaluate("document.querySelector('#scnView [data-v=file]').click()"); await pg.wait_for_timeout(500)
+                rows = await pg.evaluate("[...document.querySelectorAll('#scnTree .tnode .tname')].map(x => x.textContent)")
+                ok('File tree: numbered objects are named after what they are made of', any('Car_Paint' in r for r in rows) and not any(re.match(r'^\d+$', r) for r in rows), rows)
+                ok('File tree: a chain of single groups (281 › 281 › seats) is one row', sum(1 for r in rows if 'Seat_Leather' in r) == 1 and len(rows) <= 7, rows)
+                await pg.evaluate("document.querySelector('#scnView [data-v=parts]').click()"); await pg.wait_for_timeout(300)
                 await import_and_wait(pg, [DUCK]); await pg.wait_for_timeout(800)
-                s = await st(pg)
-                ok('opening another model resets the exploded view', not s['exploded'] and not s['built'], s)
+                s = await api(pg, "return a.state();")
+                ok('opening another model starts afresh', not s['standIns'] and s['sel'] is None and s['spread'] == 0, s['state'])
                 ok('no Libi errors logged', not await pg.evaluate("window.__viewer.errs().length"), await pg.evaluate("window.__viewer.errs()"))
             else:
-                fits = await pg.evaluate("(() => { const b = document.getElementById('xpBox').getBoundingClientRect(); return b.width > 0 && b.right <= innerWidth + 1 && document.getElementById('xpSpread').getBoundingClientRect().width > 120; })()")
-                ok('on a phone the panel fits and the slider is usable', fits)
-                ok('on a phone (Light quality caps parts) it still splits', (I.get('pieces') or 0) >= 1, I)
+                fits = await pg.evaluate("(() => { const r = [...document.querySelectorAll('#scnTree [data-node]')]; return r.length && r.every(x => x.getBoundingClientRect().right <= innerWidth + 1) && r[1].getBoundingClientRect().height >= 30; })()")
+                ok('on a phone the parts list fits and rows are easy to tap', fits)
+                top_p = await api(pg, "return a.kids().length;")
+                ok('on a phone the same parts are found', top_p == len(top), top_p)
             ok(f'no page errors ({tag})', not errs, errs)
             await ctx.close()
         await b.close()
     n = sum(CHECKS); print(f"\nexplode: {n}/{len(CHECKS)}"); sys.exit(0 if n == len(CHECKS) else 1)
-async def until(fn, secs=20, step=250):
-    for _ in range(int(secs * 1000 / step)):
-        try:
-            r = await fn()
-            if r: return r
-        except Exception: pass
-        await asyncio.sleep(step / 1000)
-    return None
 asyncio.run(main())

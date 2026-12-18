@@ -1,1 +1,1 @@
-{"release": "14.20", "note": "Exploded view (View \u2192 Exploded view): slide parts apart, even inside combined meshes. Tidier model menu and helpful empty library views. Linked devices recover by themselves if a message gets lost."}
+{"release": "14.21", "note": "Parts: models are grouped into meaningful parts (wheels, body, seats\u2026). Exploded view drags smoothly and spreads parts, not confetti. Scene \u2192 Parts lets you select, focus, isolate and hide parts."}

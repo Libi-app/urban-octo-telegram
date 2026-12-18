@@ -78,10 +78,14 @@ async def main():
         # --- hostile part / mesh / material names are shown as text
         await import_and_wait(pg, [IMP + 'hostile_names.gltf'])
         await ev("document.querySelectorAll('.rail button, .rail [role=tab]').forEach(b => { try { b.click(); } catch {} })"); await pg.wait_for_timeout(800)
+        await ev("(async () => { const a = await window.__viewer.feature('explode'); await a.ready(); })()"); await pg.wait_for_timeout(300)   # Scene → Parts shows cleaned names: check it injected nothing too
+        parts_txt = await ev("document.getElementById('scnTree').textContent")
+        await ev("document.querySelector('#scnView [data-v=file]').click()"); await pg.wait_for_timeout(300)   # the File view shows the names exactly as stored
         txt = await ev("document.body.textContent")
         ok('hostile names: no script ran', await ev("window.__xss") is None)
         ok('hostile names: no injected elements', await ev("document.querySelectorAll('img[src=\"x\"], b[onmouseover], svg[onload]').length") == 0)
         ok('hostile names: kept as plain text in the scene and material lists', 'Part<script>' in txt and '<svg onload=' in txt, '')
+        ok('hostile names: Scene → Parts lists them as text too, nothing injected', len(parts_txt) > 0 and await ev("document.querySelectorAll('img[src=\"x\"], b[onmouseover], svg[onload]').length") == 0 and await ev("window.__xss") is None, parts_txt[:80])
 
         # --- workers answer malformed messages with an error instead of going silent
         r = await ev("""(async () => { const ask = (url, type, msg) => new Promise(res => { const w = new Worker(url, type ? { type } : undefined); const t = setTimeout(() => { w.terminate(); res('no reply'); }, 8000);

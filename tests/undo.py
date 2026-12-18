@@ -113,7 +113,8 @@ async def main():
             ok(name, 'measure: undo removes it', await ev("document.querySelectorAll('.vlab.meas').length") == 0)
             await pg.keyboard.press('Control+y'); await pg.wait_for_timeout(300)
             ok(name, 'measure: redo brings it back', await ev("document.querySelectorAll('.vlab.meas').length") == 1)
-            # hide a part in the scene list
+            # hide a part in the scene list (File view: hiding there changes the model's own visibility, so it is a step; Scene → Parts hiding is view-only)
+            await ev("(() => { const b = document.querySelector('#scnView [data-v=file]'); if (b) b.click(); })()"); await pg.wait_for_timeout(200)
             v0 = await ev("(() => { const b = [...document.querySelectorAll('.tbtn')].find(x => x.title === 'Hide'); if (!b) return null; b.click(); return true; })()"); await pg.wait_for_timeout(300)
             s = await st(); ok(name, 'scene: Hide part step', v0 and s['undo'] == 'Hide part', s['undo'])
             await pg.keyboard.press('Control+z'); await pg.wait_for_timeout(300)

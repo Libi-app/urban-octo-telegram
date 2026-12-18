@@ -4,6 +4,72 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.21 — Parts: the exploded view and Scene, reworked after the owner's first try
+**What the owner saw in v14.20:**
+- The Spread slider lagged and kept "loading", so it couldn't be dragged back and forth.
+- A whole model exploded into confetti: 1,283 parts on the Ferrari.
+- Scene's file tree was no help on a model stored as numbered, nested objects (37 › 37 › 37…).
+
+**Why:**
+- Every slider step rewrote the moved positions of all 106 combined meshes, and re-uploaded them to the GPU.
+- 120 ms later the panel re-drew itself, slider included, which cut the drag short.
+- Each loose piece moved on its own, so there was no grouping.
+
+### The parts map (`features/explode.js`, `workers/pieces.js`)
+- **Reading the meshes.** Each mesh is read once in the worker. For each loose piece it returns its box, triangle count, main material slot, and sample points spread over its vertices (one per vertex up to 256). A model sends at most 200,000 samples in all.
+- **Grouping into a tree** (agglomerative clustering in the worker). Two groups belong together when one **hugs** the other: the average distance from its samples to the nearest point of the other, capped at R = 4% of the model size. Growing the group's box adds a small cost too.
+  - A rim hugs its tyre and a bolt its rim.
+  - A wheel touches the body along only a small part of its surface, so a wheel's own parts join before the wheel joins the body.
+  - Joined groups keep a weighted average distance *from* them and the nearer distance *to* them.
+  - Above 1,400 pieces, the smallest pieces first join their nearest neighbour, so the pairwise step stays bounded.
+- **What's shown:**
+  - The top is about ten groups. Each opens into up to eight sub-parts, found by splitting the tree's most expensive joins, down to single pieces. Contained bits (cost 0) stay together.
+  - Names come from the materials and mesh names inside each group, cleaned of numbers and words like "Object". Brothers with the same name are numbered.
+- **A first version used box growth alone.** Working it through on paper showed the second and later wheels would merge into the body for free, because once the first wheel has stretched the body's box, the others fit inside it. That is why the grouping uses the hugging distance.
+- **Too few samples at first.** The first probe used 24 samples per piece. That was too sparse: bolts clustered with each other instead of with their rim. Sampling every vertex up to 256 fixed it.
+
+### Showing parts without touching the model
+- While parts are exploded, hidden, isolated or selected, the model is drawn through **stand-ins**: one mesh per (original mesh × shown part).
+  - They share the original's vertex attributes; only a new list of triangles is made per part.
+  - The originals move to layer 3, so they aren't drawn.
+  - The stand-ins sit in a group at the scene root, so the model, exports, Mesh check and the File tree never see them.
+  - With nothing exploded, hidden, isolated or selected, they are removed: no cost at rest.
+  - On removal only our triangle lists are freed. The shared attributes are detached first, so the model's GPU data is never dropped.
+- **Dragging moves only the shown parts' containers.** Each one is offset from its displayed parent by the gap between their centres × spread × 1.25, so an opened part's sub-parts spread inside it.
+  - Nothing is rebuilt while dragging, and the panel never re-draws the slider.
+  - Mesh check's marks hide during the drag and are redrawn when it's let go.
+- **Mesh check:**
+  - Marks are drawn through a `markShift(mesh)` hook (on the shared feature context), so each mark follows its part.
+  - Problem counts per part use a prefix sum over the tree's leaf order.
+  - `meshcheck` now announces when a check finishes.
+
+### Scene
+- **Parts | File** switch above Hierarchy. Parts is the default, and the choice is remembered.
+- **Parts view:**
+  - Tap a row, or the part in the 3D view, to select it. The rest turns to ghosts and Selected shows name, pieces, meshes, triangles, materials, size and Mesh check problems.
+  - Focus, Isolate, Show all, the eye and the ring all work on parts. Expand all / Collapse all open and close parts.
+  - It is worked out the first time Scene is shown, never before.
+- **File view is easier to read:**
+  - A chain of groups holding just one thing is one row ("281 › 281 › seats").
+  - Numbered or default names ("37", "Object_37", "RootNode") show the material instead, e.g. "Car_Paint · Object_37".
+  - Indentation shrinks after five levels.
+- **Fixed on the way:** opening Scene from the side rail switched tabs before the panel showed, so the first Parts list never drew. `railSync` now draws it.
+
+### Tests
+- `tests/explode.py` rewritten (30 checks, desktop and phone).
+- **The test car:** one mesh per material, as downloads often are. It has numbered names and a nested 281 › 281 group, and the wheels sit 10 cm from the body sides.
+- **What it checks:**
+  - Each wheel comes out as one part of 8 pieces (tyre, rim, disc, 5 bolts from three meshes), one per corner. The seats are separate, the top level has 5–10 groups, and there are no numeric names.
+  - No stand-ins at rest. Exploding hides the originals but leaves the model byte-for-byte the same. Wheels move outwards.
+  - Dragging 60 steps rebuilds nothing and keeps the same slider element; the median step was about 40 ms in the headless software renderer.
+  - Opening a wheel spreads its 8 pieces.
+  - Select ghosts the rest and fills Selected. Isolate and hide work.
+  - Mesh check counts appear and the marks move with their parts. Collapse frees everything.
+  - The File tree's names and chain rows. A new model resets everything.
+- **Caught while testing:**
+  - A duplicate `isolate` key in the module's interface made Isolate hide everything.
+  - My first test car had inconsistent face winding (only some sides drawn).
+
 ## v14.20 — Phase 5 · Part 1: exploded view (+ Phase 3 Part 4 and a linked-devices fix, released together)
 *Phase 3 Part 4 was finished, but its full test run showed the linked-devices failure below. That fix and the exploded view were tested in one full run, so all three ship together.*
 
