@@ -1,1 +1,1 @@
-{"release": "14.24.1", "note": "Mesh check: marks no longer float off models whose normals are stored compressed."}
+{"release": "14.24.2", "note": "Mesh check: marks stay on the model with compressed normals, and the problem list no longer overlaps in a narrow panel."}

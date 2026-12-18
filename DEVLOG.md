@@ -4,6 +4,12 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.24.2 — Mesh check rows overlapped in a narrow panel
+- **Found during the v14.24.1 live check:** with the View panel about 280 px wide, the extra "Only" button squeezed each row's name until words spilled over the count ("Non-manifold", "Duplicate").
+- **Fix:** rows wrap. The name keeps at least 110 px and the buttons drop below it when there isn't room.
+- **Test:** the check squeezes the panel to 280 px and looks for overlapping boxes *or* text spilling out of its box. A box-only check passed even on the broken layout, so text overflow is checked too. It fails on v14.24.1 ('Non-manifold edges', 'Duplicate vertices') and passes now.
+- **v14.24.1 live, on the owner's Ferrari:** that model stores Float32 normals, so it never showed the floating marks. After See through on and off, the marks stay on the car (screenshot). My first numeric check reported marks up to 3.3× outside a mesh, but it matched marks to meshes by world matrix, which many meshes share, so it was wrong. The screenshot and the Int8 test are the evidence.
+
 ## v14.24.1 — Mesh check marks floated off the model (owner's report)
 - **The report:** after toggling "See through the model", the owner's F40 showed clouds of vertex marks floating around the car.
 - **The cause:** v14.24 nudges marks along the surface normal to keep them on top of the surface, and it read `normal.array` directly. The F40 stores normals quantized (8-bit, normalized), so raw values run up to ±127, and the 0.15% nudge became 127 times larger.
