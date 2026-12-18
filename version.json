@@ -1,1 +1,1 @@
-{"release": "14.25", "note": "Exploded view keeps the model\u2019s own materials and textures (no blue colouring). Guide lines and numbers can be switched off."}
+{"release": "14.25.1", "note": "Exploded view guide lines are quieter and hide behind parts."}

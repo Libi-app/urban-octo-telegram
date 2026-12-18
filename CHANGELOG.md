@@ -4,6 +4,10 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.25.1 — 18 Dec 2026
+### Changed
+- The exploded view's dashed guide lines are fainter and hide behind parts, so they no longer cover the model.
+
 ## 14.25 — 18 Dec 2026
 ### Changed
 - The exploded view keeps the model's own materials and textures; the blue blueprint colouring is gone. The drawing-style layout, dashed guide lines and numbered parts stay, with a switch to turn the lines and numbers off.

@@ -277,7 +277,7 @@ function look() {
    textures; the layout is what makes it read like a drawing.) */
 const bpOn = () => XS.guides && V.spread > 0 && !!V.grp;
 function bpMat() {
-  if (!V.bp) V.bp = { trail: new THREE.LineDashedMaterial({ color: 0xc9d3e3, dashSize: 1, gapSize: 0.6, transparent: true, opacity: 0.8, depthTest: false, toneMapped: false }), trails: null };
+  if (!V.bp) V.bp = { trail: new THREE.LineDashedMaterial({ color: 0xc9d3e3, dashSize: 1, gapSize: 0.6, transparent: true, opacity: 0.45, depthWrite: false, toneMapped: false })   /* quiet, and hidden behind parts like everything else */, trails: null };
   return V.bp;
 }
 function bpScene() { if (!bpOn() && !V.bp) return; bpMat(); bpTrails(); bpLabels(); }

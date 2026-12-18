@@ -4,6 +4,10 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.25.1 — quieter guide lines
+- **Live check of v14.25 on the Ferrari:** with depth testing off, the trails from the interior parts formed a white curtain over the car.
+- **Fix:** trails are depth-tested (hidden behind parts), at 45% opacity, and don't write depth.
+
 ## v14.25 — Exploded view keeps its textures (owner's note)
 - **The note:** the blue colouring ruined the textures. "Blueprint style" meant the way the parts are laid out, not the colours.
 - **Removed:** the navy background, the flat fill and the edge outlines (`EdgesGeometry`). That also drops the outline memory and build time.
