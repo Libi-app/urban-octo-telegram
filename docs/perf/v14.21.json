@@ -1,0 +1,74 @@
+{
+ "runs": [
+  {
+   "release": "14.21.2",
+   "when": "2026-12-18",
+   "startup": {
+    "pageBytesUncompressed": 832134
+   },
+   "open": {
+    "showMs": [
+     267,
+     202,
+     197,
+     186
+    ],
+    "firstFrameMs": [
+     109,
+     114,
+     134,
+     179
+    ]
+   },
+   "frame": {
+    "light": {
+     "medianMs": [
+      6.7,
+      7.5
+     ]
+    },
+    "balanced": {
+     "medianMs": [
+      9.2,
+      12.9
+     ]
+    },
+    "quality": {
+     "medianMs": [
+      10.1,
+      14.9
+     ]
+    }
+   },
+   "freezes": {
+    "over50ms": 0
+   },
+   "memory": {
+    "leaked": []
+   },
+   "parts": {
+    "model": "owner's Ferrari 296 GT3",
+    "pieces": 1760,
+    "analyzeMs": {
+     "v14.21": 25792,
+     "v14.21.1": 1411,
+     "v14.21.2": 1447
+    },
+    "top": [
+     "body carbon & electronics",
+     "paint & mechanics",
+     "interior plastics",
+     "steering",
+     "seats & belts",
+     "wheel 1",
+     "wheel 2",
+     "wheel 3",
+     "wheel 4",
+     "mechanics"
+    ],
+    "wheel": "EXT RIM 1: 28 pieces from 7 meshes"
+   },
+   "note": "Startup +5.7 KB (+0.7%) over v14.20. Open times within v14.20's range after 4 runs. PC busy. Drag smoothness could not be measured from the session: in the built-in browser pane, any on-page change driven from here stalls ~1 s every few frames even on a bare slider in an empty page (tested), so stalls seen there are the pane, not Libi."
+  }
+ ]
+}

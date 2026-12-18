@@ -19,6 +19,16 @@ Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 - **New test:** the explode suite checks that no shadow refresh happens during a 60-step drag and that one happens after it. `__viewer.shadowRefreshes()` counts them.
 - **Not changed:** other things that really do change shadows (moving lights, hiding parts) still refresh them each time.
 
+### Live check (v14.21.2, owner's PC)
+- **Grouping on the Ferrari:** 1,760 pieces in 1.45 s. One wheel is 28 pieces from 7 meshes (disc, rim, mechanics, tyre, details). Selecting it ghosts the rest of the car and fills in Selected. Collapse leaves no stand-ins, and no errors were logged.
+- **Correction:** the shadow change above is real (no shadow refreshes during a drag), but it was **not** what caused the second-long stalls in my measurements.
+  - Narrowing further, a bare `<input type=range>` on an almost empty page in the built-in browser pane stalls the same way: 13 of 50 steps at about 1,040 ms, with no Libi and no 3D.
+  - So any on-page change driven from the session stalls in that pane while it isn't focused.
+  - What *was* measurable: moving the parts while the view redraws is smooth (60 steps, no stalls), nothing is rebuilt during a drag, and the slider is never redrawn mid-drag.
+  - A real hand drag can only be judged by the owner.
+- **Side effect of these tests:** they triggered Libi's own "Shadows switched to Fast" message once (the frame governor saw slow frames). That setting goes back to Auto when another model opens.
+- **Speed:** startup 832 KB (+0.7%). Open 186–267 ms over four runs (v14.20: 150–224). Frame time on Balanced 9–13 ms. No freezes, no leaks. Saved in docs/perf/v14.21.json.
+
 ## v14.21.1 — Parts are worked out much faster
 - **The problem.** The live check of v14.21 on the owner's Ferrari found the right parts (four wheels, seats with belts, steering, body, interior) but took **25.8 s**.
 - **The cause.** I first suspected the merge loop. Measuring an offline copy said otherwise: merging took 0.4 s, and 65 s of a 70 s run went to measuring how much each piece hugs its neighbours.
