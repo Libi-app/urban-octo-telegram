@@ -4,6 +4,10 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.21.2 — 18 Dec 2026
+### Fixed
+- Dragging the Spread slider stalled for about a second every few steps on integrated graphics. Shadows now update when you let go, and the exposure and spin-speed sliders no longer redraw shadows at all.
+
 ## 14.21.1 — 18 Dec 2026
 ### Fixed
 - Working out a big model's parts was slow (about 26 s for a detailed car). It's now many times faster.

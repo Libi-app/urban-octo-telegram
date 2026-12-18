@@ -1,1 +1,1 @@
-{"release": "14.21.1", "note": "Parts are worked out much faster on big models."}
+{"release": "14.21.2", "note": "Dragging the Spread slider (and exposure) no longer stutters: shadows update when you let go."}

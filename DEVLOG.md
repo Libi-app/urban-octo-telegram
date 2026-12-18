@@ -4,6 +4,21 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.21.2 — Dragging no longer stutters
+- **The problem.** The live check on the owner's PC (Intel UHD graphics) found typical drag steps of about 22 ms a frame, but a ~1 s stall every 6–7 steps, often in pairs.
+- **Narrowing it down, each test on his PC:**
+  - Long-frame reports showed no script running during the stalls; the browser was waiting on the GPU.
+  - Orbiting the exploded car: smooth. Moving the stand-ins while orbiting: smooth.
+  - Moving the model's *own* meshes with a normal redraw request: stalls, so the cause isn't the stand-ins.
+  - A redraw request with *nothing moving*: stalls too.
+- **The cause.** `redraw()` marks the shadow map dirty. One shadow refresh costs about 50 ms on that GPU, but asking for one every frame piles up work faster than the GPU finishes it, and the browser then stops for about a second to catch up.
+- **The fix:**
+  - New `redrawView()` on the feature context draws again but keeps the shadow map, for things that change every frame.
+  - Dragging Spread uses it, and the shadows refresh once on release.
+  - The exposure and spin-speed sliders no longer mark shadows dirty at all; they never change shadows.
+- **New test:** the explode suite checks that no shadow refresh happens during a 60-step drag and that one happens after it. `__viewer.shadowRefreshes()` counts them.
+- **Not changed:** other things that really do change shadows (moving lights, hiding parts) still refresh them each time.
+
 ## v14.21.1 — Parts are worked out much faster
 - **The problem.** The live check of v14.21 on the owner's Ferrari found the right parts (four wheels, seats with belts, steering, body, interior) but took **25.8 s**.
 - **The cause.** I first suspected the merge loop. Measuring an offline copy said otherwise: merging took 0.4 s, and 65 s of a 70 s run went to measuring how much each piece hugs its neighbours.

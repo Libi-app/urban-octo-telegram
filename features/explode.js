@@ -233,7 +233,7 @@ function toggle(n) { if (P.open.has(n)) P.open.delete(n); else P.open.add(n); if
 function setSpread(s, live) {
   V.spread = Math.max(0, Math.min(1, +s || 0));
   if (P.state !== 'ready') { analyze(); return; }
-  if (live && V.grp) { place(); X.redraw(); return; }   /* while dragging: only move the parts */
+  if (live && V.grp) { place(); X.redrawView(); return; }   /* while dragging: only move the parts; shadows catch up when it's let go */
   sync();
 }
 

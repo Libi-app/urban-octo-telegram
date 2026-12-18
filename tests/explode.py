@@ -177,12 +177,13 @@ async def main():
                 ok('the wheels move outwards, each away from the centre on its own side', len(wp) == 4 and all(abs(x['off'][0]) > 0.5 and abs(x['off'][2]) > 0.3 for x in wp), [x['off'] for x in wp])
                 # dragging
                 await pg.evaluate("(() => { const d = document.querySelector('details.grp[data-g=\"view\"]'); if (d) d.open = true; document.querySelector('.ritem[data-sec=view]').click(); })()"); await pg.wait_for_timeout(400)
-                drag = await pg.evaluate("""(async () => { const sl = document.getElementById('xpSpread'); const t = []; sl.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+                drag = await pg.evaluate("""(async () => { const sl = document.getElementById('xpSpread'); const t = []; sl.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); await new Promise(r => setTimeout(r, 300)); const sh0 = window.__viewer.shadowRefreshes();
                     for (let i = 0; i <= 60; i++) { const t0 = performance.now(); sl.value = String(60 + Math.round(40 * Math.sin(i / 6))); sl.dispatchEvent(new Event('input', { bubbles: true })); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); t.push(performance.now() - t0); }
-                    sl.dispatchEvent(new Event('change', { bubbles: true })); const same = sl === document.getElementById('xpSpread'); t.sort((a, b) => a - b); return { med: t[30], same }; })()""")
+                    const shDrag = window.__viewer.shadowRefreshes() - sh0; sl.dispatchEvent(new Event('change', { bubbles: true })); await new Promise(r => setTimeout(r, 300)); const shAfter = window.__viewer.shadowRefreshes() - sh0 - shDrag; const same = sl === document.getElementById('xpSpread'); t.sort((a, b) => a - b); return { med: t[30], same, shDrag, shAfter }; })()""")
                 s2 = await api(pg, "return a.state();")
                 ok('dragging the slider back and forth rebuilds nothing and keeps the same slider', s2['builds'] == 1 and drag['same'], [s2['builds'], drag])
                 ok('…and each step is just a frame or two (no loading)', drag['med'] < 120, drag)
+                ok('…shadows are not redrawn while dragging (that stalled integrated graphics) and catch up once it is let go', drag['shDrag'] == 0 and drag['shAfter'] >= 1, drag)
                 # opening a part spreads its own parts
                 w0 = wheels[0]['n']; await api(pg, f"a.open({w0}); await new Promise(r => setTimeout(r, 300)); return 1;")
                 s = await api(pg, "return a.state();"); inner = [x for x in s['parts'] if x['n'] != w0 and x['name'] and any(x['name'].startswith(k) for k in ('Tyre', 'Wheel'))]
