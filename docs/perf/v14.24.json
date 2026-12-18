@@ -1,0 +1,66 @@
+{
+ "runs": [
+  {
+   "release": "14.24",
+   "when": "2026-12-18",
+   "startup": {
+    "pageBytesUncompressed": 833560
+   },
+   "open": {
+    "showMs": [
+     263,
+     230
+    ],
+    "firstFrameMs": [
+     111,
+     115
+    ]
+   },
+   "frame": {
+    "light": {
+     "medianMs": [
+      6.7,
+      9.8
+     ]
+    },
+    "balanced": {
+     "medianMs": [
+      15.7,
+      12.6
+     ]
+    },
+    "quality": {
+     "medianMs": [
+      9.5,
+      9.8
+     ]
+    }
+   },
+   "freezes": {
+    "over50ms": [
+     0,
+     0
+    ]
+   },
+   "memory": {
+    "leaked": []
+   },
+   "live": {
+    "wholeModelBlueprint": {
+     "detail": 2,
+     "parts": 80,
+     "callouts": 10
+    },
+    "selectedWheel": {
+     "part": "EXT RIM 1",
+     "shown": 16,
+     "of": 25,
+     "cameraMoved": false,
+     "staysPut": "MI Tyre Flex Dry L"
+    },
+    "meshCheck": "marks on layer 0, depth-tested, no errors"
+   },
+   "note": "Startup +825 bytes over v14.23. Mesh check marks shown during the bench (worst case)."
+  }
+ ]
+}
