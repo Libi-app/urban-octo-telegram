@@ -1,1 +1,1 @@
-{"release": "14.21.2", "note": "Dragging the Spread slider (and exposure) no longer stutters: shadows update when you let go."}
+{"release": "14.22", "note": "Mesh check has an on/off switch (View \u2192 Mesh check, or search \u201cTurn Mesh check off\u201d). Off: no marks, no problem counts, no automatic checks."}

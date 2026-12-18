@@ -9,7 +9,7 @@ let X = null;
    Topology is checked in workers/meshcheck.js on welded vertices (UV seams and hard edges are not holes). N-gons are read from the
    original OBJ / FBX file, because every loader turns polygons into triangles; GLB / glTF / STL store triangles only, and Libi says so
    instead of reporting "0 n-gons". Problems are drawn on the model in their own colours; a row frames each spot in turn. */
-const MCK = { worker: null, seq: 0, wait: new Map(), res: null, busy: false, prog: '', grp: null, hide: new Set(), idx: {}, auto: (() => { try { return localStorage.getItem('mck.auto') === '1'; } catch { return false; } })() };
+const MCK = { worker: null, seq: 0, wait: new Map(), res: null, busy: false, prog: '', grp: null, hide: new Set(), idx: {}, auto: (() => { try { return localStorage.getItem('mck.auto') === '1'; } catch { return false; } })() , off: (() => { try { return localStorage.getItem('mck.off') === '1'; } catch { return false; } })() };
 const MCK_T = [
   ['ngon', 'N-gons (5+ sides)', '#33d1ff', 'face', 'Faces with more than four sides. Fine while modelling, but they triangulate unpredictably in games and can shade badly.'],
   ['open', 'Open edges (holes)', '#ff4d4d', 'edge', 'Edges with only one face — the rim of a hole, or the edge of a one-sided sheet.'],
@@ -23,7 +23,15 @@ const MCK_T = [
 ];
 const mckArr = (a, n) => { if (!a) return null; if (!a.isInterleavedBufferAttribute && a.array instanceof Float32Array && a.count * a.itemSize === a.array.length) return a.array.slice(); const o = new Float32Array(a.count * n); for (let i = 0; i < a.count; i++) for (let k = 0; k < n; k++) o[i * n + k] = a.getComponent ? a.getComponent(i, k) : [a.getX, a.getY, a.getZ][k].call(a, i); return o; };
 function mckMeshes() { const L = []; if (!X.model()) return L; X.model().traverse(o => { if (o.isMesh && !X.isOv(o) && !(o.userData && o.userData.ov) && o.geometry && o.geometry.attributes.position) L.push(o); }); return L; }
+/* v14.22: Mesh check can be switched off as a whole: no marks, no problem counts (Scene → Parts), no automatic checks. Asking for a
+   check (button, command search, ✦ Libi) switches it back on. Remembered on this device. */
+function mckSetOff(off) {
+  MCK.off = !!off; try { localStorage.setItem('mck.off', MCK.off ? '1' : '0'); } catch {}
+  if (MCK.off) { MCK.res = null; MCK.idx = {}; mckClear(); }
+  mckRender(); if (X.emit) X.emit('meshcheck');
+}
 async function mckRun() {
+  if (MCK.off) mckSetOff(false);
   if (!X.model() || MCK.busy) return; MCK.busy = true; MCK.res = null; mckClear(); mckRender();
   const meshes = mckMeshes(), out = [];
   try {
@@ -102,14 +110,17 @@ function mckGo(t) {
 /* ---- the View panel block ---- */
 function mckRender() {
   const h = X.$('mckBox'); if (!h) return;
-  if (!X.model()) { h.innerHTML = '<p class="hint">Open a model to check it.</p>'; return; }
+  const onoff = `<label class="row mck-onoff"><input type="checkbox" role="switch" id="mckOn"${MCK.off ? '' : ' checked'}> <span>Mesh check ${MCK.off ? 'off' : 'on'}</span></label>`;
+  if (MCK.off) { h.innerHTML = onoff + '<p class="hint">Off: nothing is checked or marked, and Scene → Parts shows no problem counts. Turn it on to check this model.</p>'; mckBind(h); return; }
+  if (!X.model()) { h.innerHTML = onoff + '<p class="hint">Open a model to check it.</p>'; mckBind(h); return; }
   if (MCK.busy) { h.innerHTML = `<p class="hint">${X.esc(MCK.prog || 'Checking…')}</p>`; return; }
+  const top = onoff;
   const auto = `<label class="row mck-auto"><input type="checkbox" id="mckAuto"${MCK.auto ? ' checked' : ''}> Check every model automatically when it opens</label>`;
-  if (!MCK.res) { h.innerHTML = `<p class="hint">Finds n-gons, holes, non-manifold geometry, flipped faces, zero-area faces, duplicate and loose vertices, and UV problems, and marks them on the model.</p><div class="aic-btns"><button class="btn primary" id="mckGo">Check mesh</button></div>${auto}`; mckBind(h); return; }
+  if (!MCK.res) { h.innerHTML = top + `<p class="hint">Finds n-gons, holes, non-manifold geometry, flipped faces, zero-area faces, duplicate and loose vertices, and UV problems, and marks them on the model.</p><div class="aic-btns"><button class="btn primary" id="mckGo">Check mesh</button></div>${auto}`; mckBind(h); return; }
   const R = MCK.res, P = R.poly, tris = R.list.reduce((s, x) => s + (x.r ? x.r.tris : 0), 0), bad = R.list.filter(x => x.err), noUV = R.list.filter(x => x.r && x.r.noUV), neg = R.list.filter(x => x.neg);
   const rows = MCK_T.map(([t, lab, col, , help]) => ({ t, lab, col, help, n: mckCount(t) })), probs = rows.filter(r => r.n), clean = rows.filter(r => r.n === 0);
   const ngRow = P && P.info ? '' : `<div class="mck-r mck-na" title="${X.esc(P ? P.why : '')}"><i style="--c:#33d1ff"></i><span>N-gons</span><em>not checked</em></div><p class="hint">${X.esc(P ? P.why : '')}</p>`;
-  h.innerHTML = `<p class="mck-sum">${X.plural(R.list.length, 'mesh')} · ${X.fmtN(tris)} triangles${P && P.info ? ` · in the file: ${X.fmtN(P.tri)} tris, ${X.fmtN(P.quad)} quads, ${X.fmtN(P.ngon)} n-gons${P.partial ? ' (some meshes not matched)' : ''}` : ''}</p>
+  h.innerHTML = top + `<p class="mck-sum">${X.plural(R.list.length, 'mesh')} · ${X.fmtN(tris)} triangles${P && P.info ? ` · in the file: ${X.fmtN(P.tri)} tris, ${X.fmtN(P.quad)} quads, ${X.fmtN(P.ngon)} n-gons${P.partial ? ' (some meshes not matched)' : ''}` : ''}</p>
     ${probs.length ? probs.map(r => `<div class="mck-r"><i style="--c:${r.col}"></i><span title="${X.esc(r.help)}">${r.lab}</span><b>${X.fmtN(r.n)}</b>${r.t === 'ngon' && !mckItems('ngon').length ? '' : `<button class="btn mck-eye" data-eye="${r.t}" aria-pressed="${MCK.hide.has(r.t) ? 'false' : 'true'}" title="Show / hide on the model">${MCK.hide.has(r.t) ? 'Hidden' : 'Shown'}</button><button class="btn" data-go="${r.t}" title="Frame the next one">${MCK.idx[r.t] != null ? (MCK.idx[r.t] + 1) + ' / ' : ''}Next ›</button>`}</div><p class="mck-help">${X.esc(r.help)}</p>`).join('') : '<p class="mck-ok">✓ No problems found in the triangles.</p>'}
     ${ngRow}
     ${clean.length ? `<p class="hint">None: ${clean.map(r => r.lab.replace(/ \(.*\)/, '').toLowerCase()).join(', ')}.</p>` : ''}
@@ -123,13 +134,14 @@ function mckRender() {
 function mckBind(h) {
   const g = id => h.querySelector('#' + id);
   if (g('mckGo')) g('mckGo').onclick = mckRun;
+  if (g('mckOn')) g('mckOn').onchange = e => mckSetOff(!e.target.checked);
   if (g('mckAuto')) g('mckAuto').onchange = e => { MCK.auto = e.target.checked; try { localStorage.setItem('mck.auto', MCK.auto ? '1' : '0'); } catch {} };
   if (g('mckShow')) g('mckShow').onclick = () => { MCK.show = MCK.show === false; if (MCK.grp) MCK.grp.visible = MCK.show; X.redraw(); mckRender(); };
   if (g('mckClose')) g('mckClose').onclick = () => { MCK.res = null; mckClear(); mckRender(); };
   h.querySelectorAll('[data-go]').forEach(b => b.onclick = () => mckGo(b.dataset.go));
   h.querySelectorAll('[data-eye]').forEach(b => b.onclick = () => { const t = b.dataset.eye; if (MCK.hide.has(t)) MCK.hide.delete(t); else MCK.hide.add(t); if (MCK.grp) MCK.grp.children.forEach(o => { o.visible = !MCK.hide.has(o.userData.t); }); X.redraw(); mckRender(); });
 }
-function mckModelChanged() { MCK.res = null; MCK.idx = {}; mckClear(); mckRender(); if (MCK.auto && X.model()) setTimeout(() => { if (X.model() && !MCK.busy && !MCK.res) mckRun(); }, 400); }
+function mckModelChanged() { MCK.res = null; MCK.idx = {}; mckClear(); mckRender(); if (MCK.auto && !MCK.off && X.model()) setTimeout(() => { if (X.model() && !MCK.busy && !MCK.res) mckRun(); }, 400); }
 
 /* ---- feature interface (used by the registry) ---- */
 export function mount(ctx) {
@@ -137,7 +149,7 @@ export function mount(ctx) {
   X.on('model', mckModelChanged);   /* a model was opened or closed */
   mckModelChanged();                 /* set up for the model that is open right now */
   return {
-    run: mckRun, state: () => MCK, redraw: () => { if (MCK.res) mckDraw(); }, marks: on => { if (MCK.grp) { MCK.grp.visible = !!on && MCK.show !== false; X.redraw(); } },
+    run: mckRun, state: () => MCK, setOff: mckSetOff, isOff: () => MCK.off, redraw: () => { if (MCK.res) mckDraw(); }, marks: on => { if (MCK.grp) { MCK.grp.visible = !!on && MCK.show !== false; X.redraw(); } },
     /* ✦ Libi tool */
     async libiRun() { await mckRun(); const R = MCK.res; if (!R) return { title: 'Mesh check failed', items: [] }; const items = MCK_T.map(([t, lab]) => ({ t, lab, n: mckCount(t) })).filter(x => x.n).map(x => ({ text: x.lab + ': ' + X.fmtN(x.n), sub: 'marked on the model — View → Mesh check frames each one' }));
       return { title: items.length ? 'Mesh problems found' : 'No mesh problems found', items, note: R.poly && !R.poly.info ? R.poly.why : 'Counts are measured on the triangles; n-gons come from the original file.' }; },

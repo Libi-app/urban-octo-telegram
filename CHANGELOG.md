@@ -4,6 +4,10 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.22 — 18 Dec 2026
+### Added
+- **Mesh check on/off switch** (View → Mesh check, or search "Turn Mesh check off"). Off: no marks on the model, no problem counts in Scene → Parts, and no automatic checks. Asking for a check turns it back on.
+
 ## 14.21.2 — 18 Dec 2026
 ### Fixed
 - Dragging the Spread slider stalled for about a second every few steps on integrated graphics. Shadows now update when you let go, and the exposure and spin-speed sliders no longer redraw shadows at all.

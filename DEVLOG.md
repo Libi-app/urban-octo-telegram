@@ -4,6 +4,22 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.22 — Mesh check on/off switch (owner's request)
+- **The switch:** an On/Off switch at the top of View → Mesh check, remembered on this device (`mck.off`).
+- **Off means:**
+  - results and marks are cleared;
+  - Scene → Parts shows no problem counts (an event tells the parts list);
+  - "Check every model automatically" is ignored;
+  - the panel shows only the switch and a line explaining what off means.
+- **Asking for a check switches it back on:** the Check button, command search or ✦ Libi.
+- **Command search:** "Turn Mesh check off" and "Turn Mesh check on".
+- **Tests:** 5 new checks in `tests/explode.py`:
+  - the switch clears results and marks and is remembered;
+  - no counts in Parts while off;
+  - no automatic check on opening a model while off, even with automatic checking on;
+  - a check request turns it back on;
+  - both commands exist.
+
 ## v14.21.2 — Dragging no longer stutters
 - **The problem.** The live check on the owner's PC (Intel UHD graphics) found typical drag steps of about 22 ms a frame, but a ~1 s stall every 6–7 steps, often in pairs.
 - **Narrowing it down, each test on his PC:**
