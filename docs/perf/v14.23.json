@@ -1,0 +1,62 @@
+{
+ "runs": [
+  {
+   "release": "14.23",
+   "when": "2026-12-18",
+   "startup": {
+    "pageBytesUncompressed": 832735
+   },
+   "open": {
+    "showMs": [
+     234,
+     221,
+     159
+    ],
+    "firstFrameMs": 107
+   },
+   "frame": {
+    "light": {
+     "medianMs": 6.3
+    },
+    "balanced": {
+     "medianMs": 12.9
+    },
+    "quality": {
+     "medianMs": 10.4
+    }
+   },
+   "freezes": {
+    "over50ms": [
+     1,
+     0,
+     0
+    ]
+   },
+   "lightingSwitchMs": [
+    [
+     401,
+     297,
+     312,
+     310,
+     522
+    ],
+    [
+     101,
+     407,
+     240,
+     168,
+     424
+    ]
+   ],
+   "memory": {
+    "leaked": []
+   },
+   "explode": {
+    "model": "Ferrari 296 GT3",
+    "detail": 3,
+    "parts": 274
+   },
+   "note": "Startup +141 bytes. One freeze >50 ms in the first of three runs, none in the next two. Lighting switches 100-520 ms vs 62-124 ms in v14.18: not a release limit and lighting code untouched, to watch on a quiet PC (this session also switched shadows to Fast once)."
+  }
+ ]
+}
