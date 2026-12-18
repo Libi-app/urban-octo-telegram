@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-nuEb+80lo2zipYVFE1AtvzoZEZYXG+n4ZfhTV9uy7CQ=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-KY0WlYUOdqisTGIB4J/CDl/m8cVf2K0e7XFQ6dNzeF8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://libi-relay.huangswork.workers.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-YkdOjeVJgf+ouVhQt4XoB5XYLHRF0CRozFbSMeP0wqc=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-KY0WlYUOdqisTGIB4J/CDl/m8cVf2K0e7XFQ6dNzeF8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://libi-relay.huangswork.workers.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
 <meta name="libi-relay" content="wss://libi-relay.huangswork.workers.dev">
 <meta charset="utf-8">
-<meta name="release" content="14.21">
+<meta name="release" content="14.21.1">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Libi — 3D asset library</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -30,7 +30,7 @@
   "./diag/bench.js": "./diag/bench.js?v=7G4wFZM5R2",
   "./diag/diagnostics.js": "./diag/diagnostics.js?v=WsUffvrm5c",
   "./features/command-search.js": "./features/command-search.js?v=qTTf2TeKAZ",
-  "./features/explode.js": "./features/explode.js?v=YpWAw7fULD",
+  "./features/explode.js": "./features/explode.js?v=PZjQuzUWlV",
   "./features/link.js": "./features/link.js?v=hnEENBU3bt",
   "./features/meshcheck.js": "./features/meshcheck.js?v=l3rzHVVDNe",
   "./features/versions.js": "./features/versions.js?v=1pPQ0pFH3v",
@@ -47,7 +47,7 @@
   "./workers/opt-core.js": "./workers/opt-core.js?v=ChXwkEvcgF",
   "./workers/opt.js": "./workers/opt.js?v=H56l6IUFkO",
   "./workers/parse.js": "./workers/parse.js?v=qNLaN4CzEj",
-  "./workers/pieces.js": "./workers/pieces.js?v=JJoaMhMANs",
+  "./workers/pieces.js": "./workers/pieces.js?v=i21PPIi9cn",
   "./workers/qrscan.js": "./workers/qrscan.js?v=rn3ItLMlEV"
 }, "integrity": {
   "./core/libi-core.js": "sha256-yoTFBX8lun00hn8IQscEJjijH1bLCcMakWljH8bTZeU=",
@@ -57,7 +57,7 @@
   "./diag/bench.js": "sha256-7G4w+FZM5R2D5ER/ySQQHEYVGUaeZjOjYcL9Noe6Zgk=",
   "./diag/diagnostics.js": "sha256-W/sUffvrm5cQhIOxVk8oolY5Dt2ULwkhvpCwrtrHgpE=",
   "./features/command-search.js": "sha256-qTTf2TeKAZE5Pph3/UliTSgwz+GGhc/dmS8qrkEllFE=",
-  "./features/explode.js": "sha256-YpWAw7fULD/jPoTJKY2MGHjNSueN9Mci87Wxw88YYs0=",
+  "./features/explode.js": "sha256-PZjQuzUWlV5sepvAHpbOEzZqbQKpbSW4SGWKx03O3H4=",
   "./features/link.js": "sha256-hnEENBU3btjIQ5bIyScDxpJsgWz0fR1BBM6RwWieH9E=",
   "./features/meshcheck.js": "sha256-l3rzHVVDNeua/gmYMJiaBp9uwZQ1SkDonIkptPmcCv4=",
   "./features/versions.js": "sha256-1pPQ0pFH3vqrPZ9raC8quVwPvwySYMvMnnu2chzul6w=",
@@ -128,7 +128,7 @@
   "./workers/opt-core.js": "sha256-ChXwkEvcgFEcWW0e5uY+u1ysbfhukj1W+uqcCnjq4ls=",
   "./workers/opt.js": "sha256-H56l6IUFkOWuUsW8nvJIi7oAElZ+FDFPBRRUq6nMewE=",
   "./workers/parse.js": "sha256-qNLaN4CzEjGmlwepIOirfji6SHLIzn1KMXjUIeNl7ME=",
-  "./workers/pieces.js": "sha256-JJoaMhMANsR0co4wPpj6K3uE46TTGFxtRAKeUYl9hEc=",
+  "./workers/pieces.js": "sha256-i21PPIi9cnyOmeEInnSkresVvW3ETjiQR0e1nRSSb7M=",
   "./workers/qrscan.js": "sha256-rn3ItLMlEVtbF9WwzJ60FZK1pyLmEsMsy4XN2ULWFaU=",
   "./core/libi-core.js?v=yoTFBX8lun": "sha256-yoTFBX8lun00hn8IQscEJjijH1bLCcMakWljH8bTZeU=",
   "./core/qr.js?v=GdFi94mapZ": "sha256-+GdFi94mapZOBYqIZuTcGy7QQUDq4YPZANKBwmlxbiY=",
@@ -137,7 +137,7 @@
   "./diag/bench.js?v=7G4wFZM5R2": "sha256-7G4w+FZM5R2D5ER/ySQQHEYVGUaeZjOjYcL9Noe6Zgk=",
   "./diag/diagnostics.js?v=WsUffvrm5c": "sha256-W/sUffvrm5cQhIOxVk8oolY5Dt2ULwkhvpCwrtrHgpE=",
   "./features/command-search.js?v=qTTf2TeKAZ": "sha256-qTTf2TeKAZE5Pph3/UliTSgwz+GGhc/dmS8qrkEllFE=",
-  "./features/explode.js?v=YpWAw7fULD": "sha256-YpWAw7fULD/jPoTJKY2MGHjNSueN9Mci87Wxw88YYs0=",
+  "./features/explode.js?v=PZjQuzUWlV": "sha256-PZjQuzUWlV5sepvAHpbOEzZqbQKpbSW4SGWKx03O3H4=",
   "./features/link.js?v=hnEENBU3bt": "sha256-hnEENBU3btjIQ5bIyScDxpJsgWz0fR1BBM6RwWieH9E=",
   "./features/meshcheck.js?v=l3rzHVVDNe": "sha256-l3rzHVVDNeua/gmYMJiaBp9uwZQ1SkDonIkptPmcCv4=",
   "./features/versions.js?v=1pPQ0pFH3v": "sha256-1pPQ0pFH3vqrPZ9raC8quVwPvwySYMvMnnu2chzul6w=",
@@ -154,7 +154,7 @@
   "./workers/opt-core.js?v=ChXwkEvcgF": "sha256-ChXwkEvcgFEcWW0e5uY+u1ysbfhukj1W+uqcCnjq4ls=",
   "./workers/opt.js?v=H56l6IUFkO": "sha256-H56l6IUFkOWuUsW8nvJIi7oAElZ+FDFPBRRUq6nMewE=",
   "./workers/parse.js?v=qNLaN4CzEj": "sha256-qNLaN4CzEjGmlwepIOirfji6SHLIzn1KMXjUIeNl7ME=",
-  "./workers/pieces.js?v=JJoaMhMANs": "sha256-JJoaMhMANsR0co4wPpj6K3uE46TTGFxtRAKeUYl9hEc=",
+  "./workers/pieces.js?v=i21PPIi9cn": "sha256-i21PPIi9cnyOmeEInnSkresVvW3ETjiQR0e1nRSSb7M=",
   "./workers/qrscan.js?v=rn3ItLMlEV": "sha256-rn3ItLMlEVtbF9WwzJ60FZK1pyLmEsMsy4XN2ULWFaU="
 } }
 </script>

@@ -1,1 +1,1 @@
-{"release": "14.21", "note": "Parts: models are grouped into meaningful parts (wheels, body, seats\u2026). Exploded view drags smoothly and spreads parts, not confetti. Scene \u2192 Parts lets you select, focus, isolate and hide parts."}
+{"release": "14.21.1", "note": "Parts are worked out much faster on big models."}

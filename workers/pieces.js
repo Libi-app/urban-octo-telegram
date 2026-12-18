@@ -14,7 +14,7 @@
      body. Growing the group's box costs a little too, so far-apart things join last. Returns merges (Int32Array 2(n-1): the two
      nodes joined into node n+k) and cost (Float32Array n-1). Above LIM items, the smallest items first join their nearest
      neighbour, so the pairwise step stays bounded. */
-const SMIN = 12, SMAX = 256, LIM = 1400;
+const SMIN = 12, SMAX = 256, LIM = 1400, SRC = 32, SRC1 = 8;
 self.onmessage = e => {
   const d = e.data && typeof e.data === 'object' ? e.data : {}, id = d.id;
   try {
@@ -79,12 +79,24 @@ function cluster(boxIn, sampIn, off) {
   const ug = (i, j) => Math.hypot(Math.max(box[i * 6 + 3], box[j * 6 + 3]) - Math.min(box[i * 6], box[j * 6]), Math.max(box[i * 6 + 4], box[j * 6 + 4]) - Math.min(box[i * 6 + 1], box[j * 6 + 1]), Math.max(box[i * 6 + 5], box[j * 6 + 5]) - Math.min(box[i * 6 + 2], box[j * 6 + 2]));
   const join = (i, j) => { for (let k = 0; k < 3; k++) { box[i * 6 + k] = Math.min(box[i * 6 + k], box[j * 6 + k]); box[i * 6 + 3 + k] = Math.max(box[i * 6 + 3 + k], box[j * 6 + 3 + k]); } };
   /* a grid of every sample, for nearest-sample distances within R */
-  const cs = R, gk = (x, y, z) => (Math.floor((x - gx0) / cs) * 73856093) ^ (Math.floor((y - gy0) / cs) * 19349663) ^ (Math.floor((z - gz0) / cs) * 83492791);
-  const grid = new Map(); for (let s = 0; s < NS; s++) { const k = gk(sampIn[s * 3], sampIn[s * 3 + 1], sampIn[s * 3 + 2]); let a = grid.get(k); if (!a) grid.set(k, a = []); a.push(s); }
+  const cs = R / 2, gk = (x, y, z) => (Math.floor((x - gx0) / cs) * 73856093) ^ (Math.floor((y - gy0) / cs) * 19349663) ^ (Math.floor((z - gz0) / cs) * 83492791);
+  /* cells within reach of a point's cell (half-size cells: only those that can hold a point closer than R) */
+  const OFF = []; for (let u = -2; u <= 2; u++) for (let v = -2; v <= 2; v++) for (let q = -2; q <= 2; q++) { const d = (a => Math.max(0, Math.abs(a) - 1) * cs); if (d(u) ** 2 + d(v) ** 2 + d(q) ** 2 <= R * R) OFF.push([u, v, q]); }
+  /* all samples sorted by grid cell, so a cell is one run of memory: grid maps a cell to [start, end) in SX/SY/SZ (coordinates) and SO (owner item) */
+  const key = new Int32Array(NS); for (let s = 0; s < NS; s++) key[s] = gk(sampIn[s * 3], sampIn[s * 3 + 1], sampIn[s * 3 + 2]);
+  const ord = new Uint32Array(NS); for (let s = 0; s < NS; s++) ord[s] = s; ord.sort((a, b) => key[a] - key[b] || who[a] - who[b]);
+  /* within a cell an item keeps at most PER samples (spread evenly): enough to tell touching from near, and dense areas stay quick */
+  const PER = 8, SX = new Float32Array(NS), SY = new Float32Array(NS), SZ = new Float32Array(NS), SO = new Int32Array(NS), grid = new Map(); let G = 0;
+  for (let j = 0; j < NS;) { const k = key[ord[j]], o = who[ord[j]]; let e = j; while (e < NS && key[ord[e]] === k && who[ord[e]] === o) e++;
+    const c = e - j, q = Math.min(c, PER); for (let t = 0; t < q; t++) { const s = ord[j + Math.floor((t + 0.5) * c / q)]; SX[G] = sampIn[s * 3]; SY[G] = sampIn[s * 3 + 1]; SZ[G] = sampIn[s * 3 + 2]; SO[G] = o;
+      const g = grid.get(k); if (g) g[1] = G + 1; else grid.set(k, [G, G + 1]); G++; }
+    j = e; }
+  /* the samples an item measures from: at most k, spread evenly (an average needs only a few; the side measured to keeps all) */
+  const from = (i, k, fn) => { const a = off[i], c = off[i + 1] - a, q = Math.min(c, k); for (let j = 0; j < q; j++) fn(a + Math.floor((j + 0.5) * c / q)); };
   const near = (i, fn) => {   /* fn(otherItem, distance) for samples of other items within R of item i's samples */
-    for (let s = off[i]; s < off[i + 1]; s++) { const x = sampIn[s * 3], y = sampIn[s * 3 + 1], z = sampIn[s * 3 + 2], cx = Math.floor((x - gx0) / cs), cy = Math.floor((y - gy0) / cs), cz = Math.floor((z - gz0) / cs);
-      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (let c = -1; c <= 1; c++) { const L = grid.get(((cx + a) * 73856093) ^ ((cy + b) * 19349663) ^ ((cz + c) * 83492791)); if (!L) continue;
-        for (const t of L) { const j = who[t]; if (j === i) continue; const d = Math.hypot(sampIn[t * 3] - x, sampIn[t * 3 + 1] - y, sampIn[t * 3 + 2] - z); if (d < R) fn(j, d); } } } };
+    from(i, SRC1, s => { const x = sampIn[s * 3], y = sampIn[s * 3 + 1], z = sampIn[s * 3 + 2], cx = Math.floor((x - gx0) / cs), cy = Math.floor((y - gy0) / cs), cz = Math.floor((z - gz0) / cs);
+      for (const [a, b, c] of OFF) { const L = grid.get(((cx + a) * 73856093) ^ ((cy + b) * 19349663) ^ ((cz + c) * 83492791)); if (!L) continue;
+        for (let t = L[0]; t < L[1]; t++) { const j = SO[t]; if (j === i) continue; const dx = SX[t] - x, dy = SY[t] - y, dz = SZ[t] - z, d2 = dx * dx + dy * dy + dz * dz; if (d2 < R * R) fn(j, Math.sqrt(d2)); } } }); };
   const node = new Int32Array(n); for (let i = 0; i < n; i++) node[i] = i;
   const own = new Int32Array(n); for (let i = 0; i < n; i++) own[i] = i;   /* which surviving slot an item now belongs to */
   const root = i => { while (own[i] !== i) { own[i] = own[own[i]]; i = own[i]; } return i; };
@@ -104,14 +116,16 @@ function cluster(boxIn, sampIn, off) {
      the body along a small part of its surface, so most of it is far away. Merging also costs a little for growing the box. */
   const slots = []; for (let i = 0; i < n; i++) if (root(i) === i) slots.push(i);
   const m = slots.length, at = new Int32Array(n).fill(-1); slots.forEach((s, x) => { at[s] = x; });
-  const acc = new Float64Array(m * m), w = new Float64Array(m), best1 = new Map();
+  const acc = new Float64Array(m * m), w = new Float64Array(m), bd = new Float64Array(m), stamp = new Int32Array(m).fill(-1), hit = new Int32Array(m), slotOf = new Int32Array(NS);
+  for (let t = 0; t < G; t++) slotOf[t] = at[root(SO[t])];   /* in sorted order, like SX/SY/SZ */
+  let tick = 0;
   for (let i = 0; i < n; i++) { const a = at[root(i)];
-    for (let s = off[i]; s < off[i + 1]; s++) { best1.clear(); const x = sampIn[s * 3], y = sampIn[s * 3 + 1], z = sampIn[s * 3 + 2], cx = Math.floor((x - gx0) / cs), cy = Math.floor((y - gy0) / cs), cz = Math.floor((z - gz0) / cs);
-      for (let u = -1; u <= 1; u++) for (let v = -1; v <= 1; v++) for (let q = -1; q <= 1; q++) { const L = grid.get(((cx + u) * 73856093) ^ ((cy + v) * 19349663) ^ ((cz + q) * 83492791)); if (!L) continue;
-        for (const t of L) { const b = at[root(who[t])]; if (b === a) continue; const d = Math.hypot(sampIn[t * 3] - x, sampIn[t * 3 + 1] - y, sampIn[t * 3 + 2] - z); if (d < R && !(best1.get(b) <= d)) best1.set(b, d); } }
-      best1.forEach((d, b) => { acc[a * m + b] += R - d; });   /* stored as the saving against the cap */
-    }
-    w[a] += off[i + 1] - off[i]; }
+    from(i, SRC, s => { tick++; let nh = 0; const x = sampIn[s * 3], y = sampIn[s * 3 + 1], z = sampIn[s * 3 + 2], cx = Math.floor((x - gx0) / cs), cy = Math.floor((y - gy0) / cs), cz = Math.floor((z - gz0) / cs);
+      for (const [u, v, q] of OFF) { const L = grid.get(((cx + u) * 73856093) ^ ((cy + v) * 19349663) ^ ((cz + q) * 83492791)); if (!L) continue;
+        for (let t = L[0]; t < L[1]; t++) { const b = slotOf[t]; if (b === a) continue; const dx = SX[t] - x, dy = SY[t] - y, dz = SZ[t] - z, d2 = dx * dx + dy * dy + dz * dz; if (d2 >= R * R) continue;
+          if (stamp[b] !== tick) { stamp[b] = tick; bd[b] = d2; hit[nh++] = b; } else if (d2 < bd[b]) bd[b] = d2; } }
+      for (let k = 0; k < nh; k++) { const b = hit[k]; acc[a * m + b] += R - Math.sqrt(bd[b]); }   /* stored as the saving against the cap */
+      w[a]++; }); }
   const dir = new Float32Array(m * m);   /* dir[a][b]: average capped distance from a's samples to b */
   for (let a = 0; a < m; a++) for (let b = 0; b < m; b++) dir[a * m + b] = a === b ? 0 : R - acc[a * m + b] / w[a];
   const sl = x => slots[x], live = new Uint8Array(m).fill(1), dia = new Float64Array(m); for (let x = 0; x < m; x++) dia[x] = dg(sl(x));

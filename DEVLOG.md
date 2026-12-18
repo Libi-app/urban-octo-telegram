@@ -4,6 +4,17 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.21.1 — Parts are worked out much faster
+- **The problem.** The live check of v14.21 on the owner's Ferrari found the right parts (four wheels, seats with belts, steering, body, interior) but took **25.8 s**.
+- **The cause.** I first suspected the merge loop. Measuring an offline copy said otherwise: merging took 0.4 s, and 65 s of a 70 s run went to measuring how much each piece hugs its neighbours.
+- **The fixes, measured on a deliberately crowded 1,760-piece test (70 s before):**
+  1. Measure *from* at most 32 evenly spread points per piece (8 for the first rough pass). An average needs only a few points; the side measured *to* keeps its points, so touching stays exact. Flat arrays replace a per-point lookup table. 70 → 9.0 s.
+  2. Store the points sorted by grid cell, so each cell is one run of memory. 9.0 → 5.7 s.
+  3. Use half-size cells and visit only those that can lie within reach. 5.7 → 5.3 s.
+  4. Keep at most 8 points per piece per cell. 5.3 → 4.6 s.
+- **Result:** 70 → 4.6 s (15× faster) on that test, and the test car's parts come out the same (explode suite 30/30).
+- The module now records how long a model took (`state().ms`), so the live check can report it.
+
 ## v14.21 — Parts: the exploded view and Scene, reworked after the owner's first try
 **What the owner saw in v14.20:**
 - The Spread slider lagged and kept "loading", so it couldn't be dragged back and forth.

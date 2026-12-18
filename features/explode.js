@@ -49,7 +49,7 @@ const visibleChain = o => { for (let p = o; p; p = p.parent) if (!p.visible) ret
 async function analyze() {
   const model = X.model(); if (!model) return;
   if (P.model === model && (P.state === 'ready' || P.state === 'busy')) return P.busyP;
-  reset(); P.model = model; P.state = 'busy'; P.prog = 'Finding parts…'; drawAll();
+  reset(); P.model = model; P.state = 'busy'; P.prog = 'Finding parts…'; P.t0 = performance.now(); drawAll();
   P.busyP = (async () => {
     try {
       model.updateMatrixWorld(true);
@@ -79,10 +79,10 @@ async function analyze() {
       const cnt = items.map(it => { const c = it.samp.length / 3; return Math.min(c, Math.max(12, Math.round(c * keep))); }), soff = new Uint32Array(N + 1); cnt.forEach((c, i) => { soff[i + 1] = soff[i] + c; });
       const box = new Float32Array(N * 6), samp = new Float32Array(soff[N] * 3);
       items.forEach((it, i) => { box.set(it.box, i * 6); const c = it.samp.length / 3, k = cnt[i]; for (let j = 0; j < k; j++) { const src = Math.floor((j + 0.5) * c / k); samp[(soff[i] + j) * 3] = it.samp[src * 3]; samp[(soff[i] + j) * 3 + 1] = it.samp[src * 3 + 1]; samp[(soff[i] + j) * 3 + 2] = it.samp[src * 3 + 2]; } it.samp = null; });
-      const res = await ask({ type: 'cluster', box, samp, soff }, [box.buffer, samp.buffer, soff.buffer]); if (P.model !== X.model()) return;
+      const tg = performance.now(), res = await ask({ type: 'cluster', box, samp, soff }, [box.buffer, samp.buffer, soff.buffer]); if (P.model !== X.model()) return;
       if (res.error) throw new Error(res.error);
       buildTree(res.r.merges, res.r.cost);
-      P.state = 'ready';
+      P.state = 'ready'; P.ms = { all: Math.round(performance.now() - P.t0), group: Math.round(performance.now() - tg) };
     } catch (e) { P.state = 'error'; P.err = String(e.message || e); X.logErr('parts', e); }
     finally { P.busyP = null; if (P.model === X.model()) { sync(); drawAll(); } }
   })();
@@ -323,7 +323,7 @@ export function mount(ctx) {
       if (f === undefined) return false; select(f); return true; },
     /* View → Exploded view, command search, Libi, tests */
     state: () => ({ state: P.state, spread: V.spread, exploded: V.spread > 0 && !!V.grp, standIns: !!V.grp, pieces: P.N, fixed: P.fixed, top: P.state === 'ready' && P.root >= 0 ? dkids(P.root).map(n => ({ n, name: nameOf(n), pieces: P.hi[n] - P.lo[n], tris: P.tris[n] })) : [],
-      sel: V.sel, iso: V.iso, hidden: [...V.hidden], open: [...P.open], frontier: V.front ? V.front.slice() : null, builds: V.builds, hiddenOriginals: V.orig.length, standInGeometries: V.made.length,
+      sel: V.sel, iso: V.iso, hidden: [...V.hidden], open: [...P.open], frontier: V.front ? V.front.slice() : null, builds: V.builds, ms: P.ms || null, hiddenOriginals: V.orig.length, standInGeometries: V.made.length,
       parts: V.grp ? [...V.conts.entries()].map(([n, c]) => ({ n, name: nameOf(n), off: c.position.toArray(), visible: c.visible, ghost: c.children.some(px => px.material === V.ghost), meshes: c.children.length })) : [] }),
     box: n => Array.from(P.box.subarray(n * 6, n * 6 + 6)),
     async ready() { await analyze(); while (P.busyP) await P.busyP; return P.state; },
