@@ -1,1 +1,1 @@
-{"release": "14.25.2", "note": "Exploded view opens out in all directions: parts inside leave through the side they sit on, along X, Y and Z. Quieter guide lines."}
+{"release": "14.26", "note": "Exploded view: leader lines on the numbers, adjust any part by hand (drag it, or pick its direction and distance), and a proper parts panel with Up, Adjust and Explode-into buttons."}

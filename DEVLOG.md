@@ -4,6 +4,33 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.26 — leader lines, adjust a part by hand, a proper parts panel (owner's request)
+- **Leader lines:**
+  - Each number sits 56 px off its part, pushed away from the middle of the exploded view on screen, with a thin line and a dot leading to the part (an SVG layer under the numbers).
+  - The lines have a dark edge so they show on light and dark parts alike. The first version was invisible on white parts.
+  - The picked part's number, line and dot turn to the accent colour.
+- **Adjust by hand** (`XS.adj`: per part, `dir` = X−…Z+ or Auto, and `k` = distance ×, 0–400%):
+  - A chosen direction replaces the automatic one, and the part still queues behind anything ahead of it in that lane. The distance scales its move.
+  - **Drag a part in the view along its line** to set the distance. Pointer handlers sit in the capture phase on the viewer's parent, so they run before the camera controls, which are paused while dragging.
+  - Tapping a part picks it. A tap on a main part (which stays) works on the assembly it belongs to.
+  - Remembered per model in `localStorage` (`xp.adj.<asset id>`). Entries are checked against the part's piece count and dropped if the model's parts no longer match.
+- **Parts panel**, styled like Scene → Parts:
+  - a path ("Whole model › Wheel 1") with an Up button;
+  - a row per part: number badge, name, a "stays" tag on the main part, "adjusted" when changed, Adjust (✥) and Explode just this part (⤢);
+  - an adjust card for the picked part: Direction (Auto, showing what Libi chose, then X−, X+, Y−, Y+, Z−, Z+), Distance with a %, Reset this part, Reset all (n), and a tip about dragging.
+  - Clicking a number now picks the part. Explode-into is the ⤢ button.
+- **Tests** (`tests/explode.py`, 63 checks):
+  - rows, numbers and buttons;
+  - leader lines, with every number at least 20 px from its dot;
+  - the path and Up button;
+  - the main part marked and not adjustable;
+  - the picked part's adjust card;
+  - Y+ sends the part straight up;
+  - 200% doubles the move;
+  - adjustments remembered;
+  - dragging the part back along its line in the view lowers its distance while the camera stays still;
+  - Reset all restores Libi's layout and clears the saved entry.
+
 ## v14.25.2 — the model opens out along X, Y and Z (owner's note)
 - **The note:** parts went mostly vertically up. He asked to explode through a sphere, or at least along the X, Y and Z directions, to give the parts more room.
 - **Change (Along axes):** a part inside its base now leaves through the side it sits nearest to: the largest of its offsets from the base's centre, measured in the base's half-sizes, on each axis. So a left seat goes left, a front part goes forward and a floor part goes down.

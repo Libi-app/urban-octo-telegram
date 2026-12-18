@@ -4,6 +4,13 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.26 — 18 Dec 2026
+### Added
+- **Exploded view:**
+  - Leader lines from each number to its part.
+  - Adjust any part by hand: drag it in the view to bring it closer or push it further, or pick it and choose its direction (X, Y, Z) and distance. Adjustments are remembered for each model.
+  - A parts panel matching the rest of Libi: where you are (with Up), a row per part with Adjust and Explode-into buttons, and an adjust card.
+
 ## 14.25.2 — 18 Dec 2026
 ### Changed
 - The exploded view opens out in all directions: parts inside another leave through the side they sit on (left, right, front, back, up or down) instead of mostly upwards. For a spherical spread, choose Style → Outward.

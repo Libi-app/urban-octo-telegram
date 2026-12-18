@@ -339,7 +339,7 @@ Reference: Paradigm 3D Viewer. Rules: keep every feature and format, never weake
 *Checking work, including hidden and inner parts, live while modelling.*
 *Needs: Phase 2 (tool homes).*
 
-**Part 1: Exploded view, works on combined models too (Medium) ✓** *(done, v14.20; reworked in v14.21: pieces are grouped into parts, Scene → Parts shows them with per-part Mesh check counts)*
+**Part 1: Exploded view, works on combined models too (Medium) ✓** *(done, v14.20; reworked through v14.26: parts grouped into assemblies, CAD-style layout along X/Y/Z, a selected part explodes in place, guide and leader lines with numbered parts, adjust any part by hand)*
 - **Separate meshes:** parts slide apart from the model's centre with a slider, so hidden and inner parts become visible.
 - **Fully combined models:** even when everything is one merged mesh, Libi finds the loose pieces inside it: groups of faces that don't share vertices, such as a wheel, bolt or seat that was combined but never welded. Each piece explodes on its own.
   - This uses the same welded-topology analysis Mesh check already runs in the background.
