@@ -1,1 +1,1 @@
-{"release": "14.24.2", "note": "Mesh check: marks stay on the model with compressed normals, and the problem list no longer overlaps in a narrow panel."}
+{"release": "14.25", "note": "Exploded view keeps the model\u2019s own materials and textures (no blue colouring). Guide lines and numbers can be switched off."}

@@ -142,7 +142,7 @@ const kidsOf = n => P.state === 'ready' && n >= 0 ? dkids(n) : [];
    - assembly order: the slider moves the big assemblies first, then their sub-parts follow. */
 const XS = { style: (() => { try { return localStorage.getItem('xp.style') === 'out' ? 'out' : 'axes'; } catch { return 'axes'; } })(),
   detail: (() => { try { const d = +localStorage.getItem('xp.detail'); return d >= 1 && d <= 4 ? d : 3; } catch { return 3; } })(), scope: 'all', lay: null, key: '',
-  look: (() => { try { return localStorage.getItem('xp.look') === 'model' ? 'model' : 'blueprint'; } catch { return 'blueprint'; } })() };
+  guides: (() => { try { return localStorage.getItem('xp.guides') !== '0'; } catch { return true; } })() };
 /* v14.24: a selected part is what explodes. It stays exactly where it is (its own base holds still) and the rest of the model is
    hidden while it's exploded, so the part being studied never moves away. With nothing selected the whole model explodes. */
 const xroot = () => V.sel !== null ? V.sel : P.root;
@@ -266,41 +266,27 @@ function look() {
     if (V.iso !== null && !within(f, V.iso)) vis = false;
     const inSel = V.sel === null || within(f, V.sel);
     if (!inSel && V.spread > 0) vis = false;   /* exploding a selected part: only that part is shown */
-    c.visible = vis; const gh = !inSel, bpo = bpOn() && !gh;
-    c.children.forEach(px => { if (!px.isMesh) return; px.material = gh ? V.ghost : bpo ? bpMat().fill : px.userData.mat; px.castShadow = !gh && !bpo && (px.userData.cast ?? (px.userData.cast = px.castShadow)); px.renderOrder = gh ? 2 : 0;
-      if (bpo) bpEdges(px); if (px.userData.edge) px.userData.edge.visible = bpo; });
+    c.visible = vis; const gh = !inSel;
+    c.children.forEach(px => { if (!px.isMesh) return; px.material = gh ? V.ghost : px.userData.mat; px.castShadow = !gh && (px.userData.cast ?? (px.userData.cast = px.castShadow)); px.renderOrder = gh ? 2 : 0; });
   });
   bpScene();
 }
-/* ---------------- blueprint look (v14.24) ----------------
-   While exploded: a navy background, every part a flat fill with light outlines, dashed trails from each part back to where it
-   belongs, and numbered callouts that match the parts list in View → Exploded view. Outlines are made once per stand-in and kept. */
-const bpOn = () => XS.look === 'blueprint' && V.spread > 0 && !!V.grp;
+/* ---------------- guides (v14.25) ----------------
+   The exploded-drawing conventions, on the model's own materials: dashed lines from each part back to where it belongs, and
+   numbered callouts that match the parts list in View → Exploded view. (v14.24's navy blueprint colouring is gone: it hid the
+   textures; the layout is what makes it read like a drawing.) */
+const bpOn = () => XS.guides && V.spread > 0 && !!V.grp;
 function bpMat() {
-  if (!V.bp) V.bp = { fill: new THREE.MeshBasicMaterial({ color: 0x1b4675, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, toneMapped: false }),
-    line: new THREE.LineBasicMaterial({ color: 0xdcebff, toneMapped: false }), trail: new THREE.LineDashedMaterial({ color: 0x8fb8ff, dashSize: 1, gapSize: 0.6, transparent: true, opacity: 0.75, toneMapped: false }),
-    edges: new Map(), trails: null, bg: undefined, ovr: undefined, edgeTris: 0 };
+  if (!V.bp) V.bp = { trail: new THREE.LineDashedMaterial({ color: 0xc9d3e3, dashSize: 1, gapSize: 0.6, transparent: true, opacity: 0.8, depthTest: false, toneMapped: false }), trails: null };
   return V.bp;
 }
-function bpEdges(px) {
-  if (px.userData.edge) return; const B = bpMat(); let eg = B.edges.get(px.geometry);
-  if (!eg) { const t = px.geometry.index ? px.geometry.index.count / 3 : px.geometry.attributes.position.count / 3;
-    if (B.edgeTris + t > 3e6) return;   /* very heavy models: fill only beyond 3 million triangles of outlines */
-    B.edgeTris += t; eg = new THREE.EdgesGeometry(px.geometry, 30); B.edges.set(px.geometry, eg); }
-  const l = new THREE.LineSegments(eg, B.line); l.matrixAutoUpdate = false; l.raycast = () => {}; px.add(l); px.userData.edge = l;
-}
-function bpScene() {
-  const on = bpOn(), B = on || V.bp ? bpMat() : null; if (!B) return;
-  if (on && B.bg === undefined) { B.bg = X.scene.background; B.ovr = X.scene.overrideMaterial; X.scene.background = new THREE.Color(0x0d2747); X.scene.overrideMaterial = null; }
-  if (!on && B.bg !== undefined) { X.scene.background = B.bg; X.scene.overrideMaterial = B.ovr; B.bg = undefined; B.ovr = undefined; }
-  bpTrails(); bpLabels();
-}
+function bpScene() { if (!bpOn() && !V.bp) return; bpMat(); bpTrails(); bpLabels(); }
 function bpTrails() {
   const B = V.bp; if (!B) return; const on = bpOn();
   if (!on) { if (B.trails) B.trails.visible = false; return; }
   const F = V.front || [], pts = [];
   for (const f of F) { const c = V.conts.get(f); if (!c || !c.visible || c.position.lengthSq() < 1e-12) continue; const a = centre(f); pts.push(a.x, a.y, a.z, a.x + c.position.x, a.y + c.position.y, a.z + c.position.z); }
-  if (!B.trails || B.trails.parent !== V.grp) { const g = new THREE.BufferGeometry(); B.trails = new THREE.LineSegments(g, B.trail); B.trails.frustumCulled = false; B.trails.raycast = () => {}; V.grp.add(B.trails); }
+  if (!B.trails || B.trails.parent !== V.grp) { const g = new THREE.BufferGeometry(); B.trails = new THREE.LineSegments(g, B.trail); B.trails.frustumCulled = false; B.trails.raycast = () => {}; B.trails.renderOrder = 997; V.grp.add(B.trails); }
   const g = B.trails.geometry; g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); B.trails.computeLineDistances(); B.trails.visible = pts.length > 0;
   const D = dia(xroot()) || 1; B.trail.dashSize = D * 0.012; B.trail.gapSize = D * 0.008;
 }
@@ -321,8 +307,7 @@ function posLabels() {
     const vis = p.z < 1 && Math.abs(p.x) < 1.05 && Math.abs(p.y) < 1.05; el.style.display = vis ? '' : 'none';
     el.style.transform = `translate(${(p.x + 1) / 2 * r.width + r.left - hr.left - 11}px, ${(1 - p.y) / 2 * r.height + r.top - hr.top - 26}px)`; });
 }
-function bpDrop() { const B = V.bp; if (!B) return; B.edges.forEach(g => g.dispose()); B.edges.clear(); B.edgeTris = 0; if (B.trails) { B.trails.geometry.dispose(); B.trails = null; } const host = document.getElementById('xpLabels'); if (host) host.textContent = '';
-  if (B.bg !== undefined) { X.scene.background = B.bg; X.scene.overrideMaterial = B.ovr; B.bg = undefined; B.ovr = undefined; } }
+function bpDrop() { const B = V.bp; if (!B) return; if (B.trails) { B.trails.geometry.dispose(); B.trails = null; } const host = document.getElementById('xpLabels'); if (host) host.textContent = ''; }
 function reset() { drop(); P.model = null; P.state = 'idle'; P.items = []; P.ents = new Map(); P.N = 0; P.root = -1; P.dk = new Map(); P.par = new Map(); P.nm = new Map(); P.open = new Set(); P.mk = null; P.mkRes = null;
   V.hidden = new Set(); V.iso = null; V.sel = null; V.spread = 0; }
 
@@ -423,7 +408,7 @@ function panel() {   /* View → Exploded view */
       <label class="row xp-row"><span>Spread</span><input type="range" id="xpSpread" min="0" max="100" step="1" value="${Math.round(V.spread * 100)}" aria-label="Spread"></label>
       <div class="row xp-row"><span>Style</span><div class="scnseg" id="xpStyle" role="radiogroup" aria-label="Exploded view style"><button data-v="axes" role="radio" title="Each part slides along X, Y or Z, out of the part it sits in">Along axes</button><button data-v="out" role="radio" title="Each part moves straight away from the centre of its assembly, like an engine's cylinders">Outward</button></div></div>
       <label class="row xp-row"><span>Detail</span><input type="range" id="xpDetail" min="1" max="4" step="1" value="${XS.detail}" aria-label="Levels of parts that come apart"><em id="xpDetailV" class="xp-v"></em></label>
-      <div class="row xp-row"><span>Look</span><div class="scnseg" id="xpLook" role="radiogroup" aria-label="Look while exploded"><button data-v="blueprint" role="radio" title="Navy background, outlines, dashed trails and numbered parts — like an exploded-view drawing">Blueprint</button><button data-v="model" role="radio" title="The model's own materials">Model</button></div></div>
+      <div class="row mck-onoff"><label for="xpGuides" title="Dashed lines back to where each part belongs, and numbered parts matching the list below">Guide lines and numbers</label><span class="sw2"><input type="checkbox" role="switch" id="xpGuides"${XS.guides ? ' checked' : ''}><i></i></span></div>
       <div class="xp-what" id="xpWhat"></div><ol class="xp-legend" id="xpLegend"></ol>
       <p class="hint" id="xpStat"></p><div class="tree xp-tree" id="xpTree"></div>
       <div class="aic-btns"><button class="btn" id="xpCollapse">Collapse</button></div>`;
@@ -434,11 +419,11 @@ function panel() {   /* View → Exploded view */
     h.querySelector('#xpCollapse').onclick = () => { sl.value = 0; setSpread(0); marksSoon(0); syncCollapse(); };
     h.querySelectorAll('#xpStyle button').forEach(b => b.onclick = () => { XS.style = b.dataset.v; try { localStorage.setItem('xp.style', XS.style); } catch {} XS.key = ''; sync(); marksSoon(); drawAll(); });
     h.querySelector('#xpDetail').oninput = e => { XS.detail = +e.target.value; try { localStorage.setItem('xp.detail', String(XS.detail)); } catch {} sync(); marksSoon(); drawAll(); };
-    h.querySelectorAll('#xpLook button').forEach(b => b.onclick = () => { XS.look = b.dataset.v; try { localStorage.setItem('xp.look', XS.look); } catch {} sync(); drawAll(); });
+    h.querySelector('#xpGuides').onchange = e => { XS.guides = e.target.checked; try { localStorage.setItem('xp.guides', XS.guides ? '1' : '0'); } catch {} sync(); drawAll(); };
   }
   h.querySelectorAll('#xpStyle button').forEach(b => { const on = b.dataset.v === XS.style; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
   const dv = h.querySelector('#xpDetailV'); if (dv) dv.textContent = ['', 'Assemblies', 'Sub-assemblies', 'Parts', 'Every piece'][XS.detail] + (detailCap() < XS.detail ? ' (2 on Light)' : '');
-  h.querySelectorAll('#xpLook button').forEach(b => { const on = b.dataset.v === XS.look; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+  { const gs = h.querySelector('#xpGuides'); if (gs) gs.checked = XS.guides; }
   const wh = h.querySelector('#xpWhat'), lg = h.querySelector('#xpLegend');
   if (wh) { wh.textContent = ''; if (P.state === 'ready' && P.root >= 0) {
     if (V.sel === null) wh.append(X.h('span', { text: 'Exploding the whole model. Pick a part (in the list below or Scene → Parts) to explode just that part.' }));
@@ -480,8 +465,8 @@ export function mount(ctx) {
       if (f === undefined) return false; select(f); return true; },
     /* View → Exploded view, command search, Libi, tests */
     style: v => { XS.style = v === 'out' ? 'out' : 'axes'; XS.key = ''; sync(); drawAll(); }, detail: d => { XS.detail = Math.max(1, Math.min(4, d | 0)); sync(); drawAll(); }, scope: v => { XS.scope = v === 'sel' ? 'sel' : 'all'; sync(); drawAll(); },
-    look: v => { XS.look = v === 'model' ? 'model' : 'blueprint'; sync(); drawAll(); },
-    state: () => ({ state: P.state, spread: V.spread, style: XS.style, look: XS.look, blueprint: bpOn(), callouts: bpCallouts().length, trails: V.bp && V.bp.trails && V.bp.trails.visible ? V.bp.trails.geometry.attributes.position.count / 2 : 0, background: X.scene.background && X.scene.background.isColor ? X.scene.background.getHexString() : null, detail: XS.detail, xroot: P.root >= 0 ? xroot() : null, exploded: V.spread > 0 && !!V.grp, standIns: !!V.grp, pieces: P.N, fixed: P.fixed, top: P.state === 'ready' && P.root >= 0 ? dkids(P.root).map(n => ({ n, name: nameOf(n), pieces: P.hi[n] - P.lo[n], tris: P.tris[n] })) : [],
+    guides: on => { XS.guides = !!on; sync(); drawAll(); },
+    state: () => ({ state: P.state, spread: V.spread, style: XS.style, guides: bpOn(), callouts: bpCallouts().length, trails: V.bp && V.bp.trails && V.bp.trails.visible ? V.bp.trails.geometry.attributes.position.count / 2 : 0, background: X.scene.background && X.scene.background.isColor ? X.scene.background.getHexString() : null, detail: XS.detail, xroot: P.root >= 0 ? xroot() : null, exploded: V.spread > 0 && !!V.grp, standIns: !!V.grp, pieces: P.N, fixed: P.fixed, top: P.state === 'ready' && P.root >= 0 ? dkids(P.root).map(n => ({ n, name: nameOf(n), pieces: P.hi[n] - P.lo[n], tris: P.tris[n] })) : [],
       sel: V.sel, iso: V.iso, hidden: [...V.hidden], open: [...P.open], frontier: V.front ? V.front.slice() : null, builds: V.builds, ms: P.ms || null, hiddenOriginals: V.orig.length, standInGeometries: V.made.length,
       parts: V.grp ? [...V.conts.entries()].map(([n, c]) => ({ n, name: nameOf(n), off: c.position.toArray(), visible: c.visible, ghost: c.children.some(px => px.material === V.ghost), meshes: c.children.length })) : [] }),
     box: n => Array.from(P.box.subarray(n * 6, n * 6 + 6)),

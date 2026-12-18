@@ -234,13 +234,15 @@ async def main():
                 ok('…its main part stays exactly where it is at every step of the slider', all(next(x for x in o['parts'] if x['n'] == base2)['off'] == [0, 0, 0] for o in offs), base2)
                 ok('…the rest of the model is hidden while it is exploded', all(x['visible'] == (x['n'] in wk2) for x in ss['parts']), sum(1 for x in ss['parts'] if x['visible']))
                 ok('…and the camera does not move while the spread changes', max(abs(a_ - b_) for a_, b_ in zip(cam0, cam1)) < 1e-6, [cam0, cam1])
-                # blueprint look
-                ok('Blueprint look: navy background, dashed trails, numbered callouts on the parts', ss['look'] == 'blueprint' and ss['blueprint'] and ss['background'] == '0d2747' and ss['trails'] >= 4 and ss['callouts'] == len(wk2) and await pg.evaluate("document.querySelectorAll('#xpLabels .xp-call').length") == len(wk2), [ss['background'], ss['trails'], ss['callouts']])
+                # guides on the model's own materials (v14.25: no blue colouring)
+                mats = await pg.evaluate("(() => { const g = window.__viewer.scene.getObjectByName('libi-parts'); let own = 0, other = 0; g.traverse(o => { if (o.isMesh && o.visible !== false && o.parent && o.parent.visible) { if (o.material === o.userData.mat) own++; else other++; } }); return { own, other }; })()")
+                ok('exploded parts keep their own materials and textures (no blueprint colouring)', mats['own'] > 0 and mats['other'] == 0 and ss['background'] != '0d2747', [mats, ss['background']])
+                ok('guide lines and numbered callouts are on by default', ss['guides'] and ss['trails'] >= 4 and ss['callouts'] == len(wk2) and await pg.evaluate("document.querySelectorAll('#xpLabels .xp-call').length") == len(wk2), [ss['trails'], ss['callouts']])
                 ok('…with a matching parts list in the panel that opens a part', await pg.evaluate("document.querySelectorAll('#xpLegend li').length") == len(wk2))
-                await api(pg, "a.look('model'); return 1;")
+                await api(pg, "a.guides(false); return 1;")
                 s4 = await api(pg, "return a.state();")
-                ok('Model look puts the background and materials back', not s4['blueprint'] and s4['background'] != '0d2747' and s4['callouts'] == 0, s4['background'])
-                await api(pg, "a.look('blueprint'); return 1;")
+                ok('the Guide lines and numbers switch turns them off', not s4['guides'] and s4['callouts'] == 0 and s4['trails'] == 0 and await pg.evaluate("document.querySelectorAll('#xpLabels .xp-call').length") == 0, s4['callouts'])
+                await api(pg, "a.guides(true); return 1;")
                 await api(pg, f"a.select({wheels[2]['n']}); a.detail(1); await a.set(0.6); return 1;")   # deselect, back to the whole model
                 # Scene: select, hide, isolate
                 await pg.evaluate("document.querySelector('.ritem[data-sec=scene]').click()"); await pg.wait_for_timeout(500)

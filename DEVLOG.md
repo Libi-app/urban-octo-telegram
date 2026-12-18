@@ -4,6 +4,16 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.25 — Exploded view keeps its textures (owner's note)
+- **The note:** the blue colouring ruined the textures. "Blueprint style" meant the way the parts are laid out, not the colours.
+- **Removed:** the navy background, the flat fill and the edge outlines (`EdgesGeometry`). That also drops the outline memory and build time.
+- **Exploded parts keep their own materials.** Kept, in neutral colours: dashed trails (light grey, drawn on top) and the numbered callouts (dark with a light ring) matching the panel's parts list. They sit behind a **Guide lines and numbers** switch, on by default and remembered (`xp.guides`).
+- **Tests** (`tests/explode.py`, 54 checks):
+  - every visible stand-in uses its own material, and the background isn't changed;
+  - guides on by default;
+  - the parts list still matches;
+  - the switch removes trails and callouts.
+
 ## v14.24.2 — Mesh check rows overlapped in a narrow panel
 - **Found during the v14.24.1 live check:** with the View panel about 280 px wide, the extra "Only" button squeezed each row's name until words spilled over the count ("Non-manifold", "Duplicate").
 - **Fix:** rows wrap. The name keeps at least 110 px and the buttons drop below it when there isn't room.
