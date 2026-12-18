@@ -4,6 +4,9 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.22.1 — the switch now looks like Grid / Axes
+- The live check showed my first switch didn't match the panel: its label was on the right and it used its own styling. It now uses the panel's own `sw2` switch, with the label "Check for problems" on the left.
+
 ## v14.22 — Mesh check on/off switch (owner's request)
 - **The switch:** an On/Off switch at the top of View → Mesh check, remembered on this device (`mck.off`).
 - **Off means:**

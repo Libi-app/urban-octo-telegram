@@ -110,7 +110,7 @@ function mckGo(t) {
 /* ---- the View panel block ---- */
 function mckRender() {
   const h = X.$('mckBox'); if (!h) return;
-  const onoff = `<label class="row mck-onoff"><input type="checkbox" role="switch" id="mckOn"${MCK.off ? '' : ' checked'}> <span>Mesh check ${MCK.off ? 'off' : 'on'}</span></label>`;
+  const onoff = `<div class="row mck-onoff"><label for="mckOn">Check for problems</label><span class="sw2"><input type="checkbox" role="switch" id="mckOn" aria-label="Mesh check on or off"${MCK.off ? '' : ' checked'}><i></i></span></div>`;   /* same switch as Grid / Axes */
   if (MCK.off) { h.innerHTML = onoff + '<p class="hint">Off: nothing is checked or marked, and Scene → Parts shows no problem counts. Turn it on to check this model.</p>'; mckBind(h); return; }
   if (!X.model()) { h.innerHTML = onoff + '<p class="hint">Open a model to check it.</p>'; mckBind(h); return; }
   if (MCK.busy) { h.innerHTML = `<p class="hint">${X.esc(MCK.prog || 'Checking…')}</p>`; return; }

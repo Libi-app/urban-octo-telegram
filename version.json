@@ -1,1 +1,1 @@
-{"release": "14.22", "note": "Mesh check has an on/off switch (View \u2192 Mesh check, or search \u201cTurn Mesh check off\u201d). Off: no marks, no problem counts, no automatic checks."}
+{"release": "14.22.1", "note": "Mesh check on/off switch (View \u2192 Mesh check), styled like the Grid and Axes switches."}

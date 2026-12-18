@@ -217,7 +217,7 @@ async def main():
                 await pg.evaluate("(() => { document.querySelector('.ritem[data-sec=view]').click(); const d = document.querySelector('details.grp[data-g=\"mcheck\"]'); if (d) d.open = true; })()"); await pg.wait_for_timeout(400)
                 await pg.evaluate("(() => { const c = document.getElementById('mckOn'); c.checked = false; c.dispatchEvent(new Event('change', { bubbles: true })); })()"); await pg.wait_for_timeout(500)
                 off = await pg.evaluate("(() => { const m = window.__viewer.mck(); return { off: m.off, res: !!m.res, marks: !!(m.grp && m.grp.parent), saved: localStorage.getItem('mck.off'), panel: document.getElementById('mckBox').textContent.slice(0, 80), go: !!document.getElementById('mckGo') }; })()")
-                ok('the Mesh check switch turns it off: results and marks gone, no Check button, remembered', off['off'] and not off['res'] and not off['marks'] and off['saved'] == '1' and not off['go'] and 'off' in off['panel'], off)
+                ok('the Mesh check switch turns it off: results and marks gone, no Check button, remembered', off['off'] and not off['res'] and not off['marks'] and off['saved'] == '1' and not off['go'] and 'Off:' in off['panel'], off)
                 await pg.evaluate("document.querySelector('.ritem[data-sec=scene]').click()"); await pg.wait_for_timeout(600)
                 ok('…and Scene → Parts shows no problem counts while it is off', await pg.evaluate("document.querySelectorAll('#scnTree .pbad').length === 0"))
                 await pg.evaluate("(() => { localStorage.setItem('mck.auto', '1'); window.__viewer.mck().auto = true; })()")
