@@ -4,6 +4,10 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.24.1 — 18 Dec 2026
+### Fixed
+- Mesh check marks floated off some models (those that store their normals compressed, like the F40).
+
 ## 14.24 — 18 Dec 2026
 ### Changed
 - **Exploded view, blueprint style:**

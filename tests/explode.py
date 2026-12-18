@@ -283,6 +283,16 @@ async def main():
                 only = await pg.evaluate("(() => { const b = document.querySelector('#mckBox [data-only]'); if (!b) return null; const t = b.dataset.only; b.click(); const g = window.__viewer.mck().grp; return { t, ok: g.children.filter(o => o.userData.t !== undefined).every(o => o.visible === (o.userData.t === t)), all: !!document.getElementById('mckAll') }; })()")
                 ok('“Only” shows just one kind of problem, and “Show every kind” is offered', only and only['ok'] and only['all'], only)
                 await pg.evaluate("document.getElementById('mckAll') && document.getElementById('mckAll').click()")
+                # quantized normals (Int8, normalized — as some files store them) must not push marks off the model (v14.24.1)
+                q = await pg.evaluate("""(async () => { const V = window.__viewer, mc = await V.feature('meshcheck'); let worst = 0, n = 0;
+                    V.model().traverse(o => { if (!o.isMesh) return; if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals(); const a = o.geometry.attributes.normal, q = new Int8Array(a.count * 3);
+                      for (let i = 0; i < a.count; i++) { q[i * 3] = Math.round(a.getX(i) * 127); q[i * 3 + 1] = Math.round(a.getY(i) * 127); q[i * 3 + 2] = Math.round(a.getZ(i) * 127); }
+                      o.geometry.setAttribute('normal', new a.constructor(q, 3, true)); });
+                    mc.redraw(); await new Promise(r => setTimeout(r, 200));
+                    const box = { min: [Infinity, Infinity, Infinity], max: [-Infinity, -Infinity, -Infinity] }; V.model().traverse(o => { if (!o.isMesh) return; o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox; for (let k = 0; k < 3; k++) { box.min[k] = Math.min(box.min[k], b.min.getComponent(k)); box.max[k] = Math.max(box.max[k], b.max.getComponent(k)); } });
+                    for (const o of V.mck().grp.children) { const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i++) { n++; for (let k = 0; k < 3; k++) { const v = p.array[i * 3 + k]; worst = Math.max(worst, box.min[k] - v, v - box.max[k]); } } }
+                    return { n, worst }; })()""")
+                ok('marks stay on the model with compressed (8-bit) normals', q['n'] > 0 and q['worst'] < 0.05, q)
                 ok('command search has Hide / Show Mesh check marks', await pg.evaluate("['Hide Mesh check marks', 'Show Mesh check marks'].every(t => window.__viewer.commands().some(c => c.title === t))"))
                 await api(pg, "await a.ready(); return 1;")
                 # Collapse

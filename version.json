@@ -1,1 +1,1 @@
-{"release": "14.24", "note": "Exploded view: blueprint look (outlines, dashed trails, numbered parts), and a selected part explodes in place while the rest hides. Mesh check marks hide behind the model, the switch keeps results, and Only shows one kind of problem."}
+{"release": "14.24.1", "note": "Mesh check: marks no longer float off models whose normals are stored compressed."}

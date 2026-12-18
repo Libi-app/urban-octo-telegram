@@ -4,6 +4,12 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.24.1 — Mesh check marks floated off the model (owner's report)
+- **The report:** after toggling "See through the model", the owner's F40 showed clouds of vertex marks floating around the car.
+- **The cause:** v14.24 nudges marks along the surface normal to keep them on top of the surface, and it read `normal.array` directly. The F40 stores normals quantized (8-bit, normalized), so raw values run up to ±127, and the 0.15% nudge became 127 times larger.
+- **The fix:** normals are read through `getX/Y/Z`, which undo normalized storage, and scaled to unit length. A zero or non-finite normal gives no nudge.
+- **Test:** the explode suite now stores the test car's normals as Int8 and checks that every mark stays within the model's box. It fails on v14.24 (0.44 m outside) and passes now (0.0035 m, the intended nudge). My test car has no stored normals, which is why the bug wasn't caught before.
+
 ## v14.24 — Blueprint exploded view; a selected part explodes in place; Mesh check readable (owner's notes)
 **What the owner reported:**
 - With a seat selected, the whole F40 exploded into a tall tower, and the selected part flew away with everything else.

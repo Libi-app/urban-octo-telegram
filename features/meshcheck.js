@@ -89,10 +89,12 @@ function mckDraw() {
   const xr = !!MCK.xray;
   MCK_T.forEach(([t, , col, kind]) => { mckItems(t).forEach(it => { const x = MCK.res.list.find(y => y.mesh === it.mesh); if (!x || !x.pos) return; const P = mckPos(x), I = x.idx, vi = k => I ? I[k] : k, arr = [];
     /* v14.24: marks sit just above the surface (nudged along its normal) and are hidden behind the model, unless "See through" is on */
-    const gN = it.mesh.geometry.attributes.normal, N = !xr && gN && !gN.isInterleavedBufferAttribute && gN.count * 3 === x.pos.length ? gN.array : null;
+    /* normals read through the attribute (it undoes quantized/normalized storage such as Int8 normals, which read raw are up to 127 long) and kept unit length */
+    const gN = it.mesh.geometry.attributes.normal, N = !xr && gN && gN.count * 3 === x.pos.length ? gN : null;
+    const nv = v => { const a = N.getX(v), b = N.getY(v), c = N.getZ(v), l = Math.hypot(a, b, c); return l > 1e-6 && isFinite(l) ? [a / l, b / l, c / l] : [0, 0, 0]; };
     if (N && !it.mesh.geometry.boundingSphere) it.mesh.geometry.computeBoundingSphere(); const eps = N ? (it.mesh.geometry.boundingSphere.radius || 1) * 0.0015 : 0;
     /* v14.21: while parts are spread apart (features/explode.js) each mark moves with its part */
-    const sh = X.markShift ? X.markShift(it.mesh) : null, pt = v => { const o = sh && sh(v); arr.push(P[v * 3] + (o ? o[0] : 0) + (N ? N[v * 3] * eps : 0), P[v * 3 + 1] + (o ? o[1] : 0) + (N ? N[v * 3 + 1] * eps : 0), P[v * 3 + 2] + (o ? o[2] : 0) + (N ? N[v * 3 + 2] * eps : 0)); };
+    const sh = X.markShift ? X.markShift(it.mesh) : null, pt = v => { const o = sh && sh(v), n = N ? nv(v) : null; arr.push(P[v * 3] + (o ? o[0] : 0) + (n ? n[0] * eps : 0), P[v * 3 + 1] + (o ? o[1] : 0) + (n ? n[1] * eps : 0), P[v * 3 + 2] + (o ? o[2] : 0) + (n ? n[2] * eps : 0)); };
     if (kind === 'edge' || kind === 'vert') it.ids.forEach(pt);
     else it.ids.forEach(f => { for (let k = 0; k < 3; k++) pt(vi(f * 3 + k)); });
     if (!arr.length) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3)); let o;
