@@ -1,1 +1,1 @@
-{"release": "14.25.1", "note": "Exploded view guide lines are quieter and hide behind parts."}
+{"release": "14.25.2", "note": "Exploded view opens out in all directions: parts inside leave through the side they sit on, along X, Y and Z. Quieter guide lines."}

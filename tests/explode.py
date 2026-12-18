@@ -177,7 +177,7 @@ async def main():
                 bodyp = next(x for x in s['parts'] if x['n'] == body['n'])
                 ok('the main part (the body) stays where it is', bodyp['off'] == [0, 0, 0], bodyp['off'])
                 seats = [x for x in s['parts'] if x['name'].startswith('Seat Leather')]
-                ok('parts inside the body (the seats) lift out of the top, not down through the floor', len(seats) == 2 and all(x['off'][1] > 0 and abs(x['off'][0]) < 1e-6 and abs(x['off'][2]) < 1e-6 for x in seats), [x['off'] for x in seats])
+                ok('parts inside the body leave through the side they sit on: the two seats go out sideways, opposite ways (not all piled upwards)', len(seats) == 2 and all(abs(x['off'][2]) > 0 and abs(x['off'][0]) < 1e-6 and abs(x['off'][1]) < 1e-6 for x in seats) and seats[0]['off'][2] * seats[1]['off'][2] < 0, [x['off'] for x in seats])
                 ok('the wheels slide out sideways along one axis, each to its own side', len(wp) == 4 and all(sum(1 for v in x['off'] if abs(v) > 1e-6) == 1 and abs(x['off'][2]) > 0.1 for x in wp) and len(set(x['off'][2] > 0 for x in wp)) == 2, [x['off'] for x in wp])
                 # dragging
                 await pg.evaluate("(() => { const d = document.querySelector('details.grp[data-g=\"view\"]'); if (d) d.open = true; document.querySelector('.ritem[data-sec=view]').click(); })()"); await pg.wait_for_timeout(400)

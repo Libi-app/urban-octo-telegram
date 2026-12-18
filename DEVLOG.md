@@ -4,6 +4,14 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.25.2 — the model opens out along X, Y and Z (owner's note)
+- **The note:** parts went mostly vertically up. He asked to explode through a sphere, or at least along the X, Y and Z directions, to give the parts more room.
+- **Change (Along axes):** a part inside its base now leaves through the side it sits nearest to: the largest of its offsets from the base's centre, measured in the base's half-sizes, on each axis. So a left seat goes left, a front part goes forward and a floor part goes down.
+  - Only parts within 15% of the centre on every axis use the previous rule: the shortest way out, preferring away from the model, then up. A rim in its tyre still leaves outwards.
+- **The sphere he described is the existing Outward style.** The report points to it.
+- **Test:** the seats now leave sideways in opposite directions instead of both lifting up. 54/54.
+- **Note:** v14.25.1's Pages deploy failed, twice, with "in progress deployment 3dd798b", although that deploy had finished. v14.25.2's push deploys both changes.
+
 ## v14.25.1 — quieter guide lines
 - **Live check of v14.25 on the Ferrari:** with depth testing off, the trails from the interior parts formed a white curtain over the car.
 - **Fix:** trails are depth-tested (hidden behind parts), at 45% opacity, and don't write depth.

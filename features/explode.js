@@ -178,7 +178,12 @@ function layout(F = V.front || []) {
       for (const c of k) { if (c === base) continue;
         const cc = centre(c), cb = centre(base), inside = [0, 1, 2].every(a => cc.getComponent(a) > bx(base, a) && cc.getComponent(a) < bx(base, a + 3));
         let ax = 1, sg = 1;
-        if (inside) { let best = Infinity;   /* the shortest way out, preferring up */
+        /* v14.25.2: a part inside leaves through the side it sits nearest to (relative to its base's centre, in units of the base's
+           half-size), so the model opens out along all of X, Y and Z instead of piling up above it. Only parts sitting dead in the
+           middle (within 15% of the centre on every axis) take the shortest way out, preferring outwards from the model, then up. */
+        let rmax = 0; if (inside) for (let a = 0; a < 3; a++) { const h = Math.max((bx(base, a + 3) - bx(base, a)) / 2, D * 1e-3), r = (cc.getComponent(a) - cb.getComponent(a)) / h; if (Math.abs(r) > rmax) { rmax = Math.abs(r); ax = a; sg = r >= 0 ? 1 : -1; } }
+        if (inside && rmax >= 0.15) { /* chosen above */ }
+        else if (inside) { let best = Infinity;   /* the shortest way out, preferring up */
           for (let a = 0; a < 3; a++) for (const g of [1, -1]) { const out = g > 0 ? bx(base, a + 3) - bx(c, a) : bx(c, a + 3) - bx(base, a), off = (cn.getComponent(a) - cr.getComponent(a)) * g;
             /* prefer the side that faces away from the model's centre (a rim leaves its tyre outwards, not into the car), then up */
             const w = out * (off > dia(P.root) * 0.02 ? 0.6 : 1) * (a === 1 ? (g > 0 ? 0.55 : 2.5) : 1); if (w < best) { best = w; ax = a; sg = g; } } }   /* parts inside lift out of the top, as in a drawing; never down through the floor */

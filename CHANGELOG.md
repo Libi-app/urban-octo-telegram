@@ -4,6 +4,10 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.25.2 — 18 Dec 2026
+### Changed
+- The exploded view opens out in all directions: parts inside another leave through the side they sit on (left, right, front, back, up or down) instead of mostly upwards. For a spherical spread, choose Style → Outward.
+
 ## 14.25.1 — 18 Dec 2026
 ### Changed
 - The exploded view's dashed guide lines are fainter and hide behind parts, so they no longer cover the model.
