@@ -170,11 +170,13 @@ async def main():
                 base = await pg.evaluate("(() => { const L = []; window.__viewer.model().traverse(o => { if (o.isMesh) L.push([o.name, o.geometry.uuid, o.position.toArray().join(), o.geometry.attributes.position.array[0]]); }); return JSON.stringify(L); })()")
                 # explode
                 await pg.evaluate("(() => { const d = document.querySelector('details.grp[data-g=\"explode\"]'); d.open = true; })()")
-                s = await api(pg, "return await a.set(0.6);")
+                s = await api(pg, "a.style('axes'); a.detail(1); return await a.set(0.6);")   # one level first: the top parts
                 ok('exploding shows stand-ins and stops drawing the originals', s['standIns'] and s['hiddenOriginals'] == 4 and s['builds'] == 1, s)
                 ok('the model itself is untouched (same geometry, positions, vertex data)', base == await pg.evaluate("(() => { const L = []; window.__viewer.model().traverse(o => { if (o.isMesh) L.push([o.name, o.geometry.uuid, o.position.toArray().join(), o.geometry.attributes.position.array[0]]); }); return JSON.stringify(L); })()"))
                 wp = [x for x in s['parts'] if any(t['n'] == x['n'] for t in wheels)]
-                ok('the wheels move outwards, each away from the centre on its own side', len(wp) == 4 and all(abs(x['off'][0]) > 0.5 and abs(x['off'][2]) > 0.3 for x in wp), [x['off'] for x in wp])
+                bodyp = next(x for x in s['parts'] if x['n'] == body['n'])
+                ok('the main part (the body) stays where it is', bodyp['off'] == [0, 0, 0], bodyp['off'])
+                ok('the wheels slide out sideways along one axis, each to its own side', len(wp) == 4 and all(sum(1 for v in x['off'] if abs(v) > 1e-6) == 1 and abs(x['off'][2]) > 0.2 for x in wp) and len(set(x['off'][2] > 0 for x in wp)) == 2, [x['off'] for x in wp])
                 # dragging
                 await pg.evaluate("(() => { const d = document.querySelector('details.grp[data-g=\"view\"]'); if (d) d.open = true; document.querySelector('.ritem[data-sec=view]').click(); })()"); await pg.wait_for_timeout(400)
                 drag = await pg.evaluate("""(async () => { const sl = document.getElementById('xpSpread'); const t = []; sl.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); await new Promise(r => setTimeout(r, 300)); const sh0 = window.__viewer.shadowRefreshes();
@@ -185,12 +187,41 @@ async def main():
                 ok('…and each step is just a frame or two (no loading)', drag['med'] < 120, drag)
                 ok('…shadows are not redrawn on each drag step and catch up once it is let go', drag['shDrag'] <= 1 and drag['shAfter'] >= 1, drag)   # 60 steps: none per step (one stray from the View panel opening just before is allowed)
                 # opening a part spreads its own parts
-                w0 = wheels[0]['n']; await api(pg, f"a.open({w0}); await new Promise(r => setTimeout(r, 300)); return 1;")
+                w0 = wheels[0]['n']; await api(pg, f"a.open({w0}); await a.set(1); await new Promise(r => setTimeout(r, 300)); return 1;")   # full spread: the wheel's own parts move last (assembly order)
                 s = await api(pg, "return a.state();"); inner = [x for x in s['parts'] if x['n'] != w0 and x['name'] and any(x['name'].startswith(k) for k in ('Tyre', 'Wheel'))]
                 offs = set(tuple(round(v, 3) for v in x['off']) for x in s['parts'] if x['n'] in [k for k in []]) 
                 kids_n = await api(pg, f"return a.kids({w0}).map(k => k.n);")
                 ko = [x['off'] for x in s['parts'] if x['n'] in kids_n]
-                ok('opening a wheel spreads its tyre, rim, disc and bolts apart inside it', s['builds'] == 2 and len(ko) == len(kids_n) == 8 and len(set(tuple(round(v, 3) for v in o) for o in ko)) >= 4, [s['builds'], len(ko)])
+                ok('opening a wheel spreads its tyre, rim, disc and bolts apart inside it', s['builds'] == 2 and len(ko) == len(kids_n) == 8 and len(set(tuple(round(v, 3) for v in o) for o in ko)) >= 4, [s['builds'], len(ko), ko])
+                await api(pg, f"a.open({w0}); return 1;")   # close it again
+                # CAD-style: full spread, three levels
+                s = await api(pg, "a.detail(3); return await a.set(1);")
+                def mb(n, off): b0 = boxes[n]; return [b0[k] + off[k % 3] for k in range(6)]
+                def hit(a, b, eps=1e-4): return all(a[k] < b[k + 3] - eps and b[k] < a[k + 3] - eps for k in range(3))
+                boxes = {x['n']: await api(pg, f"return a.box({x['n']});") for x in s['parts']}
+                top_ns = [t['n'] for t in top]
+                tops = [(x['n'], mb(x['n'], x['off'])) for x in s['parts'] if x['n'] in top_ns]
+                ok('at full spread nothing overlaps: every top part is clear of the body and of each other', len(tops) >= 1 and not any(hit(a[1], b[1]) for i, a in enumerate(tops) for b in tops[i + 1:]), len(tops))
+                wk = await api(pg, f"return a.kids({wheels[1]['n']}).map(k => k.n);")
+                wparts = [(x['n'], mb(x['n'], x['off'])) for x in s['parts'] if x['n'] in wk]
+                ok('inside a wheel, its tyre, rim, disc and bolts come apart without overlapping', len(wparts) == 8 and not any(hit(a[1], b[1]) for i, a in enumerate(wparts) for b in wparts[i + 1:]), len(wparts))
+                ok('Detail 3 brings the parts of each assembly out too', len(s['parts']) > 20 and s['detail'] == 3, len(s['parts']))
+                # assembly order: at a low spread the big assemblies have moved further along than their own parts
+                s3 = await api(pg, "await a.set(0.25); return a.state();")
+                wtop = next(x for x in s3['parts'] if x['n'] in wk)  # a part inside wheel 1
+                wfull = next(x for x in s['parts'] if x['n'] == wtop['n'])
+                w_own = await api(pg, f"return 1;")
+                ok('assembly order: early on the slider the wheels move out before their own parts come apart', any(abs(v) > 0 for v in wtop['off']) and sum(abs(v) for v in wtop['off']) < 0.6 * sum(abs(v) for v in wfull['off']), [wtop['off'], wfull['off']])
+                so = await api(pg, "a.style('out'); return await a.set(1);")
+                wo = [x for x in so['parts'] if x['n'] in wk][0]
+                ok('the Outward style moves parts straight away from their assembly (not along one axis)', sum(1 for v in wo['off'] if abs(v) > 1e-6) >= 2, wo['off'])
+                await api(pg, "a.style('axes'); return 1;")
+                # only the selected part
+                await api(pg, f"a.select({wheels[2]['n']}); a.scope('sel'); return 1;"); ss = await api(pg, "return await a.set(1);")
+                wk2 = await api(pg, f"return a.kids({wheels[2]['n']}).map(k => k.n);")
+                moving = [x for x in ss['parts'] if any(abs(v) > 1e-6 for v in x['off'])]
+                ok('Explode: the selected part — only that wheel comes apart, the rest stays (ghosted)', ss['xroot'] == wheels[2]['n'] and len(moving) >= 4 and all(x['n'] in wk2 for x in moving) and all(x['ghost'] == (x['n'] not in wk2) for x in ss['parts']), [len(moving), ss['xroot']])
+                await api(pg, f"a.scope('all'); a.select({wheels[2]['n']}); a.detail(1); await a.set(0.6); return 1;")
                 # Scene: select, hide, isolate
                 await pg.evaluate("document.querySelector('.ritem[data-sec=scene]').click()"); await pg.wait_for_timeout(500)
                 seat = next(t['n'] for t in top if t['name'].startswith('Seat Leather'))

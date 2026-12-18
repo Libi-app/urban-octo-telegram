@@ -4,6 +4,38 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.23 — Exploded view, CAD style (owner's request)
+**What the owner said:** with his F40 the exploded view looked wrong. He wants an exploded view "like SOLIDWORKS but the model is already automatically sorted out": parts separated along logical axes, internals visible, the assembly order readable, nothing overlapping. He sent a radial-engine reference and a YouTube link; the fetch service's limit on YouTube kept me from reading the video page, twice.
+
+**What was wrong:**
+- Only the ~10 top groups moved.
+- Each group moved straight away from the middle of the whole model by its centre distance × spread. Parts near the middle barely moved, everything moved diagonally, and nothing was measured, so the car broke into chunks instead of coming apart.
+
+**New layout (`layout()` in `features/explode.js`):**
+- **Depth.** The part tree is exploded **Detail** levels deep (1–4, default 3: assemblies › sub-assemblies › parts › every piece; at most 2 on Light quality), below the exploded root. That root is the whole model, or **the part selected in Scene → Parts** (Explode: "Only <part>"), with the rest ghosted.
+- **Base stays.** In each assembly the part with the largest box stays put (its base: body shell, tyre, crankcase), and the other parts move out of it.
+- **Along axes** (default):
+  - A part outside the base leaves along the axis where it sits furthest out, relative to the base's half-size, through that face.
+  - A part inside the base takes the shortest way out, preferring the side facing away from the model's centre (a rim leaves its tyre outwards, not into the car) and then up.
+  - Parts going the same way form a lane. Ordered from the inside out, each one clears both the base and any part ahead of it whose cross-section overlaps, so nothing overlaps and order is kept.
+- **Outward:** straight away from the base's centre (radial, like the reference engine). The distance is measured with box support functions so the part clears the base.
+- **Gaps** are 10% of the assembly's size plus 25% of the part's size, at full spread.
+- **Assembly order:** level *l* starts after level *l−1* (overlapping by 60%, smoothstep). Dragging slowly shows the big assemblies come out first, then their parts.
+- The layout is computed once per tree shape, style and root. A drag step still only adds up offsets along each shown part's path.
+- The stand-ins split into the deeper parts only while exploding (spread > 0), so selecting or hiding parts at rest stays as cheap as before.
+
+**Panel:** Style (Along axes | Outward), Detail (with the level's name), Explode (The whole model | Only <selected part>), Spread, Collapse. Style and Detail are remembered.
+
+**Tests:** `tests/explode.py`, 43 checks. New ones:
+- the body stays put;
+- wheels slide out along one axis, to their own side;
+- at full spread no top part overlaps another;
+- inside a wheel its 8 parts don't overlap;
+- Detail 3 brings out the deeper parts;
+- assembly order (early on the slider, a wheel's part has moved less than 60% of its final offset);
+- Outward moves diagonally;
+- exploding only the selected wheel moves only its parts, with the rest ghosted.
+
 ## v14.22.1 — the switch now looks like Grid / Axes
 - The live check showed my first switch didn't match the panel: its label was on the right and it used its own styling. It now uses the panel's own `sw2` switch, with the label "Check for problems" on the left.
 

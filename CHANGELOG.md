@@ -4,6 +4,14 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.23 — 18 Dec 2026
+### Changed
+- **Exploded view now works like a CAD exploded view:**
+  - In every assembly the main part stays and the rest slide out along X, Y or Z, clear of each other.
+  - Big assemblies come out first, then their parts.
+  - Detail sets how many levels come apart. Style switches between Along axes and Outward (radial).
+  - Explode can take just the part you selected in Scene → Parts, with the rest shown see-through.
+
 ## 14.22 — 18 Dec 2026
 ### Added
 - **Mesh check on/off switch** (View → Mesh check, or search "Turn Mesh check off"). Off: no marks on the model, no problem counts in Scene → Parts, and no automatic checks. Asking for a check turns it back on.

@@ -1,1 +1,1 @@
-{"release": "14.22.1", "note": "Mesh check on/off switch (View \u2192 Mesh check), styled like the Grid and Axes switches."}
+{"release": "14.23", "note": "Exploded view works like a CAD exploded view: the main part stays, the rest slide out along X/Y/Z without overlapping, big assemblies first. Styles Along axes / Outward, Detail levels, and exploding just the selected part."}
