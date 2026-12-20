@@ -356,7 +356,7 @@ Reference: Paradigm 3D Viewer. Rules: keep every feature and format, never weake
 - A UV checker pattern, a texel density view, and a polycount heatmap showing where the heavy parts are.
 - These pair with Model health and Mesh check.
 
-**Part 4: Texture inspector (Light to Medium)**
+**Part 4: Texture inspector (Light to Medium)** ✓ *done in v14.29*
 - View each map and channel, catch wrong colour settings (such as a normal map set as colour), find duplicates, and see memory per map.
 - Textures are previewed at reduced size, and nothing is decoded until the inspector is opened.
 

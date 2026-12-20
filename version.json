@@ -1,1 +1,1 @@
-{"release": "14.28", "note": "Game-artist checks: UV checker, texel density and a polycount heatmap (View \u2192 Game-artist checks)."}
+{"release": "14.29", "note": "Texture inspector: catches wrong colour settings, normal maps used as colour, duplicate pictures, and shows memory per map (Material \u2192 Textures)."}

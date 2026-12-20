@@ -4,6 +4,17 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.29 — Texture inspector (Phase 5 · Part 4)
+- Built on the existing Material → Textures list (it already had thumbnails, sizes, NPOT / oversized / large-file warnings and an R/G/B/A preview) instead of adding a second texture panel.
+- `renderTextures()` now only updates the header while `#texSec` is closed (`inspect.texDirty`); opening it renders. Thumbnails are drawn one per idle callback. Before, a 96 px thumbnail of every map was drawn on every model open.
+- **features/texcheck.js** (new, loaded when the list first renders): per picture, a 16 × 16 sample (cached in a WeakMap) gives the mean colour and an FNV fingerprint.
+  - Colour setting: per material slot that points at the picture, colour slots (map, emissive, sheen/specular colour) must be sRGB and data slots must be linear.
+  - Normal-map heuristic: mean blue > 0.72, red and green within 0.13 of 0.5.
+  - Duplicates: same fingerprint and size.
+  - GPU memory: w × h × 4 × 4/3 (mip levels), or the real byte size for compressed maps.
+- **Found while testing:** three.js's GLTFLoader shares one Texture when a glTF uses the same texture as base colour and as metal/roughness, so one of the two slots is decoded with the wrong colour setting. The inspector reports it as "Data map set as colour", which is accurate.
+- **Tests:** new `tests/textures.py` (25 checks) with a GLB of known mistakes built in the test (own PNG writer): nothing drawn or loaded before opening; each warning; memory per row; idle thumbnails; Problems filter; preview; colour-setting checks on their own; phone fit. Added to the CI interface group.
+
 ## v14.28 — Game-artist checks (Phase 5 · Part 3)
 - **features/artist.js** (new, loads on demand). Each drawn mesh (model meshes, plus Scene / Exploded view stand-ins via `userData.libiStandins` and the new `userData.libiSrc`) gets a copy under the model's holder: a new BufferGeometry sharing position / normal / uv / index, plus its own Uint8 `color` attribute. The model is never touched, so exports can't pick anything up. `matrixWorld` is copied each drawn frame from an `updateMatrixWorld` hook on the copies' group.
 - Copies draw a hair in front (polygonOffset −1/−2) and after the original. Equal depth wasn't reliable: the duck's UV checker lost to the original in patches. Every visible part has a copy, so an offset copy only covers its own surface.

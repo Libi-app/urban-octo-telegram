@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-Cu9Xa8wosKVEZdJqyUp4cKEJixREd3xUXK2hU1ZT4cU=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-IvTB2JZcMblBUX4BcatCEJny9GS2+NFD+JPuruxm/PQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://libi-relay.huangswork.workers.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-KCvraiWA1ni8U1m25XowrvIxP05kJoUVWJJaq+R8EqU=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-jZoHtBkXFJxquS+6cOCVSSATD5Ap1Y4/+K/TbIu684k='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://libi-relay.huangswork.workers.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
 <meta name="libi-relay" content="wss://libi-relay.huangswork.workers.dev">
 <meta charset="utf-8">
-<meta name="release" content="14.28">
+<meta name="release" content="14.29">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Libi — 3D asset library</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -35,6 +35,7 @@
   "./features/link.js": "./features/link.js?v=KXFnyRXjOC",
   "./features/meshcheck.js": "./features/meshcheck.js?v=SGfRBsdWMO",
   "./features/section.js": "./features/section.js?v=iNxuNMhQ5U",
+  "./features/texcheck.js": "./features/texcheck.js?v=P0KdYpuoR9",
   "./features/versions.js": "./features/versions.js?v=1pPQ0pFH3v",
   "./features/welcome.js": "./features/welcome.js?v=D3CaDevZbQ",
   "./workers/fbx.js": "./workers/fbx.js?v=tijvutFgk9",
@@ -64,6 +65,7 @@
   "./features/link.js": "sha256-K/XFnyRXjOCUEIar6OQFM0WHKL70KhZxi5L9qNTOQ6Y=",
   "./features/meshcheck.js": "sha256-SGfRBsdWM+OnBxOZNUTbCp3BRqrNw19K5hKEIZrPAmo=",
   "./features/section.js": "sha256-iNxuNMhQ5UPtzoESmHl1Ey6fA3J9QhDCQDb1rs9MZss=",
+  "./features/texcheck.js": "sha256-P0KdYpuoR98UP6UIEFp+g6/VFcs6pmrSgfCDBkQ8a4w=",
   "./features/versions.js": "sha256-1pPQ0pFH3vqrPZ9raC8quVwPvwySYMvMnnu2chzul6w=",
   "./features/welcome.js": "sha256-D3CaDevZbQqR0ZAHPi7KOd8A0iaTq2zVKpBhCjdGuEU=",
   "./vendor/three/build/three.core.js": "sha256-YT43D3Zjj974OSZkK/JW3JYVaEki3hzh9jqFg+XXhXg=",
@@ -146,6 +148,7 @@
   "./features/link.js?v=KXFnyRXjOC": "sha256-K/XFnyRXjOCUEIar6OQFM0WHKL70KhZxi5L9qNTOQ6Y=",
   "./features/meshcheck.js?v=SGfRBsdWMO": "sha256-SGfRBsdWM+OnBxOZNUTbCp3BRqrNw19K5hKEIZrPAmo=",
   "./features/section.js?v=iNxuNMhQ5U": "sha256-iNxuNMhQ5UPtzoESmHl1Ey6fA3J9QhDCQDb1rs9MZss=",
+  "./features/texcheck.js?v=P0KdYpuoR9": "sha256-P0KdYpuoR98UP6UIEFp+g6/VFcs6pmrSgfCDBkQ8a4w=",
   "./features/versions.js?v=1pPQ0pFH3v": "sha256-1pPQ0pFH3vqrPZ9raC8quVwPvwySYMvMnnu2chzul6w=",
   "./features/welcome.js?v=D3CaDevZbQ": "sha256-D3CaDevZbQqR0ZAHPi7KOd8A0iaTq2zVKpBhCjdGuEU=",
   "./workers/fbx.js?v=tijvutFgk9": "sha256-tijvutFgk9ImaWQEY6il1Uys4Xh66bvLppxAzqLy6cI=",
@@ -1366,6 +1369,7 @@ html[data-lay=phone] .vtools .btn{min-height:30px;padding:3px 8px;font-size:11px
   .verbox{width:100%;display:flex;flex-direction:column;gap:2px}.verbox>.row{flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}.verrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 0;border-top:1px solid var(--line)}.verrow .row{flex-wrap:wrap;gap:4px}.verrow .btn{padding:4px 9px}.modal:has(.verbox){width:min(560px,94vw);max-width:94vw;box-sizing:border-box}#verBar{position:fixed;left:50%;bottom:58px;transform:translateX(-50%);z-index:60;display:flex;flex-wrap:wrap;align-items:center;gap:8px;max-width:min(760px,94vw);padding:8px 12px;border-radius:12px;background:rgba(18,26,40,.95);border:1px solid rgba(127,180,255,.35);box-shadow:0 8px 30px rgba(0,0,0,.4)}.toast .toastact{margin-left:8px;padding:3px 9px}
   .linkrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line)}.linkrow .linkname{font-weight:600}.linkrow .linkst{margin:2px 0 0}.linkinv{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:360px}.linkinv ol{margin:0;padding-left:18px;align-self:stretch}.linkinv p{align-self:stretch;margin:0}.linkqr{background:#fff;padding:8px;border-radius:10px;line-height:0}.linkqr svg{max-width:70vw;height:auto}#linkInvSt{white-space:pre-line;text-align:center}.modal .hint a{color:var(--accent,#7fb4ff)}.syncbox .syncst{margin:4px 0 8px}.syncbox .syncst.ok{color:#7fd99a}.syncbox .syncst.warn{color:#ffb45c}.syncbox .syncst.err{color:#ff8a80}
   @media (max-width:700px){#moveBar{bottom:auto;top:62px;width:calc(100vw - 20px);padding:8px 10px;gap:6px 8px;font-size:13px}#moveBar span{flex:1 1 100%;text-align:center}}
+.tthumb.tnone{opacity:.35}.fchip.warnchip{color:#f0b45a}
 .art-modes{flex-wrap:wrap;margin:2px 0 8px}.art-modes button{flex:1 1 auto}
 .art-leg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;margin:6px 0 4px;font-size:11px;color:var(--mut,#98a0ad)}.art-leg i{grid-column:1/-1;height:8px;border-radius:4px;background:linear-gradient(90deg,#295cf2,#1ac7d9,#33c752,#f2d12e,#eb4238)}.art-leg span:nth-of-type(2){text-align:center}.art-leg span:nth-of-type(3){text-align:right}
 .art-stats{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:6px 0;font-size:12px}.art-stats dt{color:var(--mut,#98a0ad)}.art-stats dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
@@ -3104,28 +3108,41 @@ function texEntry(e) {
   const name = (info && info.name) || e.tex.name || `${slots[0] || 'Texture'} map`, bytes = info && info.bytes != null ? info.bytes : null;
   return { ...e, itemId: info && info.itemId, w, h: hh, bytes, name, slotList: slots, fmt: texFormat(info, name), gpu: Math.round(w * hh * 4 * 4 / 3), warns: texWarns(w, hh, bytes) };
 }
+/* v14.29 (Phase 5 · Part 4): the texture inspector. Nothing is drawn until Textures is opened; thumbnails are drawn in idle time;
+   features/texcheck.js adds colour-setting, normal-map and duplicate checks and memory per map. */
+let texFind = null, texFindFor = null;
 function renderTextures() {
-  const host = $('texList'), bar = $('texFilter'); host.textContent = ''; bar.textContent = '';
-  const all = inspect.texs.map(texEntry);
-  const nw = all.reduce((s, e) => s + e.warns.length, 0);
-  $('texHead').textContent = `Textures · ${all.length}` + (nw ? ` · ${nw} warning${nw === 1 ? '' : 's'}` : '');
+  const host = $('texList'), bar = $('texFilter');
+  const all = inspect.texs.map(texEntry), sec = $('texSec');
+  if (texFindFor !== inspect.texs) { texFind = null; texFindFor = inspect.texs; }
+  if (texFind) all.forEach(e => { const f = texFind.get(inspect.texs[all.indexOf(e)]); if (f) { e.warns = e.warns.concat(f.warns); e.gpu = f.gpu; } });
+  const nw = all.reduce((s, e) => s + e.warns.length, 0), mem = all.reduce((s, e) => s + (e.gpu || 0), 0);
+  $('texHead').textContent = `Textures · ${all.length}` + (all.length ? ` · ${fmtBytes(mem)} in memory` : '') + (nw ? ` · ${nw} warning${nw === 1 ? '' : 's'}` : '');
+  if (!sec.open) { host.textContent = ''; bar.textContent = ''; inspect.texDirty = true; return; }   /* closed: nothing drawn or decoded */
+  inspect.texDirty = false; host.textContent = ''; bar.textContent = '';
   if (!all.length) { host.append(h('p', { class: 'hint', text: currentModel ? 'This model has no texture maps.' : 'No model loaded.' })); return; }
-  const present = ['All', ...SLOT_ORDER.filter(s => all.some(e => e.slotList.includes(s)))];
+  if (!texFind) featureLoad('texcheck').then(api => { if (texFindFor !== inspect.texs) return; const es = inspect.texs.map(texEntry); const r = api.check(es, texToCanvas); texFind = new Map(es.map((e, i) => [inspect.texs[i], r.get(e)])); renderTextures(); }).catch(e => logErr('texture checks', e));
+  const probs = all.filter(e => e.warns.length).length;
+  const present = ['All', ...(probs ? ['Problems'] : []), ...SLOT_ORDER.filter(s => all.some(e => e.slotList.includes(s)))];
   if (!present.includes(inspect.filter)) inspect.filter = 'All';
-  present.forEach(s => bar.append(h('button', { class: 'fchip' + (inspect.filter === s ? ' on' : ''), onclick: () => { inspect.filter = s; renderTextures(); } },
-    s === 'All' ? `All (${all.length})` : `${s} (${all.filter(e => e.slotList.includes(s)).length})`)));
-  all.filter(e => inspect.filter === 'All' || e.slotList.includes(inspect.filter)).forEach(e => {
-    const th = texToCanvas(e.tex, 96) || h('canvas', { width: 48, height: 48 });
-    th.className = 'tthumb';
+  present.forEach(s => bar.append(h('button', { class: 'fchip' + (inspect.filter === s ? ' on' : '') + (s === 'Problems' ? ' warnchip' : ''), onclick: () => { inspect.filter = s; renderTextures(); } },
+    s === 'All' ? `All (${all.length})` : s === 'Problems' ? `⚠ Problems (${probs})` : `${s} (${all.filter(e => e.slotList.includes(s)).length})`)));
+  const thumbs = [];
+  all.filter(e => inspect.filter === 'All' || (inspect.filter === 'Problems' ? e.warns.length : e.slotList.includes(inspect.filter))).forEach(e => {
+    const th = h('canvas', { width: 48, height: 48 }); th.className = 'tthumb'; thumbs.push([th, e]);
     host.append(h('div', { class: 'irow', onclick: () => openTexture(e) }, th,
       h('div', { class: 'imain' }, h('div', { class: 'inm', text: e.name, title: e.name }),
-        h('div', { class: 'isub', text: `${e.w && e.h ? e.w + ' × ' + e.h : 'unknown size'} · ${e.fmt} · ${e.bytes != null ? fmtBytes(e.bytes) : 'file size n/a'}` }),
+        h('div', { class: 'isub', text: `${e.w && e.h ? e.w + ' × ' + e.h : 'unknown size'} · ${e.fmt} · ${e.bytes != null ? fmtBytes(e.bytes) : 'file size n/a'} · ${fmtBytes(e.gpu)} in memory` }),
         e.warns.length ? h('div', { class: 'chips' }, e.warns.map(x => h('span', { class: 'chip warn', text: '⚠ ' + x.t }))) : null,
         e.mats && e.mats.size ? h('div', { class: 'isub', text: 'Used by: ' + (() => { const n = [...e.mats].map(m => m.name || '(unnamed)'); return n.slice(0, 3).join(', ') + (n.length > 3 ? ` +${n.length - 3} more` : ''); })() }) : null,
         h('div', { class: 'chips' }, e.slotList.map(s => h('span', { class: 'chip', text: s })), e.itemId ? h('span', { class: 'chip', text: 'imported' }) : null)),
       e.itemId ? h('button', { class: 'rm', title: 'Remove imported texture', onclick: ev => { ev.stopPropagation(); removeImported(e.itemId); } }, '✕') : null));
   });
+  const run = token => { if (token !== inspect.texs || !thumbs.length) return; const [th, e] = thumbs.shift(); const c = texToCanvas(e.tex, 96); if (c) { th.width = c.width; th.height = c.height; th.getContext('2d').drawImage(c, 0, 0); } else th.classList.add('tnone');
+    (window.requestIdleCallback || (f => setTimeout(f, 16)))(() => run(token)); };   /* one thumbnail per idle moment */
+  run(inspect.texs);
 }
+$('texSec').addEventListener('toggle', () => { if ($('texSec').open && inspect.texDirty) renderTextures(); });
 function openTexture(e) {
   const full = texToCanvas(e.tex);
   if (!full) { toast('This texture format cannot be previewed (compressed or unsupported).', 'info'); return; }
@@ -3149,7 +3166,8 @@ function openTexture(e) {
   window.addEventListener('keydown', onKey, true);
   const box = h('div', { class: 'tbox' },
     h('div', { class: 'thead' }, h('div', { style: 'min-width:0' }, h('div', { class: 'inm', text: e.name }),
-      h('div', { class: 'isub', text: `${W} × ${H} · ${e.bytes != null ? fmtBytes(e.bytes) : 'file size n/a'} · ${e.slotList.join(', ')}` })),
+      h('div', { class: 'isub', text: `${W} × ${H} · ${e.bytes != null ? fmtBytes(e.bytes) : 'file size n/a'} · ${fmtBytes(e.gpu)} in memory · ${e.tex.colorSpace === THREE.SRGBColorSpace ? 'sRGB (colour)' : 'Linear (data)'} · ${e.slotList.join(', ')}` }),
+        e.warns && e.warns.length ? h('div', { class: 'chips' }, e.warns.map(x => h('span', { class: 'chip warn', text: '⚠ ' + x.t }))) : null),
       h('button', { class: 'btn', onclick: close }, 'Close')),
     h('div', { class: 'tools' }, btn('RGB', 'rgb'), btn('R', 'r'), btn('G', 'g'), btn('B', 'b'), btn('A', 'a'), fitBtn), wrap);
   box.querySelector('[data-ch="rgb"]').classList.add('on');
@@ -8232,6 +8250,8 @@ window.addEventListener('keydown', e => {
    Feature modules add commands through `commands` in defineFeature(), and ✦ Libi tools are listed too. */
 defineFeature({ id: 'cmdk', title: 'Command search', file: './features/command-search.js' });
 defineFeature({ id: 'link', title: 'Linked devices', file: './features/link.js' });   /* v14.12 (Phase 4): loaded only when a device is linked or being linked */
+defineFeature({ id: 'texcheck', title: 'Texture inspector', file: './features/texcheck.js',   /* v14.29: loaded when Material → Textures opens */
+  commands: [{ id: 'tex.inspect', label: 'Texture inspector', keywords: 'textures maps channels normal map colour space srgb duplicate memory', run: () => { if (!currentModel) return; const r = document.querySelector('.ritem[data-sec="mat"]'); if (r && !r.classList.contains('on')) r.click(); const d = $('texSec'); d.open = true; renderTextures(); setTimeout(() => d.scrollIntoView({ block: 'start', behavior: 'smooth' }), 120); } }] });
 defineFeature({ id: 'versions', title: 'Versions', file: './features/versions.js' });   /* v14.16 (Phase 3 · Part 1): loaded when Versions is used */
 /* v14.0: first-run welcome tour and the keyboard-shortcuts sheet (features/welcome.js), loaded only when needed */
 defineFeature({ id: 'welcome', title: 'Welcome', file: './features/welcome.js' });

@@ -4,6 +4,17 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.29 — 20 Dec 2026
+### Added
+- **Texture inspector** (Material → Textures, or Ctrl+K → Texture inspector). The Textures list now also:
+  - catches wrong colour settings: a colour map set as data (looks too light) or a data map set as colour (shades wrongly);
+  - catches a normal map used as base colour, and a picture in the normal slot that isn't a normal map;
+  - finds the same picture loaded twice, and says how much memory it wastes;
+  - shows the memory each map takes on the graphics card, and the total in the header;
+  - has a ⚠ Problems filter, and the preview shows the colour setting and the map's warnings next to the R / G / B / A channel buttons.
+### Changed
+- Nothing in the Textures list is drawn until you open it, and thumbnails are drawn one at a time in idle moments. Before, every thumbnail was drawn each time a model opened.
+
 ## 14.28 — 20 Dec 2026
 ### Added
 - **Game-artist checks** (View → Game-artist checks, or Ctrl+K → UV checker / Texel density / Polycount heatmap):
