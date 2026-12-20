@@ -4,6 +4,17 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.27 — Section cut (Phase 5 · Part 2)
+- **features/section.js** (new, loads when View → Section cut opens or the command runs).
+  - WebGPU: the model's holder is moved into a three.js `ClippingGroup` (WebGPU has no per-material clipping); the parts view's stand-in group (now tagged `userData.libiStandins`, removed with `removeFromParent()`) is moved in too. WebGL: each drawn material gets the plane in `clippingPlanes` (originals kept and restored), `localClippingEnabled` only while on.
+  - Cut face: one shared `MeshBasicMaterial` (BackSide) drawn on a copy of each solid mesh (shared geometry, `matrixWorld` copied every drawn frame). No polygon offset: it leaked red along silhouettes; the caps sit at identical depth and win by `renderOrder + 1`. Skinned, instanced, morphing and see-through meshes get no cap.
+  - Re-parenting happens in a microtask, never while three.js walks the scene (doing it inside `updateMatrixWorld` broke the traversal on WebGPU).
+  - Off removes the clipping group, planes, caps and helper and puts the holder back at its old index. Opening another model turns it off.
+  - Helper square shows for 1.5 s while the cut moves, as an overlay.
+- **FX_CTX:** `webgpu()` returns the WebGPU module (for `ClippingGroup`) or null.
+- **Tests:** new `tests/section.py` (37 checks): loads only when used; on both engines; plane maths; caps (red pixels where cut, none with Open); Cut at 0% / 100%; Flip, Tilt; helper; exploded parts cut; nothing left after off; picture identical after off; new model turns it off; phone panel fits. This machine's software WebGPU can't draw models, so the picture checks run on WebGL and WebGPU is checked by structure; on real WebGPU the owner's eyes are the check.
+- CI interface group now runs `section`.
+
 ## v14.26.1 — camera safety review; explode panel fix
 - **Owner asked:** make sure the camera and QR code are 100% safe (worried a line on the phone screen came from it).
 - **Review of features/link.js `scan()` and `showInvite()`:** the scanner calls `getUserMedia` for video only, back camera preferred, ideal 1280×720; frames are copied to a ≤720 px canvas every 220 ms and read by BarcodeDetector or our own worker (workers/qrscan.js). Nothing touches torch, zoom, focus, brightness, wake lock or orientation; the QR is a static black-on-white SVG, the code expires after its timer. The only fullscreen call in Libi is the user's own Fullscreen button. A web page has no access to display hardware, so a screen line can't come from this code. On a Galaxy A52 that symptom is a known display (AMOLED/flex cable) fault.

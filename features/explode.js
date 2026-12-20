@@ -266,6 +266,7 @@ function build(F) {
     }
     m.layers.disable(0); m.layers.enable(3); V.orig.push(m);   /* the original stays in the model, just not drawn */
   });
+  g.userData.libiStandins = true;   /* v14.27: Section cut moves this group into its clipping group, so it may not be a child of the scene */
   X.scene.add(g); V.grp = g; V.sig = F.join(','); V.front = F; V.builds++;
 }
 function add(c, m, geo, made) {
@@ -275,7 +276,7 @@ function add(c, m, geo, made) {
 }
 function drop() {
   bpDrop();
-  if (V.grp) { X.scene.remove(V.grp); V.grp = null; } V.conts.clear(); V.sig = ''; V.front = null;
+  if (V.grp) { V.grp.removeFromParent(); V.grp = null; } V.conts.clear(); V.sig = ''; V.front = null;
   V.made.forEach(g => { for (const k of Object.keys(g.attributes)) g.deleteAttribute(k); g.dispose(); }); V.made = [];   /* frees only our triangle lists, never the model's data */
   V.orig.forEach(m => { m.layers.disable(3); m.layers.enable(0); }); V.orig = [];
 }

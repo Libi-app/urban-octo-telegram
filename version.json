@@ -1,1 +1,1 @@
-{"release": "14.26.1", "note": "Safety: the camera for Scan a code now turns off by itself when Libi goes to the background or after 2 minutes, and asks only for a plain picture. Exploded view: the main part is marked before Spread moves."}
+{"release": "14.27", "note": "Section cut: slice through the model along X, Y or Z, slide and tilt the cut, and see the cut face filled in. View \u2192 Section cut, or Ctrl+K \u2192 Section cut."}

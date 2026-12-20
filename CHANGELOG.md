@@ -4,6 +4,15 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.27 — 20 Dec 2026
+### Added
+- **Section cut** (View → Section cut, or Ctrl+K → Section cut): a plane slices through the model so you can see inside.
+  - Direction X, Y or Z, with Flip to remove the other side.
+  - Cut at (where it slices), Tilt and Turn (up to 60° each way).
+  - The cut face is filled in red or grey so walls read as solid, or left Open.
+  - Works with Scene parts and the exploded view (exploded parts are cut too). Turns off when another model opens.
+  - Nothing loads until you open it, and turning it off removes everything it added.
+
 ## 14.26.1 — 20 Dec 2026
 ### Security
 - **Scan a code camera, checked and tightened.** Libi asks only for a plain picture (at most 1280×720, 30 frames a second, no microphone, no torch, zoom or focus settings) and never touches screen brightness or other phone settings. The camera now also turns off by itself when Libi goes to the background or after 2 minutes without a code, as well as on Cancel and when a code is found.
