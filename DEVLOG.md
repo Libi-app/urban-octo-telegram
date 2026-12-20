@@ -4,6 +4,14 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.28 — Game-artist checks (Phase 5 · Part 3)
+- **features/artist.js** (new, loads on demand). Each drawn mesh (model meshes, plus Scene / Exploded view stand-ins via `userData.libiStandins` and the new `userData.libiSrc`) gets a copy under the model's holder: a new BufferGeometry sharing position / normal / uv / index, plus its own Uint8 `color` attribute. The model is never touched, so exports can't pick anything up. `matrixWorld` is copied each drawn frame from an `updateMatrixWorld` hook on the copies' group.
+- Copies draw a hair in front (polygonOffset −1/−2) and after the original. Equal depth wasn't reliable: the duck's UV checker lost to the original in patches. Every visible part has a copy, so an offset copy only covers its own surface.
+- Numbers are computed once per model in idle-time slices (8 ms): per-triangle world area (relative to the holder, so 1 unit = 1 m of the file) and per-triangle texel density √(UV area / world area) × texture size. Per-vertex colours average the vertex's triangles. Target changes only recolour.
+- Ramp blue → cyan → green → yellow → red, stored linear (the first try was stored as screen colours and looked washed out).
+- Section cut (WebGL) clips the copies' materials as well; WebGPU gets it through the clipping group (the copies sit under the holder).
+- **Tests:** new `tests/artist.py` (22 checks) with a file of known answers: a 2 m plane mapped once = 1024 px/m at 2K; a 1 m plane in 200 triangles = 2048 px/m and the heaviest part; a box without UVs. 1K halves the value. Colours, picture changes, Off leaves the scene as before, exploded parts, section cut, model change, phone fit. Added to the CI interface group.
+
 ## v14.27 — Section cut (Phase 5 · Part 2)
 - **features/section.js** (new, loads when View → Section cut opens or the command runs).
   - WebGPU: the model's holder is moved into a three.js `ClippingGroup` (WebGPU has no per-material clipping); the parts view's stand-in group (now tagged `userData.libiStandins`, removed with `removeFromParent()`) is moved in too. WebGL: each drawn material gets the plane in `clippingPlanes` (originals kept and restored), `localClippingEnabled` only while on.

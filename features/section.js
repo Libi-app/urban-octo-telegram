@@ -106,6 +106,7 @@ function tick() {   /* each drawn frame while the cut is on */
     if (S.cg) X.scene.children.filter(k => k.userData && k.userData.libiStandins).forEach(k => S.cg.add(k));   /* the parts view's stand-ins are cut too */
     X.redrawView(); }); }
   const list = drawn(), seen = new Set();
+  if (!S.cg) { const m = X.model(), h = m && m.parent; if (h) h.children.forEach(k => { if (k !== m) k.traverse(o => { if (o.isMesh && o.userData.artCopy) (Array.isArray(o.material) ? o.material : [o.material]).forEach(mt => { if (mt && !S.mats.has(mt)) { S.mats.set(mt, mt.clippingPlanes); mt.clippingPlanes = [S.plane]; mt.needsUpdate = true; } }); }); }); }   /* Game-artist check copies are cut too (WebGL) */
   for (const o of list) {
     if (!S.cg) (Array.isArray(o.material) ? o.material : [o.material]).forEach(mt => { if (mt && !S.mats.has(mt) && mt !== S.capMat) { S.mats.set(mt, mt.clippingPlanes); mt.clippingPlanes = [S.plane]; mt.needsUpdate = true; } });
     if (S.cap === 'off' || o.isSkinnedMesh || o.isInstancedMesh || o.morphTargetInfluences || !solid(o.material)) continue;

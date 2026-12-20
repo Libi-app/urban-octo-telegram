@@ -272,7 +272,7 @@ function build(F) {
 function add(c, m, geo, made) {
   const px = new THREE.Mesh(geo, m.material); px.matrixAutoUpdate = false; px.matrix.copy(m.matrixWorld);
   px.castShadow = m.castShadow; px.receiveShadow = m.receiveShadow; px.renderOrder = m.renderOrder; px.frustumCulled = m.frustumCulled;
-  px.userData.libiPart = c.userData.node; px.userData.mat = m.material; px.name = m.name; c.add(px); if (made) V.made.push(geo);
+  px.userData.libiPart = c.userData.node; px.userData.libiSrc = m; px.userData.mat = m.material; px.name = m.name; c.add(px); if (made) V.made.push(geo);
 }
 function drop() {
   bpDrop();

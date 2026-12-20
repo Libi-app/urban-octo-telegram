@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-G5Md8HAiJM7LgYQ/LExgzBEAr6qsSRnhmzBLh7TRlaI=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-FBuX5f8L9kOnI66M4RdLCDsvtGKQyPe+SFSdzrH2hoU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://libi-relay.huangswork.workers.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-Cu9Xa8wosKVEZdJqyUp4cKEJixREd3xUXK2hU1ZT4cU=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-IvTB2JZcMblBUX4BcatCEJny9GS2+NFD+JPuruxm/PQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://libi-relay.huangswork.workers.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
 <meta name="libi-relay" content="wss://libi-relay.huangswork.workers.dev">
 <meta charset="utf-8">
-<meta name="release" content="14.27">
+<meta name="release" content="14.28">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Libi — 3D asset library</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -29,11 +29,12 @@
   "./diag/ab.js": "./diag/ab.js?v=YvwYXClCLh",
   "./diag/bench.js": "./diag/bench.js?v=7G4wFZM5R2",
   "./diag/diagnostics.js": "./diag/diagnostics.js?v=WsUffvrm5c",
+  "./features/artist.js": "./features/artist.js?v=jbrn8f94Yz",
   "./features/command-search.js": "./features/command-search.js?v=qTTf2TeKAZ",
-  "./features/explode.js": "./features/explode.js?v=6wj9Gyuq2b",
+  "./features/explode.js": "./features/explode.js?v=dy88iRZj5F",
   "./features/link.js": "./features/link.js?v=KXFnyRXjOC",
   "./features/meshcheck.js": "./features/meshcheck.js?v=SGfRBsdWMO",
-  "./features/section.js": "./features/section.js?v=6uG2sAikAU",
+  "./features/section.js": "./features/section.js?v=iNxuNMhQ5U",
   "./features/versions.js": "./features/versions.js?v=1pPQ0pFH3v",
   "./features/welcome.js": "./features/welcome.js?v=D3CaDevZbQ",
   "./workers/fbx.js": "./workers/fbx.js?v=tijvutFgk9",
@@ -57,11 +58,12 @@
   "./diag/ab.js": "sha256-YvwYXClCLheOzjOav2pAFBuYOKCFbG42IKaOkAK5WSk=",
   "./diag/bench.js": "sha256-7G4w+FZM5R2D5ER/ySQQHEYVGUaeZjOjYcL9Noe6Zgk=",
   "./diag/diagnostics.js": "sha256-W/sUffvrm5cQhIOxVk8oolY5Dt2ULwkhvpCwrtrHgpE=",
+  "./features/artist.js": "sha256-jbrn8f94YzIarQZ9uvsEKQzm3D4Ik5dUKNtAncYBFNI=",
   "./features/command-search.js": "sha256-qTTf2TeKAZE5Pph3/UliTSgwz+GGhc/dmS8qrkEllFE=",
-  "./features/explode.js": "sha256-6wj9Gyuq2beQ/qD0t2Nbtq2SpCKgethMwyKWuAcvdmU=",
+  "./features/explode.js": "sha256-dy88iRZj5FDwcBaJ5BcN4dYIwD8oiZBlmBcgUprYQYo=",
   "./features/link.js": "sha256-K/XFnyRXjOCUEIar6OQFM0WHKL70KhZxi5L9qNTOQ6Y=",
   "./features/meshcheck.js": "sha256-SGfRBsdWM+OnBxOZNUTbCp3BRqrNw19K5hKEIZrPAmo=",
-  "./features/section.js": "sha256-6uG2sAikAU51bwATQ6DO9oMGTaVchUndnSnqUf6oYLw=",
+  "./features/section.js": "sha256-iNxuNMhQ5UPtzoESmHl1Ey6fA3J9QhDCQDb1rs9MZss=",
   "./features/versions.js": "sha256-1pPQ0pFH3vqrPZ9raC8quVwPvwySYMvMnnu2chzul6w=",
   "./features/welcome.js": "sha256-D3CaDevZbQqR0ZAHPi7KOd8A0iaTq2zVKpBhCjdGuEU=",
   "./vendor/three/build/three.core.js": "sha256-YT43D3Zjj974OSZkK/JW3JYVaEki3hzh9jqFg+XXhXg=",
@@ -138,11 +140,12 @@
   "./diag/ab.js?v=YvwYXClCLh": "sha256-YvwYXClCLheOzjOav2pAFBuYOKCFbG42IKaOkAK5WSk=",
   "./diag/bench.js?v=7G4wFZM5R2": "sha256-7G4w+FZM5R2D5ER/ySQQHEYVGUaeZjOjYcL9Noe6Zgk=",
   "./diag/diagnostics.js?v=WsUffvrm5c": "sha256-W/sUffvrm5cQhIOxVk8oolY5Dt2ULwkhvpCwrtrHgpE=",
+  "./features/artist.js?v=jbrn8f94Yz": "sha256-jbrn8f94YzIarQZ9uvsEKQzm3D4Ik5dUKNtAncYBFNI=",
   "./features/command-search.js?v=qTTf2TeKAZ": "sha256-qTTf2TeKAZE5Pph3/UliTSgwz+GGhc/dmS8qrkEllFE=",
-  "./features/explode.js?v=6wj9Gyuq2b": "sha256-6wj9Gyuq2beQ/qD0t2Nbtq2SpCKgethMwyKWuAcvdmU=",
+  "./features/explode.js?v=dy88iRZj5F": "sha256-dy88iRZj5FDwcBaJ5BcN4dYIwD8oiZBlmBcgUprYQYo=",
   "./features/link.js?v=KXFnyRXjOC": "sha256-K/XFnyRXjOCUEIar6OQFM0WHKL70KhZxi5L9qNTOQ6Y=",
   "./features/meshcheck.js?v=SGfRBsdWMO": "sha256-SGfRBsdWM+OnBxOZNUTbCp3BRqrNw19K5hKEIZrPAmo=",
-  "./features/section.js?v=6uG2sAikAU": "sha256-6uG2sAikAU51bwATQ6DO9oMGTaVchUndnSnqUf6oYLw=",
+  "./features/section.js?v=iNxuNMhQ5U": "sha256-iNxuNMhQ5UPtzoESmHl1Ey6fA3J9QhDCQDb1rs9MZss=",
   "./features/versions.js?v=1pPQ0pFH3v": "sha256-1pPQ0pFH3vqrPZ9raC8quVwPvwySYMvMnnu2chzul6w=",
   "./features/welcome.js?v=D3CaDevZbQ": "sha256-D3CaDevZbQqR0ZAHPi7KOd8A0iaTq2zVKpBhCjdGuEU=",
   "./workers/fbx.js?v=tijvutFgk9": "sha256-tijvutFgk9ImaWQEY6il1Uys4Xh66bvLppxAzqLy6cI=",
@@ -1363,6 +1366,10 @@ html[data-lay=phone] .vtools .btn{min-height:30px;padding:3px 8px;font-size:11px
   .verbox{width:100%;display:flex;flex-direction:column;gap:2px}.verbox>.row{flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}.verrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 0;border-top:1px solid var(--line)}.verrow .row{flex-wrap:wrap;gap:4px}.verrow .btn{padding:4px 9px}.modal:has(.verbox){width:min(560px,94vw);max-width:94vw;box-sizing:border-box}#verBar{position:fixed;left:50%;bottom:58px;transform:translateX(-50%);z-index:60;display:flex;flex-wrap:wrap;align-items:center;gap:8px;max-width:min(760px,94vw);padding:8px 12px;border-radius:12px;background:rgba(18,26,40,.95);border:1px solid rgba(127,180,255,.35);box-shadow:0 8px 30px rgba(0,0,0,.4)}.toast .toastact{margin-left:8px;padding:3px 9px}
   .linkrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line)}.linkrow .linkname{font-weight:600}.linkrow .linkst{margin:2px 0 0}.linkinv{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:360px}.linkinv ol{margin:0;padding-left:18px;align-self:stretch}.linkinv p{align-self:stretch;margin:0}.linkqr{background:#fff;padding:8px;border-radius:10px;line-height:0}.linkqr svg{max-width:70vw;height:auto}#linkInvSt{white-space:pre-line;text-align:center}.modal .hint a{color:var(--accent,#7fb4ff)}.syncbox .syncst{margin:4px 0 8px}.syncbox .syncst.ok{color:#7fd99a}.syncbox .syncst.warn{color:#ffb45c}.syncbox .syncst.err{color:#ff8a80}
   @media (max-width:700px){#moveBar{bottom:auto;top:62px;width:calc(100vw - 20px);padding:8px 10px;gap:6px 8px;font-size:13px}#moveBar span{flex:1 1 100%;text-align:center}}
+.art-modes{flex-wrap:wrap;margin:2px 0 8px}.art-modes button{flex:1 1 auto}
+.art-leg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;margin:6px 0 4px;font-size:11px;color:var(--mut,#98a0ad)}.art-leg i{grid-column:1/-1;height:8px;border-radius:4px;background:linear-gradient(90deg,#295cf2,#1ac7d9,#33c752,#f2d12e,#eb4238)}.art-leg span:nth-of-type(2){text-align:center}.art-leg span:nth-of-type(3){text-align:right}
+.art-stats{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:6px 0;font-size:12px}.art-stats dt{color:var(--mut,#98a0ad)}.art-stats dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.art-sub{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut,#98a0ad);margin:8px 0 4px}.art-parts{list-style:none;margin:0 0 6px;padding:0;font-size:12px}.art-parts li{position:relative;display:flex;gap:8px;align-items:center;padding:3px 4px 5px;min-width:0}.art-parts .tname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.art-parts em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--mut,#98a0ad)}.art-parts i{position:absolute;left:4px;bottom:1px;height:2px;width:var(--w);background:#eb4238;border-radius:1px;opacity:.8}.art-warn{color:#e88ab8;font-weight:600}
 </style>
 </head>
 <body class="in-lib">
@@ -1533,6 +1540,7 @@ html[data-lay=phone] .vtools .btn{min-height:30px;padding:3px 8px;font-size:11px
     <div class="row"><label for="rotSpeed">Rotation speed</label><input type="range" id="rotSpeed" min="0.2" max="8" step="0.1" value="1.5"></div>
   </details>
   <details class="grp" data-g="mcheck" open><summary>Mesh check</summary><div id="mckBox"><p class="hint">Open a model to check it.</p></div></details>
+  <details class="grp" data-g="artist"><summary>Game-artist checks</summary><div id="artBox"><p class="hint">Open a model to check it.</p></div></details>
   <details class="grp" data-g="explode"><summary>Exploded view</summary><div id="xpBox"><p class="hint">Open a model to explode it.</p></div></details>
   <details class="grp" data-g="section"><summary>Section cut</summary><div id="secBox"><p class="hint">Open a model to cut through it.</p></div></details>
   <details class="grp" data-g="perf"><summary>Performance</summary>
@@ -7958,6 +7966,12 @@ defineFeature({ id: 'meshcheck', title: 'Mesh check', file: './features/meshchec
   commands: [{ id: 'meshcheck.run', label: 'Check the mesh for errors', run: async () => (await featureLoad('meshcheck')).run() },
     { id: 'meshcheck.off', label: 'Hide Mesh check marks', keywords: 'off disable hide marks problems errors', run: async () => { (await featureLoad('meshcheck')).show(false); toast('Mesh check marks hidden — the results are kept.', 'ok', 3000); } },
     { id: 'meshcheck.on', label: 'Show Mesh check marks', keywords: 'on enable errors problems', run: async () => { (await featureLoad('meshcheck')).show(true); toast('Mesh check marks shown.', 'ok', 2500); } }] });
+/* ---- Game-artist checks (features/artist.js, v14.28 · Phase 5 Part 3) ---- */
+defineFeature({ id: 'artist', title: 'Game-artist checks', file: './features/artist.js', home: 'artist', needsModel: true,
+  libi: { id: 'artist', group: 'Inspect', where: ['viewer'], kind: 'read', title: 'Game-artist checks', summary: 'UV checker, texel density and a polycount heatmap.', available: lcNeedModel },
+  commands: [['uv', 'UV checker', 'uv checker pattern stretch seams grid'], ['texel', 'Texel density', 'texel density pixels per metre texture resolution'], ['poly', 'Polycount heatmap', 'polycount heatmap triangles dense heavy density']].map(([m, label, keywords]) => ({ id: 'artist.' + m, label, keywords,
+    run: async () => { const d = document.querySelector('details.grp[data-g="artist"]'); if (d) d.open = true; (await featureLoad('artist')).set(m); } }))
+    .concat([{ id: 'artist.off', label: 'Turn off game-artist checks', keywords: 'uv checker texel polycount off', run: async () => { if (featureLoaded('artist')) (await featureLoad('artist')).off(); } }]) });
 /* ---- Section cut (features/section.js, v14.27 · Phase 5 Part 2) ---- */
 defineFeature({ id: 'section', title: 'Section cut', file: './features/section.js', home: 'section', needsModel: true,
   libi: { id: 'section', group: 'Inspect', where: ['viewer'], kind: 'read', title: 'Cut through the model', summary: 'A plane slices the model so you can see inside, with the cut face filled in.', available: lcNeedModel },

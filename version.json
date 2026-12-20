@@ -1,1 +1,1 @@
-{"release": "14.27", "note": "Section cut: slice through the model along X, Y or Z, slide and tilt the cut, and see the cut face filled in. View \u2192 Section cut, or Ctrl+K \u2192 Section cut."}
+{"release": "14.28", "note": "Game-artist checks: UV checker, texel density and a polycount heatmap (View \u2192 Game-artist checks)."}

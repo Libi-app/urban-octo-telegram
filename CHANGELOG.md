@@ -4,6 +4,14 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.28 — 20 Dec 2026
+### Added
+- **Game-artist checks** (View → Game-artist checks, or Ctrl+K → UV checker / Texel density / Polycount heatmap):
+  - **UV checker:** a numbered, lettered checker on every part, with a Squares slider. Stretched squares mean stretched UVs; mirrored letters mean flipped UVs. Parts with no UVs show magenta and are counted.
+  - **Texel density:** texture pixels per metre, coloured against a target (128 to 2K px/m): blue too few, green on target, red too many. Uses each part's own texture size, or 512 / 1K / 2K / 4K. Shows the typical value, the range and how much of the surface is near target.
+  - **Polycount heatmap:** small, dense triangles in red, large sparse ones in blue, with the total, the surface area and the heaviest parts.
+  - Works with exploded parts and the section cut. Nothing on the model changes, and Off removes everything.
+
 ## 14.27 — 20 Dec 2026
 ### Added
 - **Section cut** (View → Section cut, or Ctrl+K → Section cut): a plane slices through the model so you can see inside.

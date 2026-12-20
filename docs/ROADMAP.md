@@ -352,7 +352,7 @@ Reference: Paradigm 3D Viewer. Rules: keep every feature and format, never weake
 **Part 2: Section cut (Light)** ✓ *done in v14.27*
 - A clipping plane that slices through the model to show the inside. It can be moved and rotated, with a coloured cap where it cuts.
 
-**Part 3: Game-artist checks (Light to Medium)**
+**Part 3: Game-artist checks (Light to Medium)** ✓ *done in v14.28*
 - A UV checker pattern, a texel density view, and a polycount heatmap showing where the heavy parts are.
 - These pair with Model health and Mesh check.
 
