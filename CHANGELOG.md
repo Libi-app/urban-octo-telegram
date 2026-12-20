@@ -4,6 +4,25 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.32 — 21 Dec 2026
+### Added
+- **Composition** (new tab beside Viewer; Phase 6 Part 1, first release): arrange Library models into a scene.
+  - **+ Add model** picks from your Library with pictures and search. Each model lands on the floor beside the last.
+  - The same model placed many times shares its data, so 20 chairs cost about one chair.
+  - **Move / Rotate / Scale** with a gizmo (W / E / R).
+    - Drag the gizmo's middle to move freely; scroll while dragging to push the model away or closer.
+    - **Snap** uses steps that fit the scene, 15° and ×0.1.
+    - Exact numbers for position, rotation and scale.
+  - **Select** a model by clicking it. The scene list hides, locks, renames, duplicates (Ctrl+D) and removes (Delete) models, plus Drop to floor, Reset, Focus (F) and Open in Viewer.
+  - Every change can be undone (Ctrl+Z).
+  - The scene is kept on this device, so a reload brings it back.
+  - The same lighting, backdrop and left toolbar as Viewer: Measure, Shot, Turntable and Backdrop work on the scene. Pins will come with saved scenes.
+  - Adding a model far bigger or smaller than the rest (other units) says so and suggests a scale.
+  - The Viewer comes back exactly as you left it.
+  - On phones the scene panel sits above the tabs and folds open with ▴.
+### Fixed
+- On a phone, with the Libi panel open, only Libi is lit in the bottom bar (the Viewer tab was lit too).
+
 ## 14.31 — 20 Dec 2026
 ### Added
 - **Version diff** (Versions → Compare next to an earlier version, "Compare with current" while viewing an old one, or Ctrl+K → Compare versions):

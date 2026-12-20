@@ -4,6 +4,19 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.32 — Composition, first release (Phase 6 · Part 1a)
+- **Design:** Composition shares the Viewer's renderer, scene, lights, backdrop, catcher and left toolbar. Its root hangs off `holder` (the Viewer's model is hidden, and the holder is zeroed while inside), so the turntable (which rotates `holder`), screenshots, display modes and lighting moods work on the scene unchanged. `pickModel()` aims at `COMPX.root` in Composition, so Measure works. Pin and Pins are dimmed until scenes can be saved.
+- **Core:** a `comp` view (`#composition`, and a reload stays there). `in-lib` now means Library only; `in-comp` hides the rail, panel, empty-viewer card and open button. `frame()` is split into `frameBox(box, move, target)`. FX_CTX gains `comp` (holder, `frameBox`, `curStats`/`home` access, `applyRig`, `loadAsset(id)` = modelFiles + parseModel without showing).
+- **features/compose.js:**
+  - Each Library model is loaded once (`srcFor`); placed copies are `clone(true)` (SkeletonUtils for skinned models) under a wrapper group, offset so the copy's base sits at the wrapper's origin.
+  - Own TransformControls instance (the lights gizmo has its own), with a Box3Helper on the selected model. Click vs drag is a 6 px / 600 ms test. Wheel while dragging the XYZ centre pushes along the view direction.
+  - Undo: a HIST area `comp` (scope `comp`, so it isn't dropped when a model opens) whose state is a JSON list of `[uid, assetId, name, t[10], hidden, locked]`; `set` rebuilds by uid. The draft is the same JSON in `localStorage['comp.draft']`.
+  - Leaving restores the holder position and rotation, the model's visibility, `curStats`, `home`, camera, clipping and grid, then re-applies the rig. Composition keeps its own camera for next time.
+  - Lights and shadows are fitted to the scene by swapping `curStats.size`, so `rigGeo` follows. Warns over 1.5M triangles on Light quality or phones (6M otherwise).
+- **Owner's bug:** on a phone, the bottom bar lit both Viewer and Libi while the Libi panel was open. Now `#dnav:has(.dn-libi.on)` unlights the page tab on phones.
+- **Tests:** new `tests/compose.py` (37 checks), in the CI interface group.
+- **Not in this release (next Part 1 releases):** named scenes saved in the Library, GLB export of a scene, pinch-to-scale on phones, multi-select, pins in scenes.
+
 ## v14.31 — Version diff (Phase 5 · Part 5, Phase 5 done) + owner's fixes before Phase 6
 - **features/vdiff.js + workers/vdiff.js.** The old version is parsed from its saved files with the same `parseModel` path as Versions → View. Both models are flattened to triangles in their own root space, so the viewer's centring doesn't count as a change.
   - **Matching:** corners are rounded to 1e-5 × the model's diagonal; each triangle gets an order-free 53-bit key, and the two versions' keys are matched as a multiset. New-only triangles are added, old-only are removed.

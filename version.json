@@ -1,1 +1,1 @@
-{"release": "14.31", "note": "Version diff: compare an earlier version with the current one (added green, removed red, moved yellow). Left toolbar: Shot, Turntable and Backdrop open beside it. Backdrops reset to Dark each visit."}
+{"release": "14.32", "note": "Composition (first release): a new tab beside Viewer to arrange Library models into a scene, with a move/rotate/scale gizmo, snapping, an outliner and undo. Phone: only Libi lights up while its panel is open."}

@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-VGw6tuVd/imHxMbn9kTrXI+8hSZ5UQ156cJCqPewGYU=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-kkVwe8W7ojiQMYezfnw0pCr/W7cQ8q69CgvTaUPmbaA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://libi-relay.huangswork.workers.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-LCN9xmmmvHOKwa2uvt5rRXCW7lqhqPKdYtS7BiALKP4=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-0foRppZgH3FzKv5UKfjSmlVkaqQc55uxnxTuGIQF6nc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://libi-relay.huangswork.workers.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
 <meta name="libi-relay" content="wss://libi-relay.huangswork.workers.dev">
 <meta charset="utf-8">
-<meta name="release" content="14.31">
+<meta name="release" content="14.32">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Libi — 3D asset library</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -32,6 +32,7 @@
   "./features/artist.js": "./features/artist.js?v=jbrn8f94Yz",
   "./features/backdrop.js": "./features/backdrop.js?v=AVRy6vgtli",
   "./features/command-search.js": "./features/command-search.js?v=qTTf2TeKAZ",
+  "./features/compose.js": "./features/compose.js?v=qItzmN9Nrj",
   "./features/explode.js": "./features/explode.js?v=dy88iRZj5F",
   "./features/link.js": "./features/link.js?v=KXFnyRXjOC",
   "./features/meshcheck.js": "./features/meshcheck.js?v=SGfRBsdWMO",
@@ -65,6 +66,7 @@
   "./features/artist.js": "sha256-jbrn8f94YzIarQZ9uvsEKQzm3D4Ik5dUKNtAncYBFNI=",
   "./features/backdrop.js": "sha256-AVRy6vgtliTY6gvb7bes2e0iriI/NA2Lg1kZUlxLGjk=",
   "./features/command-search.js": "sha256-qTTf2TeKAZE5Pph3/UliTSgwz+GGhc/dmS8qrkEllFE=",
+  "./features/compose.js": "sha256-qItzmN9Nrj/H4/xxL59wcZkKDBaKtbri9lxNhE1TqHM=",
   "./features/explode.js": "sha256-dy88iRZj5FDwcBaJ5BcN4dYIwD8oiZBlmBcgUprYQYo=",
   "./features/link.js": "sha256-K/XFnyRXjOCUEIar6OQFM0WHKL70KhZxi5L9qNTOQ6Y=",
   "./features/meshcheck.js": "sha256-SGfRBsdWM+OnBxOZNUTbCp3BRqrNw19K5hKEIZrPAmo=",
@@ -151,6 +153,7 @@
   "./features/artist.js?v=jbrn8f94Yz": "sha256-jbrn8f94YzIarQZ9uvsEKQzm3D4Ik5dUKNtAncYBFNI=",
   "./features/backdrop.js?v=AVRy6vgtli": "sha256-AVRy6vgtliTY6gvb7bes2e0iriI/NA2Lg1kZUlxLGjk=",
   "./features/command-search.js?v=qTTf2TeKAZ": "sha256-qTTf2TeKAZE5Pph3/UliTSgwz+GGhc/dmS8qrkEllFE=",
+  "./features/compose.js?v=qItzmN9Nrj": "sha256-qItzmN9Nrj/H4/xxL59wcZkKDBaKtbri9lxNhE1TqHM=",
   "./features/explode.js?v=dy88iRZj5F": "sha256-dy88iRZj5FDwcBaJ5BcN4dYIwD8oiZBlmBcgUprYQYo=",
   "./features/link.js?v=KXFnyRXjOC": "sha256-K/XFnyRXjOCUEIar6OQFM0WHKL70KhZxi5L9qNTOQ6Y=",
   "./features/meshcheck.js?v=SGfRBsdWMO": "sha256-SGfRBsdWM+OnBxOZNUTbCp3BRqrNw19K5hKEIZrPAmo=",
@@ -1393,6 +1396,31 @@ html.light .bdpop{background:#f6f7f9;border-color:rgba(0,0,0,.1);box-shadow:0 12
 .bdt:hover{background:rgba(255,255,255,.05)}.bdt:focus-visible{outline:2px solid var(--accent);outline-offset:1px}.bdt.on{border-color:var(--accent);background:rgba(102,192,244,.1)}
 .bdsw{display:block;height:44px;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}.bdn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bdcol{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}.bdtip{margin:8px 2px 0;font-size:11px;line-height:1.35;color:var(--muted)}
+/* v14.32: on a phone the Libi panel covers the page like a tab of its own, so only Libi is lit while it's open (owner's report) */
+html[data-lay=phone] #dnav:has(.dn-libi.on) .dn-tabs button.on{background:transparent;color:var(--muted);font-weight:inherit}
+/* v14.32 Composition */
+body.in-comp #rail,body.in-comp #panel,body.in-comp #railShow,body.in-comp #vEmpty,body.in-comp #openBtn,body.in-comp #panelBtn,body.in-comp .phandle,body.in-comp #statBar,body.in-comp #empty{display:none!important}
+body.in-comp #pinBtn,body.in-comp #pinsEye{opacity:.35;pointer-events:none}
+.cpanel{position:fixed;z-index:40;top:64px;right:12px;width:310px;max-height:calc(100vh - 150px);overflow:auto;padding:10px 12px 12px;border-radius:14px;border:1px solid var(--line);background:rgba(14,17,23,.86);backdrop-filter:blur(16px) saturate(1.25);-webkit-backdrop-filter:blur(16px) saturate(1.25);font-size:12.5px}
+.cpanel[hidden]{display:none}html.light .cpanel{filter:invert(1) hue-rotate(180deg)}
+.cph{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}.cph b{font-size:13px}.cph .cexp{margin-left:auto}
+.cpacts{display:flex;gap:6px;margin-bottom:8px}.cpacts .btn{flex:1;justify-content:center}
+.ctools{display:flex;align-items:center;gap:10px;margin:0 0 8px}.ctool{flex:1}.ctool button{flex:1}.csnap{display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--muted)}
+.clist{display:flex;flex-direction:column;gap:2px;max-height:240px;overflow:auto;margin:0 -4px 8px;padding:0 4px}
+.crow{display:flex;align-items:center;gap:6px;padding:5px 6px;border-radius:8px;cursor:pointer;min-width:0}.crow:hover{background:rgba(255,255,255,.05)}.crow.on{background:rgba(102,192,244,.16);box-shadow:inset 0 0 0 1px rgba(102,192,244,.45)}.crow.off .cnm{opacity:.45}
+.crow:focus-visible{outline:2px solid var(--accent);outline-offset:1px}.cnm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.crow em{font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums;font-size:11px}
+.cic{display:inline-grid;place-items:center;width:26px;height:26px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--muted);cursor:pointer}.cic:hover{background:rgba(255,255,255,.08);color:var(--text)}.cic svg{width:15px;height:15px}.cic.lk{color:#f0b45a}
+.csel{border-top:1px solid var(--line);padding-top:8px}.csh{display:flex;gap:8px;align-items:baseline;margin-bottom:6px;min-width:0}.csh b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cgrid{display:grid;grid-template-columns:auto repeat(3,1fr);gap:4px 6px;align-items:center;margin-bottom:8px}.cgrid>span{color:var(--muted);font-size:11px}
+.cnum{display:flex;align-items:center;gap:3px;min-width:0}.cnum span{color:var(--muted);font-size:10px;width:8px}.cnum input{width:100%;min-width:0;padding:3px 4px;border-radius:6px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--text);font:inherit;font-size:11.5px;font-variant-numeric:tabular-nums}
+.cacts{display:flex;flex-wrap:wrap;gap:5px}.cacts .btn{padding:4px 9px;font-size:11.5px;min-height:28px}.cacts .btn.danger{color:#ff8a80}.ctip{margin:8px 0 0;font-size:11px;line-height:1.35}
+.modal:has(.cmpadd){max-width:min(700px,94vw)}.cmpadd{display:flex;flex-direction:column;gap:8px;min-width:0}.cmpq{padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--text);font:inherit}
+.cmpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));overflow-x:hidden;gap:8px;max-height:min(56vh,460px);overflow:auto;padding:2px}
+.cmpcard{display:flex;flex-direction:column;gap:4px;padding:5px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--text);font:inherit;font-size:11.5px;cursor:pointer;text-align:left;min-width:0}.cmpcard:hover,.cmpcard:focus-visible{border-color:var(--accent)}
+.cmpcard img,.cmpcard i{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;background:#0f1115}.cmpcard span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.btn.hidden-act{display:none}
+html[data-lay=phone] .cpanel{top:auto;left:8px;right:8px;width:auto;bottom:calc(var(--bnav,56px) + 8px);max-height:44vh;padding:8px 10px 10px;background:rgba(14,17,23,.97)}html[data-lay=phone] body.in-comp .dispseg{display:none}
+html[data-lay=phone] .cpanel:not(.open) .clist,html[data-lay=phone] .cpanel:not(.open) .csel,html[data-lay=phone] .cpanel:not(.open) .ctip{display:none}
+html[data-lay=phone] .cpanel .cic{width:34px;height:34px}html[data-lay=phone] .crow{padding:7px 6px}html[data-lay=phone] .cacts .btn{min-height:36px}
 </style>
 </head>
 <body class="in-lib">
@@ -1456,6 +1484,7 @@ html.light .bdpop{background:#f6f7f9;border-color:rgba(0,0,0,.1);box-shadow:0 12
   <div class="dn-tabs" role="tablist">
     <button role="tab" data-d="lib" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Library</span></button>
     <button role="tab" data-d="viewer" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><path d="M4 7.4l8 4.6 8-4.6M12 12v9.2"/></svg><span>Viewer</span></button>
+    <button role="tab" data-d="comp" aria-selected="false" title="Composition: arrange several models into a scene"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><rect x="4" y="10" width="6" height="10" rx="1"/><path d="M14 20v-6l3-4 3 4v6"/><circle cx="7" cy="6" r="2"/></svg><span>Composition</span></button>
   </div>
   <button id="libiBtn" class="dn-libi" aria-label="Libi assistant (L)" title="Libi — what Libi knows and can do here (L)" aria-expanded="false" aria-controls="lcPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span>Libi</span></button>
 </nav>
@@ -1948,17 +1977,22 @@ function frame(obj) {
   holder.position.set(0, 0, 0); holder.updateMatrixWorld(true);
   let box = new THREE.Box3().setFromObject(obj);
   if (box.isEmpty()) { box = new THREE.Box3(new THREE.Vector3(-1,-1,-1), new THREE.Vector3(1,1,1)); }
-  const size = box.getSize(new THREE.Vector3()), center = box.getCenter(new THREE.Vector3());
+  const center = box.getCenter(new THREE.Vector3());
   holder.position.set(-center.x, -box.min.y, -center.z);
+  return frameBox(box, true, new THREE.Vector3(0, box.getSize(new THREE.Vector3()).y / 2, 0));
+}
+/* v14.32: frame a box (Composition frames its whole scene). move=false only updates Home, clipping and the grid. */
+function frameBox(box, move = true, target) {
+  const size = box.getSize(new THREE.Vector3());
+  if (!target) target = box.getCenter(new THREE.Vector3());
   const radius = Math.max(size.length() / 2, 1e-6);
   const fov = THREE.MathUtils.degToRad(camera.fov);
   const eff = camera.aspect < 1 ? 2 * Math.atan(Math.tan(fov / 2) * Math.max(camera.aspect, 0.3)) : fov;   // narrower of the two view angles
   let dist = radius / Math.sin(eff / 2) * 0.9;
-  const target = new THREE.Vector3(0, size.y / 2, 0);
   home = { pos: target.clone().add(new THREE.Vector3(1, 0.7, 1).normalize().multiplyScalar(dist)), target, dist, size: radius * 2 };
   camera.near = dist / 200; camera.far = dist * 200; camera.updateProjectionMatrix();
   controls.minDistance = dist * 0.02; controls.maxDistance = dist * 30;
-  camera.position.copy(home.pos); controls.target.copy(target); controls.update();
+  if (move) { camera.position.copy(home.pos); controls.target.copy(target); controls.update(); }
   rebuildHelpers(radius * 2);
   needsRender = shDirty = true;
   return size;
@@ -4271,14 +4305,22 @@ function registerThumbs(rec) {
 
 /* ---- views ---- */
 let currentView = 'lib';
-const VIEW_HASH = { lib: 'library', viewer: 'viewer' };
+const VIEW_HASH = { lib: 'library', viewer: 'viewer', comp: 'composition' };
+/* v14.32 (Phase 6 · Part 1): Composition shares the 3D view with Viewer (same canvas, lighting, backdrop and left toolbar).
+   features/compose.js loads the first time the tab opens; entering hides the Viewer's model and shows the scene, leaving puts
+   the Viewer back exactly as it was. */
+const COMPX = { root: null, count: 0, api: null };
 function showView(v) {
   if (!VIEW_HASH[v]) v = 'lib';
   closeMenu();   /* a menu from one destination never floats over another */
+  const was = currentView;
+  if (was === 'comp' && v !== 'comp' && COMPX.api) { try { if (typeof vtPopClose === 'function') vtPopClose(); COMPX.api.leave(); } catch (e) { logErr('composition leave', e); } }
   currentView = v; setTimeout(() => { try { moodRender(); } catch {} }, 0);
   if (v === 'viewer') setTimeout(() => { try { fxCheckHomes(); } catch {} }, 0);
-  document.body.classList.toggle('in-lib', v !== 'viewer');   /* the Library covers the 3D view, which then stops drawing */
-  if (v === 'viewer') { resize(); needsRender = shDirty = true; }
+  document.body.classList.toggle('in-lib', v === 'lib');   /* the Library covers the 3D view, which then stops drawing */
+  document.body.classList.toggle('in-comp', v === 'comp');
+  if (v === 'viewer' || v === 'comp') { resize(); needsRender = shDirty = true; }
+  if (v === 'comp' && was !== 'comp') { if (typeof vtPopClose === 'function') vtPopClose(); featureLoad('compose').then(api => { COMPX.api = api; if (currentView === 'comp') api.enter(); }).catch(e => { logErr('composition', e); toast('Could not open Composition: ' + (e.message || e)); }); }
   const hh = '#' + VIEW_HASH[v]; if (location.hash !== hh) { if (!location.hash) history.replaceState(null, '', hh); else location.hash = VIEW_HASH[v]; }
   navSync();
 }
@@ -4288,7 +4330,7 @@ function navSync() {
   vEmptySync();
 }
 function vEmptySync() {
-  document.body.classList.toggle('no-model', !currentModel); try { lcModelChanged(); } catch {}
+  document.body.classList.toggle('no-model', currentView === 'comp' ? !COMPX.count : !currentModel); try { lcModelChanged(); } catch {}
   const el = $('vEmpty'); if (!el) return; const show = currentView === 'viewer' && !currentModel; el.hidden = !show; $('empty').style.display = show ? 'none' : (currentModel ? 'none' : '');
   if (!show) return;
   const L = $('veList'); L.textContent = '';
@@ -4302,7 +4344,7 @@ $('veLib').onclick = () => showView('lib');
 $('veSample').onclick = async () => { let a = lib.assets.find(x => /^Sample - /.test(x.name)); if (!a) { await addSample(); a = lib.assets.find(x => /^Sample - /.test(x.name)) || lib.assets[lib.assets.length - 1]; } if (a) openAsset(a.id); };
 { const dn = $('dnav'), setW = () => document.documentElement.style.setProperty('--dnw', document.documentElement.dataset.lay === 'phone' ? '0px' : dn.offsetWidth + 'px'); try { new ResizeObserver(setW).observe(dn); } catch {} window.addEventListener('resize', setW); setW(); }
 window.addEventListener('hashchange', () => {
-  const want = location.hash === '#viewer' ? 'viewer' : 'lib';   /* old #universe links land in the Library */
+  const want = location.hash === '#viewer' ? 'viewer' : location.hash === '#composition' ? 'comp' : 'lib';   /* old #universe links land in the Library */
   if (want !== currentView) showView(want);
 });
 $('backBtn').onclick = () => showView('lib');
@@ -6025,7 +6067,8 @@ $('diagBtn').onclick = async () => { try { const m = await import('./diag/diagno
     try { await run(0); await run(1, () => startLibrary()); await run(2); }
     catch (err) { logErr('launcher', err); toast('Library could not be opened: ' + (err && err.message || err)); }
     bar.style.width = '100%';
-    if (!currentModel) { try { showView('viewer'); } catch {} }   /* v14.3: start in the viewer, with 'Insert model here' when nothing is open */
+    if (location.hash === '#composition') { try { showView('comp'); } catch {} }   /* v14.32: a reload in Composition stays there */
+    else if (!currentModel) { try { showView('viewer'); } catch {} }   /* v14.3: start in the viewer, with 'Insert model here' when nothing is open */
     window.__libiReady = true;   /* tests wait for this instead of guessing how long starting takes */
     setTimeout(() => { L.classList.add('gone'); cancelAnimationFrame(raf); setTimeout(() => { L.style.display = 'none'; }, 700); }, 300);
     setTimeout(() => { try { welcomeMaybe(); } catch {} }, 1400);   /* v14.0: first run only */
@@ -6329,10 +6372,11 @@ const measLineMat = new THREE.LineBasicMaterial({ color: 0xffd633, depthTest: fa
 const measPtMat = new THREE.PointsMaterial({ color: 0xffd633, size: 9, sizeAttenuation: false, depthTest: false, toneMapped: false });
 const ray = new THREE.Raycaster();
 function pickModel(e) {
-  if (!currentModel) return null;
+  const R = currentView === 'comp' ? COMPX.root : currentModel;   /* v14.32: Measure works on the composition too */
+  if (!R) return null;
   const r = renderer.domElement.getBoundingClientRect();
   ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height * 2 - 1)), camera);
-  return ray.intersectObject(currentModel, true).find(x => (x.object.isMesh || x.object.isPoints) && x.object.visible && !isOv(x.object)) || null;
+  return ray.intersectObject(R, true).find(x => (x.object.isMesh || x.object.isPoints) && x.object.visible && !isOv(x.object)) || null;
 }
 
 /* scale reference: translucent real-size figures next to the model (overlay layer, so render modes never restyle them) */
@@ -7978,6 +8022,14 @@ const FX_CTX = {
   fmtSize: a => { const d = v => fmtLen(v * UNIT_M[curUnit()] / UNIT_M[dispUnit]); return a.map(d).join(' × ') + ' ' + dispUnit; },
   quality: () => PERF.mode === 'auto' ? (PERF.tier === 'low' ? 'light' : PERF.tier === 'high' ? 'quality' : 'balanced') : PERF.mode, feature: id => FX.api.get(id) || null, load: id => featureLoad(id),   /* v14.31: load a module on demand (feature() only returns ones already loaded) */
   /* v14.12: what the device-linking module needs from the library */
+  comp: {   /* v14.32: what Composition needs from the viewer */
+    holder, COMPX, frameBox: (b, m, t) => frameBox(b, m, t), rebuildHelpers: n => rebuildHelpers(n), applyRig: () => applyRigAll(), renderStats: () => renderStats(),
+    get curStats() { return curStats; }, set curStats(v) { curStats = v; }, get home() { return home; }, set home(v) { home = v; }, get currentModel() { return currentModel; }, get view() { return currentView; },
+    vEmptySync: () => vEmptySync(), controls, perfParams: () => perfParams(), isPhone: () => document.documentElement.dataset.lay === 'phone', openAsset: id => openAsset(id), showView: v => showView(v),
+    async loadAsset(id) { const a = lib.assets.find(x => x.id === id); if (!a) throw new Error('That model is no longer in the Library.');
+      const rec = await modelFiles(id, a); if (!rec) throw new Error('The stored file of ' + a.name + ' is missing.');
+      const files = rec.files.map(f => new File([f.data || f.blob], f.name, { type: f.type })), main = files.find(f => f.name === a.mainName) || files[0];
+      const { obj } = await jobRun(j => parseModel(main, files.filter(f => f !== main), j)); return { obj, asset: a }; } },
   libx: { get lib() { return lib; }, db, histQuietRun: fn => histQuietRun(fn), removeAssets: list => removeAssets(list), registerThumbs: t => registerThumbs(t),
     renderLibrary: () => renderLibrary(), sanitizeAsset: r => sanitizeAsset(r), repairAsset: r => repairAsset(r), cleanItem: v => cleanItem(v), cleanStr: (v, n) => cleanStr(v, n), cleanNum: v => cleanNum(v),
     BK_ASSET_FIELDS, VIEW_KEYS, BK_THUMB_TYPES, IMPORT_LIM, MEM_ONLY, safeOp: (st, m, fn) => safeOp(st, m, fn), fmtBytes: n => fmtBytes(n), fmtDateTime: t => fmtDateTime(t),
@@ -8356,6 +8408,7 @@ window.addEventListener('keydown', e => {
    Feature modules add commands through `commands` in defineFeature(), and ✦ Libi tools are listed too. */
 defineFeature({ id: 'cmdk', title: 'Command search', file: './features/command-search.js' });
 defineFeature({ id: 'link', title: 'Linked devices', file: './features/link.js' });   /* v14.12 (Phase 4): loaded only when a device is linked or being linked */
+defineFeature({ id: 'compose', title: 'Composition', file: './features/compose.js' });   /* v14.32 (Phase 6 · Part 1): loaded when the Composition tab first opens */
 defineFeature({ id: 'backdrop', title: 'Backdrop', file: './features/backdrop.js',   /* v14.30 (Phase 6 · Part 1) */
   commands: [['dark', 'Dark'], ['vignette', 'Vignette'], ['gradient', 'Classic gradient'], ['grey', 'Neutral grey'], ['studio', 'Studio light'], ['white', 'White'], ['warm', 'Warm'], ['env', 'Blurred studio']].map(([id, n]) => ({ id: 'backdrop.' + id, label: 'Backdrop: ' + n, keywords: 'background backdrop colour color gradient ' + n.toLowerCase(),
     run: async () => { BD.id = id; (await featureLoad('backdrop')).apply(id); bdSync(); } })) });
