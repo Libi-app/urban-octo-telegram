@@ -179,6 +179,18 @@ async def main():
             return t if any(w in t for w in words) else ''
         m = await until(lambda: msg_has(C, "isn't a Libi"), 30)
         ok('another website\'s code is not used, and Libi says what to scan instead', bool(m) and not await C.evaluate("!![...document.querySelectorAll('.modal h4')].find(x => x.textContent === 'Link this device?')"), m)
+        live = "[...document.querySelectorAll('video')].flatMap(v => v.srcObject ? v.srcObject.getVideoTracks() : []).filter(t => t.readyState === 'live')"
+        st = await C.evaluate("(" + live + ").map(t => { const s = t.getSettings(), c = t.getConstraints(); return { w: s.width, h: s.height, fps: s.frameRate, torch: !!(s.torch || c.torch || (c.advanced || []).some(a => 'torch' in a || 'zoom' in a)), zoom: 'zoom' in c, audio: false }; })")
+        ok('the camera asks only for a plain picture (≤1280×720, no torch, no zoom, no microphone)', len(st) == 1 and st[0]['w'] <= 1280 and st[0]['h'] <= 720 and not st[0]['torch'] and not st[0]['zoom'] and not await C.evaluate("[...document.querySelectorAll('video')].some(v => v.srcObject && v.srcObject.getAudioTracks().length)"), st)
+        await C.evaluate("Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange'))")
+        await C.wait_for_timeout(300)
+        ok('when Libi goes to the background, the camera turns off and says so', await C.evaluate("(" + live + ").length === 0") and 'background' in await C.evaluate("document.getElementById('scanMsg').textContent"))
+        await C.evaluate("delete document.hidden; [...document.querySelectorAll('.modal .macts .btn')].find(x => x.textContent === 'Cancel').click()")
+        await C.evaluate("window.__viewer.feature('link').then(api => { api.scan(); })")
+        await until(lambda: C.evaluate("(" + live + ").length === 1"), 20)
+        await C.evaluate("[...document.querySelectorAll('.modal .macts .btn')].find(x => x.textContent === 'Cancel').click()")
+        await C.wait_for_timeout(300)
+        ok('Cancel turns the camera off at once', await C.evaluate("(" + live + ").length === 0"))
         b4 = await p.chromium.launch(channel=CHANNEL, args=ARGS + ['--use-fake-device-for-media-stream'])
         cD = await b4.new_context(viewport={'width': 412, 'height': 860}); D = await cD.new_page(); await start(D)
         await D.evaluate("window.__viewer.feature('link').then(api => { api.scan(); })")

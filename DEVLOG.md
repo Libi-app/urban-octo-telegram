@@ -4,6 +4,13 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.26.1 — camera safety review; explode panel fix
+- **Owner asked:** make sure the camera and QR code are 100% safe (worried a line on the phone screen came from it).
+- **Review of features/link.js `scan()` and `showInvite()`:** the scanner calls `getUserMedia` for video only, back camera preferred, ideal 1280×720; frames are copied to a ≤720 px canvas every 220 ms and read by BarcodeDetector or our own worker (workers/qrscan.js). Nothing touches torch, zoom, focus, brightness, wake lock or orientation; the QR is a static black-on-white SVG, the code expires after its timer. The only fullscreen call in Libi is the user's own Fullscreen button. A web page has no access to display hardware, so a screen line can't come from this code. On a Galaxy A52 that symptom is a known display (AMOLED/flex cable) fault.
+- **Tightened anyway:** the camera stops on `visibilitychange` (app hidden) and after 120 s without a code, with a message saying so; `frameRate: { ideal: 30 }` added (ideal only, so no OverconstrainedError).
+- **Tests (scan, +3):** the live track is ≤1280×720 with no torch/zoom constraints and no audio track; hiding the page leaves no live track; Cancel leaves no live track.
+- **CI fix (explode):** on slower CI machines the panel was built before the layout existed, so no part was marked "stays" and the Adjust card test raced. The panel now computes the layout at rest from `frontier(true)`; the test waits for the redraw. New check: the main part is marked before Spread moves.
+
 ## v14.26 — leader lines, adjust a part by hand, a proper parts panel (owner's request)
 - **Leader lines:**
   - Each number sits 56 px off its part, pushed away from the middle of the exploded view on screen, with a thin line and a dot leading to the part (an SVG layer under the numbers).

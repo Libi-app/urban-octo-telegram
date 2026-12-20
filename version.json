@@ -1,1 +1,1 @@
-{"release": "14.26", "note": "Exploded view: leader lines on the numbers, adjust any part by hand (drag it, or pick its direction and distance), and a proper parts panel with Up, Adjust and Explode-into buttons."}
+{"release": "14.26.1", "note": "Safety: the camera for Scan a code now turns off by itself when Libi goes to the background or after 2 minutes, and asks only for a plain picture. Exploded view: the main part is marked before Spread moves."}

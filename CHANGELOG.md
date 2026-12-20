@@ -4,6 +4,12 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.26.1 — 20 Dec 2026
+### Security
+- **Scan a code camera, checked and tightened.** Libi asks only for a plain picture (at most 1280×720, 30 frames a second, no microphone, no torch, zoom or focus settings) and never touches screen brightness or other phone settings. The camera now also turns off by itself when Libi goes to the background or after 2 minutes without a code, as well as on Cancel and when a code is found.
+### Fixed
+- Exploded view: the parts panel marks the part that stays before Spread is moved.
+
 ## 14.26 — 18 Dec 2026
 ### Added
 - **Exploded view:**

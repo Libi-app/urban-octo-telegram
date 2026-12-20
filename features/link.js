@@ -251,12 +251,15 @@ async function scan() {
   const body = h('div', { class: 'scanbox' }, h('div', { class: 'scanview' }, video, h('div', { class: 'scanframe', 'aria-hidden': 'true' })), msg,
     h('p', { class: 'hint', text: 'On your other device: Libi → Devices → Show a code. Point this camera at it. The picture stays on this device.' }));
   let stream = null, timer = 0, worker = null, det = null, busy = false, done = false, lastBad = 0, closeIt = null;
-  const stop = () => { done = true; clearInterval(timer); try { stream && stream.getTracks().forEach(t => t.stop()); } catch {} try { worker && worker.terminate(); } catch {} video.srcObject = null; };
+  let idle = 0;
+  const onHide = () => { if (document.hidden && !done) { msg.textContent = 'The camera turned off because Libi went to the background. Tap Cancel, then Scan a code again.'; stop(); } };
+  const stop = () => { done = true; clearInterval(timer); clearTimeout(idle); document.removeEventListener('visibilitychange', onHide); try { stream && stream.getTracks().forEach(t => t.stop()); } catch {} try { worker && worker.terminate(); } catch {} video.srcObject = null; };   /* the camera light goes off the moment the box closes, the app is hidden, or 2 minutes pass */
+  document.addEventListener('visibilitychange', onHide);
   const shown = S.modal({ title: 'Scan a code', body, buttons: [{ label: 'Cancel', value: null }] });
   closeIt = () => { const b = body.closest('.modal'); const x = b && b.querySelector('.mx'); if (x) x.click(); };
   shown.then(stop);
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { msg.textContent = 'This browser can\'t use the camera here. Use the phone\'s own camera on the code instead, or open the link with Copy link.'; return shown; }
-  try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }); }
+  try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } }, audio: false }); }   /* plain picture only: no torch, zoom, focus or screen settings are touched */
   catch (e) {
     msg.textContent = e && e.name === 'NotAllowedError' ? 'Libi isn\'t allowed to use the camera. Allow it in the browser\'s site settings (the icon next to the address), then tap Scan a code again.'
       : e && (e.name === 'NotFoundError' || e.name === 'OverconstrainedError') ? 'No camera was found on this device. Use Show a code here and scan it from your phone instead.'
@@ -264,6 +267,7 @@ async function scan() {
     msg.classList.add('err'); return shown;
   }
   if (done) { stop(); return shown; }
+  idle = setTimeout(() => { if (!done) { stop(); msg.textContent = 'The camera turned off after 2 minutes without finding a code. Tap Cancel, then Scan a code again.'; } }, 120000);
   video.srcObject = stream; try { await video.play(); } catch {}
   msg.textContent = 'Point the camera at the code on your other device.';
   try { if ('BarcodeDetector' in window && (await window.BarcodeDetector.getSupportedFormats()).includes('qr_code')) det = new window.BarcodeDetector({ formats: ['qr_code'] }); } catch { det = null; }
