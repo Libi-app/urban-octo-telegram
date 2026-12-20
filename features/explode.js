@@ -504,7 +504,7 @@ function partsUI(h) {
   const up = R === P.root ? null : (P.par.get(R) ?? P.root), upB = X.h('button', { class: 'btn xp-up', title: up === null ? 'Already the whole model' : 'Up to ' + (up === P.root ? 'the whole model' : nameOf(up)), onclick: () => up !== null && goTo(up) }); upB.innerHTML = ICON.up; upB.disabled = up === null;
   const trail = X.h('div', { class: 'xp-path' }); path.forEach((n, i) => { if (i) trail.append(X.h('span', { class: 'xp-sep', text: '›' })); trail.append(X.h('button', { class: 'xp-crumbb' + (n === R ? ' on' : ''), text: n === P.root ? 'Whole model' : nameOf(n), title: n === R ? 'Exploding this' : 'Explode this instead', onclick: () => goTo(n) })); });
   cr.append(upB, trail);
-  const lay = V.front ? layout() : null, kids = dkids(R);
+  const lay = layout(V.spread > 0 && V.front ? V.front : frontier(true)), kids = dkids(R);   /* the main part is known even before Spread is moved */
   if (!kids.length) { pl.append(X.h('p', { class: 'hint', text: 'This part is a single piece — nothing to take apart.' })); }
   kids.slice(0, 30).forEach((c, i) => {
     const base = lay && lay.bases.has(c), adj = XS.adj.get(c), picked = XS.pick === c;

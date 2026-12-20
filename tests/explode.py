@@ -221,6 +221,7 @@ async def main():
                 # a selected part explodes on its own, anchored where it is; the rest hides; the camera stays put while dragging (v14.24)
                 await api(pg, "await a.set(0); return 1;")
                 await api(pg, f"a.select({wheels[2]['n']}); await new Promise(r => setTimeout(r, 900)); return 1;")
+                ok('at rest (before Spread moves) the panel already marks the selected part’s main part “stays”', await until(lambda: pg.evaluate("[...document.querySelectorAll('#xpParts .xp-tag')].filter(t => t.textContent === 'stays').length === 1"), 10))
                 cam0 = await pg.evaluate("window.__viewer.camera.position.toArray().concat(window.__viewer.controls.target.toArray())")
                 offs = []
                 for sp in (0.2, 0.5, 0.8, 1.0):
@@ -247,11 +248,13 @@ async def main():
                 # the crumb and the buttons
                 crumb = await pg.evaluate("(() => ({ items: [...document.querySelectorAll('#xpCrumb .xp-crumbb')].map(b => b.textContent), up: !document.querySelector('#xpCrumb .xp-up').disabled }))()")
                 ok('the panel shows where you are (Whole model › the part) with an Up button', len(crumb['items']) >= 2 and crumb['items'][0] == 'Whole model' and crumb['up'], crumb)
+                await until(lambda: pg.evaluate("(w => [...document.querySelectorAll('#xpParts .xp-prow')].map(r => +r.dataset.node).sort().join() === w.slice().sort().join())(" + json.dumps(wk2) + ")"), 10)   # the panel shows the wheel's parts (slower machines redraw a frame later)
                 rows = await pg.evaluate("[...document.querySelectorAll('#xpParts .xp-prow')].map(r => ({ n: +r.dataset.node, stays: !!r.querySelector('.xp-tag') && r.querySelector('.xp-tag').textContent === 'stays', adjOff: r.querySelectorAll('.tbtn')[0].disabled }))")
                 ok('the main part is marked “stays” and can’t be adjusted', sum(1 for r in rows if r['stays']) == 1 and all(r['adjOff'] == r['stays'] for r in rows), rows)
                 # adjust by hand: direction, distance, reset, remembered
                 mv = next(r['n'] for r in rows if not r['stays'])
-                await pg.evaluate(f"document.querySelector('#xpParts .xp-prow[data-node=\"{mv}\"]').click()"); await pg.wait_for_timeout(300)
+                await pg.evaluate(f"document.querySelector('#xpParts .xp-prow[data-node=\"{mv}\"]').click()")
+                await until(lambda: pg.evaluate("document.querySelectorAll('#xpAdj .xp-dirs button').length === 7"), 10)
                 card = await pg.evaluate("(() => ({ dirs: document.querySelectorAll('#xpAdj .xp-dirs button').length, slider: !!document.querySelector('#xpAdj input[type=range]') }))()")
                 ok('picking a part opens its adjust card (Auto, X−…Z+, Distance)', card['dirs'] == 7 and card['slider'] and (await api(pg, "return a.state().pick;")) == mv, card)
                 o0 = await api(pg, f"return a.off({mv});")
