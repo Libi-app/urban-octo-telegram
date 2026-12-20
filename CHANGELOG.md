@@ -4,6 +4,22 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.30 — 20 Dec 2026
+### Added
+- **Backdrops:** a Backdrop button on the left toolbar opens a picker. Dark stays the default.
+  - **Dark:** the default.
+  - **Vignette:** dark with a soft glow behind the model.
+  - **Classic:** a blue-grey gradient like Maya's viewport.
+  - **Neutral grey:** for judging colours and materials.
+  - **Studio light:** a light sweep.
+  - **White:** for product shots.
+  - **Warm:** a brown gradient.
+  - **Blurred studio:** the studio room the model is lit by, softly blurred.
+  - **Your colour:** any colour you pick.
+- Each backdrop on screen matches its tile. Gradients are dithered so they don't band. The choice is remembered.
+- Also in Ctrl+K ("Backdrop: …").
+- On light backdrops the model name and counts switch to dark text, and the grid to its light colours.
+
 ## 14.29 — 20 Dec 2026
 ### Added
 - **Texture inspector** (Material → Textures, or Ctrl+K → Texture inspector). The Textures list now also:

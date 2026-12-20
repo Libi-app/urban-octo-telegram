@@ -1,1 +1,1 @@
-{"release": "14.29", "note": "Texture inspector: catches wrong colour settings, normal maps used as colour, duplicate pictures, and shows memory per map (Material \u2192 Textures)."}
+{"release": "14.30", "note": "Backdrops: a Backdrop button on the left toolbar with 8 backdrops (dark, vignette, classic gradient, neutral grey, studio light, white, warm, blurred studio) and your own colour."}

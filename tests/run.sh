@@ -21,7 +21,7 @@ python3 -m http.server 8772 -d "$MV" >/dev/null 2>&1 & S3=$!
 trap 'kill $S1 $S2 $S3 2>/dev/null; rm -rf "$MV"' EXIT
 sleep 1
 
-SUITES=${*:-smoke security imports zips integrity protect storage versions licence tidy explode section artist textures link scan devices relayed move fixes undo cmdk lgui welcome sweep fmts}
+SUITES=${*:-smoke security imports zips integrity protect storage versions licence tidy explode section artist textures backdrop link scan devices relayed move fixes undo cmdk lgui welcome sweep fmts}
 FAILED=(); SUMMARY="| Suite | Result |\n|---|---|\n"
 for s in $SUITES; do
   echo "::group::$s"

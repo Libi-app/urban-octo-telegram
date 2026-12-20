@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-KCvraiWA1ni8U1m25XowrvIxP05kJoUVWJJaq+R8EqU=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-jZoHtBkXFJxquS+6cOCVSSATD5Ap1Y4/+K/TbIu684k='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://libi-relay.huangswork.workers.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-SEp4BM63U2Noe9yhgVFY0YViJUiq1WC/7sNBXa+jQHc=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-byuUTybWxNKyPRMuWjE8AchneRzxp4jQvuODl98fQqw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://libi-relay.huangswork.workers.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
 <meta name="libi-relay" content="wss://libi-relay.huangswork.workers.dev">
 <meta charset="utf-8">
-<meta name="release" content="14.29">
+<meta name="release" content="14.30">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Libi — 3D asset library</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -30,6 +30,7 @@
   "./diag/bench.js": "./diag/bench.js?v=7G4wFZM5R2",
   "./diag/diagnostics.js": "./diag/diagnostics.js?v=WsUffvrm5c",
   "./features/artist.js": "./features/artist.js?v=jbrn8f94Yz",
+  "./features/backdrop.js": "./features/backdrop.js?v=YjPJWBEq9E",
   "./features/command-search.js": "./features/command-search.js?v=qTTf2TeKAZ",
   "./features/explode.js": "./features/explode.js?v=dy88iRZj5F",
   "./features/link.js": "./features/link.js?v=KXFnyRXjOC",
@@ -60,6 +61,7 @@
   "./diag/bench.js": "sha256-7G4w+FZM5R2D5ER/ySQQHEYVGUaeZjOjYcL9Noe6Zgk=",
   "./diag/diagnostics.js": "sha256-W/sUffvrm5cQhIOxVk8oolY5Dt2ULwkhvpCwrtrHgpE=",
   "./features/artist.js": "sha256-jbrn8f94YzIarQZ9uvsEKQzm3D4Ik5dUKNtAncYBFNI=",
+  "./features/backdrop.js": "sha256-YjPJWBEq9EiTIPBvTikkJc0b9PbKFj7mGnigBdkbYpU=",
   "./features/command-search.js": "sha256-qTTf2TeKAZE5Pph3/UliTSgwz+GGhc/dmS8qrkEllFE=",
   "./features/explode.js": "sha256-dy88iRZj5FDwcBaJ5BcN4dYIwD8oiZBlmBcgUprYQYo=",
   "./features/link.js": "sha256-K/XFnyRXjOCUEIar6OQFM0WHKL70KhZxi5L9qNTOQ6Y=",
@@ -143,6 +145,7 @@
   "./diag/bench.js?v=7G4wFZM5R2": "sha256-7G4w+FZM5R2D5ER/ySQQHEYVGUaeZjOjYcL9Noe6Zgk=",
   "./diag/diagnostics.js?v=WsUffvrm5c": "sha256-W/sUffvrm5cQhIOxVk8oolY5Dt2ULwkhvpCwrtrHgpE=",
   "./features/artist.js?v=jbrn8f94Yz": "sha256-jbrn8f94YzIarQZ9uvsEKQzm3D4Ik5dUKNtAncYBFNI=",
+  "./features/backdrop.js?v=YjPJWBEq9E": "sha256-YjPJWBEq9EiTIPBvTikkJc0b9PbKFj7mGnigBdkbYpU=",
   "./features/command-search.js?v=qTTf2TeKAZ": "sha256-qTTf2TeKAZE5Pph3/UliTSgwz+GGhc/dmS8qrkEllFE=",
   "./features/explode.js?v=dy88iRZj5F": "sha256-dy88iRZj5FDwcBaJ5BcN4dYIwD8oiZBlmBcgUprYQYo=",
   "./features/link.js?v=KXFnyRXjOC": "sha256-K/XFnyRXjOCUEIar6OQFM0WHKL70KhZxi5L9qNTOQ6Y=",
@@ -1374,6 +1377,14 @@ html[data-lay=phone] .vtools .btn{min-height:30px;padding:3px 8px;font-size:11px
 .art-leg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;margin:6px 0 4px;font-size:11px;color:var(--mut,#98a0ad)}.art-leg i{grid-column:1/-1;height:8px;border-radius:4px;background:linear-gradient(90deg,#295cf2,#1ac7d9,#33c752,#f2d12e,#eb4238)}.art-leg span:nth-of-type(2){text-align:center}.art-leg span:nth-of-type(3){text-align:right}
 .art-stats{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:6px 0;font-size:12px}.art-stats dt{color:var(--mut,#98a0ad)}.art-stats dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 .art-sub{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut,#98a0ad);margin:8px 0 4px}.art-parts{list-style:none;margin:0 0 6px;padding:0;font-size:12px}.art-parts li{position:relative;display:flex;gap:8px;align-items:center;padding:3px 4px 5px;min-width:0}.art-parts .tname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.art-parts em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--mut,#98a0ad)}.art-parts i{position:absolute;left:4px;bottom:1px;height:2px;width:var(--w);background:#eb4238;border-radius:1px;opacity:.8}.art-warn{color:#e88ab8;font-weight:600}
+body.bglight .title #subtitle{color:#1b1f26}body.bglight .title .trichip{color:#3a404b;border-color:rgba(0,0,0,.16);background:rgba(255,255,255,.6)}body.bglight .title .trichip b,body.bglight .title .trichip i{color:#1b1f26}
+.bdpop{position:fixed;z-index:90;width:276px;max-width:calc(100vw - 16px);background:#1c2028;border:1px solid var(--line);border-radius:12px;padding:10px 10px 8px;box-shadow:0 12px 34px rgba(0,0,0,.55)}
+html.light .bdpop{background:#f6f7f9;border-color:rgba(0,0,0,.1);box-shadow:0 12px 34px rgba(0,0,0,.18)}html.light .bdt:hover{background:rgba(0,0,0,.05)}html.light .bdsw{box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.bdhd{display:flex;align-items:center;justify-content:space-between;margin:0 2px 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.bdhd b{font-weight:600}.bdx{min-height:0;padding:2px 8px;border:0;background:transparent}
+.bdgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.bdt{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:4px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--text);font:inherit;font-size:11px;cursor:pointer;text-align:center;min-width:0}
+.bdt:hover{background:rgba(255,255,255,.05)}.bdt:focus-visible{outline:2px solid var(--accent);outline-offset:1px}.bdt.on{border-color:var(--accent);background:rgba(102,192,244,.1)}
+.bdsw{display:block;height:44px;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}.bdn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bdcol{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}.bdtip{margin:8px 2px 0;font-size:11px;line-height:1.35;color:var(--muted)}
 </style>
 </head>
 <body class="in-lib">
@@ -1441,7 +1452,7 @@ html[data-lay=phone] .vtools .btn{min-height:30px;padding:3px 8px;font-size:11px
   <button id="libiBtn" class="dn-libi" aria-label="Libi assistant (L)" title="Libi — what Libi knows and can do here (L)" aria-expanded="false" aria-controls="lcPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span>Libi</span></button>
 </nav>
 <aside id="lcPanel" class="lc" role="dialog" aria-label="Libi assistant" hidden></aside>
-<div class="vtools" id="vtools" role="toolbar" aria-label="Model tools"><button class="btn vt" id="measBtn" aria-label="Measure" title="Measure distances (click two points)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l14-14 4 4-14 14z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg><span>Measure</span></button><button class="btn vt" id="pinBtn" aria-label="Add pin" title="Add a pin with a note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.2-6-11a6 6 0 0 1 12 0c0 5.8-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg><span>Pin</span></button><button class="btn vt" id="vtShot" aria-label="Screenshot" title="Save a screenshot (View → Screenshot has the options)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Shot</span></button><button class="btn vt" id="toolClear" aria-label="Clear pins and measurements" title="Remove all pins and measurements (Ctrl+Z brings them back)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 20H8l-4-4 10-10 7 7-6 6"/><path d="M9 11l6 6"/></svg><span>Clear</span></button><button class="btn vt" id="pinsEye" aria-label="Hide all pins" aria-pressed="false" title="Hide all pins"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Pins</span></button><div class="vt-later" id="vtLater" hidden></div></div>
+<div class="vtools" id="vtools" role="toolbar" aria-label="Model tools"><button class="btn vt" id="measBtn" aria-label="Measure" title="Measure distances (click two points)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l14-14 4 4-14 14z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg><span>Measure</span></button><button class="btn vt" id="pinBtn" aria-label="Add pin" title="Add a pin with a note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.2-6-11a6 6 0 0 1 12 0c0 5.8-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg><span>Pin</span></button><button class="btn vt" id="vtShot" aria-label="Screenshot" title="Save a screenshot (View → Screenshot has the options)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Shot</span></button><button class="btn vt" id="vtBg" aria-label="Background" aria-haspopup="dialog" aria-expanded="false" title="Pick a backdrop behind the model"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/><circle cx="16" cy="8.5" r="1.5"/></svg><span>Backdrop</span></button><button class="btn vt" id="toolClear" aria-label="Clear pins and measurements" title="Remove all pins and measurements (Ctrl+Z brings them back)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 20H8l-4-4 10-10 7 7-6 6"/><path d="M9 11l6 6"/></svg><span>Clear</span></button><button class="btn vt" id="pinsEye" aria-label="Hide all pins" aria-pressed="false" title="Hide all pins"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Pins</span></button><div class="vt-later" id="vtLater" hidden></div></div>
 
 <div class="topbar">
   <button class="btn" id="backBtn" title="Back to library">
@@ -1908,8 +1919,9 @@ function disposeObject(o) {
 }
 
 /* ---------- framing ---------- */
+function bgLum() { const c = scene.background; return c && c.isColor ? 0.2126*c.r + 0.7152*c.g + 0.0722*c.b : (scene.userData.bgLum ?? 0.02); }   /* v14.30: backdrops can be textures */
 function gridColors() {
-  const c = scene.background; const lum = 0.2126*c.r + 0.7152*c.g + 0.0722*c.b;
+  const lum = bgLum();
   return lum > 0.5 ? [0x666b75, 0xaab0ba] : [0x6b7280, 0x2c313b];
 }
 function rebuildHelpers(size) {
@@ -2861,8 +2873,23 @@ $('rotSpeed').oninput = e => { controls.autoRotateSpeed = +e.target.value; needs
 const EXPO_PHONE = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent || '') || ((navigator.maxTouchPoints || 0) > 1 && /Mac/.test(navigator.platform || ''));
 { let v = NaN; try { v = parseFloat(localStorage.getItem('view.expo')); } catch {} if (!(v > 0)) v = EXPO_PHONE ? 0.8 : 1; $('expo').value = String(v); renderer.toneMappingExposure = v; }
 $('expo').oninput = e => { renderer.toneMappingExposure = +e.target.value; try { localStorage.setItem('view.expo', String(+e.target.value)); } catch {} needsRender = true; };   /* exposure doesn't change shadows (v14.21.2) */
+/* v14.30 (Phase 6 · Part 1): backdrops. Solid ones are a background colour as before; gradients and the blurred studio are a texture
+   (features/backdrop.js, loaded when the Backdrop button is used or a saved backdrop needs it). */
+const BD = { id: 'dark', quiet: false };
+try { BD.id = localStorage.getItem('view.backdrop') || 'dark'; } catch {}
+function bgToColor() { if (!scene.background || !scene.background.isColor) { const old = scene.background; scene.background = new THREE.Color(); scene.backgroundBlurriness = 0; scene.backgroundIntensity = 1; if (old && old.userData && old.userData.backdrop) old.dispose(); } }
+function setBackdropTexture(t, lum) {
+  const old = scene.background; scene.background = t; scene.userData.bgLum = lum; scene.backgroundIntensity = 1;
+  if (old && old !== t && old.isTexture && old.userData && old.userData.backdrop) old.dispose();
+  regrid(); needsRender = true; if (typeof bdSync === 'function') bdSync();
+}
 function setBg(c) {
-  scene.background.set(c);
+  bgToColor(); scene.background.set(c);
+  if (!BD.quiet) { BD.id = 'custom'; try { localStorage.setItem('view.backdrop', 'custom'); localStorage.setItem('view.backdropColor', c); } catch {} if (typeof bdSync === 'function') bdSync(); }
+  regrid();
+}
+function regrid() {
+  document.body.classList.toggle('bglight', bgLum() > 0.45);   /* v14.30: the model name and counts turn dark on light backdrops */
   if (grid) { const [c1, c2] = gridColors(); grid.material.dispose(); const g2 = new THREE.GridHelper(1, 20, c1, c2);
     scene.remove(grid); grid.geometry.dispose(); grid = g2;
     const sz = home.size; const span = Math.pow(10, Math.ceil(Math.log10(sz * 2.2))); const extent = span >= sz * 4 ? span / 2 : span;
@@ -2892,6 +2919,7 @@ function drawScene() {
   if (shDirty || SHD.every) { renderer.shadowMap.needsUpdate = true; SHD.n++; SHD.total++; if (IS_GPU) gpuShadowsDirty(); } shDirty = false;
   if (IS_GPU) { gpuPointsSync(scene); const nf = renderer._nodes && renderer._nodes.nodeFrame; if (nf) nf.update(); }   // WebGPU: per-frame nodes (SSAO) only refresh when the frame counter moves; three advances it only in its own animation loop, which this app doesn't use
   const bg0 = scene.background; if (IS_GPU && bg0 && bg0.isColor) scene.background = gpuBgComp(bg0);
+  if (bg0 && bg0.isTexture && bg0.userData.backdrop) bg0.userData.backdrop.sync();   /* exposure changed: the backdrop redraws once */
   const dt0 = dragRec ? performance.now() : 0;
   perfSwapIn(); try { drawScene0(); } finally { perfSwapOut(); scene.background = bg0; if (dragRec) dragRec.draw.push(performance.now() - dt0); }
 }
@@ -2902,6 +2930,12 @@ function gpuAces(v, e) {
   const x = v.map(c => c * e / 0.6), i = [0.59719 * x[0] + 0.35458 * x[1] + 0.04823 * x[2], 0.07600 * x[0] + 0.90834 * x[1] + 0.01566 * x[2], 0.02840 * x[0] + 0.13383 * x[1] + 0.83777 * x[2]];
   const f = i.map(c => (c * (c + 0.0245786) - 0.000090537) / (c * (c * 0.983729 + 0.4329510) + 0.238081));
   return [1.60475 * f[0] - 0.53108 * f[1] - 0.07367 * f[2], -0.10208 * f[0] + 1.10813 * f[1] - 0.00605 * f[2], -0.00327 * f[0] - 0.07276 * f[1] + 1.07602 * f[2]].map(c => Math.min(1, Math.max(0, c)));
+}
+function toneComp(c) {   /* v14.30: the linear colour that tone mapping turns into c. WebGPU tone-maps background textures; WebGL draws them untouched (checked by tests/backdrop.py) */
+  if (!IS_GPU || renderer.toneMapping !== THREE.ACESFilmicToneMapping) return c.clone();
+  const e = renderer.toneMappingExposure, t = [c.r, c.g, c.b]; let x = t.slice();
+  for (let k = 0; k < 60; k++) { const f = gpuAces(x, e); x = x.map((v, j) => (t[j] <= 1e-6 ? 0 : Math.max(1e-7, v * Math.min(4, Math.max(0.25, t[j] / Math.max(1e-7, f[j])))))); }
+  return new THREE.Color().setRGB(x[0], x[1], x[2]);
 }
 function gpuBgComp(bg) {
   if (renderer.toneMapping !== THREE.ACESFilmicToneMapping) return bg;
@@ -5422,7 +5456,7 @@ function applySettings() {
   applyTheme(); applyHud();
   $('wireBright').value = settings.wireBright; wireCP.set(settings.wireColor); vtxCP.set(settings.vtxColor); edgCP.set(settings.edgColor);
   $('shotRes').value = settings.shotRes; $('shotAlpha').checked = settings.shotAlpha; $('shotHelpers').checked = settings.shotHelpers; updateShotDims();
-  bgCP.set(settings.bg);
+  BD.quiet = true; try { bgCP.set(settings.bg); } finally { BD.quiet = false; }   /* the default background; a saved backdrop (v14.30) is put back after this */
   setPreset(settings.preset);
 }
 function gfxHint() { const L = perfParams().label; return L === 'Low' ? 'Low: 30 fps cap, renders at 75% resolution, no shadows, no edge smoothing, no glass blur, big models simplified sooner. Coolest and longest battery.'
@@ -7920,7 +7954,9 @@ const FX_CTX = {
   /* v14.21.2: draw again but keep the shadow map: for things that change every frame (dragging a slider). Refreshing shadows on every
      frame piles up GPU work faster than it finishes on integrated graphics, and the browser then stalls for about a second. Call
      redraw() once the change settles so the shadows catch up. */
-  redrawView: () => { needsRender = true; }, webgpu: () => GPU.mod || null,   /* v14.27: the WebGPU module (ClippingGroup) when WebGPU draws, else null */ shadowRefreshes: () => SHD.total, flyTo: (p, t, ms, e) => flyTo(p, t, ms, e),
+  redrawView: () => { needsRender = true; }, webgpu: () => GPU.mod || null,
+  setBg: c => { BD.quiet = true; try { bgCP.set(c); } finally { BD.quiet = false; } }, setBackdropTexture: (t, lum) => setBackdropTexture(t, lum), setBackdropBlur: v => { scene.backgroundBlurriness = v; needsRender = true; },
+  envTexture: () => ENV_TEX, toneComp: c => toneComp(c),   /* v14.27: the WebGPU module (ClippingGroup) when WebGPU draws, else null */ shadowRefreshes: () => SHD.total, flyTo: (p, t, ms, e) => flyTo(p, t, ms, e),
   overlay: { add: g => ovExtra.add(g), remove: g => ovExtra.delete(g) }, isOv: o => isOv(o), markOv: (o, d) => markOv(o, d),
   $: id => $(id), h: (...a) => h(...a), esc: x => aiEsc(x), fmtN: n => fmtN(n), plural: (n, w) => plural(n, w),
   toast: (...a) => toast(...a), logErr: (w, e) => logErr(w, e), db, core: LC, libiRefresh: () => { try { lcRender(); } catch {} },
@@ -8003,6 +8039,39 @@ defineFeature({ id: 'explode', title: 'Exploded view', file: './features/explode
 
 
 $('vtShot').onclick = () => { const b = $('shotBtn'); if (b) b.click(); };
+/* v14.30: Backdrop picker (left toolbar). Tiles preview each backdrop with CSS; picking applies it at once and the picker stays open to compare. */
+const BD_PREV = { dark: '#0f1115', vignette: 'radial-gradient(ellipse at 50% 45%,#30353f 0,#16191f 55%,#07080a 100%)', gradient: 'linear-gradient(#7d8898,#4a525e 55%,#262a31)',
+  grey: '#767778', studio: 'linear-gradient(#eef0f2,#d9dce1 62%,#b3b8c0)', white: '#f4f4f2', warm: 'radial-gradient(ellipse at 50% 45%,#5a4636 0,#2c231d 55%,#120f0d 100%)',
+  env: 'radial-gradient(ellipse at 40% 30%,#9aa0a8 0,#5c626b 45%,#3a3e45 100%)' };
+function bdSync() {
+  const pop = $('bdPop'); if (!pop) return;
+  pop.querySelectorAll('.bdt').forEach(b => { const on = b.dataset.id === BD.id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+  const cs = pop.querySelector('.bdt[data-id="custom"] .bdsw'); if (cs) cs.style.background = bgCP.get();
+}
+function bdClose() { const p = $('bdPop'); if (p) p.remove(); $('vtBg').setAttribute('aria-expanded', 'false'); $('vtBg').classList.remove('on'); document.removeEventListener('pointerdown', bdOutside, true); window.removeEventListener('keydown', bdKey, true); }
+function bdOutside(e) { const p = $('bdPop'); if (p && !p.contains(e.target) && !$('vtBg').contains(e.target)) bdClose(); }
+function bdKey(e) { if (e.key === 'Escape') { e.stopPropagation(); bdClose(); $('vtBg').focus(); } }
+$('vtBg').onclick = async () => {
+  if ($('bdPop')) { bdClose(); return; }
+  const api = await featureLoad('backdrop');
+  const pop = h('div', { class: 'bdpop', id: 'bdPop', role: 'dialog', 'aria-label': 'Backdrop' },
+    h('div', { class: 'bdhd' }, h('b', { text: 'Backdrop' }), h('button', { class: 'btn bdx', 'aria-label': 'Close', title: 'Close', onclick: bdClose }, '✕')),
+    h('div', { class: 'bdgrid' }, ...api.LIST.map(b => h('button', { class: 'bdt', 'data-id': b.id, title: b.tip, 'aria-pressed': 'false', onclick: () => { BD.id = b.id; api.apply(b.id); bdSync(); } },
+      h('span', { class: 'bdsw', style: 'background:' + BD_PREV[b.id] }), h('span', { class: 'bdn', text: b.name }))),
+      (() => { const inp = h('input', { type: 'color', class: 'bdcol', 'aria-label': 'Pick your own colour', value: bgCP.get(), oninput: e => { bgCP.set(e.target.value); } });
+        return h('label', { class: 'bdt', 'data-id': 'custom', title: 'Any colour of your own' }, h('span', { class: 'bdsw', style: 'background:' + bgCP.get() }), h('span', { class: 'bdn', text: 'Your colour' }), inp); })()),
+    h('p', { class: 'bdtip', text: 'Pick a backdrop that contrasts with the model: dark parts read best on light, light parts on dark.' }));
+  document.body.append(pop);
+  const r = $('vtBg').getBoundingClientRect(), tb = $('vtools').getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
+  let x = tb.right + 8, y = Math.max(8, Math.min(r.top - 8, innerHeight - ph - 8));
+  if (x + pw > innerWidth - 8) { x = Math.max(8, innerWidth - pw - 8); y = Math.max(8, Math.min(r.bottom + 8, innerHeight - ph - 8)); }   /* narrow phone: below the button */
+  pop.style.left = x + 'px'; pop.style.top = y + 'px';
+  $('vtBg').setAttribute('aria-expanded', 'true'); $('vtBg').classList.add('on'); bdSync();
+  setTimeout(() => { document.addEventListener('pointerdown', bdOutside, true); window.addEventListener('keydown', bdKey, true); (pop.querySelector('.bdt.on') || pop.querySelector('.bdt')).focus(); }, 0);
+};
+/* a saved backdrop comes back next time (textures load their module after the first frame, so start-up isn't slowed) */
+if (BD.id === 'custom') { let c = null; try { c = localStorage.getItem('view.backdropColor'); } catch {} if (c && /^#[0-9a-f]{6}$/i.test(c)) { BD.quiet = true; try { bgCP.set(c); } finally { BD.quiet = false; } BD.id = 'custom'; } }
+else if (BD.id !== 'dark') setTimeout(() => featureLoad('backdrop').then(api => api.apply(BD.id)).catch(e => logErr('backdrop', e)), 0);
 /* ===================== v13.3: fully offline (roadmap Phase 1 · Part 2) =====================
    The service worker saves every file in precache.json on first open (app, loaders, workers, feature modules, three.js).
    Settings → Offline shows how much is saved and can ask for a fresh save. */
@@ -8250,6 +8319,9 @@ window.addEventListener('keydown', e => {
    Feature modules add commands through `commands` in defineFeature(), and ✦ Libi tools are listed too. */
 defineFeature({ id: 'cmdk', title: 'Command search', file: './features/command-search.js' });
 defineFeature({ id: 'link', title: 'Linked devices', file: './features/link.js' });   /* v14.12 (Phase 4): loaded only when a device is linked or being linked */
+defineFeature({ id: 'backdrop', title: 'Backdrop', file: './features/backdrop.js',   /* v14.30 (Phase 6 · Part 1) */
+  commands: [['dark', 'Dark'], ['vignette', 'Vignette'], ['gradient', 'Classic gradient'], ['grey', 'Neutral grey'], ['studio', 'Studio light'], ['white', 'White'], ['warm', 'Warm'], ['env', 'Blurred studio']].map(([id, n]) => ({ id: 'backdrop.' + id, label: 'Backdrop: ' + n, keywords: 'background backdrop colour color gradient ' + n.toLowerCase(),
+    run: async () => { BD.id = id; (await featureLoad('backdrop')).apply(id); bdSync(); } })) });
 defineFeature({ id: 'texcheck', title: 'Texture inspector', file: './features/texcheck.js',   /* v14.29: loaded when Material → Textures opens */
   commands: [{ id: 'tex.inspect', label: 'Texture inspector', keywords: 'textures maps channels normal map colour space srgb duplicate memory', run: () => { if (!currentModel) return; const r = document.querySelector('.ritem[data-sec="mat"]'); if (r && !r.classList.contains('on')) r.click(); const d = $('texSec'); d.open = true; renderTextures(); setTimeout(() => d.scrollIntoView({ block: 'start', behavior: 'smooth' }), 120); } }] });
 defineFeature({ id: 'versions', title: 'Versions', file: './features/versions.js' });   /* v14.16 (Phase 3 · Part 1): loaded when Versions is used */

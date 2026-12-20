@@ -374,7 +374,7 @@ Reference: Paradigm 3D Viewer. Rules: keep every feature and format, never weake
 ## Phase 6: Showing work
 *Sharing what you made, locally, before the cloud exists.*
 
-**Part 1: Better screenshots and backgrounds (Light)**
+**Part 1: Better screenshots and backgrounds (Light)** ◐ *backdrops done in v14.30; high-resolution and transparent screenshots already exist (View → Screenshot)*
 - Transparent and high-resolution screenshots.
 - Background choices: gradient, solid colour, or a photo-style environment.
 
