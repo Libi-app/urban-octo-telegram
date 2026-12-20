@@ -4,6 +4,29 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.35 — Turntable MP4 / GIF, frame by frame (Phase 6 · Part 3)
+- **Core:** the recorder is split into `ttBegin` / `ttPose` / `ttEnd`, shared by live WebM and the new frame path, which works in Composition too:
+  - `ttBegin` hides the Composition gizmo and selection boxes;
+  - the licence check covers the scene's shown models;
+  - a recording is cancelled if you leave the view it started in.
+  
+  `ttFrames()` loads features/turntable.js. The draw hook is `shDirty = true; drawScene()`, so shadows follow every frame.
+- **MP4:**
+  - WebCodecs `VideoEncoder`, trying avc1.640033 → 640028 → 4D0028 → 42E01F. Frames are copied to an even-sized canvas of at most 1920 px; a keyframe every 2 s; back-pressure at an encode queue above 3.
+  - Our own ISO BMFF writer: ftyp, moov (mvhd, tkhd, mdhd with timescale = fps, hdlr, vmhd, dref, stsd/avc1 + avcC from the decoder config, stts, stss, stsc, stsz, stco), mdat. The moov's size doesn't depend on the chunk offset, so it's built twice.
+  - The test plays the file in Chromium's `<video>`: 3.0 s, 90 samples.
+- **GIF:** workers/gif.js, our own: per-frame palette (median cut over about 24k sampled pixels, 256 colours), a 4×4 Bayer dither at ±7 levels (the first try banded visibly on the sunset sky), nearest colour cached per 15-bit colour, LZW in 255-byte sub-blocks, NETSCAPE loop. Frames are sent as transferable buffers; the page stays responsive.
+- **MP4 availability:** checked at start (`isConfigSupported`); unavailable → the option is disabled and GIF is chosen.
+- **Tests:** new `tests/turntable.py` (15 checks):
+  - format list; MP4 fallback;
+  - GIF valid, looping, frame count by walking its blocks (counting a byte pattern also matched inside the compressed data), 480 px;
+  - view restored; model turned back;
+  - MP4 structure, plays at 3 s, 90 samples;
+  - Cancel restores;
+  - Composition records with the gizmo hidden and shown again;
+  - WebM still offered.
+- **Presentation mode:** marked "Later" in the roadmap.
+
 ## v14.34 — Scene look (Phase 6 · Part 2)
 - **Plan vs build:** the roadmap said "own copies of CC0 photos from Poly Haven". This workspace can't download (no network for files), so the four environments are built in code instead: small three.js scenes (emissive panels and strips in a box room; vertex-coloured sky domes with an HDR sun) rendered once each with the same PMREM generator as Libi's studio (`fromScene(scene, 0.02)`), cached for the visit. They're tiny, our own, and offline. Real photo HDRIs could still be added later as optional downloads.
   - Build cost on the test machine (software rendering): 12–18 ms each, first time only; picking one again takes 1 ms.

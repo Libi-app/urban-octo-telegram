@@ -484,7 +484,8 @@ export function mount(ctx) {
     move: (uid, t) => { const it = find(uid); if (!it) return; setT(it.g, t); attach(); changed(true); commit(`Move “${it.name}”`); },
     frameAll, save: asNew => saveScene(asNew), open: id => openScene(id), newScene, scenes: scenesList, exportGLB, dialog: scenesDialog, lastExport: () => C.lastExport || null,
     clear: async () => { C.items.slice().forEach(remove); changed(true); commit('Clear the scene'); },
-    root: () => C.root, gizmo: () => C.tc, backupText: async () => { const b = X.backupBlob ? await X.backupBlob(false) : null; return b ? b.text() : ''; },   /* tests: are scenes in a backup? */
+    root: () => C.root, gizmo: () => C.tc, sceneName: () => C.scene ? C.scene.name : 'scene', assetsShown: () => [...new Set(C.items.filter(i => !i.hidden).map(i => i.assetId))],
+    helpers: on => { if (C.helper) C.helper.visible = !!on && C.inside; if (on) boxes(); else C.boxes.forEach(b => { b.visible = false; }); X.redrawView(); },   /* hidden while a turntable records */ backupText: async () => { const b = X.backupBlob ? await X.backupBlob(false) : null; return b ? b.text() : ''; },   /* tests: are scenes in a backup? */
     state: () => ({ inside: C.inside, items: C.items.map(it => ({ uid: it.uid, assetId: it.assetId, name: it.name, t: getT(it.g), hidden: it.hidden, locked: it.locked, tris: it.tris, world: new THREE.Box3().setFromObject(it.g).min.toArray().map(r3) })),
       sel: C.sel ? C.sel.uid : null, multi: selList().map(x => x.uid), mode: C.mode, snap: C.snap, attached: !!(C.tc && C.tc.object), loaded: C.src.size, tris: C.stats ? C.stats.st.tris : 0,
       scene: C.scene, dirty: dirty(), shared: (() => { const s = new Set(); C.root && C.root.traverse(o => { if (o.isMesh) s.add(o.geometry.uuid); }); return s.size; })() }),

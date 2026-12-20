@@ -388,7 +388,7 @@ Reference: Paradigm 3D Viewer. Rules: keep every feature and format, never weake
 - Backdrops (done in v14.30) and lighting per scene.
 - **Picture scenes:** 360° environments that both light the model and show behind it, own copies of free CC0 photos from Poly Haven, 1K, downloaded only when first picked. A photo studio, a showroom or garage, overcast outdoors and a sunset. A blur slider and a ground shadow.
 
-**Part 3: Showing it (Medium)**
+**Part 3: Showing it (Medium)** ✓ *done in v14.35 (turntable MP4 and GIF frame by frame; screenshots work in Composition; presentation mode Later)*
 - **Turntable video** in Composition too (it also stays in Viewer → View, owner's choice), upgraded to MP4 and GIF, recorded frame by frame so every frame is smooth.
 - **Presentation mode** — *Later (owner's decision, 21 Dec 2026)*: save camera shots in order and play them with smooth moves, like slides in 3D.
 - **Screenshots:** high resolution and transparent, from Composition too.

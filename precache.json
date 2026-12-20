@@ -1,5 +1,5 @@
 {
- "version": "d721f8e48ac5",
+ "version": "45506e3e0567",
  "app": [
   "./",
   "index.html",
@@ -18,10 +18,12 @@
   "features/meshcheck.js",
   "features/section.js",
   "features/texcheck.js",
+  "features/turntable.js",
   "features/vdiff.js",
   "features/versions.js",
   "features/welcome.js",
   "workers/fbx.js",
+  "workers/gif.js",
   "workers/loaders/BufferGeometryUtils.js",
   "workers/loaders/FBXLoader.js",
   "workers/loaders/NURBSCurve.js",
@@ -97,7 +99,7 @@
   "vendor/three/examples/jsm/utils/WorkerPool.js"
  ],
  "sha": {
-  "index.html": "sha256-ww+v0dbnlxRKo/IGZ1vGBDHtEudtxzskJRRJ0DwuiWc=",
+  "index.html": "sha256-44S0EPb4FA795oQm94rDT+NNQueme4Jr/rbXMEg3R3M=",
   "manifest.webmanifest": "sha256-VPWwx+AU16VXmlual4H2WAed4Aj3iGioNS2fu7lq66w=",
   "icon-192.png": "sha256-ok4WS0WfellIPLuZ1mdy8pni8AE4mJawJHYYzv31aP4=",
   "icon-512.png": "sha256-16MUWfYWeildhfwddUsqEidyJ1uwXp6kjBpb0t09dvY=",
@@ -107,16 +109,18 @@
   "features/artist.js": "sha256-jbrn8f94YzIarQZ9uvsEKQzm3D4Ik5dUKNtAncYBFNI=",
   "features/backdrop.js": "sha256-s1RLh3aBPSRNJV9v4gKzhQDSJbh99nm93QYVW0HSVns=",
   "features/command-search.js": "sha256-qTTf2TeKAZE5Pph3/UliTSgwz+GGhc/dmS8qrkEllFE=",
-  "features/compose.js": "sha256-aMDLejN7VfLzHwOfggO2ez50qPE03J6QoJGaTwzm5kg=",
+  "features/compose.js": "sha256-bQCW43f7abbn9g0ikOSc7RT0orK5z7T+e/C1EKEI9zk=",
   "features/explode.js": "sha256-dy88iRZj5FDwcBaJ5BcN4dYIwD8oiZBlmBcgUprYQYo=",
   "features/link.js": "sha256-K/XFnyRXjOCUEIar6OQFM0WHKL70KhZxi5L9qNTOQ6Y=",
   "features/meshcheck.js": "sha256-SGfRBsdWM+OnBxOZNUTbCp3BRqrNw19K5hKEIZrPAmo=",
   "features/section.js": "sha256-iNxuNMhQ5UPtzoESmHl1Ey6fA3J9QhDCQDb1rs9MZss=",
   "features/texcheck.js": "sha256-P0KdYpuoR98UP6UIEFp+g6/VFcs6pmrSgfCDBkQ8a4w=",
+  "features/turntable.js": "sha256-TaM+PS+odACpIoCMOtynMoZeV4x5lZxZA0OhudMZa5o=",
   "features/vdiff.js": "sha256-R8QPsS3pgzvNevf0NXMMyIqKTKttjqbpXBW/cNab5Hs=",
   "features/versions.js": "sha256-bpiYF6k7ByBenoVadAnsN7T3ctReKaBhE9aUSWdHbMk=",
   "features/welcome.js": "sha256-D3CaDevZbQqR0ZAHPi7KOd8A0iaTq2zVKpBhCjdGuEU=",
   "workers/fbx.js": "sha256-tijvutFgk9ImaWQEY6il1Uys4Xh66bvLppxAzqLy6cI=",
+  "workers/gif.js": "sha256-Axg/yJegYJsDNKR+uR4iIVJcRwQMTCM2Wmbu2Qr56B0=",
   "workers/loaders/BufferGeometryUtils.js": "sha256-XDc8X1BiUULXTg4Kjxy4raqOQT0bVd5szzSbg/vS2YI=",
   "workers/loaders/FBXLoader.js": "sha256-o9iw/4SsCQ/ilGGxMOyn+iSOMd+0pfhwTQr+GBZR4hU=",
   "workers/loaders/NURBSCurve.js": "sha256-UVsdhk5XpTq0dM0NkIYm0K626yckQO+b3wTJkUO6GHA=",
@@ -189,6 +193,6 @@
   "vendor/three/examples/jsm/utils/SkeletonUtils.js": "sha256-sWMqcDIGw9gw3p/L5RVpZ3DQS3GhXua1CvptLDKYyG8=",
   "vendor/three/examples/jsm/utils/WorkerPool.js": "sha256-WscJX9VmvJrkg3YFX9Zu3yfLnrv54Sadwga/1JM66es="
  },
- "bytes": 8484735,
- "files": 92
+ "bytes": 8502189,
+ "files": 94
 }

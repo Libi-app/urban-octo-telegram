@@ -4,6 +4,17 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.35 — 21 Dec 2026
+### Added
+- **Turntable video in MP4 and GIF** (Phase 6 Part 3; left toolbar → Turntable, or View → Turntable video):
+  - **Frame by frame:** every frame is drawn exactly, then encoded, so the video is perfectly smooth even on a slow device, and you get every frame you asked for.
+  - **MP4:** H.264, plays everywhere. Uses the browser's own video encoder. Where a browser has none, MP4 shows as unavailable and GIF is picked.
+  - **GIF:** loops, for chats and web pages. 480 px wide at 20 fps, or 360 px at 15 fps for long ones, lightly dithered so skies and gradients don't band.
+  - **WebM** (live recording) is still there.
+- **The turntable works in Composition,** recording the whole scene with the gizmo hidden.
+### Changed
+- Presentation mode is marked "Later" in the plan (owner's decision).
+
 ## 14.34 — 21 Dec 2026
 ### Added
 - **Picture scenes** (Phase 6 Part 2; Backdrop button → Picture scenes, or Ctrl+K → Backdrop: …):

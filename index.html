@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-dUKVAbTs2Lk8M+g6p+P5ewk34cVUTesC6mPcpD+XHFQ=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-ZRkn8sJ6DjeHeN0VJlD2E/DJJv5+lu7rXOTVdgimb+A='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://libi-relay.huangswork.workers.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-jNR/rFo1k098e6+4wc1VsG5SmTg3K0fGkw37rN1Ap80=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-hjpHrPkEWm5Nuk7U0tD/i9b4axlQcSvPf1lwYQZh9hA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://libi-relay.huangswork.workers.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
 <meta name="libi-relay" content="wss://libi-relay.huangswork.workers.dev">
 <meta charset="utf-8">
-<meta name="release" content="14.34">
+<meta name="release" content="14.35">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Libi — 3D asset library</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -32,16 +32,18 @@
   "./features/artist.js": "./features/artist.js?v=jbrn8f94Yz",
   "./features/backdrop.js": "./features/backdrop.js?v=s1RLh3aBPS",
   "./features/command-search.js": "./features/command-search.js?v=qTTf2TeKAZ",
-  "./features/compose.js": "./features/compose.js?v=aMDLejN7Vf",
+  "./features/compose.js": "./features/compose.js?v=bQCW43f7ab",
   "./features/explode.js": "./features/explode.js?v=dy88iRZj5F",
   "./features/link.js": "./features/link.js?v=KXFnyRXjOC",
   "./features/meshcheck.js": "./features/meshcheck.js?v=SGfRBsdWMO",
   "./features/section.js": "./features/section.js?v=iNxuNMhQ5U",
   "./features/texcheck.js": "./features/texcheck.js?v=P0KdYpuoR9",
+  "./features/turntable.js": "./features/turntable.js?v=TaMPSodACp",
   "./features/vdiff.js": "./features/vdiff.js?v=R8QPsS3pgz",
   "./features/versions.js": "./features/versions.js?v=bpiYF6k7By",
   "./features/welcome.js": "./features/welcome.js?v=D3CaDevZbQ",
   "./workers/fbx.js": "./workers/fbx.js?v=tijvutFgk9",
+  "./workers/gif.js": "./workers/gif.js?v=AxgyJegYJs",
   "./workers/loaders/BufferGeometryUtils.js": "./workers/loaders/BufferGeometryUtils.js?v=XDc8X1BiUU",
   "./workers/loaders/FBXLoader.js": "./workers/loaders/FBXLoader.js?v=o9iw4SsCQi",
   "./workers/loaders/NURBSCurve.js": "./workers/loaders/NURBSCurve.js?v=UVsdhk5XpT",
@@ -66,12 +68,13 @@
   "./features/artist.js": "sha256-jbrn8f94YzIarQZ9uvsEKQzm3D4Ik5dUKNtAncYBFNI=",
   "./features/backdrop.js": "sha256-s1RLh3aBPSRNJV9v4gKzhQDSJbh99nm93QYVW0HSVns=",
   "./features/command-search.js": "sha256-qTTf2TeKAZE5Pph3/UliTSgwz+GGhc/dmS8qrkEllFE=",
-  "./features/compose.js": "sha256-aMDLejN7VfLzHwOfggO2ez50qPE03J6QoJGaTwzm5kg=",
+  "./features/compose.js": "sha256-bQCW43f7abbn9g0ikOSc7RT0orK5z7T+e/C1EKEI9zk=",
   "./features/explode.js": "sha256-dy88iRZj5FDwcBaJ5BcN4dYIwD8oiZBlmBcgUprYQYo=",
   "./features/link.js": "sha256-K/XFnyRXjOCUEIar6OQFM0WHKL70KhZxi5L9qNTOQ6Y=",
   "./features/meshcheck.js": "sha256-SGfRBsdWM+OnBxOZNUTbCp3BRqrNw19K5hKEIZrPAmo=",
   "./features/section.js": "sha256-iNxuNMhQ5UPtzoESmHl1Ey6fA3J9QhDCQDb1rs9MZss=",
   "./features/texcheck.js": "sha256-P0KdYpuoR98UP6UIEFp+g6/VFcs6pmrSgfCDBkQ8a4w=",
+  "./features/turntable.js": "sha256-TaM+PS+odACpIoCMOtynMoZeV4x5lZxZA0OhudMZa5o=",
   "./features/vdiff.js": "sha256-R8QPsS3pgzvNevf0NXMMyIqKTKttjqbpXBW/cNab5Hs=",
   "./features/versions.js": "sha256-bpiYF6k7ByBenoVadAnsN7T3ctReKaBhE9aUSWdHbMk=",
   "./features/welcome.js": "sha256-D3CaDevZbQqR0ZAHPi7KOd8A0iaTq2zVKpBhCjdGuEU=",
@@ -130,6 +133,7 @@
   "./vendor/three/examples/jsm/utils/SkeletonUtils.js": "sha256-sWMqcDIGw9gw3p/L5RVpZ3DQS3GhXua1CvptLDKYyG8=",
   "./vendor/three/examples/jsm/utils/WorkerPool.js": "sha256-WscJX9VmvJrkg3YFX9Zu3yfLnrv54Sadwga/1JM66es=",
   "./workers/fbx.js": "sha256-tijvutFgk9ImaWQEY6il1Uys4Xh66bvLppxAzqLy6cI=",
+  "./workers/gif.js": "sha256-Axg/yJegYJsDNKR+uR4iIVJcRwQMTCM2Wmbu2Qr56B0=",
   "./workers/loaders/BufferGeometryUtils.js": "sha256-XDc8X1BiUULXTg4Kjxy4raqOQT0bVd5szzSbg/vS2YI=",
   "./workers/loaders/FBXLoader.js": "sha256-o9iw/4SsCQ/ilGGxMOyn+iSOMd+0pfhwTQr+GBZR4hU=",
   "./workers/loaders/NURBSCurve.js": "sha256-UVsdhk5XpTq0dM0NkIYm0K626yckQO+b3wTJkUO6GHA=",
@@ -153,16 +157,18 @@
   "./features/artist.js?v=jbrn8f94Yz": "sha256-jbrn8f94YzIarQZ9uvsEKQzm3D4Ik5dUKNtAncYBFNI=",
   "./features/backdrop.js?v=s1RLh3aBPS": "sha256-s1RLh3aBPSRNJV9v4gKzhQDSJbh99nm93QYVW0HSVns=",
   "./features/command-search.js?v=qTTf2TeKAZ": "sha256-qTTf2TeKAZE5Pph3/UliTSgwz+GGhc/dmS8qrkEllFE=",
-  "./features/compose.js?v=aMDLejN7Vf": "sha256-aMDLejN7VfLzHwOfggO2ez50qPE03J6QoJGaTwzm5kg=",
+  "./features/compose.js?v=bQCW43f7ab": "sha256-bQCW43f7abbn9g0ikOSc7RT0orK5z7T+e/C1EKEI9zk=",
   "./features/explode.js?v=dy88iRZj5F": "sha256-dy88iRZj5FDwcBaJ5BcN4dYIwD8oiZBlmBcgUprYQYo=",
   "./features/link.js?v=KXFnyRXjOC": "sha256-K/XFnyRXjOCUEIar6OQFM0WHKL70KhZxi5L9qNTOQ6Y=",
   "./features/meshcheck.js?v=SGfRBsdWMO": "sha256-SGfRBsdWM+OnBxOZNUTbCp3BRqrNw19K5hKEIZrPAmo=",
   "./features/section.js?v=iNxuNMhQ5U": "sha256-iNxuNMhQ5UPtzoESmHl1Ey6fA3J9QhDCQDb1rs9MZss=",
   "./features/texcheck.js?v=P0KdYpuoR9": "sha256-P0KdYpuoR98UP6UIEFp+g6/VFcs6pmrSgfCDBkQ8a4w=",
+  "./features/turntable.js?v=TaMPSodACp": "sha256-TaM+PS+odACpIoCMOtynMoZeV4x5lZxZA0OhudMZa5o=",
   "./features/vdiff.js?v=R8QPsS3pgz": "sha256-R8QPsS3pgzvNevf0NXMMyIqKTKttjqbpXBW/cNab5Hs=",
   "./features/versions.js?v=bpiYF6k7By": "sha256-bpiYF6k7ByBenoVadAnsN7T3ctReKaBhE9aUSWdHbMk=",
   "./features/welcome.js?v=D3CaDevZbQ": "sha256-D3CaDevZbQqR0ZAHPi7KOd8A0iaTq2zVKpBhCjdGuEU=",
   "./workers/fbx.js?v=tijvutFgk9": "sha256-tijvutFgk9ImaWQEY6il1Uys4Xh66bvLppxAzqLy6cI=",
+  "./workers/gif.js?v=AxgyJegYJs": "sha256-Axg/yJegYJsDNKR+uR4iIVJcRwQMTCM2Wmbu2Qr56B0=",
   "./workers/loaders/BufferGeometryUtils.js?v=XDc8X1BiUU": "sha256-XDc8X1BiUULXTg4Kjxy4raqOQT0bVd5szzSbg/vS2YI=",
   "./workers/loaders/FBXLoader.js?v=o9iw4SsCQi": "sha256-o9iw/4SsCQ/ilGGxMOyn+iSOMd+0pfhwTQr+GBZR4hU=",
   "./workers/loaders/NURBSCurve.js?v=UVsdhk5XpT": "sha256-UVsdhk5XpTq0dM0NkIYm0K626yckQO+b3wTJkUO6GHA=",
@@ -1619,14 +1625,15 @@ html[data-lay=phone] .cpanel .cic{width:34px;height:34px}html[data-lay=phone] .c
     <p class="hint">Up close the original model is always used. Picking, measuring, export and editing never touch the simplified copies.</p>
   </details>
   <details class="grp" data-g="turn"><summary>Turntable video</summary>
+      <div class="row"><label for="ttFmt">Format</label><select id="ttFmt"><option value="mp4">MP4 (smooth, plays everywhere)</option><option value="gif">GIF (loops, for chats and pages)</option><option value="webm">WebM (live recording)</option></select></div>
       <div class="row"><label for="ttSpin">Spin</label><select id="ttSpin"><option value="model">Model turns (lights fixed)</option><option value="cam">Camera orbits</option></select></div>
       <div class="row"><label for="ttDir">Direction</label><select id="ttDir"><option value="1">Clockwise</option><option value="-1">Counter-clockwise</option></select></div>
       <div class="row lgrow"><label for="ttDur">Duration</label><input type="range" id="ttDur" min="3" max="30" step="1" value="8"><span class="lgv" id="ttDurV">8 s</span></div>
       <div class="row"><label for="ttFps">Frame rate</label><select id="ttFps"><option value="30">30 fps</option><option value="60">60 fps</option></select></div>
       <div class="row"><label for="ttQ">Quality</label><select id="ttQ"><option value="8">Standard</option><option value="16">High</option></select></div>
       <div class="row"><label>Hide helpers</label><span class="sw2"><input type="checkbox" id="ttClean" checked><i></i></span></div>
-      <div class="presets"><button class="btn primary" id="ttBtn">Record turntable (WebM)</button><button class="btn" id="ttCancel" hidden>Cancel</button></div>
-      <p class="hint" id="ttNote">Records the current view.</p>
+      <div class="presets"><button class="btn primary" id="ttBtn">Record turntable (MP4)</button><button class="btn" id="ttCancel" hidden>Cancel</button></div>
+      <p class="hint" id="ttNote">MP4 and GIF are drawn frame by frame, so every frame is smooth even on a slow device. GIF is 480 px wide at up to 20 fps.</p>
   </details>
   <details class="grp" data-g="shot"><summary>Screenshot</summary>
     <div class="row"><label for="shotRes">Resolution</label>
@@ -7074,34 +7081,62 @@ window.addEventListener('resize', () => setTimeout(syncLgPanel, 60));
 var ttRec = null;
 const dlBlob = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); };
 async function recordTurntable() {   /* v14.17: licence check first */
-  if (ttRec) return; if (!currentModel) { toast('Open a model first.', 'info'); return; }
-  if (!(await licenceGate([currentAsset], 'image'))) return;
-  recordTurntableNow();
+  if (ttRec) return;
+  const inComp = currentView === 'comp';
+  if (inComp ? !COMPX.count : !currentModel) { toast(inComp ? 'Add a model to the scene first.' : 'Open a model first.', 'info'); return; }
+  const assets = inComp && COMPX.api && COMPX.api.assetsShown ? COMPX.api.assetsShown().map(id => lib.assets.find(a => a.id === id)).filter(Boolean) : [currentAsset];
+  if (!(await licenceGate(assets, 'image'))) return;
+  const fmt = $('ttFmt') ? $('ttFmt').value : 'webm';
+  if (fmt === 'webm') recordTurntableNow();
+  else ttFrames(fmt);
+}
+/* v14.35: the same set-up and clean-up for every turntable recorder (live WebM, and frame-by-frame MP4 / GIF) */
+function ttBegin(clean) {
+  const S = { auto: controls.autoRotate, en: controls.enabled, ry: holder.rotation.y, p0: camera.position.clone(), t0: controls.target.clone(), grid: grid && grid.visible, axes: axes && axes.visible, hl: ov.hl.map(o => o.visible), meas: ov.meas.map(o => o.visible), view: currentView };
+  recording = true; controls.autoRotate = false; controls.enabled = false;
+  if (clean) { if (grid) grid.visible = false; if (axes) axes.visible = false; ov.meas.forEach(o => { o.visible = false; }); ov.hl.forEach(o => { o.visible = false; }); if (COMPX.api && COMPX.api.helpers) COMPX.api.helpers(false); }
+  S.off = camera.position.clone().sub(controls.target); return S;
+}
+function ttPose(S, k, dir, cam) {
+  const ang = dir * Math.PI * 2 * k;
+  if (cam) { camera.position.copy(controls.target).add(S.off.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), -ang)); camera.lookAt(controls.target); } else holder.rotation.y = S.ry + ang;
+}
+function ttEnd(S) {
+  recording = false; ttRec = null; holder.rotation.y = S.ry; camera.position.copy(S.p0); controls.target.copy(S.t0); controls.autoRotate = S.auto; controls.enabled = S.en; controls.update();
+  if (grid) grid.visible = S.grid; if (axes) axes.visible = S.axes; ov.hl.forEach((o, i) => { o.visible = S.hl[i] !== false; }); ov.meas.forEach((o, i) => { o.visible = S.meas[i] !== false; });
+  if (COMPX.api && COMPX.api.helpers) COMPX.api.helpers(true);
+  $('ttBtn').disabled = false; ttLabel(); $('ttCancel').hidden = true; needsRender = shDirty = true;
+}
+const ttName = () => ((currentView === 'comp' ? (COMPX.api && COMPX.api.sceneName && COMPX.api.sceneName()) || 'scene' : (currentAsset && currentAsset.name) || 'model')).replace(/[^\w\- ]+/g, '_');
+function ttLabel() { const f = $('ttFmt') ? $('ttFmt').value : 'webm'; if (!ttRec) $('ttBtn').textContent = `Record turntable (${{ mp4: 'MP4', gif: 'GIF', webm: 'WebM' }[f]})`; }
+function ttFrames(fmt) {   /* draw every frame exactly, then encode it (features/turntable.js): smooth whatever the machine */
+  const dur = +$('ttDur').value, dir = +$('ttDir').value, cam = $('ttSpin').value === 'cam', fps = +$('ttFps').value, clean = $('ttClean').checked, name = ttName();
+  const S = ttBegin(clean); let api = null, cancelled = false;
+  ttRec = { cancel: () => { cancelled = true; if (api) api.cancel(); } };
+  $('ttBtn').disabled = true; $('ttCancel').hidden = false; $('ttBtn').textContent = 'Preparing…';
+  featureLoad('turntable').then(a => { api = a; if (cancelled) throw new Error('Cancelled.');
+    return a.record({ fmt, dur, fps, mbps: +$('ttQ').value, name }, {
+      canvas: renderer.domElement, pose: k => ttPose(S, k, dir, cam), draw: () => { shDirty = true; drawScene(); },
+      progress: (k, what) => { $('ttBtn').textContent = (what || 'Recording') + '… ' + Math.round(k * 100) + '%'; }, stillHere: () => currentView === S.view && !cancelled }); })
+    .then(async out => { ttEnd(S); if (!out) return; const saved = await downloadBlob(out.name, out.blob); if (saved) toast(`Saved ${out.name} (${fmtBytes(out.blob.size)}, ${out.frames} frames).`, 'ok', 4000); })
+    .catch(err => { ttEnd(S); if (cancelled || /Cancelled/.test(err && err.message)) toast('Recording cancelled.', 'info', 2000); else { logErr('turntable', err); toast('Recording failed: ' + (err && err.message ? err.message : err), 'err'); } });
 }
 function recordTurntableNow() {
-  if (ttRec) return; if (!currentModel) { toast('Open a model first.', 'info'); return; }
+  if (ttRec) return;
   if (!window.MediaRecorder || !renderer.domElement.captureStream) { toast('This browser cannot record video from the 3D view.', 'err'); return; }
   const mime = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)); if (!mime) { toast('WebM recording is not supported in this browser.', 'err'); return; }
-  const dur = +$('ttDur').value, dir = +$('ttDir').value, cam = $('ttSpin').value === 'cam', fps = +$('ttFps').value, clean = $('ttClean').checked, name = ((currentAsset && currentAsset.name) || 'model').replace(/[^\w\- ]+/g, '_');
+  const dur = +$('ttDur').value, dir = +$('ttDir').value, cam = $('ttSpin').value === 'cam', fps = +$('ttFps').value, clean = $('ttClean').checked, name = ttName();
   const rec = new MediaRecorder(renderer.domElement.captureStream(fps), { mimeType: mime, videoBitsPerSecond: +$('ttQ').value * 1e6 }), chunks = [];
-  const saved = { auto: controls.autoRotate, en: controls.enabled, ry: holder.rotation.y, p0: camera.position.clone(), t0: controls.target.clone(), grid: grid && grid.visible, axes: axes && axes.visible, hl: ov.hl.map(o => o.visible), meas: ov.meas.map(o => o.visible) };
-  recording = true; controls.autoRotate = false; controls.enabled = false;
-  if (clean) { if (grid) grid.visible = false; if (axes) axes.visible = false; ov.meas.forEach(o => { o.visible = false; }); ov.hl.forEach(o => { o.visible = false; }); }
-  const off = camera.position.clone().sub(controls.target); let t0 = 0, raf = 0, cancelled = false;
-  const finish = () => {
-    cancelAnimationFrame(raf); recording = false; ttRec = null; holder.rotation.y = saved.ry; camera.position.copy(saved.p0); controls.target.copy(saved.t0); controls.autoRotate = saved.auto; controls.enabled = saved.en; controls.update();
-    if (grid) grid.visible = saved.grid; if (axes) axes.visible = saved.axes; ov.hl.forEach((o, i) => { o.visible = saved.hl[i] !== false; }); ov.meas.forEach((o, i) => { o.visible = saved.meas[i] !== false; });
-    $('ttBtn').disabled = false; $('ttBtn').textContent = 'Record turntable (WebM)'; $('ttCancel').hidden = true; needsRender = shDirty = true;
-  };
+  const S = ttBegin(clean); let t0 = 0, raf = 0, cancelled = false;
+  const finish = () => { cancelAnimationFrame(raf); ttEnd(S); };
   rec.ondataavailable = ev => { if (ev.data && ev.data.size) chunks.push(ev.data); };
   rec.onstop = () => { finish(); if (cancelled) { toast('Recording cancelled.', 'info', 2000); return; } const blob = new Blob(chunks, { type: 'video/webm' }); if (!blob.size) { toast('Nothing was recorded.', 'err'); return; } dlBlob(blob, `${name}_turntable_${dur}s.webm`); toast('Turntable saved (' + fmtBytes(blob.size) + ').', 'ok', 3500); };
   rec.onerror = () => { finish(); toast('Recording failed.', 'err'); };
   ttRec = { cancel: () => { cancelled = true; if (rec.state !== 'inactive') rec.stop(); } };
   $('ttBtn').disabled = true; $('ttCancel').hidden = false;
   const step = now => {
-    if (currentView !== 'viewer') { ttRec && ttRec.cancel(); return; }
-    const k = Math.min((now - t0) / (dur * 1000), 1), ang = dir * Math.PI * 2 * k;
-    if (cam) { camera.position.copy(controls.target).add(off.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), -ang)); camera.lookAt(controls.target); } else holder.rotation.y = saved.ry + ang;
+    if (currentView !== S.view) { ttRec && ttRec.cancel(); return; }
+    const k = Math.min((now - t0) / (dur * 1000), 1); ttPose(S, k, dir, cam);
     $('ttBtn').textContent = 'Recording… ' + Math.round(k * 100) + '%'; needsRender = shDirty = true;
     if (k >= 1) { setTimeout(() => { if (rec.state !== 'inactive') rec.stop(); }, 150); return; }
     raf = requestAnimationFrame(step);
@@ -7110,6 +7145,10 @@ function recordTurntableNow() {
 }
 $('ttBtn').onclick = recordTurntable; $('ttCancel').onclick = () => { if (ttRec) ttRec.cancel(); };
 $('ttDur').oninput = e => { $('ttDurV').textContent = e.target.value + ' s'; };
+/* v14.35: MP4 needs the browser's video encoder (WebCodecs, H.264); without it, WebM is offered and picked */
+$('ttFmt').onchange = ttLabel;
+(async () => { let ok = false; try { if (window.VideoEncoder) for (const c of ['avc1.640028', 'avc1.4D0028', 'avc1.42E01F']) { const r = await VideoEncoder.isConfigSupported({ codec: c, width: 1280, height: 720, bitrate: 8e6, framerate: 30 }); if (r && r.supported) { ok = true; break; } } } catch {}
+  const o = $('ttFmt').querySelector('option[value=mp4]'); if (!ok) { o.disabled = true; o.textContent = 'MP4 (not available in this browser)'; if ($('ttFmt').value === 'mp4') $('ttFmt').value = 'gif'; } ttLabel(); })();
 /* ---------- v9.5: hide light icons (lights keep working), right-click menu, sticky presets, custom + AI-advised presets ---------- */
 function lgName(title, def) {
   return new Promise(res => { const ov = document.createElement('div'); ov.className = 'lgname'; const box = document.createElement('div'), inp = document.createElement('input'), ok = document.createElement('button'), no = document.createElement('button'), t = document.createElement('b'); t.textContent = title; inp.value = def || ''; inp.maxLength = 40; ok.textContent = 'Save'; ok.className = 'btn primary'; no.textContent = 'Cancel'; no.className = 'btn';
@@ -8438,6 +8477,7 @@ window.addEventListener('keydown', e => {
 defineFeature({ id: 'cmdk', title: 'Command search', file: './features/command-search.js' });
 defineFeature({ id: 'link', title: 'Linked devices', file: './features/link.js' });   /* v14.12 (Phase 4): loaded only when a device is linked or being linked */
 defineFeature({ id: 'compose', title: 'Composition', file: './features/compose.js' });   /* v14.32 (Phase 6 · Part 1): loaded when the Composition tab first opens */
+defineFeature({ id: 'turntable', title: 'Turntable video', file: './features/turntable.js' });   /* v14.35 (Phase 6 · Part 3): MP4 and GIF, frame by frame */
 defineFeature({ id: 'backdrop', title: 'Backdrop', file: './features/backdrop.js',   /* v14.30 (Phase 6 · Part 1) */
   commands: [['dark', 'Dark'], ['vignette', 'Vignette'], ['gradient', 'Classic gradient'], ['grey', 'Neutral grey'], ['studio', 'Studio light'], ['white', 'White'], ['warm', 'Warm'], ['env', 'Blurred studio'], ['pstudio', 'Photo studio'], ['showroom', 'Showroom'], ['overcast', 'Overcast'], ['sunset', 'Sunset']].map(([id, n]) => ({ id: 'backdrop.' + id, label: 'Backdrop: ' + n, keywords: 'background backdrop colour color gradient ' + n.toLowerCase(),
     run: async () => { BD.id = id; (await featureLoad('backdrop')).apply(id); bdSync(); } })) });
