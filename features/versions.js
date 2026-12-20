@@ -113,6 +113,7 @@ async function view(id, n) {
     const old = document.getElementById('verBar'); if (old) old.remove(); clearInterval(barT);
     const bar = X.h('div', { id: 'verBar', role: 'status' }, X.h('span', { text: `Version ${n} of “${a.name}” (saved ${S.fmtDate(v.savedAt)}). Nothing has changed.` }),
       X.h('button', { class: 'btn primary', onclick: async () => { if (await restore(id, n)) { bar.remove(); clearInterval(barT); await S.openAsset(id); } } }, 'Restore this version'),
+      X.h('button', { class: 'btn', id: 'verCmp', onclick: async () => { bar.remove(); clearInterval(barT); (await X.load('vdiff')).compare(id, n); } }, 'Compare with current'),
       X.h('button', { class: 'btn', onclick: () => { bar.remove(); clearInterval(barT); S.openAsset(id); } }, 'Back to the current version'));
     document.body.append(bar);
     barT = setInterval(() => { if (S.currentAsset()) { bar.remove(); clearInterval(barT); } }, 800);   // another model was opened
@@ -132,6 +133,7 @@ async function dialog(id) {
     box.append(row(`Version ${a.version || 1} · current`, `${S.fmtDate(a.versionAt || a.importedAt)} · ${(a.ext || '').toUpperCase()} · ${MB(a.size || 0)} · ${fmtTris(a.tris)}`, []));
     for (const v of vs) box.append(row(`Version ${v.n}`, `${S.fmtDate(v.savedAt)} · ${(v.from.ext || '').toUpperCase()} · ${MB(v.from.size || 0)} · ${fmtTris(v.from.tris)}`, [
       h('button', { class: 'btn', 'data-ver': v.n, 'data-act': 'view', onclick: () => { if (close) close(); view(id, v.n); } }, 'View'),
+      h('button', { class: 'btn', 'data-ver': v.n, 'data-act': 'compare', title: 'Show what changed since this version: added in green, removed in red, moved in yellow', onclick: async () => { if (close) close(); (await X.load('vdiff')).compare(id, v.n); } }, 'Compare'),
       h('button', { class: 'btn', 'data-ver': v.n, 'data-act': 'restore', onclick: async () => { if (await restore(id, v.n)) draw(); } }, 'Restore'),
       h('button', { class: 'btn', 'data-ver': v.n, 'data-act': 'download', title: 'Download its files', onclick: () => download(id, v.n) }, 'Download'),
       h('button', { class: 'btn danger', 'data-ver': v.n, 'data-act': 'delete', onclick: async () => { if (await remove(id, v.n)) draw(); } }, 'Delete')]));

@@ -2,7 +2,7 @@
 
    The set follows what 3D viewers and artists use most (Sketchfab, Marmoset, Substance, Vectary, KeyShot, product renders):
    solid dark / neutral grey / white, two-colour and vignette gradients, a light studio sweep, and the studio environment
-   blurred behind the model. Plus any colour of your own.
+   blurred behind the model. Plus any colour of your own. A backdrop lasts for the visit: Libi always opens on Dark (owner's choice, v14.31).
 
    Cost: a gradient is drawn once into a small texture (dithered, so it doesn't band); the renderer draws it as one flat
    background pass, the same work as clearing the screen. WebGPU tone-maps background textures, so there the colours are
@@ -54,12 +54,11 @@ function apply(id, opts = {}) {
     t.userData.backdrop = { id: b.id, sync: () => { const k = keyNow(); if (k !== S.key) { S.key = k; draw(b, c); t.needsUpdate = true; } } };   /* exposure changed: redraw (cheap, rare) */
     S.key = keyNow(); S.tex = t; X.setBackdropTexture(t, lum(b.stops[1]), opts);
   }
-  try { localStorage.setItem('view.backdrop', b.id); } catch {}
   X.emit('backdrop'); return state();
 }
 function state() { return { id: S.id, kind: (LIST.find(x => x.id === S.id) || {}).kind || 'solid', texture: !!S.tex, list: LIST.map(b => b.id) }; }
 
 export function mount(ctx) {
   X = ctx;
-  return { LIST, apply, state, custom: () => { S.id = 'custom'; if (S.tex) { S.tex.dispose(); S.tex = null; } X.setBackdropBlur(0); try { localStorage.setItem('view.backdrop', 'custom'); } catch {} return state(); } };
+  return { LIST, apply, state, custom: () => { S.id = 'custom'; if (S.tex) { S.tex.dispose(); S.tex = null; } X.setBackdropBlur(0); return state(); } };
 }

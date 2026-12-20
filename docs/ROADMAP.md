@@ -335,7 +335,7 @@ Reference: Paradigm 3D Viewer. Rules: keep every feature and format, never weake
 # Stage B: Core workflow
 *What a 3D artist uses every day.*
 
-## Phase 5: Inspection tools ← next
+## Phase 5: Inspection tools ✓ *done (v14.20–v14.31)*
 *Checking work, including hidden and inner parts, live while modelling.*
 *Needs: Phase 2 (tool homes).*
 
@@ -360,14 +360,14 @@ Reference: Paradigm 3D Viewer. Rules: keep every feature and format, never weake
 - View each map and channel, catch wrong colour settings (such as a normal map set as colour), find duplicates, and see memory per map.
 - Textures are previewed at reduced size, and nothing is decoded until the inspector is opened.
 
-**Part 5: Version diff (Medium)**
+**Part 5: Version diff (Medium)** ✓ *done in v14.31*
 - Compare two saves: green for added geometry, red for removed, yellow for moved.
 - The comparison runs in a background worker, once per pair. On Low it shows changed parts only.
 - *Needs:* Phase 3 Part 1 (versions).
 
 ---
 
-## Phase 6: Composition and showing work
+## Phase 6: Composition and showing work ← next
 *Owner's idea (20 Dec 2026), agreed after Phase 5: build scenes from several models, like a level in Unreal or a layout in Maya. Every way of showing work (turntables, presentation shots, picture scenes) lives in Composition. It stays a layout-and-present tool: no physics, scripting or terrain. Inspection tools stay in Viewer.*
 
 **Part 1: Composition tab: place models in a scene (Medium)**
@@ -382,6 +382,7 @@ Reference: Paradigm 3D Viewer. Rules: keep every feature and format, never weake
 - **Outliner:** a list of everything in the scene (rename, hide, lock, duplicate, delete, multi-select), with undo and redo for every change.
 - **Saving:** scenes are saved in the Library as their own items. A scene stores where each model goes, not copies of the models, so it stays small. It can be exported as one GLB.
 - A triangle total for the whole scene, with a warning when it gets heavy for phones.
+- **The left toolbar** (Measure, Pin, Clear, Pins | Shot, Turntable, Backdrop) is in Composition too, in the same place as in Viewer.
 
 **Part 2: Scene look (Light to Medium)**
 - Backdrops (done in v14.30) and lighting per scene.

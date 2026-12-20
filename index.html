@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-SEp4BM63U2Noe9yhgVFY0YViJUiq1WC/7sNBXa+jQHc=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-byuUTybWxNKyPRMuWjE8AchneRzxp4jQvuODl98fQqw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://libi-relay.huangswork.workers.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-VGw6tuVd/imHxMbn9kTrXI+8hSZ5UQ156cJCqPewGYU=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-kkVwe8W7ojiQMYezfnw0pCr/W7cQ8q69CgvTaUPmbaA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://libi-relay.huangswork.workers.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
 <meta name="libi-relay" content="wss://libi-relay.huangswork.workers.dev">
 <meta charset="utf-8">
-<meta name="release" content="14.30">
+<meta name="release" content="14.31">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Libi — 3D asset library</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -30,14 +30,15 @@
   "./diag/bench.js": "./diag/bench.js?v=7G4wFZM5R2",
   "./diag/diagnostics.js": "./diag/diagnostics.js?v=WsUffvrm5c",
   "./features/artist.js": "./features/artist.js?v=jbrn8f94Yz",
-  "./features/backdrop.js": "./features/backdrop.js?v=YjPJWBEq9E",
+  "./features/backdrop.js": "./features/backdrop.js?v=AVRy6vgtli",
   "./features/command-search.js": "./features/command-search.js?v=qTTf2TeKAZ",
   "./features/explode.js": "./features/explode.js?v=dy88iRZj5F",
   "./features/link.js": "./features/link.js?v=KXFnyRXjOC",
   "./features/meshcheck.js": "./features/meshcheck.js?v=SGfRBsdWMO",
   "./features/section.js": "./features/section.js?v=iNxuNMhQ5U",
   "./features/texcheck.js": "./features/texcheck.js?v=P0KdYpuoR9",
-  "./features/versions.js": "./features/versions.js?v=1pPQ0pFH3v",
+  "./features/vdiff.js": "./features/vdiff.js?v=R8QPsS3pgz",
+  "./features/versions.js": "./features/versions.js?v=bpiYF6k7By",
   "./features/welcome.js": "./features/welcome.js?v=D3CaDevZbQ",
   "./workers/fbx.js": "./workers/fbx.js?v=tijvutFgk9",
   "./workers/loaders/BufferGeometryUtils.js": "./workers/loaders/BufferGeometryUtils.js?v=XDc8X1BiUU",
@@ -52,7 +53,8 @@
   "./workers/opt.js": "./workers/opt.js?v=H56l6IUFkO",
   "./workers/parse.js": "./workers/parse.js?v=qNLaN4CzEj",
   "./workers/pieces.js": "./workers/pieces.js?v=i21PPIi9cn",
-  "./workers/qrscan.js": "./workers/qrscan.js?v=rn3ItLMlEV"
+  "./workers/qrscan.js": "./workers/qrscan.js?v=rn3ItLMlEV",
+  "./workers/vdiff.js": "./workers/vdiff.js?v=Av1bw3rX0M"
 }, "integrity": {
   "./core/libi-core.js": "sha256-yoTFBX8lun00hn8IQscEJjijH1bLCcMakWljH8bTZeU=",
   "./core/qr.js": "sha256-+GdFi94mapZOBYqIZuTcGy7QQUDq4YPZANKBwmlxbiY=",
@@ -61,14 +63,15 @@
   "./diag/bench.js": "sha256-7G4w+FZM5R2D5ER/ySQQHEYVGUaeZjOjYcL9Noe6Zgk=",
   "./diag/diagnostics.js": "sha256-W/sUffvrm5cQhIOxVk8oolY5Dt2ULwkhvpCwrtrHgpE=",
   "./features/artist.js": "sha256-jbrn8f94YzIarQZ9uvsEKQzm3D4Ik5dUKNtAncYBFNI=",
-  "./features/backdrop.js": "sha256-YjPJWBEq9EiTIPBvTikkJc0b9PbKFj7mGnigBdkbYpU=",
+  "./features/backdrop.js": "sha256-AVRy6vgtliTY6gvb7bes2e0iriI/NA2Lg1kZUlxLGjk=",
   "./features/command-search.js": "sha256-qTTf2TeKAZE5Pph3/UliTSgwz+GGhc/dmS8qrkEllFE=",
   "./features/explode.js": "sha256-dy88iRZj5FDwcBaJ5BcN4dYIwD8oiZBlmBcgUprYQYo=",
   "./features/link.js": "sha256-K/XFnyRXjOCUEIar6OQFM0WHKL70KhZxi5L9qNTOQ6Y=",
   "./features/meshcheck.js": "sha256-SGfRBsdWM+OnBxOZNUTbCp3BRqrNw19K5hKEIZrPAmo=",
   "./features/section.js": "sha256-iNxuNMhQ5UPtzoESmHl1Ey6fA3J9QhDCQDb1rs9MZss=",
   "./features/texcheck.js": "sha256-P0KdYpuoR98UP6UIEFp+g6/VFcs6pmrSgfCDBkQ8a4w=",
-  "./features/versions.js": "sha256-1pPQ0pFH3vqrPZ9raC8quVwPvwySYMvMnnu2chzul6w=",
+  "./features/vdiff.js": "sha256-R8QPsS3pgzvNevf0NXMMyIqKTKttjqbpXBW/cNab5Hs=",
+  "./features/versions.js": "sha256-bpiYF6k7ByBenoVadAnsN7T3ctReKaBhE9aUSWdHbMk=",
   "./features/welcome.js": "sha256-D3CaDevZbQqR0ZAHPi7KOd8A0iaTq2zVKpBhCjdGuEU=",
   "./vendor/three/build/three.core.js": "sha256-YT43D3Zjj974OSZkK/JW3JYVaEki3hzh9jqFg+XXhXg=",
   "./vendor/three/build/three.module.js": "sha256-EE9WFFiZciCUVWSQ14eq4GF8wvwzgvMd8C1yTqGu40E=",
@@ -138,6 +141,7 @@
   "./workers/parse.js": "sha256-qNLaN4CzEjGmlwepIOirfji6SHLIzn1KMXjUIeNl7ME=",
   "./workers/pieces.js": "sha256-i21PPIi9cnyOmeEInnSkresVvW3ETjiQR0e1nRSSb7M=",
   "./workers/qrscan.js": "sha256-rn3ItLMlEVtbF9WwzJ60FZK1pyLmEsMsy4XN2ULWFaU=",
+  "./workers/vdiff.js": "sha256-Av1bw3rX0MrjRfrzdC9mpIUbqSjIeXAuRhP6wVjR1Fo=",
   "./core/libi-core.js?v=yoTFBX8lun": "sha256-yoTFBX8lun00hn8IQscEJjijH1bLCcMakWljH8bTZeU=",
   "./core/qr.js?v=GdFi94mapZ": "sha256-+GdFi94mapZOBYqIZuTcGy7QQUDq4YPZANKBwmlxbiY=",
   "./core/qrread.js?v=PQYg0hoHwa": "sha256-PQYg0hoHwaa4vIkZ3iWGtP62fo4gOVuRpRGx1NelCw4=",
@@ -145,14 +149,15 @@
   "./diag/bench.js?v=7G4wFZM5R2": "sha256-7G4w+FZM5R2D5ER/ySQQHEYVGUaeZjOjYcL9Noe6Zgk=",
   "./diag/diagnostics.js?v=WsUffvrm5c": "sha256-W/sUffvrm5cQhIOxVk8oolY5Dt2ULwkhvpCwrtrHgpE=",
   "./features/artist.js?v=jbrn8f94Yz": "sha256-jbrn8f94YzIarQZ9uvsEKQzm3D4Ik5dUKNtAncYBFNI=",
-  "./features/backdrop.js?v=YjPJWBEq9E": "sha256-YjPJWBEq9EiTIPBvTikkJc0b9PbKFj7mGnigBdkbYpU=",
+  "./features/backdrop.js?v=AVRy6vgtli": "sha256-AVRy6vgtliTY6gvb7bes2e0iriI/NA2Lg1kZUlxLGjk=",
   "./features/command-search.js?v=qTTf2TeKAZ": "sha256-qTTf2TeKAZE5Pph3/UliTSgwz+GGhc/dmS8qrkEllFE=",
   "./features/explode.js?v=dy88iRZj5F": "sha256-dy88iRZj5FDwcBaJ5BcN4dYIwD8oiZBlmBcgUprYQYo=",
   "./features/link.js?v=KXFnyRXjOC": "sha256-K/XFnyRXjOCUEIar6OQFM0WHKL70KhZxi5L9qNTOQ6Y=",
   "./features/meshcheck.js?v=SGfRBsdWMO": "sha256-SGfRBsdWM+OnBxOZNUTbCp3BRqrNw19K5hKEIZrPAmo=",
   "./features/section.js?v=iNxuNMhQ5U": "sha256-iNxuNMhQ5UPtzoESmHl1Ey6fA3J9QhDCQDb1rs9MZss=",
   "./features/texcheck.js?v=P0KdYpuoR9": "sha256-P0KdYpuoR98UP6UIEFp+g6/VFcs6pmrSgfCDBkQ8a4w=",
-  "./features/versions.js?v=1pPQ0pFH3v": "sha256-1pPQ0pFH3vqrPZ9raC8quVwPvwySYMvMnnu2chzul6w=",
+  "./features/vdiff.js?v=R8QPsS3pgz": "sha256-R8QPsS3pgzvNevf0NXMMyIqKTKttjqbpXBW/cNab5Hs=",
+  "./features/versions.js?v=bpiYF6k7By": "sha256-bpiYF6k7ByBenoVadAnsN7T3ctReKaBhE9aUSWdHbMk=",
   "./features/welcome.js?v=D3CaDevZbQ": "sha256-D3CaDevZbQqR0ZAHPi7KOd8A0iaTq2zVKpBhCjdGuEU=",
   "./workers/fbx.js?v=tijvutFgk9": "sha256-tijvutFgk9ImaWQEY6il1Uys4Xh66bvLppxAzqLy6cI=",
   "./workers/loaders/BufferGeometryUtils.js?v=XDc8X1BiUU": "sha256-XDc8X1BiUULXTg4Kjxy4raqOQT0bVd5szzSbg/vS2YI=",
@@ -167,7 +172,8 @@
   "./workers/opt.js?v=H56l6IUFkO": "sha256-H56l6IUFkOWuUsW8nvJIi7oAElZ+FDFPBRRUq6nMewE=",
   "./workers/parse.js?v=qNLaN4CzEj": "sha256-qNLaN4CzEjGmlwepIOirfji6SHLIzn1KMXjUIeNl7ME=",
   "./workers/pieces.js?v=i21PPIi9cn": "sha256-i21PPIi9cnyOmeEInnSkresVvW3ETjiQR0e1nRSSb7M=",
-  "./workers/qrscan.js?v=rn3ItLMlEV": "sha256-rn3ItLMlEVtbF9WwzJ60FZK1pyLmEsMsy4XN2ULWFaU="
+  "./workers/qrscan.js?v=rn3ItLMlEV": "sha256-rn3ItLMlEVtbF9WwzJ60FZK1pyLmEsMsy4XN2ULWFaU=",
+  "./workers/vdiff.js?v=Av1bw3rX0M": "sha256-Av1bw3rX0MrjRfrzdC9mpIUbqSjIeXAuRhP6wVjR1Fo="
 } }
 </script>
 <!-- start every three.js download at once instead of one after another (the browser only finds three.core.js after parsing three.module.js,
@@ -1369,7 +1375,8 @@ html[data-lay=phone] .vtools .btn{min-height:30px;padding:3px 8px;font-size:11px
   .syncbox{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:4px 0 10px}.scanbox{display:flex;flex-direction:column;gap:8px;width:100%}.scanview{position:relative;background:#000;border-radius:10px;overflow:hidden;aspect-ratio:4/3}.scanvid{width:100%;height:100%;object-fit:cover;display:block}.scanframe{position:absolute;inset:14%;border:3px solid rgba(255,255,255,.85);border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.28)}.scanmsg{margin:0;min-height:2.6em}.scanmsg.err{color:#ff8a80}.linkhub{border:0;padding:0;margin:0;width:100%;box-sizing:border-box}.modal:has(.linkhub),.modal:has(.scanbox){width:min(480px,94vw);max-width:94vw;box-sizing:border-box}.linkhub .row{flex-wrap:wrap}
   .awayb{position:absolute;left:8px;bottom:78px;z-index:1;pointer-events:none;font-size:11px;padding:2px 7px;border-radius:999px;background:rgba(20,40,70,.85);color:#bcd6ff;border:1px solid rgba(127,180,255,.35);max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#devBtn.linkbusy{position:relative}#devBtn.linkbusy::after{content:'';position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:#5aa9ff;animation:linkpulse 1.2s ease-in-out infinite}@keyframes linkpulse{50%{opacity:.25}}.linkprog{width:100%;height:6px;margin-top:4px}.linkme{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 6px}.linkmode{display:flex;flex-direction:column;gap:2px;margin:4px 0 8px}.linkmode label{display:flex;flex-wrap:wrap;gap:2px 6px;align-items:center}.linkmode label .hint{flex-basis:100%;padding-left:22px;margin:0}.linkhub{min-width:0;overflow-wrap:anywhere}.linkhub .linkrow{flex-wrap:wrap}.linkhub .linkrow>div:first-child{min-width:0}.linkme b{overflow-wrap:anywhere}
   .licbox{display:flex;flex-direction:column;gap:8px;width:min(420px,84vw)}.licrow{display:flex;flex-direction:column;gap:3px}.licrow span{font-size:12px;opacity:.8}.licrow input,.licrow select{width:100%;box-sizing:border-box}.licbox .hint{margin:-4px 0 0}button.linkbtn{background:none;border:0;padding:0;color:var(--accent,#7fb4ff);cursor:pointer;text-align:left;font:inherit;text-decoration:underline dotted}
-  .verbox{width:100%;display:flex;flex-direction:column;gap:2px}.verbox>.row{flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}.verrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 0;border-top:1px solid var(--line)}.verrow .row{flex-wrap:wrap;gap:4px}.verrow .btn{padding:4px 9px}.modal:has(.verbox){width:min(560px,94vw);max-width:94vw;box-sizing:border-box}#verBar{position:fixed;left:50%;bottom:58px;transform:translateX(-50%);z-index:60;display:flex;flex-wrap:wrap;align-items:center;gap:8px;max-width:min(760px,94vw);padding:8px 12px;border-radius:12px;background:rgba(18,26,40,.95);border:1px solid rgba(127,180,255,.35);box-shadow:0 8px 30px rgba(0,0,0,.4)}.toast .toastact{margin-left:8px;padding:3px 9px}
+  .verbox{width:100%;display:flex;flex-direction:column;gap:2px}.verbox>.row{flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}.verrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 0;border-top:1px solid var(--line)}.verrow .row{flex-wrap:wrap;gap:4px}.verrow .btn{padding:4px 9px}.modal:has(.verbox){width:min(560px,94vw);max-width:94vw;box-sizing:border-box}#cmpBar{position:fixed;left:50%;bottom:58px;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:6px;max-width:min(560px,94vw);padding:10px 12px;border-radius:12px;background:rgba(18,22,30,.95);border:1px solid var(--line);box-shadow:0 8px 30px rgba(0,0,0,.4);font-size:12.5px}.cmph{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.cmpks{display:flex;flex-wrap:wrap;gap:4px 14px}.cmpk{display:inline-flex;align-items:center;gap:6px}.cmpk i{width:10px;height:10px;border-radius:3px;display:inline-block}.cmpacts{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.cmpacts .btn{margin-left:auto}.cmpsw{display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+#verBar{position:fixed;left:50%;bottom:58px;transform:translateX(-50%);z-index:60;display:flex;flex-wrap:wrap;align-items:center;gap:8px;max-width:min(760px,94vw);padding:8px 12px;border-radius:12px;background:rgba(18,26,40,.95);border:1px solid rgba(127,180,255,.35);box-shadow:0 8px 30px rgba(0,0,0,.4)}.toast .toastact{margin-left:8px;padding:3px 9px}
   .linkrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line)}.linkrow .linkname{font-weight:600}.linkrow .linkst{margin:2px 0 0}.linkinv{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:360px}.linkinv ol{margin:0;padding-left:18px;align-self:stretch}.linkinv p{align-self:stretch;margin:0}.linkqr{background:#fff;padding:8px;border-radius:10px;line-height:0}.linkqr svg{max-width:70vw;height:auto}#linkInvSt{white-space:pre-line;text-align:center}.modal .hint a{color:var(--accent,#7fb4ff)}.syncbox .syncst{margin:4px 0 8px}.syncbox .syncst.ok{color:#7fd99a}.syncbox .syncst.warn{color:#ffb45c}.syncbox .syncst.err{color:#ff8a80}
   @media (max-width:700px){#moveBar{bottom:auto;top:62px;width:calc(100vw - 20px);padding:8px 10px;gap:6px 8px;font-size:13px}#moveBar span{flex:1 1 100%;text-align:center}}
 .tthumb.tnone{opacity:.35}.fchip.warnchip{color:#f0b45a}
@@ -1380,6 +1387,7 @@ html[data-lay=phone] .vtools .btn{min-height:30px;padding:3px 8px;font-size:11px
 body.bglight .title #subtitle{color:#1b1f26}body.bglight .title .trichip{color:#3a404b;border-color:rgba(0,0,0,.16);background:rgba(255,255,255,.6)}body.bglight .title .trichip b,body.bglight .title .trichip i{color:#1b1f26}
 .bdpop{position:fixed;z-index:90;width:276px;max-width:calc(100vw - 16px);background:#1c2028;border:1px solid var(--line);border-radius:12px;padding:10px 10px 8px;box-shadow:0 12px 34px rgba(0,0,0,.55)}
 html.light .bdpop{background:#f6f7f9;border-color:rgba(0,0,0,.1);box-shadow:0 12px 34px rgba(0,0,0,.18)}html.light .bdt:hover{background:rgba(0,0,0,.05)}html.light .bdsw{box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.vtsep{display:block;height:1px;margin:3px 8px;background:var(--line)}.vtpop{width:340px}.vtpop .row{margin:6px 0}
 .bdhd{display:flex;align-items:center;justify-content:space-between;margin:0 2px 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.bdhd b{font-weight:600}.bdx{min-height:0;padding:2px 8px;border:0;background:transparent}
 .bdgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.bdt{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:4px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--text);font:inherit;font-size:11px;cursor:pointer;text-align:center;min-width:0}
 .bdt:hover{background:rgba(255,255,255,.05)}.bdt:focus-visible{outline:2px solid var(--accent);outline-offset:1px}.bdt.on{border-color:var(--accent);background:rgba(102,192,244,.1)}
@@ -1452,7 +1460,7 @@ html.light .bdpop{background:#f6f7f9;border-color:rgba(0,0,0,.1);box-shadow:0 12
   <button id="libiBtn" class="dn-libi" aria-label="Libi assistant (L)" title="Libi — what Libi knows and can do here (L)" aria-expanded="false" aria-controls="lcPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span>Libi</span></button>
 </nav>
 <aside id="lcPanel" class="lc" role="dialog" aria-label="Libi assistant" hidden></aside>
-<div class="vtools" id="vtools" role="toolbar" aria-label="Model tools"><button class="btn vt" id="measBtn" aria-label="Measure" title="Measure distances (click two points)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l14-14 4 4-14 14z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg><span>Measure</span></button><button class="btn vt" id="pinBtn" aria-label="Add pin" title="Add a pin with a note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.2-6-11a6 6 0 0 1 12 0c0 5.8-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg><span>Pin</span></button><button class="btn vt" id="vtShot" aria-label="Screenshot" title="Save a screenshot (View → Screenshot has the options)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Shot</span></button><button class="btn vt" id="vtBg" aria-label="Background" aria-haspopup="dialog" aria-expanded="false" title="Pick a backdrop behind the model"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/><circle cx="16" cy="8.5" r="1.5"/></svg><span>Backdrop</span></button><button class="btn vt" id="toolClear" aria-label="Clear pins and measurements" title="Remove all pins and measurements (Ctrl+Z brings them back)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 20H8l-4-4 10-10 7 7-6 6"/><path d="M9 11l6 6"/></svg><span>Clear</span></button><button class="btn vt" id="pinsEye" aria-label="Hide all pins" aria-pressed="false" title="Hide all pins"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Pins</span></button><div class="vt-later" id="vtLater" hidden></div></div>
+<div class="vtools" id="vtools" role="toolbar" aria-label="Model tools"><button class="btn vt" id="measBtn" aria-label="Measure" title="Measure distances (click two points)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l14-14 4 4-14 14z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg><span>Measure</span></button><button class="btn vt" id="pinBtn" aria-label="Add pin" title="Add a pin with a note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.2-6-11a6 6 0 0 1 12 0c0 5.8-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg><span>Pin</span></button><button class="btn vt" id="toolClear" aria-label="Clear pins and measurements" title="Remove all pins and measurements (Ctrl+Z brings them back)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 20H8l-4-4 10-10 7 7-6 6"/><path d="M9 11l6 6"/></svg><span>Clear</span></button><button class="btn vt" id="pinsEye" aria-label="Hide all pins" aria-pressed="false" title="Hide all pins"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Pins</span></button><span class="vtsep" role="separator" aria-hidden="true"></span><button class="btn vt" id="vtShot" aria-label="Screenshot" aria-haspopup="dialog" aria-expanded="false" title="Save a screenshot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Shot</span></button><button class="btn vt" id="vtTurn" aria-label="Turntable video" aria-haspopup="dialog" aria-expanded="false" title="Record a turntable video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="16" rx="8" ry="3"/><path d="M12 13V5"/><path d="M8.5 7.5 12 4l3.5 3.5"/><path d="M19.5 11.5a8 3 0 0 1-2 3.2"/></svg><span>Turntable</span></button><button class="btn vt" id="vtBg" aria-label="Background" aria-haspopup="dialog" aria-expanded="false" title="Pick a backdrop behind the model"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/><circle cx="16" cy="8.5" r="1.5"/></svg><span>Backdrop</span></button><div class="vt-later" id="vtLater" hidden></div></div>
 
 <div class="topbar">
   <button class="btn" id="backBtn" title="Back to library">
@@ -2876,7 +2884,6 @@ $('expo').oninput = e => { renderer.toneMappingExposure = +e.target.value; try {
 /* v14.30 (Phase 6 · Part 1): backdrops. Solid ones are a background colour as before; gradients and the blurred studio are a texture
    (features/backdrop.js, loaded when the Backdrop button is used or a saved backdrop needs it). */
 const BD = { id: 'dark', quiet: false };
-try { BD.id = localStorage.getItem('view.backdrop') || 'dark'; } catch {}
 function bgToColor() { if (!scene.background || !scene.background.isColor) { const old = scene.background; scene.background = new THREE.Color(); scene.backgroundBlurriness = 0; scene.backgroundIntensity = 1; if (old && old.userData && old.userData.backdrop) old.dispose(); } }
 function setBackdropTexture(t, lum) {
   const old = scene.background; scene.background = t; scene.userData.bgLum = lum; scene.backgroundIntensity = 1;
@@ -2885,7 +2892,7 @@ function setBackdropTexture(t, lum) {
 }
 function setBg(c) {
   bgToColor(); scene.background.set(c);
-  if (!BD.quiet) { BD.id = 'custom'; try { localStorage.setItem('view.backdrop', 'custom'); localStorage.setItem('view.backdropColor', c); } catch {} if (typeof bdSync === 'function') bdSync(); }
+  if (!BD.quiet) { BD.id = 'custom'; if (typeof bdSync === 'function') bdSync(); }
   regrid();
 }
 function regrid() {
@@ -7969,7 +7976,7 @@ const FX_CTX = {
   selected: () => scn.sel, emit: ev => fxEmit(ev), sceneRender: () => renderScene(),
   clearSel: () => { if (scn.sel) { scn.sel = null; rebuildHighlight(); ghostSync(); } },   /* v14.21: drop the File-tree selection quietly */
   fmtSize: a => { const d = v => fmtLen(v * UNIT_M[curUnit()] / UNIT_M[dispUnit]); return a.map(d).join(' × ') + ' ' + dispUnit; },
-  quality: () => PERF.mode === 'auto' ? (PERF.tier === 'low' ? 'light' : PERF.tier === 'high' ? 'quality' : 'balanced') : PERF.mode, feature: id => FX.api.get(id) || null,
+  quality: () => PERF.mode === 'auto' ? (PERF.tier === 'low' ? 'light' : PERF.tier === 'high' ? 'quality' : 'balanced') : PERF.mode, feature: id => FX.api.get(id) || null, load: id => featureLoad(id),   /* v14.31: load a module on demand (feature() only returns ones already loaded) */
   /* v14.12: what the device-linking module needs from the library */
   libx: { get lib() { return lib; }, db, histQuietRun: fn => histQuietRun(fn), removeAssets: list => removeAssets(list), registerThumbs: t => registerThumbs(t),
     renderLibrary: () => renderLibrary(), sanitizeAsset: r => sanitizeAsset(r), repairAsset: r => repairAsset(r), cleanItem: v => cleanItem(v), cleanStr: (v, n) => cleanStr(v, n), cleanNum: v => cleanNum(v),
@@ -8038,7 +8045,37 @@ defineFeature({ id: 'explode', title: 'Exploded view', file: './features/explode
     { id: 'explode.collapse', label: 'Collapse exploded view', run: async () => { if (featureLoaded('explode')) (await featureLoad('explode')).collapse(); } }] });
 
 
-$('vtShot').onclick = () => { const b = $('shotBtn'); if (b) b.click(); };
+/* v14.31: the left toolbar's presentation tools open beside it. Turntable and Shot show the same controls as View → Turntable video
+   and View → Screenshot (moved here while open and put back after), so both places always agree. */
+const VTP = { open: null };
+function vtPopPlace(pop, btn) {
+  const r = btn.getBoundingClientRect(), tb = $('vtools').getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
+  let x = tb.right + 8, y = Math.max(8, Math.min(r.top - 8, innerHeight - ph - 8));
+  if (x + pw > innerWidth - 8) { x = Math.max(8, innerWidth - pw - 8); y = Math.max(8, Math.min(r.bottom + 8, innerHeight - ph - 8)); }   /* narrow phone: below the button */
+  pop.style.left = x + 'px'; pop.style.top = y + 'px';
+}
+function vtPopClose() {
+  const o = VTP.open; if (!o) return; VTP.open = null;
+  o.moved.forEach(([n, home, next]) => home.insertBefore(n, next && next.parentNode === home ? next : null)); if (o.note) o.note.remove();
+  o.pop.remove(); o.btn.setAttribute('aria-expanded', 'false'); o.btn.classList.remove('on');
+  document.removeEventListener('pointerdown', vtPopOut, true); window.removeEventListener('keydown', vtPopKey, true);
+}
+function vtPopOut(e) { const o = VTP.open; if (o && !o.pop.contains(e.target) && !o.btn.contains(e.target) && !e.target.closest('.modal-ov, .toast')) vtPopClose(); }
+function vtPopKey(e) { if (e.key === 'Escape' && VTP.open) { e.stopPropagation(); const b = VTP.open.btn; vtPopClose(); b.focus(); } }
+function vtPop(btn, group, title) {
+  if (VTP.open) { const same = VTP.open.btn === btn; vtPopClose(); if (same) return; }
+  if (typeof bdClose === 'function' && $('bdPop')) bdClose();
+  const g = document.querySelector(`details.grp[data-g="${group}"]`); if (!g) return;
+  const kids = [...g.children].filter(n => n.tagName !== 'SUMMARY'), moved = kids.map(n => [n, g, n.nextSibling]);
+  const pop = h('div', { class: 'bdpop vtpop', role: 'dialog', 'aria-label': title }, h('div', { class: 'bdhd' }, h('b', { text: title }), h('button', { class: 'btn bdx', 'aria-label': 'Close', title: 'Close', onclick: vtPopClose }, '✕')));
+  kids.forEach(n => pop.append(n));
+  const note = h('p', { class: 'hint', text: 'Open beside the left toolbar.' }); g.append(note);
+  document.body.append(pop); vtPopPlace(pop, btn);
+  VTP.open = { pop, btn, moved, note }; btn.setAttribute('aria-expanded', 'true'); btn.classList.add('on');
+  setTimeout(() => { document.addEventListener('pointerdown', vtPopOut, true); window.addEventListener('keydown', vtPopKey, true); const f = pop.querySelector('.btn.primary'); if (f) f.focus(); }, 0);
+}
+$('vtShot').onclick = () => vtPop($('vtShot'), 'shot', 'Screenshot');
+$('vtTurn').onclick = () => vtPop($('vtTurn'), 'turn', 'Turntable video');
 /* v14.30: Backdrop picker (left toolbar). Tiles preview each backdrop with CSS; picking applies it at once and the picker stays open to compare. */
 const BD_PREV = { dark: '#0f1115', vignette: 'radial-gradient(ellipse at 50% 45%,#30353f 0,#16191f 55%,#07080a 100%)', gradient: 'linear-gradient(#7d8898,#4a525e 55%,#262a31)',
   grey: '#767778', studio: 'linear-gradient(#eef0f2,#d9dce1 62%,#b3b8c0)', white: '#f4f4f2', warm: 'radial-gradient(ellipse at 50% 45%,#5a4636 0,#2c231d 55%,#120f0d 100%)',
@@ -8053,6 +8090,7 @@ function bdOutside(e) { const p = $('bdPop'); if (p && !p.contains(e.target) && 
 function bdKey(e) { if (e.key === 'Escape') { e.stopPropagation(); bdClose(); $('vtBg').focus(); } }
 $('vtBg').onclick = async () => {
   if ($('bdPop')) { bdClose(); return; }
+  if (VTP.open) vtPopClose();
   const api = await featureLoad('backdrop');
   const pop = h('div', { class: 'bdpop', id: 'bdPop', role: 'dialog', 'aria-label': 'Backdrop' },
     h('div', { class: 'bdhd' }, h('b', { text: 'Backdrop' }), h('button', { class: 'btn bdx', 'aria-label': 'Close', title: 'Close', onclick: bdClose }, '✕')),
@@ -8069,9 +8107,8 @@ $('vtBg').onclick = async () => {
   $('vtBg').setAttribute('aria-expanded', 'true'); $('vtBg').classList.add('on'); bdSync();
   setTimeout(() => { document.addEventListener('pointerdown', bdOutside, true); window.addEventListener('keydown', bdKey, true); (pop.querySelector('.bdt.on') || pop.querySelector('.bdt')).focus(); }, 0);
 };
-/* a saved backdrop comes back next time (textures load their module after the first frame, so start-up isn't slowed) */
-if (BD.id === 'custom') { let c = null; try { c = localStorage.getItem('view.backdropColor'); } catch {} if (c && /^#[0-9a-f]{6}$/i.test(c)) { BD.quiet = true; try { bgCP.set(c); } finally { BD.quiet = false; } BD.id = 'custom'; } }
-else if (BD.id !== 'dark') setTimeout(() => featureLoad('backdrop').then(api => api.apply(BD.id)).catch(e => logErr('backdrop', e)), 0);
+/* v14.31 (owner's choice): a backdrop lasts for this visit only. Libi always opens on Dark (old saved choices are cleared). */
+try { localStorage.removeItem('view.backdrop'); localStorage.removeItem('view.backdropColor'); } catch {}
 /* ===================== v13.3: fully offline (roadmap Phase 1 · Part 2) =====================
    The service worker saves every file in precache.json on first open (app, loaders, workers, feature modules, three.js).
    Settings → Offline shows how much is saved and can ask for a fresh save. */
@@ -8324,7 +8361,9 @@ defineFeature({ id: 'backdrop', title: 'Backdrop', file: './features/backdrop.js
     run: async () => { BD.id = id; (await featureLoad('backdrop')).apply(id); bdSync(); } })) });
 defineFeature({ id: 'texcheck', title: 'Texture inspector', file: './features/texcheck.js',   /* v14.29: loaded when Material → Textures opens */
   commands: [{ id: 'tex.inspect', label: 'Texture inspector', keywords: 'textures maps channels normal map colour space srgb duplicate memory', run: () => { if (!currentModel) return; const r = document.querySelector('.ritem[data-sec="mat"]'); if (r && !r.classList.contains('on')) r.click(); const d = $('texSec'); d.open = true; renderTextures(); setTimeout(() => d.scrollIntoView({ block: 'start', behavior: 'smooth' }), 120); } }] });
-defineFeature({ id: 'versions', title: 'Versions', file: './features/versions.js' });   /* v14.16 (Phase 3 · Part 1): loaded when Versions is used */
+defineFeature({ id: 'versions', title: 'Versions', file: './features/versions.js' });
+defineFeature({ id: 'vdiff', title: 'Version diff', file: './features/vdiff.js',   /* v14.31 (Phase 5 · Part 5): loaded when Compare is used */
+  commands: [{ id: 'vdiff.open', label: 'Compare versions', keywords: 'version diff compare changes added removed moved', run: async () => { const a = currentAsset; if (!a || !a.id) { toast('Open a model from the Library first.', 'info'); return; } (await featureLoad('versions')).dialog(a.id); } }] });   /* v14.16 (Phase 3 · Part 1): loaded when Versions is used */
 /* v14.0: first-run welcome tour and the keyboard-shortcuts sheet (features/welcome.js), loaded only when needed */
 defineFeature({ id: 'welcome', title: 'Welcome', file: './features/welcome.js' });
 async function welcomeStart() { try { (await featureLoad('welcome')).start(); } catch {} }

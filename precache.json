@@ -1,5 +1,5 @@
 {
- "version": "0a8f14819fba",
+ "version": "2d6cb6cece70",
  "app": [
   "./",
   "index.html",
@@ -17,6 +17,7 @@
   "features/meshcheck.js",
   "features/section.js",
   "features/texcheck.js",
+  "features/vdiff.js",
   "features/versions.js",
   "features/welcome.js",
   "workers/fbx.js",
@@ -33,6 +34,7 @@
   "workers/parse.js",
   "workers/pieces.js",
   "workers/qrscan.js",
+  "workers/vdiff.js",
   "diag/diagnostics.js"
  ],
  "lib": [
@@ -94,7 +96,7 @@
   "vendor/three/examples/jsm/utils/WorkerPool.js"
  ],
  "sha": {
-  "index.html": "sha256-+FYJsD8jlfvqWT2RcjNFvXIn2t/PK4moQjUbXDzTNTc=",
+  "index.html": "sha256-23wnLRBrNKcpmsVBG7neJo4wQukJyC+Rs8/plvHr4m0=",
   "manifest.webmanifest": "sha256-VPWwx+AU16VXmlual4H2WAed4Aj3iGioNS2fu7lq66w=",
   "icon-192.png": "sha256-ok4WS0WfellIPLuZ1mdy8pni8AE4mJawJHYYzv31aP4=",
   "icon-512.png": "sha256-16MUWfYWeildhfwddUsqEidyJ1uwXp6kjBpb0t09dvY=",
@@ -102,14 +104,15 @@
   "core/qr.js": "sha256-+GdFi94mapZOBYqIZuTcGy7QQUDq4YPZANKBwmlxbiY=",
   "core/qrread.js": "sha256-PQYg0hoHwaa4vIkZ3iWGtP62fo4gOVuRpRGx1NelCw4=",
   "features/artist.js": "sha256-jbrn8f94YzIarQZ9uvsEKQzm3D4Ik5dUKNtAncYBFNI=",
-  "features/backdrop.js": "sha256-YjPJWBEq9EiTIPBvTikkJc0b9PbKFj7mGnigBdkbYpU=",
+  "features/backdrop.js": "sha256-AVRy6vgtliTY6gvb7bes2e0iriI/NA2Lg1kZUlxLGjk=",
   "features/command-search.js": "sha256-qTTf2TeKAZE5Pph3/UliTSgwz+GGhc/dmS8qrkEllFE=",
   "features/explode.js": "sha256-dy88iRZj5FDwcBaJ5BcN4dYIwD8oiZBlmBcgUprYQYo=",
   "features/link.js": "sha256-K/XFnyRXjOCUEIar6OQFM0WHKL70KhZxi5L9qNTOQ6Y=",
   "features/meshcheck.js": "sha256-SGfRBsdWM+OnBxOZNUTbCp3BRqrNw19K5hKEIZrPAmo=",
   "features/section.js": "sha256-iNxuNMhQ5UPtzoESmHl1Ey6fA3J9QhDCQDb1rs9MZss=",
   "features/texcheck.js": "sha256-P0KdYpuoR98UP6UIEFp+g6/VFcs6pmrSgfCDBkQ8a4w=",
-  "features/versions.js": "sha256-1pPQ0pFH3vqrPZ9raC8quVwPvwySYMvMnnu2chzul6w=",
+  "features/vdiff.js": "sha256-R8QPsS3pgzvNevf0NXMMyIqKTKttjqbpXBW/cNab5Hs=",
+  "features/versions.js": "sha256-bpiYF6k7ByBenoVadAnsN7T3ctReKaBhE9aUSWdHbMk=",
   "features/welcome.js": "sha256-D3CaDevZbQqR0ZAHPi7KOd8A0iaTq2zVKpBhCjdGuEU=",
   "workers/fbx.js": "sha256-tijvutFgk9ImaWQEY6il1Uys4Xh66bvLppxAzqLy6cI=",
   "workers/loaders/BufferGeometryUtils.js": "sha256-XDc8X1BiUULXTg4Kjxy4raqOQT0bVd5szzSbg/vS2YI=",
@@ -125,6 +128,7 @@
   "workers/parse.js": "sha256-qNLaN4CzEjGmlwepIOirfji6SHLIzn1KMXjUIeNl7ME=",
   "workers/pieces.js": "sha256-i21PPIi9cnyOmeEInnSkresVvW3ETjiQR0e1nRSSb7M=",
   "workers/qrscan.js": "sha256-rn3ItLMlEVtbF9WwzJ60FZK1pyLmEsMsy4XN2ULWFaU=",
+  "workers/vdiff.js": "sha256-Av1bw3rX0MrjRfrzdC9mpIUbqSjIeXAuRhP6wVjR1Fo=",
   "diag/diagnostics.js": "sha256-W/sUffvrm5cQhIOxVk8oolY5Dt2ULwkhvpCwrtrHgpE=",
   "vendor/three/build/three.core.js": "sha256-YT43D3Zjj974OSZkK/JW3JYVaEki3hzh9jqFg+XXhXg=",
   "vendor/three/build/three.module.js": "sha256-EE9WFFiZciCUVWSQ14eq4GF8wvwzgvMd8C1yTqGu40E=",
@@ -183,6 +187,6 @@
   "vendor/three/examples/jsm/utils/SkeletonUtils.js": "sha256-sWMqcDIGw9gw3p/L5RVpZ3DQS3GhXua1CvptLDKYyG8=",
   "vendor/three/examples/jsm/utils/WorkerPool.js": "sha256-WscJX9VmvJrkg3YFX9Zu3yfLnrv54Sadwga/1JM66es="
  },
- "bytes": 8402088,
- "files": 89
+ "bytes": 8421193,
+ "files": 91
 }

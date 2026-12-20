@@ -4,6 +4,17 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.31 — 20 Dec 2026
+### Added
+- **Version diff** (Versions → Compare next to an earlier version, "Compare with current" while viewing an old one, or Ctrl+K → Compare versions):
+  - added geometry is green, removed is a see-through red ghost, parts that moved are yellow, and the rest is grey;
+  - a bar shows the counts, with switches for Unchanged and Removed, and Done;
+  - on Light quality only the changes are drawn, and comparing the same pair again is instant.
+### Changed
+- **Left toolbar** is grouped: annotations (Measure, Pin, Clear, Pins), then presentation tools (Shot, Turntable, Backdrop).
+  - **Turntable** and **Shot** open beside the toolbar with the same controls as View → Turntable video and View → Screenshot, which stay in View too.
+- **Backdrops last for the visit:** Libi always opens on Dark.
+
 ## 14.30 — 20 Dec 2026
 ### Added
 - **Backdrops:** a Backdrop button on the left toolbar opens a picker. Dark stays the default.

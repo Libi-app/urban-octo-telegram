@@ -4,6 +4,22 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.31 — Version diff (Phase 5 · Part 5, Phase 5 done) + owner's fixes before Phase 6
+- **features/vdiff.js + workers/vdiff.js.** The old version is parsed from its saved files with the same `parseModel` path as Versions → View. Both models are flattened to triangles in their own root space, so the viewer's centring doesn't count as a change.
+  - **Matching:** corners are rounded to 1e-5 × the model's diagonal; each triangle gets an order-free 53-bit key, and the two versions' keys are matched as a multiset. New-only triangles are added, old-only are removed.
+  - **Moved parts:** removed and added triangles are grouped into connected pieces (shared corners). A pair with the same triangle count, area (0.5%) and second moment about the centroid (1%) is a moved part. These don't change when a part is moved or rotated. With several candidates, the nearest centroid wins: the test file has an identical twin box that stays put.
+  - **Drawing:** flat-shaded meshes per class; the model is hidden (`visible = false`) and shown again on Done or on a model change. On Light quality the grey unchanged mesh isn't built. One pair is cached, so a second compare is instant.
+- **FX_CTX `load(id)`:** load a module on demand. `feature(id)` only returns modules already loaded.
+- **Owner's fixes:**
+  - Backdrops are no longer saved: Libi opens on Dark, and old keys are cleared.
+  - The left toolbar is regrouped with a separator, and gains Turntable.
+  - Shot and Turntable open a panel beside the toolbar (`vtPop`). It moves the View group's own controls in while open and puts them back, so one set of controls serves both places, with a note in View while they're away. Only one panel is open at a time, together with Backdrop.
+  - The toolbar rewrite briefly dropped the hidden `vtLater` slot; smoke caught it.
+- **Tests:**
+  - new `tests/vdiff.py` (21 checks): exact counts on a file with known changes, the ghost's position, colours, the model hidden then restored, the Unchanged switch, Light quality and the cache, Compare with current, and the phone layout;
+  - `tests/backdrop.py` now 30 checks: Dark after a reload, toolbar order, the Turntable and Shot panels, and one panel at a time.
+- **Roadmap:** Phase 5 done. Engine preflight moved to Phase 7 Part 0. Phase 6 is now Composition; the left toolbar will appear in Composition in the same place.
+
 ## v14.30 — Backdrops (Phase 6 · Part 1, owner's request)
 - **Owner asked:** custom backdrops chosen from a Background button on the left, black (Libi's dark) as default, based on what the community finds useful, and still buttery smooth.
 - **Research:** Sketchfab offers solid colour, image or a 360° environment; Vectary offers solid, linear and radial gradients, and a blurred environment; Substance 3D Modeler has a vignette gradient strength; Marmoset beauty shots commonly use a vignetted colour; product renders mostly use white. Gradients band after compression, so dither them. And from SketchUp users: keep the backdrop a different value from the model.
