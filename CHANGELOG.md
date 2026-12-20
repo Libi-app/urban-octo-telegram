@@ -4,6 +4,17 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.36 — 21 Dec 2026
+### Added
+- **Material variants (colourways)** (Phase 6 Part 4; left toolbar → Variants, or Ctrl+K → "Variants"):
+  - **+ New variant** starts from what you see. Change each material's colour, roughness and metallic right in the panel, and the model updates as you go.
+  - **One tap switches** between Original and your variants. Only material values change, so it's instant and nothing reloads.
+  - **Your model stays as it is.** Variants are kept apart from the model's own material edits. Rename or delete them at any time.
+  - **Saved.** Variants are kept per model on this device and go into backups. A restored backup is checked value by value.
+- **In Composition,** Variants works on the selected model and changes every copy of it. A saved scene remembers which variant each model shows.
+### Changed
+- The left toolbar order is now Shot, Turntable, Variants, Backdrop.
+
 ## 14.35 — 21 Dec 2026
 ### Added
 - **Turntable video in MP4 and GIF** (Phase 6 Part 3; left toolbar → Turntable, or View → Turntable video):

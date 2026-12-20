@@ -77,7 +77,7 @@ async def main():
         ok('…and it is back to Dark next time too', await until(lambda: pg.evaluate("!!(window.__viewer && window.__viewer.scene.background.isColor && window.__viewer.scene.background.getHexString() === '0f1115')"), 10))
         # the left toolbar: annotations, then presentation tools
         tb = await pg.evaluate("[...document.querySelectorAll('#vtools > *')].map(e => e.classList.contains('vtsep') ? '|' : e.textContent.trim())")
-        ok('left toolbar: Measure, Pin, Clear, Pins | Shot, Turntable, Backdrop', tb[:8] == ['Measure', 'Pin', 'Clear', 'Pins', '|', 'Shot', 'Turntable', 'Backdrop'], tb)
+        ok('left toolbar: Measure, Pin, Clear, Pins | Shot, Turntable, Variants, Backdrop', tb[:9] == ['Measure', 'Pin', 'Clear', 'Pins', '|', 'Shot', 'Turntable', 'Variants', 'Backdrop'], tb)
         await import_and_wait(pg, [DUCK]); await pg.wait_for_timeout(600)
         await pg.evaluate("document.getElementById('vtTurn').click()"); await pg.wait_for_timeout(300)
         tp = await pg.evaluate("(() => { const p = document.querySelector('.vtpop'); return p ? { title: p.getAttribute('aria-label'), rec: !!p.querySelector('#ttBtn'), dur: !!p.querySelector('#ttDur'), view: document.querySelector('details[data-g=turn]').textContent.includes('left toolbar') } : null; })()")

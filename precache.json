@@ -1,5 +1,5 @@
 {
- "version": "45506e3e0567",
+ "version": "d514d7cc4b1a",
  "app": [
   "./",
   "index.html",
@@ -19,6 +19,7 @@
   "features/section.js",
   "features/texcheck.js",
   "features/turntable.js",
+  "features/variants.js",
   "features/vdiff.js",
   "features/versions.js",
   "features/welcome.js",
@@ -99,7 +100,7 @@
   "vendor/three/examples/jsm/utils/WorkerPool.js"
  ],
  "sha": {
-  "index.html": "sha256-44S0EPb4FA795oQm94rDT+NNQueme4Jr/rbXMEg3R3M=",
+  "index.html": "sha256-NMf70FTsDRcV9XgWWBj/lFbwwo4UhR9/uL8pt1Mh/zg=",
   "manifest.webmanifest": "sha256-VPWwx+AU16VXmlual4H2WAed4Aj3iGioNS2fu7lq66w=",
   "icon-192.png": "sha256-ok4WS0WfellIPLuZ1mdy8pni8AE4mJawJHYYzv31aP4=",
   "icon-512.png": "sha256-16MUWfYWeildhfwddUsqEidyJ1uwXp6kjBpb0t09dvY=",
@@ -109,13 +110,14 @@
   "features/artist.js": "sha256-jbrn8f94YzIarQZ9uvsEKQzm3D4Ik5dUKNtAncYBFNI=",
   "features/backdrop.js": "sha256-s1RLh3aBPSRNJV9v4gKzhQDSJbh99nm93QYVW0HSVns=",
   "features/command-search.js": "sha256-qTTf2TeKAZE5Pph3/UliTSgwz+GGhc/dmS8qrkEllFE=",
-  "features/compose.js": "sha256-bQCW43f7abbn9g0ikOSc7RT0orK5z7T+e/C1EKEI9zk=",
+  "features/compose.js": "sha256-c6RTm3gpYdZEC6QJMR6BvnGMRl8DuLnbSI0UzAF+vgs=",
   "features/explode.js": "sha256-dy88iRZj5FDwcBaJ5BcN4dYIwD8oiZBlmBcgUprYQYo=",
   "features/link.js": "sha256-K/XFnyRXjOCUEIar6OQFM0WHKL70KhZxi5L9qNTOQ6Y=",
   "features/meshcheck.js": "sha256-SGfRBsdWM+OnBxOZNUTbCp3BRqrNw19K5hKEIZrPAmo=",
   "features/section.js": "sha256-iNxuNMhQ5UPtzoESmHl1Ey6fA3J9QhDCQDb1rs9MZss=",
   "features/texcheck.js": "sha256-P0KdYpuoR98UP6UIEFp+g6/VFcs6pmrSgfCDBkQ8a4w=",
   "features/turntable.js": "sha256-TaM+PS+odACpIoCMOtynMoZeV4x5lZxZA0OhudMZa5o=",
+  "features/variants.js": "sha256-v4CCyNml5AvRd7oIusgWBvXokuROWrbLp22zo6ZGOPE=",
   "features/vdiff.js": "sha256-R8QPsS3pgzvNevf0NXMMyIqKTKttjqbpXBW/cNab5Hs=",
   "features/versions.js": "sha256-bpiYF6k7ByBenoVadAnsN7T3ctReKaBhE9aUSWdHbMk=",
   "features/welcome.js": "sha256-D3CaDevZbQqR0ZAHPi7KOd8A0iaTq2zVKpBhCjdGuEU=",
@@ -193,6 +195,6 @@
   "vendor/three/examples/jsm/utils/SkeletonUtils.js": "sha256-sWMqcDIGw9gw3p/L5RVpZ3DQS3GhXua1CvptLDKYyG8=",
   "vendor/three/examples/jsm/utils/WorkerPool.js": "sha256-WscJX9VmvJrkg3YFX9Zu3yfLnrv54Sadwga/1JM66es="
  },
- "bytes": 8502189,
- "files": 94
+ "bytes": 8519352,
+ "files": 95
 }

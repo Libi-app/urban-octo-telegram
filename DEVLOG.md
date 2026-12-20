@@ -4,6 +4,23 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.36 — Material variants (Phase 6 · Part 4)
+- **features/variants.js:**
+  - **What a variant stores:** for each material (in traverse order, also matched by name when both have one): color, emissive, emissiveIntensity, roughness, metalness, opacity, clearcoat and clearcoatRoughness.
+  - **"Original":** a snapshot taken the first time a loaded model is seen (`WeakMap` root → values).
+  - **Switching:** puts the Original back, then lays the variant over it, so a variant that misses a material leaves that material as in the file. Opacity below 1 turns on transparency and back.
+  - **Storage:** `extras` record `variants:<assetId>` `{kind:'variants', items:[{id,name,mats,at}]}`. Edits are saved 300 ms after the last change.
+  - **Active variant:** tracked per loaded model (`WeakMap`), so a model opened again starts at Original.
+- **Panel:** left toolbar #vtVar → `varPop()`, a `.bdpop.vtpop` beside the toolbar. The module draws it and redraws it on `model`, `compsel` and `composition` events. A ResizeObserver keeps it on screen as it grows (it ran off a 412 px phone once editing opened).
+- **Composition:** compose.js keeps the loaded sources (`C.ready`), and `variantTarget()` gives the selected model's source. Copies share materials, so every copy follows. Scenes save `variants: {assetId: variantId}`; `openScene` applies them after the layout and look. `select()` emits `compsel`.
+- **Core:**
+  - `FX_CTX.variantTarget()` gives the Viewer model or the Composition selection;
+  - backups write `hdr.variants` (Library models only) and scene `variants`;
+  - restore runs `cleanVariants` (ids by pattern, colours `#rrggbb`, numbers clamped to their range, sizes capped) and `cleanVarMap`;
+  - removing a model removes its variants.
+- **Measured:** switching 0.02 ms (40 switches, software rendering). Nothing loads until Variants is opened. 9.6 KB module.
+- **Tests:** new `tests/variants.py` (24 checks): button placement; create and live-edit colour and metal; Original exact; switch speed; rename; swatches; command; Esc; reload keeps them and opens at Original; backup; model edits untouched; delete with confirm; Composition (nothing selected, selection, all copies, scene remembers); phone fit. backdrop.py's toolbar list now includes Variants.
+
 ## v14.35 — Turntable MP4 / GIF, frame by frame (Phase 6 · Part 3)
 - **Core:** the recorder is split into `ttBegin` / `ttPose` / `ttEnd`, shared by live WebM and the new frame path, which works in Composition too:
   - `ttBegin` hides the Composition gizmo and selection boxes;

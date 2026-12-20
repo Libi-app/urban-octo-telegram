@@ -18,7 +18,7 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 let X = null, V = null;
 const DRAFT = 'comp.draft';
-const C = { items: [], sel: null, multi: new Set(), src: new Map(), root: null, tc: null, mode: 'translate', snap: false, inside: false, saved: null, mine: null, uid: 1, panel: null, boxes: [], warned: false, restored: false, scene: null, savedJson: '[]' };
+const C = { items: [], sel: null, multi: new Set(), src: new Map(), ready: new Map(), root: null, tc: null, mode: 'translate', snap: false, inside: false, saved: null, mine: null, uid: 1, panel: null, boxes: [], warned: false, restored: false, scene: null, savedJson: '[]' };
 const fmt = n => n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(n >= 1e4 ? 0 : 1) + 'K' : String(n);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const r3 = v => Math.round(v * 1000) / 1000;
@@ -33,9 +33,10 @@ function srcFor(assetId) {   /* each Library model is loaded once; placed copies
     let tris = 0, skinned = false;
     obj.traverse(o => { if (o.isMesh) { const g = o.geometry; tris += g.index ? g.index.count / 3 : (g.attributes.position ? g.attributes.position.count / 3 : 0); o.castShadow = o.receiveShadow = true; } if (o.isSkinnedMesh) skinned = true; });
     const c = box.getCenter(new THREE.Vector3());
-    return { obj, box, off: new THREE.Vector3(-c.x, -box.min.y, -c.z), size: box.getSize(new THREE.Vector3()), tris: Math.round(tris), skinned, name: asset.name };
+    const s = { obj, box, off: new THREE.Vector3(-c.x, -box.min.y, -c.z), size: box.getSize(new THREE.Vector3()), tris: Math.round(tris), skinned, name: asset.name };
+    C.ready.set(assetId, s); return s;
   });
-  p.catch(() => C.src.delete(assetId));
+  p.catch(() => { C.src.delete(assetId); C.ready.delete(assetId); });
   C.src.set(assetId, p); return p;
 }
 function build(s, it) {
@@ -64,7 +65,7 @@ async function add(assetId, opts = {}) {
 function remove(it) {
   C.multi.delete(it); if (C.sel === it) C.sel = [...C.multi].pop() || null;
   it.g.removeFromParent(); C.items.splice(C.items.indexOf(it), 1);
-  if (!C.items.some(x => x.assetId === it.assetId)) { const p = C.src.get(it.assetId); C.src.delete(it.assetId); if (p) p.then(s => s.obj.traverse(o => { if (o.geometry) o.geometry.dispose(); })).catch(() => {}); }
+  if (!C.items.some(x => x.assetId === it.assetId)) { const p = C.src.get(it.assetId); C.src.delete(it.assetId); C.ready.delete(it.assetId); if (p) p.then(s => s.obj.traverse(o => { if (o.geometry) o.geometry.dispose(); })).catch(() => {}); }
 }
 const getT = g => [...g.position.toArray().map(r3), ...g.quaternion.toArray().map(v => Math.round(v * 1e6) / 1e6), ...g.scale.toArray().map(r3)];
 function setT(g, t) { g.position.fromArray(t, 0); g.quaternion.fromArray(t, 3).normalize(); g.scale.fromArray(t, 7); g.updateMatrixWorld(true); }
@@ -112,7 +113,7 @@ async function saveScene(asNew) {
     const n = await X.libx.askText(asNew ? 'Save as a new scene' : 'Save scene', sc ? sc.name + ' copy' : 'Scene ' + ((await scenesList()).length + 1), 'Scene name', 'Save'); if (!n) return false;
     sc = { id: 'scene:' + sid(), name: n.slice(0, 120) };
   }
-  const json = snapshot(), rec = { id: sc.id, kind: 'scene', name: sc.name, items: json, n: C.items.length, at: Date.now(), assets: [...new Set(C.items.map(i => i.assetId))], look: V.look ? V.look() : undefined };   /* v14.34: and its backdrop or picture scene */
+  const json = snapshot(), rec = { id: sc.id, kind: 'scene', name: sc.name, items: json, n: C.items.length, at: Date.now(), assets: [...new Set(C.items.map(i => i.assetId))], look: V.look ? V.look() : undefined, variants: await variantsShown() };   /* v14.34: and its backdrop or picture scene; v14.36: and each model's colourway */
   if ((await db().put('extras', rec)) === false) { X.toast('The browser refused to save the scene.', 'err'); return false; }
   C.scene = sc; C.savedJson = json; draftSave(); panel(); title();
   X.toast(`Saved “${sc.name}”.`, 'ok', 2200); return true;
@@ -124,6 +125,12 @@ async function openScene(id) {
   await X.libx.histQuietRun(() => restore(rec.items));
   C.scene = { id: rec.id, name: rec.name }; C.savedJson = snapshot(); draftSave(); frameAll(); panel(); title();
   if (rec.look && V.setLook) { try { await V.setLook(rec.look); } catch (e) { X.logErr('scene look', e); } }
+  if (rec.variants && typeof rec.variants === 'object' && Object.keys(rec.variants).length) { try { const VA = await X.load('variants'); for (const [aid, vid] of Object.entries(rec.variants)) { const s = C.ready.get(aid); if (s) await VA.applyTo(aid, s.obj, vid); } } catch (e) { X.logErr('scene variants', e); } }
+}
+async function variantsShown() {   /* which colourway each model shows (only those not Original; only if the variants module was used) */
+  const VA = X.feature('variants'); if (!VA) return undefined; const out = {};
+  for (const [aid, s] of C.ready) { const v = VA.activeOf(s.obj); if (v && v !== 'orig') out[aid] = v; }
+  return Object.keys(out).length ? out : undefined;
 }
 async function newScene() {
   if (C.items.length && dirty() && !(await X.libx.confirmBox('Start a new scene?', 'This scene has changes that aren’t saved. They’ll be lost.', 'Start new'))) return;
@@ -183,7 +190,7 @@ function select(it, addTo) {
   if (!it) { C.multi.clear(); C.sel = null; }
   else if (addTo) { if (C.multi.has(it) && C.multi.size > 1) { C.multi.delete(it); if (C.sel === it) C.sel = [...C.multi].pop(); } else { C.multi.add(it); C.sel = it; } }
   else { C.multi.clear(); C.multi.add(it); C.sel = it; }
-  attach(); panel();
+  attach(); panel(); X.emit('compsel');
 }
 function setMode(m) { C.mode = m; if (C.tc) C.tc.setMode(m); panel(); X.redrawView(); }
 function snapSteps() {
@@ -484,7 +491,7 @@ export function mount(ctx) {
     move: (uid, t) => { const it = find(uid); if (!it) return; setT(it.g, t); attach(); changed(true); commit(`Move “${it.name}”`); },
     frameAll, save: asNew => saveScene(asNew), open: id => openScene(id), newScene, scenes: scenesList, exportGLB, dialog: scenesDialog, lastExport: () => C.lastExport || null,
     clear: async () => { C.items.slice().forEach(remove); changed(true); commit('Clear the scene'); },
-    root: () => C.root, gizmo: () => C.tc, sceneName: () => C.scene ? C.scene.name : 'scene', assetsShown: () => [...new Set(C.items.filter(i => !i.hidden).map(i => i.assetId))],
+    root: () => C.root, gizmo: () => C.tc, variantTarget: () => { const it = C.sel, s = it && C.ready.get(it.assetId); return s ? { root: s.obj, assetId: it.assetId, name: it.name } : null; }, sceneName: () => C.scene ? C.scene.name : 'scene', assetsShown: () => [...new Set(C.items.filter(i => !i.hidden).map(i => i.assetId))],
     helpers: on => { if (C.helper) C.helper.visible = !!on && C.inside; if (on) boxes(); else C.boxes.forEach(b => { b.visible = false; }); X.redrawView(); },   /* hidden while a turntable records */ backupText: async () => { const b = X.backupBlob ? await X.backupBlob(false) : null; return b ? b.text() : ''; },   /* tests: are scenes in a backup? */
     state: () => ({ inside: C.inside, items: C.items.map(it => ({ uid: it.uid, assetId: it.assetId, name: it.name, t: getT(it.g), hidden: it.hidden, locked: it.locked, tris: it.tris, world: new THREE.Box3().setFromObject(it.g).min.toArray().map(r3) })),
       sel: C.sel ? C.sel.uid : null, multi: selList().map(x => x.uid), mode: C.mode, snap: C.snap, attached: !!(C.tc && C.tc.object), loaded: C.src.size, tris: C.stats ? C.stats.st.tris : 0,
