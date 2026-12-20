@@ -4,6 +4,25 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.34 — Scene look (Phase 6 · Part 2)
+- **Plan vs build:** the roadmap said "own copies of CC0 photos from Poly Haven". This workspace can't download (no network for files), so the four environments are built in code instead: small three.js scenes (emissive panels and strips in a box room; vertex-coloured sky domes with an HDR sun) rendered once each with the same PMREM generator as Libi's studio (`fromScene(scene, 0.02)`), cached for the visit. They're tiny, our own, and offline. Real photo HDRIs could still be added later as optional downloads.
+  - Build cost on the test machine (software rendering): 12–18 ms each, first time only; picking one again takes 1 ms.
+- **Lighting:** a core `ENV_PIC` replaces `ENV_TEX` in `applyRigEnv` while a picture scene lights the model.
+  - Found while testing: with Libi's default lighting the environment is only at 0.1 strength, so a picture scene barely changed the model (the pixel difference was 0). Now, while a picture scene lights the model, environment strength is at least 0.9 and Libi's lamps are scaled to 35% (`applyLight` k), so the scene's light is the main one.
+  - Plain backdrops and your own colour switch it back (`applyRigAll`).
+- **Picker:** a "Picture scenes" row with Blur (backgroundBlurriness, 25% default) and "Lights the model". `bdPlace()` re-positions the picker whenever its height changes; the first try left it running off a 760 px phone screen.
+- **Composition:** scene records carry `look {id, color, blur, lights}`; opening a scene applies it (`comp.setLook`). Backups carry and validate it.
+- **Readability:** `body.bgtex` gives the title chip a dark backing on picture or gradient backgrounds; the photo studio counts as light.
+- **Tests:** new `tests/scenelook.py` (17 checks):
+  - picker row, controls hidden until used;
+  - shows and lights; built once and fast; second pick instant; looks differ;
+  - blur; lights off returns the studio light; plain backdrop and own colour reset it;
+  - commands; readable title;
+  - a Composition scene keeps its look;
+  - phone fit.
+  
+  backdrop.py tile count updated.
+
 ## v14.33 — Composition completed (Phase 6 · Part 1b), owner away overnight
 - **Owner's instruction (01:00):** do the remaining Phase 6 parts in order after Composition, with presentation mode marked "later". Stop after batch tools, and test and check each part.
 - **Scenes:** records in the `extras` store (`id: 'scene:<id>'`, `kind: 'scene'`, items = the same JSON as the undo area). The draft is now `{v: 2, scene, saved, items}`; old array drafts still load. Dirty = snapshot ≠ last saved.

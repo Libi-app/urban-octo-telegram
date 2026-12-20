@@ -3,6 +3,7 @@
    The set follows what 3D viewers and artists use most (Sketchfab, Marmoset, Substance, Vectary, KeyShot, product renders):
    solid dark / neutral grey / white, two-colour and vignette gradients, a light studio sweep, and the studio environment
    blurred behind the model. Plus any colour of your own. A backdrop lasts for the visit: Libi always opens on Dark (owner's choice, v14.31).
+   v14.34: picture scenes (photo studio, showroom, overcast, sunset) that also light the model; see PICS.
 
    Cost: a gradient is drawn once into a small texture (dithered, so it doesn't band); the renderer draws it as one flat
    background pass, the same work as clearing the screen. WebGPU tone-maps background textures, so there the colours are
@@ -20,7 +21,57 @@ export const LIST = [
   { id: 'warm', name: 'Warm', tip: 'A warm brown-to-dark gradient: flattering for wood, skin and leather', kind: 'radial', stops: ['#5a4636', '#2c231d', '#120f0d'] },
   { id: 'env', name: 'Blurred studio', tip: 'The studio room the model is lit by, softly blurred behind it, like Sketchfab’s blurred environments', kind: 'env' },
 ];
-const S = { id: 'dark', tex: null, key: '', custom: null };
+/* v14.34 (Phase 6 · Part 2): picture scenes. Each is a small three.js scene rendered once into a light map (like Libi's studio),
+   shown behind the model and, by default, lighting it, so reflections match what is behind. Built here, not downloaded:
+   tiny, offline, and our own. */
+export const PICS = [
+  { id: 'pstudio', name: 'Photo studio', tip: 'Big softboxes in a grey studio: clean, even light and crisp reflections', lum: 0.55 },
+  { id: 'showroom', name: 'Showroom', tip: 'A dark hall with long light strips in the ceiling: strong reflections, made for cars and glossy products', lum: 0.06 },
+  { id: 'overcast', name: 'Overcast', tip: 'Outdoors under a bright cloudy sky: soft light from everywhere, no hard shadows', lum: 0.7 },
+  { id: 'sunset', name: 'Sunset', tip: 'Low warm sun and a deep blue sky: dramatic, golden reflections', lum: 0.2 },
+];
+const S = { id: 'dark', tex: null, key: '', custom: null, blur: 0.25, lights: true, env: new Map() };
+function sky(stops, r = 50) {   /* a sky dome coloured by height: stops = [[height -1..1, [r, g, b]], …] (linear, may be brighter than 1) */
+  const g = new THREE.SphereGeometry(r, 48, 24), P = g.attributes.position, col = new Float32Array(P.count * 3);
+  for (let i = 0; i < P.count; i++) {
+    const t = P.getY(i) / r; let k = 0; while (k < stops.length - 2 && t > stops[k + 1][0]) k++;
+    const [t0, c0] = stops[k], [t1, c1] = stops[k + 1], u = Math.min(1, Math.max(0, (t - t0) / ((t1 - t0) || 1)));
+    for (let j = 0; j < 3; j++) col[i * 3 + j] = c0[j] + (c1[j] - c0[j]) * u;
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  return new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide }));
+}
+function lamp(w, h, k, pos, colour = [1, 1, 1]) {   /* a glowing panel facing the middle */
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); m.material.color.setRGB(colour[0] * k, colour[1] * k, colour[2] * k);
+  m.position.set(...pos); m.lookAt(0, 0, 0); return m;
+}
+function room(w, h, d, wall, floor, y0 = -1.5) {
+  const g = new THREE.Group(), box = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ side: THREE.BackSide })); box.material.color.setScalar(wall); box.position.y = y0 + h / 2; g.add(box);
+  const f = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial()); f.material.color.setScalar(floor); f.rotation.x = -Math.PI / 2; f.position.y = y0 + 0.01; g.add(f); return g;
+}
+function buildPic(id) {
+  const sc = new THREE.Scene();
+  if (id === 'pstudio') {
+    sc.add(room(20, 12, 20, 0.2, 0.28));
+    sc.add(lamp(7, 3.5, 9, [0, 6, 0.5]), lamp(3, 5, 13, [-6.5, 2.5, 3], [1, 0.97, 0.92]), lamp(2.5, 4, 4, [6.5, 1.5, 4]), lamp(3, 5, 8, [3, 3, -7.5], [0.92, 0.96, 1]));
+  } else if (id === 'showroom') {
+    sc.add(room(32, 10, 32, 0.035, 0.05));
+    for (let x = -8; x <= 8; x += 4) { const s = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.08, 20), new THREE.MeshBasicMaterial()); s.material.color.setScalar(22); s.position.set(x, 8.3, 0); sc.add(s); }
+    const glow = lamp(24, 3, 0.7, [0, 1.5, -15], [0.6, 0.75, 1]); sc.add(glow);
+  } else if (id === 'overcast') {
+    sc.add(sky([[-1, [0.18, 0.18, 0.17]], [-0.02, [0.32, 0.32, 0.3]], [0, [2.0, 2.02, 2.08]], [0.35, [1.55, 1.62, 1.75]], [1, [1.2, 1.3, 1.5]]]));
+  } else if (id === 'sunset') {
+    sc.add(sky([[-1, [0.03, 0.025, 0.025]], [-0.02, [0.08, 0.05, 0.04]], [0, [2.4, 0.95, 0.38]], [0.12, [0.9, 0.38, 0.32]], [0.4, [0.18, 0.14, 0.3]], [1, [0.04, 0.07, 0.2]]]));
+    const sun = new THREE.Mesh(new THREE.SphereGeometry(2.2, 24, 12), new THREE.MeshBasicMaterial()); sun.material.color.setRGB(70, 34, 13); sun.position.set(30, 4, -30); sc.add(sun);
+  }
+  return sc;
+}
+function envFor(id) {   /* made once per visit, then reused */
+  if (S.env.has(id)) return S.env.get(id);
+  const sc = buildPic(id), t = X.pmrem().fromScene(sc, 0.02, 0.1, 200).texture;
+  sc.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+  S.env.set(id, t); return t;
+}
 
 /* the colour the texture must hold so that, after tone mapping, the screen shows `hex` */
 function comp(hex) {
@@ -43,8 +94,15 @@ function lum(hex) { const c = new THREE.Color(hex); return 0.2126 * c.r + 0.7152
 function keyNow() { return X.renderer.toneMapping + '|' + X.renderer.toneMappingExposure; }
 
 function apply(id, opts = {}) {
-  const b = LIST.find(x => x.id === id) || LIST[0]; S.id = b.id;
+  const pic = PICS.find(x => x.id === id);
   if (S.tex) { S.tex.dispose(); S.tex = null; }
+  if (pic) {   /* a picture scene: behind the model, and its light */
+    S.id = pic.id; const t = envFor(pic.id);
+    X.setBackdropTexture(t, pic.lum, opts); X.setBackdropBlur(S.blur); X.setEnvLight(S.lights ? t : null);
+    X.emit('backdrop'); return state();
+  }
+  X.setEnvLight(null);
+  const b = LIST.find(x => x.id === id) || LIST[0]; S.id = b.id;
   X.setBackdropBlur(0);
   if (b.kind === 'solid') X.setBg(b.c, opts);
   else if (b.kind === 'env') { X.setBackdropTexture(X.envTexture(), 0.5, opts); X.setBackdropBlur(0.18);   /* enough blur to stay calm, little enough to see the studio's light panels */ }
@@ -56,9 +114,12 @@ function apply(id, opts = {}) {
   }
   X.emit('backdrop'); return state();
 }
-function state() { return { id: S.id, kind: (LIST.find(x => x.id === S.id) || {}).kind || 'solid', texture: !!S.tex, list: LIST.map(b => b.id) }; }
+function state() { const pic = PICS.some(x => x.id === S.id); return { id: S.id, kind: pic ? 'pic' : (LIST.find(x => x.id === S.id) || {}).kind || 'solid', texture: !!S.tex, list: LIST.map(b => b.id), pics: PICS.map(p => p.id), blur: S.blur, lights: S.lights, lit: !!X.envLight(), built: [...S.env.keys()] }; }
+const isPic = () => PICS.some(x => x.id === S.id);
+function blur(v) { S.blur = Math.max(0, Math.min(1, +v || 0)); if (isPic()) { X.setBackdropBlur(S.blur); } return state(); }
+function lights(on) { S.lights = !!on; if (isPic()) X.setEnvLight(S.lights ? envFor(S.id) : null); return state(); }
 
 export function mount(ctx) {
   X = ctx;
-  return { LIST, apply, state, custom: () => { S.id = 'custom'; if (S.tex) { S.tex.dispose(); S.tex = null; } X.setBackdropBlur(0); return state(); } };
+  return { LIST, PICS, apply, state, blur, lights, custom: () => { S.id = 'custom'; if (S.tex) { S.tex.dispose(); S.tex = null; } X.setBackdropBlur(0); X.setEnvLight(null); return state(); } };
 }

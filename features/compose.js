@@ -112,7 +112,7 @@ async function saveScene(asNew) {
     const n = await X.libx.askText(asNew ? 'Save as a new scene' : 'Save scene', sc ? sc.name + ' copy' : 'Scene ' + ((await scenesList()).length + 1), 'Scene name', 'Save'); if (!n) return false;
     sc = { id: 'scene:' + sid(), name: n.slice(0, 120) };
   }
-  const json = snapshot(), rec = { id: sc.id, kind: 'scene', name: sc.name, items: json, n: C.items.length, at: Date.now(), assets: [...new Set(C.items.map(i => i.assetId))] };
+  const json = snapshot(), rec = { id: sc.id, kind: 'scene', name: sc.name, items: json, n: C.items.length, at: Date.now(), assets: [...new Set(C.items.map(i => i.assetId))], look: V.look ? V.look() : undefined };   /* v14.34: and its backdrop or picture scene */
   if ((await db().put('extras', rec)) === false) { X.toast('The browser refused to save the scene.', 'err'); return false; }
   C.scene = sc; C.savedJson = json; draftSave(); panel(); title();
   X.toast(`Saved “${sc.name}”.`, 'ok', 2200); return true;
@@ -123,6 +123,7 @@ async function openScene(id) {
   C.items.slice().forEach(remove); C.multi.clear(); C.sel = null;
   await X.libx.histQuietRun(() => restore(rec.items));
   C.scene = { id: rec.id, name: rec.name }; C.savedJson = snapshot(); draftSave(); frameAll(); panel(); title();
+  if (rec.look && V.setLook) { try { await V.setLook(rec.look); } catch (e) { X.logErr('scene look', e); } }
 }
 async function newScene() {
   if (C.items.length && dirty() && !(await X.libx.confirmBox('Start a new scene?', 'This scene has changes that aren’t saved. They’ll be lost.', 'Start new'))) return;

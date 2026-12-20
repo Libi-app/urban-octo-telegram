@@ -384,7 +384,7 @@ Reference: Paradigm 3D Viewer. Rules: keep every feature and format, never weake
 - A triangle total for the whole scene, with a warning when it gets heavy for phones.
 - **The left toolbar** (Measure, Pin, Clear, Pins | Shot, Turntable, Backdrop) is in Composition too, in the same place as in Viewer.
 
-**Part 2: Scene look (Light to Medium)**
+**Part 2: Scene look (Light to Medium)** ✓ *done in v14.34 (picture scenes built in code rather than downloaded photos: no downloads possible from the build machine)*
 - Backdrops (done in v14.30) and lighting per scene.
 - **Picture scenes:** 360° environments that both light the model and show behind it, own copies of free CC0 photos from Poly Haven, 1K, downloaded only when first picked. A photo studio, a showroom or garage, overcast outdoors and a sunset. A blur slider and a ground shadow.
 

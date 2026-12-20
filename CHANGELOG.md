@@ -4,6 +4,20 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.34 — 21 Dec 2026
+### Added
+- **Picture scenes** (Phase 6 Part 2; Backdrop button → Picture scenes, or Ctrl+K → Backdrop: …):
+  - **Photo studio:** big softboxes in a grey studio.
+  - **Showroom:** a dark hall with ceiling light strips, great reflections on cars.
+  - **Overcast:** outdoors under a bright cloudy sky.
+  - **Sunset:** low warm sun, deep blue sky.
+  - Each one shows behind the model and **lights it**, so the reflections match what's behind (switch "Lights the model" off to keep only the picture). **Blur** sets how soft it is.
+  - Built inside Libi, not downloaded: tiny, and they work offline.
+- **A saved Composition scene keeps its look:** its backdrop or picture scene, blur and lighting choice.
+### Changed
+- On pictures and gradients, the model name and the triangle chip get a backing so they stay readable.
+- The Backdrop picker scrolls on short screens and stays on screen when its controls appear.
+
 ## 14.33 — 21 Dec 2026
 ### Added
 - **Composition, completed (Phase 6 Part 1):**
