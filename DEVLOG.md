@@ -4,6 +4,24 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.33 — Composition completed (Phase 6 · Part 1b), owner away overnight
+- **Owner's instruction (01:00):** do the remaining Phase 6 parts in order after Composition, with presentation mode marked "later". Stop after batch tools, and test and check each part.
+- **Scenes:** records in the `extras` store (`id: 'scene:<id>'`, `kind: 'scene'`, items = the same JSON as the undo area). The draft is now `{v: 2, scene, saved, items}`; old array drafts still load. Dirty = snapshot ≠ last saved.
+  - Backups write `hdr.scenes` (layout only), and restore validates the id pattern, JSON array and sizes.
+  - Not in the Library grid yet: scenes live under Composition → Scenes… (keeps the Library about models; a Library card for scenes can come later).
+- **Export:** visible wrappers are borrowed into a group named after the scene, `GLTFExporter.parseAsync({ binary, onlyVisible })`, then put back. `licenceGate(assets, 'file')` runs first.
+- **Multi-select:** `C.multi`, with `C.sel` as the lead. On drag start, every matrix is recorded; on each `objectChange`, `D = lead·lead₀⁻¹` is applied to the others.
+- **Phones:**
+  - pinch starts as soon as a second finger lands and either finger is inside the selection's screen box. It ends a gizmo drag (`tc.pointerUp`) and disables orbit.
+  - One-finger slide raycasts the floor plane at the model's height. On a phone, the gizmo's XY / YZ / XZ squares (which cover small models) yield to the slide; arrows and the middle stay the gizmo's.
+- **Tests:** compose.py now 52 checks:
+  - multi-select drag and its undo, Ctrl+A;
+  - save, the unsaved marker, Ctrl+S, New, Scenes… (open/rename/delete visible), open restores;
+  - backup contains scenes;
+  - GLB export read back with GLTFLoader (3 shown models under the scene node);
+  - phone slide, pinch, and a finger elsewhere moving the camera.
+- **Fixed on the way:** the Scenes dialog cut off Delete (dialog widened).
+
 ## v14.32 — Composition, first release (Phase 6 · Part 1a)
 - **Design:** Composition shares the Viewer's renderer, scene, lights, backdrop, catcher and left toolbar. Its root hangs off `holder` (the Viewer's model is hidden, and the holder is zeroed while inside), so the turntable (which rotates `holder`), screenshots, display modes and lighting moods work on the scene unchanged. `pickModel()` aims at `COMPX.root` in Composition, so Measure works. Pin and Pins are dimmed until scenes can be saved.
 - **Core:** a `comp` view (`#composition`, and a reload stays there). `in-lib` now means Library only; `in-comp` hides the rail, panel, empty-viewer card and open button. `frame()` is split into `frameBox(box, move, target)`. FX_CTX gains `comp` (holder, `frameBox`, `curStats`/`home` access, `applyRig`, `loadAsset(id)` = modelFiles + parseModel without showing).

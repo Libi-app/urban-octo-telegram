@@ -1,12 +1,16 @@
-/* Libi feature module: Composition (roadmap Phase 6 · Part 1, v14.32): arrange several Library models into a scene.
+/* Libi feature module: Composition (roadmap Phase 6 · Part 1, v14.32–v14.33): arrange several Library models into a scene.
 
    - Shares the viewer's canvas, lighting, backdrop and left toolbar. Entering hides the Viewer's model and shows the scene
      (it hangs off the same holder, so the turntable, screenshots and Measure work on it); leaving puts the Viewer back.
    - Each placed model is a copy that shares the loaded model's data: placing the same model 20 times costs about one model.
    - Move / rotate / scale with a gizmo (three.js TransformControls, own copy): W / E / R, snapping, drop to floor, exact numbers.
      Drag the gizmo's middle to move freely; scroll while dragging it to push the model away or closer.
-   - Click a model to select it; the outliner lists everything (hide, lock, rename, duplicate, delete).
-   - Every change is one step for Libi's undo (Ctrl+Z). The scene is kept as a draft on this device, so a reload brings it back.
+   - Select by clicking; Shift or Ctrl adds to the selection (Ctrl+A: everything). The gizmo then moves, turns and scales the
+     whole selection around the model you picked last.
+   - Phones: drag a selected model with one finger to slide it on the floor; pinch on it to scale it. Elsewhere, fingers move
+     the camera as usual.
+   - Scenes: Save (Ctrl+S) / Save as / open / rename / delete, kept on this device and in backups. Export a scene as one GLB.
+   - Every change is one step for Libi's undo (Ctrl+Z). The open scene is also kept as a draft, so a reload brings it back.
    - No physics, scripting or terrain: a layout-and-present tool. Inspection tools stay in Viewer. */
 import * as THREE from 'three';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
@@ -14,10 +18,11 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 let X = null, V = null;
 const DRAFT = 'comp.draft';
-const C = { items: [], sel: null, src: new Map(), root: null, tc: null, mode: 'translate', snap: false, inside: false, saved: null, mine: null, uid: 1, panel: null, box: null, busy: 0, warned: false, restored: false };
+const C = { items: [], sel: null, multi: new Set(), src: new Map(), root: null, tc: null, mode: 'translate', snap: false, inside: false, saved: null, mine: null, uid: 1, panel: null, boxes: [], warned: false, restored: false, scene: null, savedJson: '[]' };
 const fmt = n => n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(n >= 1e4 ? 0 : 1) + 'K' : String(n);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const r3 = v => Math.round(v * 1000) / 1000;
+const sid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 
 /* ---------------- models ---------------- */
 function srcFor(assetId) {   /* each Library model is loaded once; placed copies share its data */
@@ -41,7 +46,7 @@ function build(s, it) {
   it.g = g; it.tris = s.tris; it.size = s.size; return g;
 }
 async function add(assetId, opts = {}) {
-  C.busy++; X.libx.loading(true, 'Adding to the scene');
+  X.libx.loading(true, 'Adding to the scene');
   try {
     const s = await srcFor(assetId);
     const it = { uid: opts.uid || C.uid++, assetId, name: opts.name || s.name, hidden: false, locked: false }; C.uid = Math.max(C.uid, it.uid + 1);
@@ -54,12 +59,11 @@ async function add(assetId, opts = {}) {
     C.items.push(it); C.root.add(g);
     if (opts.hidden) { it.hidden = true; g.visible = false; } if (opts.locked) it.locked = true;
     return it;
-  } finally { C.busy--; X.libx.loading(false); }
+  } finally { X.libx.loading(false); }
 }
 function remove(it) {
-  if (C.sel === it) select(null);
+  C.multi.delete(it); if (C.sel === it) C.sel = [...C.multi].pop() || null;
   it.g.removeFromParent(); C.items.splice(C.items.indexOf(it), 1);
-  /* drop the loaded model when nothing uses it any more */
   if (!C.items.some(x => x.assetId === it.assetId)) { const p = C.src.get(it.assetId); C.src.delete(it.assetId); if (p) p.then(s => s.obj.traverse(o => { if (o.geometry) o.geometry.dispose(); })).catch(() => {}); }
 }
 const getT = g => [...g.position.toArray().map(r3), ...g.quaternion.toArray().map(v => Math.round(v * 1e6) / 1e6), ...g.scale.toArray().map(r3)];
@@ -69,123 +73,266 @@ function sceneBox(visibleOnly = true) {
   C.items.forEach(it => { if (!visibleOnly || !it.hidden) b.expandByObject(it.g); });
   return b;
 }
+const selList = () => C.items.filter(x => C.multi.has(x));
 
-/* ---------------- undo + draft ---------------- */
+/* ---------------- undo, draft, saved scenes ---------------- */
 function snapshot() { return JSON.stringify(C.items.map(it => [it.uid, it.assetId, it.name, getT(it.g), it.hidden ? 1 : 0, it.locked ? 1 : 0])); }
 async function restore(json) {
   let list = []; try { list = JSON.parse(json || '[]') || []; } catch {}
+  if (!Array.isArray(list)) list = [];
   const keep = new Set(list.map(r => r[0]));
   C.items.slice().forEach(it => { if (!keep.has(it.uid)) remove(it); });
   const order = [], missing = [];
-  for (const [uid, assetId, name, t, hidden, locked] of list) {
+  for (const r of list) {
+    if (!Array.isArray(r) || r.length < 4) continue;
+    const [uid, assetId, name, t, hidden, locked] = r;
     let it = C.items.find(x => x.uid === uid);
     if (!it) { try { it = await add(assetId, { uid, name, t }); } catch (e) { missing.push(name); continue; } }
-    it.name = name; it.g.name = name; setT(it.g, t); it.hidden = !!hidden; it.g.visible = !hidden; it.locked = !!locked; order.push(it);
+    it.name = String(name).slice(0, 120); it.g.name = it.name; setT(it.g, t); it.hidden = !!hidden; it.g.visible = !hidden; it.locked = !!locked; order.push(it);
   }
   C.items.length = 0; C.items.push(...order);
-  if (C.sel && !C.items.includes(C.sel)) select(null); else attach();
-  changed(false);
+  [...C.multi].forEach(x => { if (!C.items.includes(x)) C.multi.delete(x); }); if (C.sel && !C.items.includes(C.sel)) C.sel = [...C.multi].pop() || null;
+  attach(); changed(false);
   if (missing.length) X.toast(`Left out ${missing.length === 1 ? '“' + missing[0] + '”' : missing.length + ' models'}: no longer in the Library.`, 'info', 5000);
 }
+const draftSave = () => { try { localStorage.setItem(DRAFT, JSON.stringify({ v: 2, scene: C.scene, saved: C.savedJson, items: JSON.parse(snapshot()) })); } catch {} };
 let commitT = 0;
 function commit(label) {
   C.lastLabel = label || C.lastLabel; X.history.commit('comp');
-  clearTimeout(commitT); commitT = setTimeout(() => { try { localStorage.setItem(DRAFT, snapshot()); } catch {} }, 200);   /* the draft survives a reload */
+  clearTimeout(commitT); commitT = setTimeout(draftSave, 200);   /* the draft survives a reload */
+  title();
+}
+const dirty = () => snapshot() !== C.savedJson;
+const db = () => X.libx.db;
+async function scenesList() { const all = await db().all('extras'); return all.filter(x => x && typeof x.id === 'string' && x.id.startsWith('scene:') && x.kind === 'scene').sort((a, b) => (b.at || 0) - (a.at || 0)); }
+async function saveScene(asNew) {
+  if (!C.items.length) { X.toast('Add a model first.', 'info'); return false; }
+  let sc = C.scene;
+  if (!sc || asNew) {
+    const n = await X.libx.askText(asNew ? 'Save as a new scene' : 'Save scene', sc ? sc.name + ' copy' : 'Scene ' + ((await scenesList()).length + 1), 'Scene name', 'Save'); if (!n) return false;
+    sc = { id: 'scene:' + sid(), name: n.slice(0, 120) };
+  }
+  const json = snapshot(), rec = { id: sc.id, kind: 'scene', name: sc.name, items: json, n: C.items.length, at: Date.now(), assets: [...new Set(C.items.map(i => i.assetId))] };
+  if ((await db().put('extras', rec)) === false) { X.toast('The browser refused to save the scene.', 'err'); return false; }
+  C.scene = sc; C.savedJson = json; draftSave(); panel(); title();
+  X.toast(`Saved “${sc.name}”.`, 'ok', 2200); return true;
+}
+async function openScene(id) {
+  const rec = await db().get('extras', id); if (!rec || rec.kind !== 'scene') { X.toast('That scene is gone.', 'err'); return; }
+  if (C.items.length && dirty() && !(await X.libx.confirmBox('Open another scene?', 'This scene has changes that aren’t saved. They’ll be lost.', 'Open anyway'))) return;
+  C.items.slice().forEach(remove); C.multi.clear(); C.sel = null;
+  await X.libx.histQuietRun(() => restore(rec.items));
+  C.scene = { id: rec.id, name: rec.name }; C.savedJson = snapshot(); draftSave(); frameAll(); panel(); title();
+}
+async function newScene() {
+  if (C.items.length && dirty() && !(await X.libx.confirmBox('Start a new scene?', 'This scene has changes that aren’t saved. They’ll be lost.', 'Start new'))) return;
+  await X.libx.histQuietRun(async () => { C.items.slice().forEach(remove); C.multi.clear(); C.sel = null; });
+  C.scene = null; C.savedJson = '[]'; draftSave(); changed(true); attach(); panel(); title();
+}
+async function scenesDialog() {
+  const h = X.h, body = h('div', { class: 'cscenes' });
+  let done = () => {};
+  const draw = async () => {
+    const L = await scenesList(); body.textContent = '';
+    if (!L.length) body.append(h('p', { class: 'hint', text: 'No saved scenes yet. Use Save to keep this one.' }));
+    L.forEach(r => body.append(h('div', { class: 'cscn' + (C.scene && C.scene.id === r.id ? ' on' : ''), 'data-id': r.id },
+      h('div', { class: 'cscm' }, h('b', { text: r.name }), h('span', { class: 'hint', text: `${r.n} model${r.n === 1 ? '' : 's'} · ${X.libx.fmtDateTime ? X.libx.fmtDateTime(r.at) : new Date(r.at).toLocaleString()}` })),
+      h('button', { class: 'btn primary', 'data-act': 'open', onclick: async () => { done(); await openScene(r.id); } }, 'Open'),
+      h('button', { class: 'btn', 'data-act': 'rename', onclick: async () => { const n = await X.libx.askText('Rename scene', r.name, 'Scene name', 'Rename'); if (n) { r.name = n.slice(0, 120); await db().put('extras', r); if (C.scene && C.scene.id === r.id) { C.scene.name = r.name; draftSave(); panel(); title(); } draw(); } } }, 'Rename'),
+      h('button', { class: 'btn danger', 'data-act': 'delete', onclick: async () => { if (!(await X.libx.confirmBox('Delete this scene?', `“${r.name}” will be deleted. The models stay in your Library.`, 'Delete'))) return; await db().delMany([['extras', r.id]]); if (C.scene && C.scene.id === r.id) { C.scene = null; C.savedJson = '[]'; draftSave(); panel(); title(); } draw(); } }, 'Delete'))));
+  };
+  await draw();
+  const p = X.libx.modal({ title: 'Scenes', body, buttons: [{ label: 'New empty scene', value: 'new' }, { label: 'Close', kind: 'primary', value: null }] });
+  const ov = [...document.querySelectorAll('.modal-ov')].pop();
+  done = () => { const b = ov && [...ov.querySelectorAll('.macts .btn')].find(x => x.textContent === 'Close'); if (b) b.click(); };
+  if ((await p) === 'new') newScene();
+}
+async function exportGLB() {
+  const vis = C.items.filter(i => !i.hidden); if (!vis.length) { X.toast('Nothing to export: the scene is empty or everything is hidden.', 'info'); return null; }
+  const assets = [...new Set(vis.map(i => i.assetId))].map(id => V.asset(id)).filter(Boolean);
+  if (!(await V.licenceGate(assets, 'file'))) return null;
+  X.libx.loading(true, 'Exporting the scene');
+  const out = new THREE.Group(); out.name = (C.scene && C.scene.name) || 'Scene';
+  try {
+    const { GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js');
+    if (C.tc) C.tc.detach();
+    vis.forEach(i => out.add(i.g));   /* borrowed for the export, then put back */
+    let buf; try { buf = await new GLTFExporter().parseAsync(out, { binary: true, onlyVisible: true }); }
+    finally { C.items.forEach(i => C.root.add(i.g)); attach(); }
+    const name = (out.name.replace(/[^\w\- ]+/g, '_').trim() || 'Scene') + '.glb';
+    await V.downloadBlob(name, new Blob([buf], { type: 'model/gltf-binary' }));
+    C.lastExport = { name, bytes: buf.byteLength, buf };
+    return { name, bytes: buf.byteLength };
+  } catch (e) { X.logErr('scene export', e); X.toast('Could not export: ' + (e.message || e), 'err'); return null; }
+  finally { X.libx.loading(false); X.redraw(); }
 }
 
 /* ---------------- selection + gizmo ---------------- */
+function boxes() {
+  const want = C.inside ? selList().filter(it => !it.hidden) : [];
+  while (C.boxes.length < want.length) { const b = new THREE.Box3Helper(new THREE.Box3(), 0x66c0f4); b.userData.ov = 1; b.raycast = () => {}; b.material.depthTest = false; b.material.transparent = true; b.material.opacity = 0.55; b.renderOrder = 998; X.scene.add(b); C.boxes.push(b); }
+  C.boxes.forEach((b, i) => { const it = want[i]; b.visible = !!it; if (it) { b.box.setFromObject(it.g); b.material.color.setHex(it === C.sel ? 0x66c0f4 : 0x9fb7cc); } });
+}
 function attach() {
   const it = C.sel;
-  if (!C.tc) return;
-  if (it && !it.locked && !it.hidden) { C.tc.attach(it.g); C.tc.enabled = true; } else C.tc.detach();
-  if (C.box) { C.box.visible = !!(it && !it.hidden); if (it) { C.box.box.setFromObject(it.g); } }
-  X.redrawView();
+  if (C.tc) { if (C.inside && it && !it.locked && !it.hidden && selList().every(x => !x.locked)) { C.tc.attach(it.g); C.tc.enabled = true; } else C.tc.detach(); }
+  boxes(); X.redrawView();
 }
-function select(it) { C.sel = it || null; attach(); panel(); }
+function select(it, addTo) {
+  if (!it) { C.multi.clear(); C.sel = null; }
+  else if (addTo) { if (C.multi.has(it) && C.multi.size > 1) { C.multi.delete(it); if (C.sel === it) C.sel = [...C.multi].pop(); } else { C.multi.add(it); C.sel = it; } }
+  else { C.multi.clear(); C.multi.add(it); C.sel = it; }
+  attach(); panel();
+}
 function setMode(m) { C.mode = m; if (C.tc) C.tc.setMode(m); panel(); X.redrawView(); }
 function snapSteps() {
   const b = sceneBox(), s = Math.max(0.01, b.isEmpty() ? 1 : b.getSize(new THREE.Vector3()).length());
-  const step = Math.pow(10, Math.floor(Math.log10(s / 20)));   /* about 1/20 of the scene, rounded to 1, 0.1, 0.01 … */
-  return { t: step, r: THREE.MathUtils.degToRad(15), s: 0.1 };
+  return { t: Math.pow(10, Math.floor(Math.log10(s / 20))), r: THREE.MathUtils.degToRad(15), s: 0.1 };
 }
 function applySnap() { if (!C.tc) return; const k = snapSteps(); C.tc.setTranslationSnap(C.snap ? k.t : null); C.tc.setRotationSnap(C.snap ? k.r : null); C.tc.setScaleSnap(C.snap ? k.s : null); }
+let group0 = null;   /* the selection's transforms when a gizmo drag starts */
 function makeGizmo() {
-  const tc = new TransformControls(X.camera, X.renderer.domElement); tc.setSize(X.comp.isPhone() ? 1.15 : 0.9); tc.setMode(C.mode);
+  const tc = new TransformControls(X.camera, X.renderer.domElement); tc.setSize(V.isPhone() ? 1.15 : 0.9); tc.setMode(C.mode);
   tc.addEventListener('dragging-changed', e => {
     X.controls.enabled = !e.value; C.dragging = e.value;
-    if (!e.value) { if (C.sel) { C.sel.g.updateMatrixWorld(true); if (C.box) C.box.box.setFromObject(C.sel.g); } changed(true); commit({ translate: 'Move', rotate: 'Rotate', scale: 'Scale' }[C.mode] + ' “' + (C.sel ? C.sel.name : '') + '”'); }
+    if (e.value) { group0 = C.sel ? { lead: (C.sel.g.updateMatrix(), C.sel.g.matrix.clone()), others: selList().filter(x => x !== C.sel).map(x => [x, (x.g.updateMatrix(), x.g.matrix.clone())]) } : null; }
+    else { group0 = null; boxes(); changed(true); const n = C.multi.size; commit({ translate: 'Move', rotate: 'Rotate', scale: 'Scale' }[C.mode] + (n > 1 ? ` ${n} models` : ' “' + (C.sel ? C.sel.name : '') + '”')); }
   });
-  tc.addEventListener('objectChange', () => { if (C.box && C.sel) C.box.box.setFromObject(C.sel.g); fields(); X.redrawView(); });
+  tc.addEventListener('objectChange', () => {
+    if (group0 && group0.others.length) {   /* the rest of the selection follows the model being dragged */
+      C.sel.g.updateMatrix(); const D = C.sel.g.matrix.clone().multiply(group0.lead.clone().invert());
+      group0.others.forEach(([x, m0]) => { const m = D.clone().multiply(m0); m.decompose(x.g.position, x.g.quaternion, x.g.scale); x.g.updateMatrixWorld(true); });
+    }
+    boxes(); fields(); X.redrawView();
+  });
   tc.addEventListener('change', () => X.redrawView());
   const helper = tc.getHelper(); helper.userData.ov = 1; X.scene.add(helper); C.helper = helper;
   C.tc = tc; applySnap();
-  C.box = new THREE.Box3Helper(new THREE.Box3(), 0x66c0f4); C.box.userData.ov = 1; C.box.visible = false; C.box.raycast = () => {}; C.box.material.depthTest = false; C.box.material.transparent = true; C.box.material.opacity = 0.55; C.box.renderOrder = 998; X.scene.add(C.box);
+}
+const vis = o => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
+function rayAt(e) { const r = X.renderer.domElement.getBoundingClientRect(), ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), X.camera); return ray; }
+function itemAt(e) {
+  const ray = rayAt(e), hit = ray.intersectObject(C.root, true).find(h => h.object.isMesh && vis(h.object));
+  let it = null; if (hit) { let o = hit.object; while (o && o.userData.compUid === undefined) o = o.parent; it = o && C.items.find(x => x.uid === o.userData.compUid); }
+  return { it, ray, hit };
+}
+function onGizmo(e) {   /* which gizmo handle is under the pointer ('' for none)? */
+  if (!C.tc || !C.tc.object || !C.tc._gizmo) return '';
+  C.tc.getHelper().updateMatrixWorld(true);
+  const h = rayAt(e).intersectObject(C.tc._gizmo.picker[C.mode], true)[0]; return h ? h.object.name || '?' : '';
 }
 /* click a model to select it (a click, not a drag that orbits) */
 let down = null;
 function onDown(e) { if (!C.inside || e.button > 0) { down = null; return; } down = { x: e.clientX, y: e.clientY, t: performance.now(), onGizmo: !!(C.tc && C.tc.axis) }; }
 function onUp(e) {
-  if (!C.inside || !down || down.onGizmo || C.dragging) { down = null; return; }
+  if (!C.inside || !down || down.onGizmo || C.dragging || C.touchUsed) { down = null; C.touchUsed = false; return; }
   const d = Math.hypot(e.clientX - down.x, e.clientY - down.y), dt = performance.now() - down.t; down = null;
   if (d > 6 || dt > 600) return;
-  if (document.querySelector('.vtools .vt.on#measBtn')) return;   /* Measure is picking points */
-  const r = X.renderer.domElement.getBoundingClientRect(), ray = new THREE.Raycaster();
-  ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), X.camera);
-  const hit = ray.intersectObject(C.root, true).find(h => h.object.isMesh && vis(h.object));
-  let it = null; if (hit) { let o = hit.object; while (o && o.userData.compUid === undefined) o = o.parent; it = o && C.items.find(x => x.uid === o.userData.compUid); }
-  select(it);
+  if (document.querySelector('#measBtn.on')) return;   /* Measure is picking points */
+  select(itemAt(e).it, e.shiftKey || e.ctrlKey || e.metaKey);
 }
-const vis = o => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
+/* phones: one finger on a selected model slides it on the floor; two fingers on it pinch-scale it */
+const T = { pts: new Map(), mode: null };
+function onScreenRect(pt) {   /* is a screen point over the selection (its on-screen box, a little generous)? */
+  const r = X.renderer.domElement.getBoundingClientRect(), b = new THREE.Box3(); selList().forEach(x => b.expandByObject(x.g)); if (b.isEmpty()) return false;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (let i = 0; i < 8; i++) { const p = new THREE.Vector3(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).project(X.camera); const sx = r.left + (p.x + 1) / 2 * r.width, sy = r.top + (1 - p.y) / 2 * r.height; x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy); }
+  const pad = 24; return pt.x >= x0 - pad && pt.x <= x1 + pad && pt.y >= y0 - pad && pt.y <= y1 + pad;
+}
+function onTouchDown(e) {
+  if (!C.inside || e.pointerType !== 'touch') return;
+  T.pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (T.mode) { if (T.mode === 'slide' && T.pts.size === 2) startPinch(); e.stopPropagation(); e.preventDefault(); return; }
+  if (!C.sel || selList().some(x => x.locked)) return;
+  if (T.pts.size === 2 && [...T.pts.values()].some(onScreenRect)) {   /* a second finger with either one on the selection: pinch-scale it, whoever had the first finger */
+    if (C.tc && C.tc.dragging) { try { C.tc.pointerUp({ button: 0 }); } catch {} }
+    X.controls.enabled = false; C.touchUsed = true; startPinch(); e.stopPropagation(); e.preventDefault(); return;
+  }
+  const gh = T.pts.size === 1 ? onGizmo(e) : '';
+  if (T.pts.size !== 1 || (gh && !(C.mode === 'translate' && /^(XY|YZ|XZ)$/.test(gh)))) return;   /* arrows, the middle, rotate and scale handles: the gizmo. Its floor/wall squares cover small models on a phone, and do what the slide does anyway */
+  const { it, ray } = itemAt(e); if (!it || !C.multi.has(it)) return;
+  const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -C.sel.g.position.y), p = new THREE.Vector3();
+  if (!ray.ray.intersectPlane(plane, p)) return;
+  T.mode = 'slide'; T.plane = plane; T.start = p.clone(); T.pos0 = selList().map(x => [x, x.g.position.clone(), x.g.scale.clone()]); C.touchUsed = true;
+  X.controls.enabled = false; e.stopPropagation(); e.preventDefault();
+}
+function startPinch() { const [a, b] = [...T.pts.values()]; T.mode = 'pinch'; T.d0 = Math.hypot(a.x - b.x, a.y - b.y) || 1; T.pos0 = selList().map(x => [x, x.g.position.clone(), x.g.scale.clone()]); }
+function onTouchMove(e) {
+  if (!T.mode || e.pointerType !== 'touch' || !T.pts.has(e.pointerId)) return;
+  T.pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); e.stopPropagation(); e.preventDefault();
+  if (T.mode === 'slide' && T.pts.size === 1) {
+    const p = new THREE.Vector3(); if (!rayAt(e).ray.intersectPlane(T.plane, p)) return;
+    const d = p.sub(T.start); if (C.snap) { const k = snapSteps().t; d.x = Math.round(d.x / k) * k; d.z = Math.round(d.z / k) * k; }
+    T.pos0.forEach(([x, p0]) => { x.g.position.set(p0.x + d.x, p0.y, p0.z + d.z); x.g.updateMatrixWorld(true); });
+  } else if (T.mode === 'pinch' && T.pts.size >= 2) {
+    const [a, b] = [...T.pts.values()]; let k = Math.hypot(a.x - b.x, a.y - b.y) / T.d0; k = Math.max(0.05, Math.min(20, k)); if (C.snap) k = Math.max(0.1, Math.round(k * 10) / 10);
+    T.pos0.forEach(([x, , s0]) => { x.g.scale.copy(s0).multiplyScalar(k); x.g.updateMatrixWorld(true); });
+  }
+  boxes(); fields(); X.redrawView();
+}
+function onTouchUp(e) {
+  if (e.pointerType !== 'touch') return;
+  T.pts.delete(e.pointerId);
+  if (!T.mode) return; e.stopPropagation();
+  if (T.pts.size === 0) { const m = T.mode; T.mode = null; X.controls.enabled = true; changed(true); const n = C.multi.size; commit((m === 'pinch' ? 'Scale' : 'Move') + (n > 1 ? ` ${n} models` : ` “${C.sel ? C.sel.name : ''}”`)); }
+}
 /* scroll while holding the gizmo's middle: push the model away or bring it closer */
 function onWheel(e) {
   if (!C.inside || !C.dragging || !C.sel || C.mode !== 'translate' || !C.tc || C.tc.axis !== 'XYZ') return;
   e.preventDefault(); e.stopPropagation();
   const dir = new THREE.Vector3(); X.camera.getWorldDirection(dir);
-  const k = (X.comp.home ? X.comp.home.size : 1) * 0.0015 * Math.sign(e.deltaY) * Math.min(60, Math.abs(e.deltaY));
-  C.sel.g.position.addScaledVector(dir, -k); C.sel.g.updateMatrixWorld(true); if (C.box) C.box.box.setFromObject(C.sel.g); fields(); X.redrawView();
+  const k = (V.home ? V.home.size : 1) * 0.0015 * Math.sign(e.deltaY) * Math.min(60, Math.abs(e.deltaY));
+  selList().forEach(x => { x.g.position.addScaledVector(dir, -k); x.g.updateMatrixWorld(true); });
+  if (group0) { group0.lead = (C.sel.g.updateMatrix(), C.sel.g.matrix.clone()); group0.others = group0.others.map(([x]) => [x, (x.g.updateMatrix(), x.g.matrix.clone())]); }
+  boxes(); fields(); X.redrawView();
 }
 function onKey(e) {
-  if (!C.inside || e.ctrlKey && !/^[dD]$/.test(e.key) || e.metaKey || e.altKey) return;
+  if (!C.inside || e.altKey) return;
   const t = e.target; if (t && (t.closest('input, textarea, select, [contenteditable]') || t.closest('.modal-ov'))) return;
-  const k = e.key.toLowerCase(), it = C.sel;
-  if (k === 'w' || k === 'e' || k === 'r') { setMode({ w: 'translate', e: 'rotate', r: 'scale' }[k]); e.preventDefault(); e.stopPropagation(); return; }
-  if (!it) return;
+  const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
+  if (mod && k === 's') { e.preventDefault(); e.stopPropagation(); saveScene(e.shiftKey); return; }
+  if (mod && k === 'a') { e.preventDefault(); e.stopPropagation(); C.multi = new Set(C.items.filter(x => !x.hidden)); C.sel = [...C.multi].pop() || null; attach(); panel(); return; }
+  if (mod && k !== 'd') return;
+  if (!mod && (k === 'w' || k === 'e' || k === 'r')) { setMode({ w: 'translate', e: 'rotate', r: 'scale' }[k]); e.preventDefault(); e.stopPropagation(); return; }
+  if (!C.sel) return;
   if (k === 'delete' || k === 'backspace') { act('delete'); e.preventDefault(); e.stopPropagation(); }
-  else if (k === 'd' && e.ctrlKey) { act('duplicate'); e.preventDefault(); e.stopPropagation(); }
-  else if (k === 'f') { act('focus'); e.preventDefault(); e.stopPropagation(); }
+  else if (k === 'd' && mod) { act('duplicate'); e.preventDefault(); e.stopPropagation(); }
+  else if (k === 'f' && !mod) { act('focus'); e.preventDefault(); e.stopPropagation(); }
   else if (k === 'escape') { select(null); e.stopPropagation(); }
 }
 
-/* ---------------- actions ---------------- */
-async function act(what, it = C.sel) {
-  if (!it) return;
-  if (what === 'delete') { const n = it.name; remove(it); changed(true); commit(`Remove “${n}”`); }
+/* ---------------- actions (on the whole selection where it makes sense) ---------------- */
+async function act(what, it) {
+  const many = it ? (C.multi.has(it) ? selList() : [it]) : selList(); if (!many.length) return;
+  const one = many.length === 1 ? many[0] : null, label = one ? `“${one.name}”` : `${many.length} models`;
+  if (what === 'delete') { many.forEach(remove); attach(); changed(true); commit(`Remove ${label}`); }
   else if (what === 'duplicate') {
-    const t = getT(it.g), b = new THREE.Box3().setFromObject(it.g), w = b.max.x - b.min.x; t[0] = r3(t[0] + w * 1.1);
-    const c = await add(it.assetId, { name: it.name, t }); select(c); changed(true); commit(`Duplicate “${it.name}”`);
+    const b = new THREE.Box3(); many.forEach(x => b.expandByObject(x.g)); const w = b.max.x - b.min.x, made = [];
+    for (const x of many) { const t = getT(x.g); t[0] = r3(t[0] + w * 1.1); made.push(await add(x.assetId, { name: x.name, t })); }
+    C.multi = new Set(made); C.sel = made[made.length - 1]; attach(); changed(true); commit(`Duplicate ${label}`);
   }
-  else if (what === 'floor') { const b = new THREE.Box3().setFromObject(it.g); it.g.position.y -= b.min.y; it.g.updateMatrixWorld(true); attach(); fields(); changed(true); commit(`Drop “${it.name}” to the floor`); }
-  else if (what === 'reset') { it.g.quaternion.identity(); it.g.scale.set(1, 1, 1); it.g.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(it.g); it.g.position.y -= b.min.y; attach(); fields(); changed(true); commit(`Reset “${it.name}”`); }
-  else if (what === 'focus') { const b = new THREE.Box3().setFromObject(it.g), c = b.getCenter(new THREE.Vector3()), r = Math.max(b.getSize(new THREE.Vector3()).length() / 2, 0.01), dir = X.camera.position.clone().sub(X.controls.target).normalize(); X.flyTo(c.clone().addScaledVector(dir, r * 2.6), c); }
-  else if (what === 'hide') { it.hidden = !it.hidden; it.g.visible = !it.hidden; attach(); changed(true); commit(`${it.hidden ? 'Hide' : 'Show'} “${it.name}”`); }
-  else if (what === 'lock') { it.locked = !it.locked; attach(); panel(); commit(`${it.locked ? 'Lock' : 'Unlock'} “${it.name}”`); }
-  else if (what === 'rename') { const n = await X.libx.askText('Rename in this scene', it.name, 'Name', 'Rename'); if (n && n !== it.name) { it.name = n; it.g.name = n; panel(); commit('Rename to “' + n + '”'); } }
-  else if (what === 'viewer') { V.openAsset(it.assetId); }
+  else if (what === 'floor') { many.forEach(x => { const b = new THREE.Box3().setFromObject(x.g); x.g.position.y -= b.min.y; x.g.updateMatrixWorld(true); }); attach(); fields(); changed(true); commit(`Drop ${label} to the floor`); }
+  else if (what === 'reset') { many.forEach(x => { x.g.quaternion.identity(); x.g.scale.set(1, 1, 1); x.g.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(x.g); x.g.position.y -= b.min.y; x.g.updateMatrixWorld(true); }); attach(); fields(); changed(true); commit(`Reset ${label}`); }
+  else if (what === 'focus') { const b = new THREE.Box3(); many.forEach(x => b.expandByObject(x.g)); const c = b.getCenter(new THREE.Vector3()), r = Math.max(b.getSize(new THREE.Vector3()).length() / 2, 0.01), dir = X.camera.position.clone().sub(X.controls.target).normalize(); X.flyTo(c.clone().addScaledVector(dir, r * 2.6), c); }
+  else if (what === 'hide') { const to = !many[0].hidden; many.forEach(x => { x.hidden = to; x.g.visible = !to; }); attach(); changed(true); commit(`${to ? 'Hide' : 'Show'} ${label}`); }
+  else if (what === 'lock') { const to = !many[0].locked; many.forEach(x => { x.locked = to; }); attach(); panel(); commit(`${to ? 'Lock' : 'Unlock'} ${label}`); }
+  else if (what === 'rename' && one) { const n = await X.libx.askText('Rename in this scene', one.name, 'Name', 'Rename'); if (n && n !== one.name) { one.name = n.slice(0, 120); one.g.name = one.name; panel(); commit('Rename to “' + one.name + '”'); } }
+  else if (what === 'viewer' && one) { V.openAsset(one.assetId); }
 }
 async function pickModel() {
   const S = X.libx, list = S.lib.assets.slice().sort((a, b) => (b.lastOpenedAt || b.importedAt || 0) - (a.lastOpenedAt || a.importedAt || 0));
   if (!list.length) { X.toast('Your Library is empty. Import a model first.', 'info'); return; }
   const q = X.h('input', { type: 'search', placeholder: 'Search your Library', 'aria-label': 'Search your Library', class: 'cmpq' }), grid = X.h('div', { class: 'cmpgrid', role: 'list' });
-  let chosen = null;
+  let chosen = null, ov = null;
   const draw = () => { grid.textContent = ''; const t = q.value.trim().toLowerCase();
     list.filter(a => !t || a.name.toLowerCase().includes(t)).slice(0, 120).forEach(a => {
       const th = S.thumbURLs.get(a.id), u = th && (th.hero || Object.values(th)[0]);
-      grid.append(X.h('button', { class: 'cmpcard', role: 'listitem', title: 'Add ' + a.name, 'data-id': a.id, onclick: () => { chosen = a.id; ov && ov.querySelector('.macts .btn.primary') && ov.querySelector('.macts .btn.primary').click(); } },
+      grid.append(X.h('button', { class: 'cmpcard', role: 'listitem', title: 'Add ' + a.name, 'data-id': a.id, onclick: () => { chosen = a.id; const b = ov && ov.querySelector('.macts .btn.primary'); if (b) b.click(); } },
         u ? X.h('img', { src: u, alt: '' }) : X.h('i'), X.h('span', { text: a.name })));
     }); };
   q.oninput = draw; draw();
-  let ov = null; const p = S.modal({ title: 'Add a model to the scene', body: X.h('div', { class: 'cmpadd' }, q, grid), buttons: [{ label: 'Cancel', value: null }, { label: 'Add', kind: 'primary hidden-act', value: () => chosen }] });
-  ov = document.querySelector('.modal-ov:last-of-type');
+  const p = S.modal({ title: 'Add a model to the scene', body: X.h('div', { class: 'cmpadd' }, q, grid), buttons: [{ label: 'Cancel', value: null }, { label: 'Add', kind: 'primary hidden-act', value: () => chosen }] });
+  ov = [...document.querySelectorAll('.modal-ov')].pop();
   const id = await p; if (!id) return;
   try { const it = await add(id); select(it); changed(true); commit(`Add “${it.name}”`); if (C.items.length === 1) frameAll(); sizeHint(it); }
   catch (e) { X.toast('Could not add it: ' + (e.message || e), 'err'); }
@@ -212,15 +359,16 @@ function changed(structural) {
   panel(); X.redraw();
 }
 function title() {
+  if (!C.inside) return;
   const n = C.items.length, tris = C.stats ? C.stats.st.tris : 0;
-  const st = document.getElementById('subtitle'); if (st) st.textContent = 'Composition';
+  const st = document.getElementById('subtitle'); if (st) st.textContent = (C.scene ? C.scene.name : 'Composition') + (n && dirty() ? ' •' : '');
   const chip = document.getElementById('triChip'), tn = document.getElementById('triN');
   if (chip && tn) { chip.hidden = !n; tn.textContent = fmt(tris); chip.title = `${n} model${n === 1 ? '' : 's'} · ${tris.toLocaleString('en-US')} triangles`; }
 }
 
 /* ---------------- the panel ---------------- */
 function fields() {
-  const p = C.panel, it = C.sel; if (!p || !it) return;
+  const p = C.panel, it = C.sel; if (!p || !it || C.multi.size > 1) return;
   const e = new THREE.Euler().setFromQuaternion(it.g.quaternion, 'XYZ'), v = { px: it.g.position.x, py: it.g.position.y, pz: it.g.position.z, rx: THREE.MathUtils.radToDeg(e.x), ry: THREE.MathUtils.radToDeg(e.y), rz: THREE.MathUtils.radToDeg(e.z), sx: it.g.scale.x, sy: it.g.scale.y, sz: it.g.scale.z };
   p.querySelectorAll('[data-f]').forEach(inp => { if (document.activeElement !== inp) inp.value = String(Math.round(v[inp.dataset.f] * (inp.dataset.f[0] === 'r' ? 10 : 1000)) / (inp.dataset.f[0] === 'r' ? 10 : 1000)); });
 }
@@ -229,7 +377,7 @@ function fromFields() {
   const g = k => { const x = parseFloat(p.querySelector(`[data-f="${k}"]`).value); return isFinite(x) ? x : 0; };
   it.g.position.set(g('px'), g('py'), g('pz'));
   it.g.quaternion.setFromEuler(new THREE.Euler(...['rx', 'ry', 'rz'].map(k => THREE.MathUtils.degToRad(g(k))), 'XYZ'));
-  it.g.scale.set(...['sx', 'sy', 'sz'].map(k => Math.max(1e-4, g(k)) * (g(k) < 0 ? -1 : 1)));
+  it.g.scale.set(...['sx', 'sy', 'sz'].map(k => { const v = g(k); return Math.abs(v) < 1e-4 ? 1e-4 : v; }));
   it.g.updateMatrixWorld(true); attach(); changed(true); commit(`Edit “${it.name}”`);
 }
 const ICON = {
@@ -239,25 +387,27 @@ const ICON = {
   unlock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>',
 };
 function panel() {
-  let p = C.panel; if (!p) return;
-  const n = C.items.length, it = C.sel, phone = V.isPhone();
+  const p = C.panel; if (!p) return;
+  const n = C.items.length, it = C.sel, phone = V.isPhone(), many = C.multi.size > 1, open = p.classList.contains('open');
   const tool = (m, label, key) => `<button data-m="${m}" class="${C.mode === m ? 'on' : ''}" aria-pressed="${C.mode === m}" title="${label} (${key})">${label}</button>`;
-  const row = x => `<div class="crow${x === it ? ' on' : ''}${x.hidden ? ' off' : ''}" data-uid="${x.uid}" role="option" aria-selected="${x === it}" tabindex="0"><span class="cnm" title="${esc(x.name)}">${esc(x.name)}</span><em>${fmt(x.tris || 0)}</em>
+  const row = x => `<div class="crow${C.multi.has(x) ? ' on' : ''}${x === it ? ' lead' : ''}${x.hidden ? ' off' : ''}" data-uid="${x.uid}" role="option" aria-selected="${C.multi.has(x)}" tabindex="0"><span class="cnm" title="${esc(x.name)}">${esc(x.name)}</span><em>${fmt(x.tris || 0)}</em>
     <button class="cic" data-a="hide" aria-label="${x.hidden ? 'Show' : 'Hide'} ${esc(x.name)}" title="${x.hidden ? 'Show' : 'Hide'}">${x.hidden ? ICON.eyeOff : ICON.eye}</button>
     <button class="cic${x.locked ? ' lk' : ''}" data-a="lock" aria-label="${x.locked ? 'Unlock' : 'Lock'} ${esc(x.name)}" title="${x.locked ? 'Unlock (it can move again)' : 'Lock (so it can’t be moved by accident)'}">${x.locked ? ICON.lock : ICON.unlock}</button></div>`;
   const num = (f, lab, unit, step) => `<label class="cnum"><span>${lab}</span><input type="number" step="${step}" data-f="${f}" aria-label="${unit} ${lab}"></label>`;
-  p.innerHTML = `<div class="cph"><b>Scene</b><span class="hint">${n ? `${n} model${n === 1 ? '' : 's'}` : ''}</span>${phone ? `<button class="cic cexp" data-a="expand" aria-label="${p.classList.contains('open') ? 'Show less' : 'Show the scene list'}" aria-expanded="${p.classList.contains('open')}">${p.classList.contains('open') ? '▾' : '▴'}</button>` : ''}</div>
+  const name = C.scene ? C.scene.name : 'Unsaved scene';
+  p.innerHTML = `<div class="cph"><b class="cscname" title="${esc(name)}">${esc(name)}</b>${n && dirty() ? '<span class="cdirty" title="Changes not saved">●</span>' : ''}<span class="hint">${n ? `${n} model${n === 1 ? '' : 's'}` : ''}</span>${phone ? `<button class="cic cexp" data-a="expand" aria-label="${open ? 'Show less' : 'Show the scene list'}" aria-expanded="${open}">${open ? '▾' : '▴'}</button>` : ''}</div>
     <div class="cpacts"><button class="btn primary" data-a="add">+ Add model</button><button class="btn" data-a="frame" ${n ? '' : 'disabled'} title="Fit the whole scene in view">Frame all</button></div>
+    <div class="cpacts cfile"><button class="btn" data-a="save" ${n ? '' : 'disabled'} title="Save this scene on this device (Ctrl+S)">Save</button><button class="btn" data-a="scenes" title="Open, rename or delete saved scenes">Scenes…</button><button class="btn" data-a="export" ${n ? '' : 'disabled'} title="Download the scene as one GLB file">Export GLB</button></div>
     ${it ? `<div class="ctools"><div class="scnseg ctool" role="radiogroup" aria-label="Tool">${tool('translate', 'Move', 'W')}${tool('rotate', 'Rotate', 'E')}${tool('scale', 'Scale', 'R')}</div>
       <label class="csnap" title="Snap to steps: ${snapSteps().t} m, 15°, ×0.1"><span class="sw2"><input type="checkbox" data-a="snap" ${C.snap ? 'checked' : ''}><i></i></span>Snap</label></div>` : ''}
-    <div class="clist" role="listbox" aria-label="Models in the scene">${n ? C.items.map(row).join('') : '<p class="hint">Add models from your Library to build a scene. Each one is placed next to the last, on the floor.</p>'}</div>
-    ${it ? `<div class="csel"><div class="csh"><b title="${esc(it.name)}">${esc(it.name)}</b>${it.locked ? '<span class="hint">locked</span>' : ''}</div>
-      <div class="cgrid"><span>Position</span>${num('px', 'X', 'Position', 0.01)}${num('py', 'Y', 'Position', 0.01)}${num('pz', 'Z', 'Position', 0.01)}
+    <div class="clist" role="listbox" aria-multiselectable="true" aria-label="Models in the scene">${n ? C.items.map(row).join('') : '<p class="hint">Add models from your Library to build a scene. Each one is placed next to the last, on the floor.</p>'}</div>
+    ${it ? `<div class="csel"><div class="csh"><b title="${many ? '' : esc(it.name)}">${many ? C.multi.size + ' models selected' : esc(it.name)}</b>${!many && it.locked ? '<span class="hint">locked</span>' : ''}</div>
+      ${many ? '<p class="hint">The gizmo moves, turns and scales them together around the one you picked last.</p>' : `<div class="cgrid"><span>Position</span>${num('px', 'X', 'Position', 0.01)}${num('py', 'Y', 'Position', 0.01)}${num('pz', 'Z', 'Position', 0.01)}
         <span>Rotation°</span>${num('rx', 'X', 'Rotation', 1)}${num('ry', 'Y', 'Rotation', 1)}${num('rz', 'Z', 'Rotation', 1)}
-        <span>Scale</span>${num('sx', 'X', 'Scale', 0.01)}${num('sy', 'Y', 'Scale', 0.01)}${num('sz', 'Z', 'Scale', 0.01)}</div>
+        <span>Scale</span>${num('sx', 'X', 'Scale', 0.01)}${num('sy', 'Y', 'Scale', 0.01)}${num('sz', 'Z', 'Scale', 0.01)}</div>`}
       <div class="cacts"><button class="btn" data-a="floor" title="Put it on the floor">Drop to floor</button><button class="btn" data-a="duplicate" title="Duplicate (Ctrl+D)">Duplicate</button><button class="btn" data-a="focus" title="Look at it (F)">Focus</button>
-        <button class="btn" data-a="reset" title="Undo its rotation and scale">Reset</button><button class="btn" data-a="rename">Rename</button><button class="btn" data-a="viewer" title="Open this model in Viewer">Open in Viewer</button><button class="btn danger" data-a="delete" title="Remove from the scene (Delete)">Remove</button></div></div>` : ''}
-    <p class="hint ctip">${phone ? 'Tap a model to select it. Drag an arrow to move along it, or hold the middle and drag to move freely.' : 'Click a model to select it. Drag the gizmo’s middle to move freely; scroll while dragging to push it away or closer. W / E / R switch tools.'}</p>`;
+        <button class="btn" data-a="reset" title="Undo its rotation and scale">Reset</button>${many ? '' : '<button class="btn" data-a="rename">Rename</button><button class="btn" data-a="viewer" title="Open this model in Viewer">Open in Viewer</button>'}<button class="btn danger" data-a="delete" title="Remove from the scene (Delete)">Remove</button></div></div>` : ''}
+    <p class="hint ctip">${phone ? 'Tap a model to select it. Drag it with one finger to slide it on the floor, pinch on it to scale it, or use the gizmo’s arrows.' : 'Click a model to select it (Shift or Ctrl adds more). Drag the gizmo’s middle to move freely; scroll while dragging to push it away or closer. W / E / R switch tools.'}</p>`;
   p.querySelectorAll('[data-m]').forEach(b => b.onclick = () => setMode(b.dataset.m));
   p.querySelectorAll('[data-a]').forEach(b => {
     const a = b.dataset.a;
@@ -265,11 +415,13 @@ function panel() {
     b.onclick = e => {
       e.stopPropagation();
       if (a === 'add') return pickModel(); if (a === 'frame') return frameAll();
+      if (a === 'save') return saveScene(false); if (a === 'scenes') return scenesDialog(); if (a === 'export') return exportGLB();
       if (a === 'expand') { p.classList.toggle('open'); panel(); return; }
-      const r = b.closest('.crow'), x = r ? C.items.find(y => y.uid === +r.dataset.uid) : C.sel; act(a, x);
+      const r = b.closest('.crow'), x = r ? C.items.find(y => y.uid === +r.dataset.uid) : null; act(a, x);
     };
   });
-  p.querySelectorAll('.crow').forEach(r => { r.onclick = () => select(C.items.find(y => y.uid === +r.dataset.uid)); r.ondblclick = () => act('rename', C.items.find(y => y.uid === +r.dataset.uid)); r.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); r.click(); } }; });
+  p.querySelectorAll('.crow').forEach(r => { const x = () => C.items.find(y => y.uid === +r.dataset.uid);
+    r.onclick = e => select(x(), e.shiftKey || e.ctrlKey || e.metaKey); r.ondblclick = () => act('rename', x()); r.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(x(), e.shiftKey || e.ctrlKey); } }; });
   p.querySelectorAll('[data-f]').forEach(inp => { inp.onchange = fromFields; });
   fields();
 }
@@ -285,17 +437,22 @@ async function enter() {
   holder.add(C.root); C.root.visible = true;
   if (!C.panel) { C.panel = X.h('aside', { class: 'cpanel', id: 'compPanel', 'aria-label': 'Scene' }); document.body.append(C.panel); }
   C.panel.hidden = false; if (C.helper) C.helper.visible = true;
-  if (!C.restored) { C.restored = true; let d = null; try { d = localStorage.getItem(DRAFT); } catch {} if (d && d !== '[]') { await X.libx.histQuietRun(() => restore(d)); X.history.commit('comp'); } }
+  if (!C.restored) {
+    C.restored = true; let d = null; try { d = JSON.parse(localStorage.getItem(DRAFT) || 'null'); } catch {}
+    if (d) { const items = Array.isArray(d) ? d : d.items; if (!Array.isArray(d)) { C.scene = d.scene && typeof d.scene.id === 'string' && /^scene:\w+$/.test(d.scene.id) ? { id: d.scene.id, name: String(d.scene.name || 'Scene').slice(0, 120) } : null; }
+      if (Array.isArray(items) && items.length) { await X.libx.histQuietRun(() => restore(JSON.stringify(items))); X.history.commit('comp'); }
+      C.savedJson = !Array.isArray(d) && typeof d.saved === 'string' ? d.saved : '[]'; }
+  }
   V.COMPX.count = C.items.length; changed(false);
   if (C.mine) { X.camera.position.copy(C.mine.cam); X.controls.target.copy(C.mine.tgt); V.home = C.mine.home; X.camera.near = C.mine.near; X.camera.far = C.mine.far; X.camera.updateProjectionMatrix(); X.controls.minDistance = C.mine.minD; X.controls.maxDistance = C.mine.maxD; X.controls.update(); V.rebuildHelpers(C.mine.home ? C.mine.home.size : 2); V.applyRig(); }
   else if (C.items.length) { frameAll(); V.applyRig(); }
   else { V.frameBox(new THREE.Box3(new THREE.Vector3(-1, 0, -1), new THREE.Vector3(1, 1.2, 1)), true, new THREE.Vector3(0, 0.6, 0)); V.applyRig(); }
-  attach(); panel(); title(); V.vEmptySync(); X.redraw();
+  attach(); panel(); title(); V.vEmptySync(); X.redraw(); X.emit('composition');
 }
 function leave() {
   if (!C.inside) return; C.inside = false;
   C.mine = { cam: X.camera.position.clone(), tgt: X.controls.target.clone(), home: V.home, near: X.camera.near, far: X.camera.far, minD: X.controls.minDistance, maxD: X.controls.maxDistance };
-  if (C.tc) C.tc.detach(); if (C.helper) C.helper.visible = false; if (C.box) C.box.visible = false;
+  if (C.tc) C.tc.detach(); if (C.helper) C.helper.visible = false; boxes();
   C.root.removeFromParent(); if (C.panel) C.panel.hidden = true;
   const s = C.saved, holder = V.holder; C.saved = null;
   if (s) {
@@ -307,23 +464,28 @@ function leave() {
   }
   X.controls.enabled = true; V.applyRig(); V.renderStats();
   const st = document.getElementById('subtitle'); if (st) st.textContent = V.currentModel && V.curStats ? V.curStats.name : 'No model loaded';
-  X.redraw();
+  X.redraw(); X.emit('composition');
 }
 
 export function mount(ctx) {
   X = ctx; V = ctx.comp;
-  X.history.area('comp', { scope: 'comp', get: snapshot, set: async v => { await restore(v); try { localStorage.setItem(DRAFT, snapshot()); } catch {} }, label: () => C.lastLabel || 'Composition change' });
-  const el = X.renderer.domElement;
+  X.history.area('comp', { scope: 'comp', get: snapshot, set: async v => { await restore(v); draftSave(); }, label: () => C.lastLabel || 'Composition change' });
+  const el = X.renderer.domElement, host = el.parentElement;
   el.addEventListener('pointerdown', onDown, true); el.addEventListener('pointerup', onUp, true);
-  el.parentElement.addEventListener('wheel', onWheel, { capture: true, passive: false });
+  host.addEventListener('pointerdown', onTouchDown, true); host.addEventListener('pointermove', onTouchMove, true); host.addEventListener('pointerup', onTouchUp, true); host.addEventListener('pointercancel', onTouchUp, true);
+  host.addEventListener('wheel', onWheel, { capture: true, passive: false });
   window.addEventListener('keydown', onKey, true);
   X.on('model', () => { if (!C.inside) return; const m = V.currentModel; if (m) m.visible = false; if (C.saved) { C.saved.model = m; C.saved.modelVis = true; C.saved.stats = V.curStats; C.saved.home = V.home; C.saved.pos = V.holder.position.clone(); C.saved.cam = X.camera.position.clone(); C.saved.tgt = X.controls.target.clone(); } V.holder.position.set(0, 0, 0); });
+  const find = uid => C.items.find(x => x.uid === uid);
   return {
     enter, leave, add: async (id, o) => { const it = await add(id, o); changed(true); commit(`Add “${it.name}”`); if (C.items.length === 1) frameAll(); return it.uid; },
-    select: uid => select(C.items.find(x => x.uid === uid)), act: (a, uid) => act(a, uid ? C.items.find(x => x.uid === uid) : C.sel), mode: setMode, snap: v => { C.snap = !!v; applySnap(); panel(); },
-    move: (uid, t) => { const it = C.items.find(x => x.uid === uid); if (!it) return; setT(it.g, t); attach(); changed(true); commit(`Move “${it.name}”`); },
-    frameAll, clear: async () => { C.items.slice().forEach(remove); changed(true); commit('Clear the scene'); },
+    select: (uid, addTo) => select(find(uid), addTo), act: (a, uid) => act(a, uid ? find(uid) : null), mode: setMode, snap: v => { C.snap = !!v; applySnap(); panel(); },
+    move: (uid, t) => { const it = find(uid); if (!it) return; setT(it.g, t); attach(); changed(true); commit(`Move “${it.name}”`); },
+    frameAll, save: asNew => saveScene(asNew), open: id => openScene(id), newScene, scenes: scenesList, exportGLB, dialog: scenesDialog, lastExport: () => C.lastExport || null,
+    clear: async () => { C.items.slice().forEach(remove); changed(true); commit('Clear the scene'); },
+    root: () => C.root, gizmo: () => C.tc, backupText: async () => { const b = X.backupBlob ? await X.backupBlob(false) : null; return b ? b.text() : ''; },   /* tests: are scenes in a backup? */
     state: () => ({ inside: C.inside, items: C.items.map(it => ({ uid: it.uid, assetId: it.assetId, name: it.name, t: getT(it.g), hidden: it.hidden, locked: it.locked, tris: it.tris, world: new THREE.Box3().setFromObject(it.g).min.toArray().map(r3) })),
-      sel: C.sel ? C.sel.uid : null, mode: C.mode, snap: C.snap, attached: !!(C.tc && C.tc.object), loaded: C.src.size, tris: C.stats ? C.stats.st.tris : 0, shared: (() => { const s = new Set(); C.root && C.root.traverse(o => { if (o.isMesh) s.add(o.geometry.uuid); }); return s.size; })() }),
+      sel: C.sel ? C.sel.uid : null, multi: selList().map(x => x.uid), mode: C.mode, snap: C.snap, attached: !!(C.tc && C.tc.object), loaded: C.src.size, tris: C.stats ? C.stats.st.tris : 0,
+      scene: C.scene, dirty: dirty(), shared: (() => { const s = new Set(); C.root && C.root.traverse(o => { if (o.isMesh) s.add(o.geometry.uuid); }); return s.size; })() }),
   };
 }

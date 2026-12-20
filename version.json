@@ -1,1 +1,1 @@
-{"release": "14.32", "note": "Composition (first release): a new tab beside Viewer to arrange Library models into a scene, with a move/rotate/scale gizmo, snapping, an outliner and undo. Phone: only Libi lights up while its panel is open."}
+{"release": "14.33", "note": "Composition: save and open scenes, export a scene as GLB, multi-select, and phone gestures (slide with one finger, pinch to scale)."}

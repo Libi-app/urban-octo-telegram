@@ -4,6 +4,20 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.33 — 21 Dec 2026
+### Added
+- **Composition, completed (Phase 6 Part 1):**
+  - **Scenes:** Save (Ctrl+S, asks for a name the first time) and Scenes… to open, rename or delete scenes or start a new one. The panel and title show the scene's name, with ● / • while there are unsaved changes.
+    - Scenes are kept on this device and included in backups.
+    - A scene stores where each model goes, not copies of the models.
+  - **Export GLB:** the shown models in one file, under the scene's name. The licence check runs first.
+  - **Multi-select:** Shift or Ctrl click, or Ctrl+A. The gizmo moves, turns and scales them together, as one undo step. Drop to floor, Duplicate, Hide, Lock, Reset and Remove work on the whole selection.
+  - **Phones:**
+    - drag a selected model with one finger to slide it along the floor;
+    - put two fingers down with either one on the selected model and pinch to scale it;
+    - fingers anywhere else still move the camera;
+    - the gizmo's arrows and middle work as before.
+
 ## 14.32 — 21 Dec 2026
 ### Added
 - **Composition** (new tab beside Viewer; Phase 6 Part 1, first release): arrange Library models into a scene.

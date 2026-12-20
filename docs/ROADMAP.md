@@ -370,7 +370,7 @@ Reference: Paradigm 3D Viewer. Rules: keep every feature and format, never weake
 ## Phase 6: Composition and showing work ← next
 *Owner's idea (20 Dec 2026), agreed after Phase 5: build scenes from several models, like a level in Unreal or a layout in Maya. Every way of showing work (turntables, presentation shots, picture scenes) lives in Composition. It stays a layout-and-present tool: no physics, scripting or terrain. Inspection tools stay in Viewer.*
 
-**Part 1: Composition tab: place models in a scene (Medium)** ◐ *first release v14.32: tab, adding, gizmo, snapping, numbers, outliner, undo, draft. Still to do: saving scenes in the Library, GLB export, pinch-to-scale on phones, multi-select*
+**Part 1: Composition tab: place models in a scene (Medium)** ✓ *done in v14.32–v14.33. Scenes are saved under Composition → Scenes… and in backups, rather than as Library cards.*
 - A **Composition** tab next to Viewer (Library · Viewer · Composition · Libi).
 - Add models from the Library. The same model can be placed many times, and copies share their data in memory, so a row of 20 identical chairs costs about one chair.
 - **Move, rotate and scale** with a gizmo, like Maya and Unreal:
@@ -390,7 +390,7 @@ Reference: Paradigm 3D Viewer. Rules: keep every feature and format, never weake
 
 **Part 3: Showing it (Medium)**
 - **Turntable video** in Composition too (it also stays in Viewer → View, owner's choice), upgraded to MP4 and GIF, recorded frame by frame so every frame is smooth.
-- **Presentation mode:** save camera shots in order and play them with smooth moves, like slides in 3D.
+- **Presentation mode** — *Later (owner's decision, 21 Dec 2026)*: save camera shots in order and play them with smooth moves, like slides in 3D.
 - **Screenshots:** high resolution and transparent, from Composition too.
 
 **Part 4: Material variants (Light)**
