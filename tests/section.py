@@ -4,15 +4,36 @@ group, no planes on the materials, no caps). Runs on the engine the browser give
 import os as _os
 _HERE = _os.path.dirname(_os.path.abspath(__file__))
 exec(open(_os.path.join(_HERE, 'explode.py')).read().split('\nasync def main')[0])   # the same browser set-up and test car as the explode suite
-import io
-from PIL import Image
+import zlib
+class Image:   # a tiny PNG reader (8-bit RGB/RGBA screenshots), so the test needs nothing beyond Playwright
+    def __init__(self, data):
+        pos, idat = 8, b''
+        while pos < len(data):
+            n = struct.unpack('>I', data[pos:pos + 4])[0]; t = data[pos + 4:pos + 8]; c = data[pos + 8:pos + 8 + n]; pos += 12 + n
+            if t == b'IHDR': self.width, self.height, _, ct = struct.unpack('>IIBB', c[:10]); bpp = 4 if ct == 6 else 3
+            elif t == b'IDAT': idat += c
+        raw, st = zlib.decompress(idat), self.width * bpp; out = bytearray(self.height * st); prev = bytearray(st); i = 0
+        for y in range(self.height):
+            f = raw[i]; line = bytearray(raw[i + 1:i + 1 + st]); i += 1 + st
+            for x in range(st):
+                a = line[x - bpp] if x >= bpp else 0; b = prev[x]; cc = prev[x - bpp] if x >= bpp else 0
+                if f == 1: line[x] = (line[x] + a) & 255
+                elif f == 2: line[x] = (line[x] + b) & 255
+                elif f == 3: line[x] = (line[x] + ((a + b) >> 1)) & 255
+                elif f == 4:
+                    p0 = a + b - cc; pa, pb, pc = abs(p0 - a), abs(p0 - b), abs(p0 - cc)
+                    line[x] = (line[x] + (a if pa <= pb and pa <= pc else b if pb <= pc else cc)) & 255
+            out[y * st:(y + 1) * st] = line; prev = line
+        self.px, self.bpp = out, bpp
+    def load(self): return self
+    def __getitem__(self, xy): o = (xy[1] * self.width + xy[0]) * self.bpp; return self.px[o], self.px[o + 1], self.px[o + 2]
 
 async def sec(pg, js): return await pg.evaluate("(async () => { const a = await window.__viewer.feature('section'); " + js + " })()")
 async def shot(pg):
     await pg.wait_for_timeout(400)
     r = await pg.evaluate("(() => { const q = window.__viewer.renderer.domElement.getBoundingClientRect(); return { x: q.left, y: q.top, width: q.width, height: q.height }; })()")
     r = { 'x': r['x'] + r['width'] * 0.1, 'y': r['y'] + r['height'] * 0.2, 'width': r['width'] * 0.48, 'height': r['height'] * 0.64 }   # the model, not the panels or toasts
-    b = await pg.screenshot(clip=r); return Image.open(io.BytesIO(b)).convert('RGB')
+    b = await pg.screenshot(clip=r); return Image(b)
 def diff(a, b):
     w, h = min(a.width, b.width), min(a.height, b.height); n = 0; pa, pb = a.load(), b.load()
     for y in range(0, h, 3):
