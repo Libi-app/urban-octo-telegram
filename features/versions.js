@@ -147,5 +147,6 @@ async function dialog(id) {
 
 export async function mount(ctx) {
   X = ctx; S = ctx.libx;
-  return { dialog, fold, addFromFiles, restore, view, download, list, prune };
+  return { dialog, fold, addFromFiles, restore, view, download, list, prune,
+    replace: (id, next) => become(asset(id), next), details: a => details(a) };   /* v14.37: batch tools save a converted or optimised file as the newest version */
 }

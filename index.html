@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-NzKQDufgOwj1oR668Jo6RubGu0usY0EAoM4Vgl6Jqd0=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-xv3Gmp5mZHkm5N/pW5PUlFP/qT63yGRszy1FVci1CNI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://libi-relay.huangswork.workers.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-GE2U3CDvi04ZRQO/6k8KAf3zf/SLMQ+aYpzB3hSHIiY=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-57R/HuqtegUNbWpcxD5zqYC6bYn29pPODW+LPN9pz0s='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://libi-relay.huangswork.workers.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
 <meta name="libi-relay" content="wss://libi-relay.huangswork.workers.dev">
 <meta charset="utf-8">
-<meta name="release" content="14.36">
+<meta name="release" content="14.37">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Libi — 3D asset library</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -31,6 +31,7 @@
   "./diag/diagnostics.js": "./diag/diagnostics.js?v=WsUffvrm5c",
   "./features/artist.js": "./features/artist.js?v=jbrn8f94Yz",
   "./features/backdrop.js": "./features/backdrop.js?v=s1RLh3aBPS",
+  "./features/batch.js": "./features/batch.js?v=ovNgv0y8Es",
   "./features/command-search.js": "./features/command-search.js?v=qTTf2TeKAZ",
   "./features/compose.js": "./features/compose.js?v=c6RTm3gpYd",
   "./features/explode.js": "./features/explode.js?v=dy88iRZj5F",
@@ -41,7 +42,7 @@
   "./features/turntable.js": "./features/turntable.js?v=TaMPSodACp",
   "./features/variants.js": "./features/variants.js?v=v4CCyNml5A",
   "./features/vdiff.js": "./features/vdiff.js?v=R8QPsS3pgz",
-  "./features/versions.js": "./features/versions.js?v=bpiYF6k7By",
+  "./features/versions.js": "./features/versions.js?v=c4Etcp5Kjp",
   "./features/welcome.js": "./features/welcome.js?v=D3CaDevZbQ",
   "./workers/fbx.js": "./workers/fbx.js?v=tijvutFgk9",
   "./workers/gif.js": "./workers/gif.js?v=AxgyJegYJs",
@@ -68,6 +69,7 @@
   "./diag/diagnostics.js": "sha256-W/sUffvrm5cQhIOxVk8oolY5Dt2ULwkhvpCwrtrHgpE=",
   "./features/artist.js": "sha256-jbrn8f94YzIarQZ9uvsEKQzm3D4Ik5dUKNtAncYBFNI=",
   "./features/backdrop.js": "sha256-s1RLh3aBPSRNJV9v4gKzhQDSJbh99nm93QYVW0HSVns=",
+  "./features/batch.js": "sha256-ovNgv0y8Eso1nsD75L57WzN5v7zBdNZT9j3Sn5mov1M=",
   "./features/command-search.js": "sha256-qTTf2TeKAZE5Pph3/UliTSgwz+GGhc/dmS8qrkEllFE=",
   "./features/compose.js": "sha256-c6RTm3gpYdZEC6QJMR6BvnGMRl8DuLnbSI0UzAF+vgs=",
   "./features/explode.js": "sha256-dy88iRZj5FDwcBaJ5BcN4dYIwD8oiZBlmBcgUprYQYo=",
@@ -78,7 +80,7 @@
   "./features/turntable.js": "sha256-TaM+PS+odACpIoCMOtynMoZeV4x5lZxZA0OhudMZa5o=",
   "./features/variants.js": "sha256-v4CCyNml5AvRd7oIusgWBvXokuROWrbLp22zo6ZGOPE=",
   "./features/vdiff.js": "sha256-R8QPsS3pgzvNevf0NXMMyIqKTKttjqbpXBW/cNab5Hs=",
-  "./features/versions.js": "sha256-bpiYF6k7ByBenoVadAnsN7T3ctReKaBhE9aUSWdHbMk=",
+  "./features/versions.js": "sha256-c4Etcp5KjpzaGx35Q2g13SF3t+ZTMlb147GPik+n7Pk=",
   "./features/welcome.js": "sha256-D3CaDevZbQqR0ZAHPi7KOd8A0iaTq2zVKpBhCjdGuEU=",
   "./vendor/three/build/three.core.js": "sha256-YT43D3Zjj974OSZkK/JW3JYVaEki3hzh9jqFg+XXhXg=",
   "./vendor/three/build/three.module.js": "sha256-EE9WFFiZciCUVWSQ14eq4GF8wvwzgvMd8C1yTqGu40E=",
@@ -158,6 +160,7 @@
   "./diag/diagnostics.js?v=WsUffvrm5c": "sha256-W/sUffvrm5cQhIOxVk8oolY5Dt2ULwkhvpCwrtrHgpE=",
   "./features/artist.js?v=jbrn8f94Yz": "sha256-jbrn8f94YzIarQZ9uvsEKQzm3D4Ik5dUKNtAncYBFNI=",
   "./features/backdrop.js?v=s1RLh3aBPS": "sha256-s1RLh3aBPSRNJV9v4gKzhQDSJbh99nm93QYVW0HSVns=",
+  "./features/batch.js?v=ovNgv0y8Es": "sha256-ovNgv0y8Eso1nsD75L57WzN5v7zBdNZT9j3Sn5mov1M=",
   "./features/command-search.js?v=qTTf2TeKAZ": "sha256-qTTf2TeKAZE5Pph3/UliTSgwz+GGhc/dmS8qrkEllFE=",
   "./features/compose.js?v=c6RTm3gpYd": "sha256-c6RTm3gpYdZEC6QJMR6BvnGMRl8DuLnbSI0UzAF+vgs=",
   "./features/explode.js?v=dy88iRZj5F": "sha256-dy88iRZj5FDwcBaJ5BcN4dYIwD8oiZBlmBcgUprYQYo=",
@@ -168,7 +171,7 @@
   "./features/turntable.js?v=TaMPSodACp": "sha256-TaM+PS+odACpIoCMOtynMoZeV4x5lZxZA0OhudMZa5o=",
   "./features/variants.js?v=v4CCyNml5A": "sha256-v4CCyNml5AvRd7oIusgWBvXokuROWrbLp22zo6ZGOPE=",
   "./features/vdiff.js?v=R8QPsS3pgz": "sha256-R8QPsS3pgzvNevf0NXMMyIqKTKttjqbpXBW/cNab5Hs=",
-  "./features/versions.js?v=bpiYF6k7By": "sha256-bpiYF6k7ByBenoVadAnsN7T3ctReKaBhE9aUSWdHbMk=",
+  "./features/versions.js?v=c4Etcp5Kjp": "sha256-c4Etcp5KjpzaGx35Q2g13SF3t+ZTMlb147GPik+n7Pk=",
   "./features/welcome.js?v=D3CaDevZbQ": "sha256-D3CaDevZbQqR0ZAHPi7KOd8A0iaTq2zVKpBhCjdGuEU=",
   "./workers/fbx.js?v=tijvutFgk9": "sha256-tijvutFgk9ImaWQEY6il1Uys4Xh66bvLppxAzqLy6cI=",
   "./workers/gif.js?v=AxgyJegYJs": "sha256-Axg/yJegYJsDNKR+uR4iIVJcRwQMTCM2Wmbu2Qr56B0=",
@@ -1400,6 +1403,17 @@ body.bgtex .title #subtitle{text-shadow:0 1px 3px rgba(0,0,0,.7)}body.bgtex .tit
 .bdpop{position:fixed;z-index:90;width:276px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow:auto;background:#1c2028;border:1px solid var(--line);border-radius:12px;padding:10px 10px 8px;box-shadow:0 12px 34px rgba(0,0,0,.55)}
 html.light .bdpop{background:#f6f7f9;border-color:rgba(0,0,0,.1);box-shadow:0 12px 34px rgba(0,0,0,.18)}html.light .bdt:hover{background:rgba(0,0,0,.05)}html.light .bdsw{box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
 .vtsep{display:block;height:1px;margin:3px 8px;background:var(--line)}.vtpop{width:340px}.vtpop .row{margin:6px 0}
+/* v14.37: Batch tools */
+.modal:has(.bform){width:min(480px,94vw);max-width:94vw}.bform{display:flex;flex-direction:column;gap:8px;min-width:0}.bform p{overflow-wrap:anywhere}.bform .hint{margin:0}
+.brow{display:grid;grid-template-columns:96px 1fr;align-items:center;gap:8px}.brow select,.brow input[type=text]{width:100%}
+.brow.bchk{grid-template-columns:auto 1fr}.bsub{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-top:4px}
+.bprev{font-size:12px;display:flex;flex-direction:column;gap:2px;max-height:140px;overflow:auto}.bprev span{color:var(--muted)}
+.warnline{margin:0;color:#f0b45a;font-size:13px}
+.modal:has(.breport){width:min(980px,96vw);max-width:96vw}
+.btable{max-height:min(60vh,520px);overflow:auto;border:1px solid var(--line);border-radius:8px}
+.btable table{border-collapse:collapse;width:100%;font-size:12px}.btable th,.btable td{padding:6px 8px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}
+.btable th{position:sticky;top:0;background:#1c2028;font-weight:600}.btable td.bi{white-space:normal;min-width:180px}.btable td.bn{max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.btable tr.bad td.bi{color:#f0b45a}.bok{color:#7fd18b}
 /* v14.36: Variants panel */
 .vlist{display:flex;flex-direction:column;gap:3px;margin:2px 0 8px}
 .vrow{display:flex;align-items:center;gap:8px;padding:6px 6px;border-radius:8px;cursor:pointer;border:1px solid transparent;min-height:36px}
@@ -4987,17 +5001,17 @@ function renderBulk() {
   const bar = $('bulk'), n = lib.sel.size; bar.hidden = !n; if (!n) return;
   const list = selList(), allFav = list.every(a => a.favorite), realCol = lib.cols.some(c => c.id === lib.col);
   bar.textContent = '';
-  bar.append(h('b', { text: `${fmtN(n)} selected` }),
+  bar.append(...[h('b', { text: `${fmtN(n)} selected` }),
     h('button', { class: 'btn', onclick: () => setFavorite(selList(), !allFav) }, allFav ? '☆ Unfavorite' : '★ Favorite'),
     h('button', { class: 'btn', onclick: e => popMenu(e.currentTarget, [...lib.cols.map(c => ({ label: c.name, fn: () => addToCollection(selList(), c.id) })),
       { label: '+ New collection…', fn: async () => { const nm = await askText('New collection', '', 'e.g. Characters', 'Create'); if (!nm) return; const c = await createCollection(nm); if (c) addToCollection(selList(), c.id); } }]) }, 'Add to collection ▾'),
     realCol ? h('button', { class: 'btn', onclick: () => removeFromCollection(selList(), lib.col) }, 'Remove from this collection') : null,
     h('button', { class: 'btn', onclick: () => bulkTags(selList()) }, 'Tags…'),
-    h('button', { class: 'btn', onclick: () => batchThumbs(selList(), plural(selList().length, 'selected asset')) }, 'Rebuild thumbnails'),
+    h('button', { class: 'btn', id: 'bulkBatch', 'aria-haspopup': 'menu', title: 'Check, optimise, convert, rename or download the selected models', onclick: async e => { const b = e.currentTarget; try { popMenu(b, [...(await featureLoad('batch')).menu(), { label: 'Rebuild thumbnails', fn: () => batchThumbs(selList(), plural(selList().length, 'selected asset')) }]); } catch (err) { logErr('batch', err); toast('Batch tools couldn’t load.', 'err'); } } }, 'Batch ▾'),   /* v14.37 (Phase 6 · Part 5); Rebuild thumbnails moved in here */
     h('button', { class: 'btn', onclick: () => bulkDelete(selList()) }, 'Delete…'),
     h('span', { style: 'flex:1' }),
     lib.cur.length > n ? h('button', { class: 'btn', onclick: selAll }, `Select all ${fmtN(lib.cur.length)}`) : null,
-    h('button', { class: 'btn', onclick: selClear }, 'Clear'));
+    h('button', { class: 'btn', onclick: selClear }, 'Clear')].filter(Boolean));   /* v14.37: an empty slot used to show as the word “null” */
 }
 
 /* --- drag & drop (cards → sidebar collections, favorites, tags) --- */
@@ -8134,6 +8148,8 @@ const FX_CTX = {
     importOne: (g, label) => importOne(g, label), groupFiles: f => groupFiles(f), openAsset: id => openAsset(id), parseModel: (m, s, j) => parseModel(m, s, j), jobRun: fn => jobRun(fn),
     show: (...a) => show(...a), saveAsset: a => saveAsset(a), loading: (on, t) => loading(on, t), get settings() { return settings; }, fmtDate: t => fmtDate(t), currentAsset: () => currentAsset,
     licenceGate: (l, w) => licenceGate(l, w),
+    computeStats: o => computeStats(o), disposeObject: o => disposeObject(o), progressDialog: t => progressDialog(t), optBuild: (g, m, k) => optBuild(g, m, k), restoreExtras: a => restoreExtras(a),   /* v14.37: batch tools */
+    selected: () => selList(), select: ids => { lib.sel = new Set(ids); syncSelUI(); }, downloadBlob: (n, b) => downloadBlob(n, b), get busy() { return batchBusy; }, set busy(v) { batchBusy = !!v; },
     relay: () => RELAY_URL, modal: o => modal(o), confirmBox: (...a) => confirmBox(...a), newIds: () => newIds, askText: (...a) => askText(...a) },
   openFirst: async () => { if (!lib.assets.length) await addSample(); const a = lib.assets.find(x => /sample/i.test(x.name)) || lib.assets[0]; if (a) await openAsset(a.id); },
   /* v13.7: a feature that changes something registers it here so Ctrl+Z covers it (see docs/FEATURES.md) */
@@ -8539,6 +8555,9 @@ defineFeature({ id: 'backdrop', title: 'Backdrop', file: './features/backdrop.js
 defineFeature({ id: 'texcheck', title: 'Texture inspector', file: './features/texcheck.js',   /* v14.29: loaded when Material → Textures opens */
   commands: [{ id: 'tex.inspect', label: 'Texture inspector', keywords: 'textures maps channels normal map colour space srgb duplicate memory', run: () => { if (!currentModel) return; const r = document.querySelector('.ritem[data-sec="mat"]'); if (r && !r.classList.contains('on')) r.click(); const d = $('texSec'); d.open = true; renderTextures(); setTimeout(() => d.scrollIntoView({ block: 'start', behavior: 'smooth' }), 120); } }] });
 defineFeature({ id: 'versions', title: 'Versions', file: './features/versions.js' });
+defineFeature({ id: 'batch', title: 'Batch tools', file: './features/batch.js',   /* v14.37 (Phase 6 · Part 5) */
+  commands: [['Check…', 'check budget triangles textures report'], ['Optimise…', 'optimise optimize reduce triangles shrink textures lighter'], ['Convert to GLB…', 'convert glb fbx obj gltf export'], ['Rename…', 'rename names prefix suffix'], ['Download files (zip)', 'download zip export files']].map(([n, k], i) => ({ id: 'batch.' + i, label: 'Batch: ' + n.replace('…', '') + ' selected models', keywords: 'batch many selected bulk ' + k,
+    run: async () => { if (!lib.sel.size) { toast('Select models in the Library first (Ctrl+click or tick them).', 'info', 4000); return; } (await featureLoad('batch')).menu()[i].fn(); } })) });
 defineFeature({ id: 'variants', title: 'Variants', file: './features/variants.js',   /* v14.36 (Phase 6 · Part 4) */
   commands: [{ id: 'variants.open', label: 'Variants (colourways)', keywords: 'variant colourway colorway material colour color swap finish configurator', run: () => { if (!VTP.open || VTP.open.btn !== $('vtVar')) varPop(); } }] });
 defineFeature({ id: 'vdiff', title: 'Version diff', file: './features/vdiff.js',   /* v14.31 (Phase 5 · Part 5): loaded when Compare is used */

@@ -4,6 +4,38 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.37 — Batch tools (Phase 6 · Part 5; the last part of the overnight run)
+- **features/batch.js (about 27 KB, loaded on first use from the bulk bar's Batch ▾):**
+  - **Order:** one model at a time through `run()`, with progress and Cancel. Another batch job can't start at the same time (shares `batchBusy` with Rebuild thumbnails).
+  - **Afterwards:** the model you had open is opened again if a job used the Viewer.
+- **Check:** `parseModel`, then `measure()`:
+  - computeStats, plus draw calls (groups) and textures (each once, with size);
+  - GPU memory estimated at w·h·4·1.33, or w·h for compressed textures;
+  - textured meshes without UVs, bounding size and animations.
+  
+  `issues()` compares the results with three budgets. CSV cells starting with = + - @ get a `'` so a spreadsheet can't run them.
+- **Optimise / Convert:** `rebuild()`:
+  - **Parse:** if the model has material edits, it is shown in the Viewer and `restoreExtras` applies them, so they are baked into the export. LOD swaps are only inside `drawScene`, so the export sees the original geometry.
+  - **Refused:** models with KTX2 (compressed) textures, which GLTFExporter can't write.
+  - **Weld:** `weld()` gives meshes without an index shared corners with `mergeVertices`. When optimising, flat-shaded meshes, where nothing merges because every corner has its own normal, first get `toCreasedNormals(30°)`. Without this the optimiser's LockBorder kept the whole OBJ ball (0 triangles removed). Convert uses only the lossless merge.
+  - **Reduce:** `optBuild` (the existing meshoptimizer worker) on meshes of at least 2,000 triangles; skinned and morph meshes are skipped.
+  - **Textures:** shrunk on a canvas; GLTFExporter keeps the texture's mimeType.
+  - **Export and check:** GLTFExporter (binary, with animations), then the GLB is parsed again and compared. Any mismatch throws and nothing is saved.
+  - **Save:** `versions.replace()`, which is the existing `become()` and keeps the old file under Versions, now exported together with `details()`. The stale `opt:` and `optshot:` caches are dropped.
+- **Rename:** the Library names change, with one `scope:'lib'` undo step.
+- **Zip:** our own writer: CRC-32, UTF-8 names, deflate-raw through `CompressionStream` when it saves at least 5%, otherwise stored. Refuses more than 4 GB (no zip64). Licence check (`licenceGate(…, 'file')`) before downloading files.
+- **Core:** libx gains computeStats, disposeObject, progressDialog, optBuild, restoreExtras, selected, select, downloadBlob and busy. The bulk bar gets Batch ▾ (Rebuild thumbnails moved in). Ctrl+K gets five "Batch: …" commands.
+- **Fixed:** `renderBulk` appended `null` as text when not in a collection.
+- **Measured (software rendering):** Check of 3 models in 0.26 s; Optimise of a 120k-triangle OBJ plus a 2600 px poster in 1.5 s. Startup grows by 0.9 KB gzipped (the button and CSS).
+- **Tests:** new `tests/batch.py` (31 checks):
+  - menu; no stray text; dialog fits;
+  - Check numbers, flags and table; CSV and its formula guard; select-to-fix;
+  - Optimise: triangles to about 25%, texture to 2048 px, versions kept, toast, it opens, the original comes back from Versions;
+  - Convert: same triangles, GLB skipped; zip download leaves the Library alone; the Viewer is put back;
+  - a missing file is reported while the others are done; material edits are baked;
+  - Rename with preview, numbering and undo; Download zip (valid, deflated, folders); commands;
+  - phone report fit.
+
 ## v14.36 — Material variants (Phase 6 · Part 4)
 - **features/variants.js:**
   - **What a variant stores:** for each material (in traverse order, also matched by name when both have one): color, emissive, emissiveIntensity, roughness, metalness, opacity, clearcoat and clearcoatRoughness.

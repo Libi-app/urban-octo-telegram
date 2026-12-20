@@ -4,6 +4,24 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.37 — 21 Dec 2026
+### Added
+- **Batch tools in the Library** (Phase 6 Part 5): select models, then **Batch ▾** (also in Ctrl+K as "Batch: …"):
+  - **Check:** reads each model and compares it with a budget (Phone & web, Desktop real-time, or No limits). It reports triangles, draw calls, textures and the largest texture, GPU memory, file size, missing files, textured parts without UVs, and odd units. Results can go to a CSV, and **Select the ones to fix** picks the models with problems.
+  - **Optimise:** keeps 50%, 25% or 10% of the triangles in parts over 2,000, and/or shrinks textures to at most 2048 or 1024 px. Animated (skinned) parts and shape keys are left alone. Example from the tests: a 120k-triangle OBJ went to 30k triangles and from 3.9 MB to 534 KB.
+  - **Convert to GLB:** FBX, OBJ, glTF with its files, STL and the rest each become one GLB, with the same triangles. Models already in GLB are skipped. Results can also be downloaded as a zip, leaving the Library as it was.
+  - **Rename:** add text before or after, replace text, or number the models, with a preview. Ctrl+Z undoes it.
+  - **Download files (zip):** each model's files go in their own folder.
+- **Optimise and Convert are safe:**
+  - Each new file is read back and checked before it is saved: same parts, triangles as expected, no texture or animation lost, same size in space.
+  - The old file is kept under **Versions**. If Settings keeps no versions, Libi asks first.
+  - Material edits are baked into the new file.
+  - A model that can't be read is reported and left alone; the rest are still done.
+### Changed
+- "Rebuild thumbnails" moved into Batch ▾.
+### Fixed
+- The selection bar could show the word "null" when you weren't inside a collection.
+
 ## 14.36 — 21 Dec 2026
 ### Added
 - **Material variants (colourways)** (Phase 6 Part 4; left toolbar → Variants, or Ctrl+K → "Variants"):

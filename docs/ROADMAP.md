@@ -397,7 +397,7 @@ Reference: Paradigm 3D Viewer. Rules: keep every feature and format, never weake
 - Save colourways and switch them with one tap. Switching only swaps material settings; the model isn't reloaded.
 - It becomes a client configurator in Phase 10.
 
-**Part 5: Batch tools in the Library**
+**Part 5: Batch tools in the Library** ✓ *done in v14.37 (Batch ▾ in the selection bar: Check against a budget, Optimise, Convert to GLB, Rename, Download as zip; old files kept under Versions)*
 - Optimise, convert or check many models at once.
 
 **Part 6: AR on phones (Medium, phones that support AR only)** — *Later*
