@@ -365,36 +365,42 @@ Reference: Paradigm 3D Viewer. Rules: keep every feature and format, never weake
 - The comparison runs in a background worker, once per pair. On Low it shows changed parts only.
 - *Needs:* Phase 3 Part 1 (versions).
 
-**Part 6: Engine preflight check (Light)**
-- Before sending to Unreal or Unity, check names (SM_, SK_, T_), pivot, scale units, forward axis and texture sizes, with one-click fixes where possible.
-- It reuses Model health measurements and runs only when asked. It also feeds Phase 7's "Send to".
-
 ---
 
-## Phase 6: Showing work
-*Sharing what you made, locally, before the cloud exists.*
+## Phase 6: Composition and showing work
+*Owner's idea (20 Dec 2026), agreed after Phase 5: build scenes from several models, like a level in Unreal or a layout in Maya. Every way of showing work (turntables, presentation shots, picture scenes) lives in Composition. It stays a layout-and-present tool: no physics, scripting or terrain. Inspection tools stay in Viewer.*
 
-**Part 1: Better screenshots and backgrounds (Light)** ◐ *backdrops done in v14.30; high-resolution and transparent screenshots already exist (View → Screenshot)*
-- Transparent and high-resolution screenshots.
-- Background choices: gradient, solid colour, or a photo-style environment.
+**Part 1: Composition tab: place models in a scene (Medium)**
+- A **Composition** tab next to Viewer (Library · Viewer · Composition · Libi).
+- Add models from the Library. The same model can be placed many times, and copies share their data in memory, so a row of 20 identical chairs costs about one chair.
+- **Move, rotate and scale** with a gizmo, like Maya and Unreal:
+  - X / Y / Z handles, and W / E / R to switch tools;
+  - snapping (grid, 15°, scale steps), drop to floor, exact numbers in the side panel.
+- **Free move:**
+  - desktop: hold the gizmo's middle and drag to slide the model; scroll while holding to push it nearer or farther;
+  - phone: tap to select, X / Y / Z handles as on desktop, hold the middle and drag to move, pinch to scale. A pinch that starts on the selected model scales it; anywhere else it zooms the camera.
+- **Outliner:** a list of everything in the scene (rename, hide, lock, duplicate, delete, multi-select), with undo and redo for every change.
+- **Saving:** scenes are saved in the Library as their own items. A scene stores where each model goes, not copies of the models, so it stays small. It can be exported as one GLB.
+- A triangle total for the whole scene, with a warning when it gets heavy for phones.
 
-**Part 2: Turntable export upgrade (Medium: on demand only, and phones record at lower resolution)**
-- Libi already has a turntable recorder (View → Turntable video), but it saves WebM, which many apps and social sites don't accept.
-- Upgrade it to MP4 and GIF, recorded frame by frame like the Libi ad, so every frame is smooth even on slower devices.
+**Part 2: Scene look (Light to Medium)**
+- Backdrops (done in v14.30) and lighting per scene.
+- **Picture scenes:** 360° environments that both light the model and show behind it, own copies of free CC0 photos from Poly Haven, 1K, downloaded only when first picked. A photo studio, a showroom or garage, overcast outdoors and a sunset. A blur slider and a ground shadow.
+
+**Part 3: Showing it (Medium)**
+- **Turntable video** in Composition too (it also stays in Viewer → View, owner's choice), upgraded to MP4 and GIF, recorded frame by frame so every frame is smooth.
+- **Presentation mode:** save camera shots in order and play them with smooth moves, like slides in 3D.
+- **Screenshots:** high resolution and transparent, from Composition too.
 
 **Part 4: Material variants (Light)**
 - Save colourways and switch them with one tap. Switching only swaps material settings; the model isn't reloaded.
 - It becomes a client configurator in Phase 10.
 
-**Part 5: Presentation mode (Light)**
-- Save camera shots in order and play them with smooth moves, like slides in 3D.
-- It works with Follow mode in Phase 10.
+**Part 5: Batch tools in the Library**
+- Optimise, convert or check many models at once.
 
 **Part 6: AR on phones (Medium, phones that support AR only)** — *Later*
-- Place the model in your room through the phone camera.
-
-**Part 7: Batch tools in the Library**
-- Optimise, convert or check many models at once.
+- Place the model (or a whole composition) in your room through the phone camera.
 
 ---
 
@@ -404,7 +410,12 @@ Reference: Paradigm 3D Viewer. Rules: keep every feature and format, never weake
 
 ## Phase 7: Send to Maya, Blender and Unreal
 *One click in Libi sends the model, with its animations, into another program.*
-*Needs: Phase 5 Part 6 (preflight). Note: the Maya parts below assumed the removed Live Link script and need re-planning if this phase is picked up.*
+*Note: the Maya parts below assumed the removed Live Link script and need re-planning if this phase is picked up.*
+*Engine preflight moved here from Phase 5 (owner's decision, 20 Dec 2026): it's only worth doing together with Send to.*
+
+**Part 0: Engine preflight check (Light)**
+- Before sending to Unreal or Unity, check names (SM_, SK_, T_), pivot, scale units, forward axis and texture sizes, with one-click fixes where possible.
+- It reuses Model health measurements and runs only when asked.
 
 **How it works**
 - A **Send to ▸ Maya / Blender / Unreal** button (its home is set in Phase 2). Libi writes the model into a shared "inbox" folder on the owner's PC.
