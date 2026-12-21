@@ -42,6 +42,8 @@ async def main():
             await ctx.add_init_script(SHIM); await ctx.add_init_script("try { localStorage.setItem('link.device', '%s'); localStorage.setItem('link.mode', 'all') } catch {}" % {'A': 'z99999999999', 'B': 'a00000000000'}[name])
             pg = await ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:200])); await start(pg); return ctx, pg, errs
         cA, A, eA = await device('A'); cB, B, eB = await device('B')
+        if _os.environ.get('LIBI_CPU_SLOW'):   # optional: a slower phone or test machine
+            for c, pg_ in ((cA, A), (cB, B)): await (await c.new_cdp_session(pg_)).send('Emulation.setCPUThrottlingRate', {'rate': float(_os.environ['LIBI_CPU_SLOW'])})
         await A.set_input_files('#fileInput', FILES)
         await until(lambda: A.evaluate(f"window.__viewer.lib.assets.filter(a => !/^Sample/.test(a.name)).length >= {N} && !document.getElementById('loading').classList.contains('show')"), 400)
         await A.wait_for_timeout(2500)
@@ -57,22 +59,35 @@ async def main():
         await B.goto(url); await B.wait_for_timeout(1500); await B.evaluate("document.getElementById('lbStart') && document.getElementById('lbStart').click()")
         await until(lambda: B.evaluate("!![...document.querySelectorAll('.modal h4')].find(x => x.textContent === 'Link this device?')"), 15)
         await B.evaluate("[...document.querySelectorAll('.modal .macts .btn')].find(x => x.textContent === 'Link').click()")
-        t0 = time.time(); seen = {}; shots = {}; sent_ui = None
-        while time.time() - t0 < 120:
-            try: s = await B.evaluate(PROBE)
-            except Exception: await asyncio.sleep(0.15); continue
-            t = time.time() - t0; u = s['ui'] or {}
+        # the timeline is recorded inside the page (its own clock, every 100 ms, no storage reads), so a slow machine can't blur the order
+        await B.evaluate("""(() => { const V = window.__viewer, T0 = performance.now(); window.__tl = []; const tick = () => { const L = V.lib.assets.filter(a => !/^Sample/.test(a.name)), el = document.getElementById('linkIn');
+            window.__tl.push({ t: (performance.now() - T0) / 1000, n: L.length, files: L.filter(a => !a.away).length, cards: [...document.querySelectorAll('#libGrid .card')].filter(c => !/Sample/.test(c.textContent)).length,
+              ui: el ? { cls: el.className, text: el.innerText.replace(/\\s+/g, ' ').slice(0, 160), skel: el.querySelectorAll('.li-card').length, bar: !!el.querySelector('.li-bar') } : null }); }; tick(); window.__tlT = setInterval(tick, 100); })()""")
+        t0 = time.time(); shots = {}; sent_ui = None; done = False
+        while time.time() - t0 < 120 * float(_os.environ.get('LIBI_TIME_SCALE', '1')):
+            try:
+                last = await B.evaluate("(() => { const t = window.__tl; return t[t.length - 1]; })()")
+                if 'list' not in shots and last['ui'] and 'Bringing your library' in last['ui']['text']: shots['list'] = await B.screenshot(type='jpeg', quality=70)
+                if sent_ui is None: sent_ui = await A.evaluate("(() => { const e = document.getElementById('linkIn'); return e && /Sending (your models|the files) to/.test(e.innerText) ? e.innerText.replace(/\\s+/g, ' ') : null; })()")
+                if last['files'] >= N and not last['ui']:
+                    if done: break
+                    done = True   # one more sample, to see the screen gone for good
+            except Exception: pass
+            await asyncio.sleep(0.4)
+        await B.evaluate("clearInterval(window.__tlT)"); tl = await B.evaluate("window.__tl")
+        seen = {}
+        for s in tl:
+            u = s['ui'] or {}; t = s['t']
             if u and 'ui' not in seen: seen['ui'] = (t, u)
-            if u and 'Bringing your library' in u.get('text', '') and 'list' not in seen: seen['list'] = (t, s); shots['list'] = await B.screenshot(type='jpeg', quality=70)
+            if u and 'Bringing your library' in u.get('text', '') and 'list' not in seen: seen['list'] = (t, s)
             if u and 'Bringing the files' in u.get('text', '') and 'files' not in seen: seen['files'] = (t, s)
             if s['cards'] and 'card' not in seen: seen['card'] = (t, s)
             if s['cards'] >= N and 'cards' not in seen: seen['cards'] = (t, s)
             if s['files'] >= N and 'all' not in seen: seen['all'] = (t, s)
-            if sent_ui is None:
-                try: sent_ui = await A.evaluate("(() => { const e = document.getElementById('linkIn'); return e && /Sending (your models|the files) to/.test(e.innerText) ? e.innerText.replace(/\\s+/g, ' ') : null; })()")
-                except Exception: pass
-            if 'all' in seen and not u: seen['gone'] = (t, s); break
-            await asyncio.sleep(0.12)
+            if 'all' in seen and not u and 'gone' not in seen: seen['gone'] = (t, s)
+        # files on the device itself, checked once at the end
+        nf = await B.evaluate("(async () => { const V = window.__viewer; let n = 0; for (const a of V.lib.assets.filter(a => !/^Sample/.test(a.name))) if (await V.lt.blob(a.id)) n++; return n; })()")
+        if 'all' in seen: seen['all'] = (seen['all'][0], { **seen['all'][1], 'files': nf })
         print('NOTE  timeline:', {k: round(v[0], 2) for k, v in seen.items()})
         ui = seen.get('ui')
         ok('a progress screen shows within a second of pressing Link (it used to look like nothing was happening)', ui and ui[0] < 1.5, ui)
@@ -83,7 +98,7 @@ async def main():
         ok('cards appear in the Library while the sync is still going (it used to show nothing until the end)', c1 and al and c1[0] < al[0] * 0.5, [c1 and c1[0], al and al[0]])
         ok('pictures first: all 24 cards are there before the files are', ca and ca[1]['files'] < N, ca and ca[1])
         print(f'NOTE  first card {c1 and round(c1[0], 2)} s · all cards {ca and round(ca[0], 2)} s · all files {al and round(al[0], 2)} s (80 ms round trip, 20 Mbit/s)')
-        ok('all 24 cards within 8 s over an 80 ms, 20 Mbit/s connection', ca and ca[0] < 8 * float(_os.environ.get('LIBI_TIME_SCALE', '1')), ca and ca[0])
+        ok('all 24 cards within 8 s over an 80 ms, 20 Mbit/s connection (scaled on slow machines)', ca and ca[0] < 8 * float(_os.environ.get('LIBI_TIME_SCALE', '1')), ca and ca[0])
         fs = seen.get('files')
         ok('then it shows the files coming, in MB, and says models can already be opened', fs and re.search(r'\d+ of 24 models · [\d.]+ of [\d.]+ MB · you can open any model now', fs[1]['ui']['text']), fs and fs[1]['ui'])
         ok('every file arrives', al and al[1]['files'] == N, al and al[1])

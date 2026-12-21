@@ -39,6 +39,10 @@ Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
   - phone fit (two placeholders across); reduced motion.
   
   link (29), devices (18) and relayed (10) pass unchanged.
+- **Follow-up (tests only):**
+  - **Problem:** on GitHub's slower runner, linkspeed's polling read every blob on each sample. One sample took about 6 s while the page was busy, so the first card, all cards and all files all seemed to arrive at the same moment, and two order checks failed.
+  - **Fix:** the timeline is now recorded inside the page every 100 ms, on its own clock and without storage reads (files are counted as models no longer "away"). The byte-exact check runs once at the end.
+  - **New option:** `LIBI_CPU_SLOW` slows both browsers' CPUs. At 4× (with time scale 1.6) it passes: first card 1.3 s, all cards 2.5 s, all files 5.8 s.
 
 ## v14.37.1 — Fixes found while filming the showcase video
 - **Composition never rendered:**
