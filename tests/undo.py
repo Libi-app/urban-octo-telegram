@@ -174,7 +174,8 @@ async def main():
                 ok(name, 'materials: (model has no textures — skipped)', True)
             # collections
             await ev("document.getElementById('backBtn').click()"); await pg.wait_for_timeout(600)
-            await ev("(() => { const e = [...document.querySelectorAll('.side-i.muted')].find(x => /No collections yet/.test(x.textContent)); e.click(); })()"); await pg.wait_for_timeout(300)
+            await ev("document.querySelector('#side .addrow').click()"); await pg.wait_for_timeout(300)   # v14.40: collections live under “+ Add…”
+            await ev("[...document.querySelectorAll('.menu .mi, [role=menu] button, [role=menuitem]')].find(e => /^New collection/.test(e.textContent)).click()"); await pg.wait_for_timeout(300)
             await pg.fill('.modal-ov input', 'Test col'); await ev("document.querySelector('.modal-ov .btn.primary').click()"); await pg.wait_for_timeout(800)
             s = await st(); ok(name, 'collections: new collection is a step', s['undo'] == 'New collection', s['undo'])
             await pg.keyboard.press('Control+z'); await pg.wait_for_timeout(600)

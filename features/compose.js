@@ -113,10 +113,10 @@ async function saveScene(asNew) {
     const n = await X.libx.askText(asNew ? 'Save as a new scene' : 'Save scene', sc ? sc.name + ' copy' : 'Scene ' + ((await scenesList()).length + 1), 'Scene name', 'Save'); if (!n) return false;
     sc = { id: 'scene:' + sid(), name: n.slice(0, 120) };
   }
-  const json = snapshot(), rec = { id: sc.id, kind: 'scene', name: sc.name, items: json, n: C.items.length, at: Date.now(), assets: [...new Set(C.items.map(i => i.assetId))], look: V.look ? V.look() : undefined, lighting: V.rigGet ? V.rigGet() : undefined, variants: await variantsShown() };   /* v14.34: and its backdrop or picture scene; v14.36: and each model's colourway */
+  const json = snapshot(), rec = { id: sc.id, kind: 'scene', name: sc.name, items: json, n: C.items.length, at: Date.now(), assets: [...new Set(C.items.map(i => i.assetId))], look: V.look ? V.look() : undefined, lighting: V.rigGet ? V.rigGet() : undefined, thumb: V.sceneThumb ? await V.sceneThumb() : '', variants: await variantsShown() };   /* v14.34: and its backdrop or picture scene; v14.36: and each model's colourway */
   if ((await db().put('extras', rec)) === false) { X.toast('The browser refused to save the scene.', 'err'); return false; }
   C.scene = sc; C.savedJson = json; draftSave(); panel(); title();
-  X.toast(`Saved “${sc.name}”.`, 'ok', 2200); return true;
+  X.toast(`Saved “${sc.name}”. It’s in the Library under Compositions.`, 'ok', 3000); X.emit('scenesaved', { id: sc.id }); return true;
 }
 async function openScene(id) {
   const rec = await db().get('extras', id); if (!rec || rec.kind !== 'scene') { X.toast('That scene is gone.', 'err'); return; }
@@ -416,7 +416,7 @@ function panel() {
   const name = C.scene ? C.scene.name : 'Unsaved scene';
   p.innerHTML = `<div class="cph"><b class="cscname" title="${esc(name)}">${esc(name)}</b>${n && dirty() ? '<span class="cdirty" title="Changes not saved">●</span>' : ''}<span class="hint">${n ? `${n} model${n === 1 ? '' : 's'}` : ''}</span>${phone ? `<button class="cic cexp" data-a="expand" aria-label="${open ? 'Show less' : 'Show the scene list'}" aria-expanded="${open}">${open ? '▾' : '▴'}</button>` : ''}</div>
     <div class="cpacts"><button class="btn primary" data-a="add">+ Add model</button><button class="btn" data-a="frame" ${n ? '' : 'disabled'} title="Fit the whole scene in view">Frame all</button></div>
-    <div class="cpacts cfile"><button class="btn" data-a="save" ${n ? '' : 'disabled'} title="Save this scene on this device (Ctrl+S)">Save</button><button class="btn" data-a="scenes" title="Open, rename or delete saved scenes">Scenes…</button><button class="btn" data-a="export" ${n ? '' : 'disabled'} title="Download the scene as one GLB file">Export GLB</button></div>
+    <div class="cpacts cfile"><button class="btn" data-a="save" ${n ? '' : 'disabled'} title="Save this scene on this device (Ctrl+S). It shows in the Library under Compositions.">Save scene</button><button class="btn" data-a="scenes" title="Open, rename or delete saved scenes">Scenes…</button><button class="btn" data-a="export" ${n ? '' : 'disabled'} title="Download the scene as one GLB file">Export GLB</button></div>
     ${it ? `<div class="ctools"><div class="scnseg ctool" role="radiogroup" aria-label="Tool">${tool('translate', 'Move', 'W')}${tool('rotate', 'Rotate', 'E')}${tool('scale', 'Scale', 'R')}</div>
       <label class="csnap" title="Snap to steps: ${snapSteps().t} m, 15°, ×0.1"><span class="sw2"><input type="checkbox" data-a="snap" ${C.snap ? 'checked' : ''}><i></i></span>Snap</label></div>` : ''}
     <div class="clist" role="listbox" aria-multiselectable="true" aria-label="Models in the scene">${n ? C.items.map(row).join('') : '<p class="hint">Add models from your Library to build a scene. Each one is placed next to the last, on the floor.</p>'}</div>
@@ -519,6 +519,8 @@ export function mount(ctx) {
     move: (uid, t) => { const it = find(uid); if (!it) return; setT(it.g, t); attach(); changed(true); commit(`Move “${it.name}”`); },
     frameAll, save: asNew => saveScene(asNew), open: id => openScene(id), newScene, scenes: scenesList, exportGLB, dialog: scenesDialog, lastExport: () => C.lastExport || null,
     clear: async () => { C.items.slice().forEach(remove); changed(true); commit('Clear the scene'); },
+    renamed: (id, name) => { if (C.scene && C.scene.id === id) { C.scene.name = name; draftSave(); title(); panel(); } },   /* v14.40: renamed or deleted from the Library */
+    deleted: id => { if (C.scene && C.scene.id === id) { C.scene = null; draftSave(); title(); panel(); } },
     root: () => C.root, gizmo: () => C.tc, variantTarget: () => { const it = C.sel, s = it && C.ready.get(it.assetId); return s ? { root: s.obj, assetId: it.assetId, name: it.name } : null; }, sceneName: () => C.scene ? C.scene.name : 'scene', assetsShown: () => [...new Set(C.items.filter(i => !i.hidden).map(i => i.assetId))],
     helpers: on => { if (C.helper) C.helper.visible = !!on && C.inside; if (on) boxes(); else C.boxes.forEach(b => { b.visible = false; }); X.redrawView(); },   /* hidden while a turntable records */ backupText: async () => { const b = X.backupBlob ? await X.backupBlob(false) : null; return b ? b.text() : ''; },   /* tests: are scenes in a backup? */
     state: () => ({ inside: C.inside, items: C.items.map(it => ({ uid: it.uid, assetId: it.assetId, name: it.name, t: getT(it.g), hidden: it.hidden, locked: it.locked, tris: it.tris, world: new THREE.Box3().setFromObject(it.g).min.toArray().map(r3) })),

@@ -4,6 +4,17 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.40 — 21 Dec 2026
+### Changed
+- **Compositions in the Library** (owner request). The sidebar's "My collections" group is now **Compositions**: the scenes you saved in Composition, each with a small picture and its model count.
+  - Click one to open it in Composition; ⋯ has Open in Composition, Rename… and Delete… (deleting a scene never deletes its models).
+  - With none yet, "No compositions yet" (and the group's +) takes you to Composition.
+- **Save scene.** Composition's Save button is now "Save scene". It asks for a name the first time, and the toast says where to find it. Ctrl+S still works.
+- **Collections moved into "+ Add…".** The menu lists your collections (pick one to open it) and New collection. Nothing about existing collections changes; they still show in search and on each model's ⋯ menu.
+- Backups carry each scene's picture.
+### Fixed
+- **Linking on a slow, busy computer** could switch to the relay at 6 seconds while the direct connection was just finishing. If the direct path is already found, it now gets up to 12 seconds; when no direct path is found, the relay still takes over at 6.
+
 ## 14.39 — 21 Dec 2026
 ### Fixed
 - **Shadows match the model.** With a low sun (Dawn, Golden hour, Autumn…), most of a model's shadow was cut off: a car's body or a chair's seat cast nothing or a straight-edged slab, and only thin shadows from the legs or wheels showed. The sun's shadow now covers the model and its whole cast across the floor, and it stays attached at any sun height. Spotlights reach the floor too.

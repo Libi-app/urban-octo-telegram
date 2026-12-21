@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-KGpD7PpmCjURrT2KVWglZq1Zi8LEIsxaht1cZ1BusTE=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-t2Ab1W1JicpYWqEYG+8fAIdmYYKyHSnHsXQOIBz0oy8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://libi-relay.huangswork.workers.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-lzhB7u+UyqK4f5rt9/NU3W3o4kGVgU2FEQDNXwjmMaM=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-m78pcw4x5EISZfgdICn9zHEOJXYPIMGqViM82vIeIrs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://libi-relay.huangswork.workers.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
 <meta name="libi-relay" content="wss://libi-relay.huangswork.workers.dev">
 <meta charset="utf-8">
-<meta name="release" content="14.39">
+<meta name="release" content="14.40">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Libi — 3D asset library</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -33,9 +33,9 @@
   "./features/backdrop.js": "./features/backdrop.js?v=I9YyfAe7MC",
   "./features/batch.js": "./features/batch.js?v=ovNgv0y8Es",
   "./features/command-search.js": "./features/command-search.js?v=qTTf2TeKAZ",
-  "./features/compose.js": "./features/compose.js?v=R3znkwnz1d",
+  "./features/compose.js": "./features/compose.js?v=MdkXHRXzzT",
   "./features/explode.js": "./features/explode.js?v=dy88iRZj5F",
-  "./features/link.js": "./features/link.js?v=5eb6dYXdM2",
+  "./features/link.js": "./features/link.js?v=TaMSCnQ5mJ",
   "./features/meshcheck.js": "./features/meshcheck.js?v=SGfRBsdWMO",
   "./features/section.js": "./features/section.js?v=iNxuNMhQ5U",
   "./features/texcheck.js": "./features/texcheck.js?v=P0KdYpuoR9",
@@ -71,9 +71,9 @@
   "./features/backdrop.js": "sha256-I9YyfAe7MCqMEG/JbpU+pDPdEmussqkUAq7b0CQdfnQ=",
   "./features/batch.js": "sha256-ovNgv0y8Eso1nsD75L57WzN5v7zBdNZT9j3Sn5mov1M=",
   "./features/command-search.js": "sha256-qTTf2TeKAZE5Pph3/UliTSgwz+GGhc/dmS8qrkEllFE=",
-  "./features/compose.js": "sha256-R3znkwnz1dbphLM5my0EBrl4Qb2XqnAfOMLzdR0v28U=",
+  "./features/compose.js": "sha256-MdkXHRXzzTeut3NrmONBMeWmgmnFJiokqVjzGGIS/to=",
   "./features/explode.js": "sha256-dy88iRZj5FDwcBaJ5BcN4dYIwD8oiZBlmBcgUprYQYo=",
-  "./features/link.js": "sha256-/5eb+6dYXdM2ZyJJA6VJtqplIybQVTGJzJ4FlUw3IVc=",
+  "./features/link.js": "sha256-TaMSCnQ5mJfuYMPCLC1HjjAdjflh03mvx991HAjthRk=",
   "./features/meshcheck.js": "sha256-SGfRBsdWM+OnBxOZNUTbCp3BRqrNw19K5hKEIZrPAmo=",
   "./features/section.js": "sha256-iNxuNMhQ5UPtzoESmHl1Ey6fA3J9QhDCQDb1rs9MZss=",
   "./features/texcheck.js": "sha256-P0KdYpuoR98UP6UIEFp+g6/VFcs6pmrSgfCDBkQ8a4w=",
@@ -162,9 +162,9 @@
   "./features/backdrop.js?v=I9YyfAe7MC": "sha256-I9YyfAe7MCqMEG/JbpU+pDPdEmussqkUAq7b0CQdfnQ=",
   "./features/batch.js?v=ovNgv0y8Es": "sha256-ovNgv0y8Eso1nsD75L57WzN5v7zBdNZT9j3Sn5mov1M=",
   "./features/command-search.js?v=qTTf2TeKAZ": "sha256-qTTf2TeKAZE5Pph3/UliTSgwz+GGhc/dmS8qrkEllFE=",
-  "./features/compose.js?v=R3znkwnz1d": "sha256-R3znkwnz1dbphLM5my0EBrl4Qb2XqnAfOMLzdR0v28U=",
+  "./features/compose.js?v=MdkXHRXzzT": "sha256-MdkXHRXzzTeut3NrmONBMeWmgmnFJiokqVjzGGIS/to=",
   "./features/explode.js?v=dy88iRZj5F": "sha256-dy88iRZj5FDwcBaJ5BcN4dYIwD8oiZBlmBcgUprYQYo=",
-  "./features/link.js?v=5eb6dYXdM2": "sha256-/5eb+6dYXdM2ZyJJA6VJtqplIybQVTGJzJ4FlUw3IVc=",
+  "./features/link.js?v=TaMSCnQ5mJ": "sha256-TaMSCnQ5mJfuYMPCLC1HjjAdjflh03mvx991HAjthRk=",
   "./features/meshcheck.js?v=SGfRBsdWMO": "sha256-SGfRBsdWM+OnBxOZNUTbCp3BRqrNw19K5hKEIZrPAmo=",
   "./features/section.js?v=iNxuNMhQ5U": "sha256-iNxuNMhQ5UPtzoESmHl1Ey6fA3J9QhDCQDb1rs9MZss=",
   "./features/texcheck.js?v=P0KdYpuoR9": "sha256-P0KdYpuoR98UP6UIEFp+g6/VFcs6pmrSgfCDBkQ8a4w=",
@@ -4394,6 +4394,7 @@ function showView(v) {
   document.body.classList.toggle('in-lib', v === 'lib');   /* the Library covers the 3D view, which then stops drawing */
   document.body.classList.toggle('in-comp', v === 'comp');
   if (v === 'viewer' || v === 'comp') { resize(); needsRender = shDirty = true; }
+  if (v === 'lib' && was === 'comp') libCompsLoad();   /* v14.40: a scene saved there shows in the sidebar */
   if (v === 'comp' && was !== 'comp') { try { if (!panel.classList.contains('hidden') && curSec() !== 'light') setPanel(false); railSync(); } catch {} if (typeof vtPopClose === 'function') vtPopClose(); featureLoad('compose').then(api => { COMPX.api = api; if (currentView === 'comp') api.enter(); }).catch(e => { logErr('composition', e); toast('Could not open Composition: ' + (e.message || e)); }); }
   const hh = '#' + VIEW_HASH[v]; if (location.hash !== hh) { if (!location.hash) history.replaceState(null, '', hh); else location.hash = VIEW_HASH[v]; }
   navSync();
@@ -5129,18 +5130,35 @@ function renderSidebar() {
   // everything else is grouped
   side.append(
     group('lib', 'Library', [...(String(lib.col).startsWith('sim:') ? [item(lib.col, '≈ Similar to ' + ((lib.assets.find(x => x.id === lib.col.slice(4)) || {}).name || 'asset'), filtered().length)] : []), item('all', 'All assets', lib.assets.length), item('fav', '★ Favorites', fav, null, null, { fav: true })]));
-  {
-    side.append(group('cols', 'My collections', lib.cols.map(c => {
-      const u = coverUrl(c, st);
-      return item(c.id, c.name, st.n.get(c.id) || 0,
-        h('button', { class: 'mm', title: 'Collection options', onclick: e => { e.stopPropagation(); popMenu(e.currentTarget, collectionMenu(c)); } }, '⋯'),
-        h('span', { class: 'ccov', style: u ? `background-image:url("${u}")` : '' }), { col: c.id });
-    }).concat(lib.cols.length ? [] : [h('div', { class: 'side-i muted', onclick: newCollection }, h('span', { class: 'n', text: 'No collections yet' }))]), h('button', { class: 'gadd', title: 'New collection', onclick: e => { e.stopPropagation(); newCollection(); } }, '+'), lib.cols.some(c => c.id === lib.col)));
-  }
+  /* v14.40 (owner): the sidebar lists your Compositions (saved scenes); collections moved into “+ Add…” below */
+  side.append(group('comps', 'Compositions', LIBC.list.length ? LIBC.list.map(sc => {
+      const el = h('div', { class: 'side-i scomp', title: `${sc.name} · ${plural(sc.n || 0, 'model')}`, onclick: () => openComposition(sc.id) },
+        h('span', { class: 'ccov', style: sc.thumb ? `background-image:url("${sc.thumb}")` : '' }), h('span', { class: 'n', text: sc.name }), h('span', { class: 'c', text: String(sc.n || 0) }),
+        h('button', { class: 'mm', title: 'Composition options', 'aria-label': 'Options for ' + sc.name, onclick: e => { e.stopPropagation(); popMenu(e.currentTarget, [{ label: 'Open in Composition', fn: () => openComposition(sc.id) }, { label: 'Rename…', fn: () => renameComposition(sc) }, { label: 'Delete…', fn: () => deleteComposition(sc) }]); } }, '⋯'));
+      return el; })
+    : [h('div', { class: 'side-i muted', onclick: () => showView('comp') }, h('span', { class: 'n', text: 'No compositions yet' }))],
+    h('button', { class: 'gadd', title: 'New composition', 'aria-label': 'New composition', onclick: e => { e.stopPropagation(); showView('comp'); } }, '+')));
   const tg = allTags();
   if (tg.length) side.append(group('tags', 'Tags', tg.map(t => item('tag:' + t.key, t.name, t.n, null, null, { tag: t.name })), null, String(lib.col).startsWith('tag:')));
-  side.append(h('div', { class: 'side-i muted addrow', onclick: e => popMenu(e.currentTarget, [{ label: 'New collection', fn: newCollection }, { label: 'Contact sheet of current view (PNG)…', fn: () => contactSheet(filtered(), colTitle(lib.col)) }, ...(lib.cols.length ? [] : [{ label: 'Add starter collections', fn: addStarterCollections }]), { label: 'Add sample model', fn: addSample }]) }, h('span', { class: 'n', text: '＋ Add…' })));
+  side.append(h('div', { class: 'side-i muted addrow', onclick: e => popMenu(e.currentTarget, [...lib.cols.map(c => ({ label: '▣ ' + c.name + ' (' + (st.n.get(c.id) || 0) + ')', fn: () => { lib.col = c.id; renderLibrary(); } })), { label: 'New collection', fn: newCollection }, { label: 'Contact sheet of current view (PNG)…', fn: () => contactSheet(filtered(), colTitle(lib.col)) }, ...(lib.cols.length ? [] : [{ label: 'Add starter collections', fn: addStarterCollections }]), { label: 'Add sample model', fn: addSample }]) }, h('span', { class: 'n', text: '＋ Add…' })));
   side.scrollTop = keep;
+}
+/* v14.40: saved Composition scenes, for the sidebar (read from storage when the Library draws; small, and only names, counts and pictures) */
+const LIBC = { list: [], loaded: false };
+async function libCompsLoad() {
+  try { const all = await db.all('extras'); LIBC.list = all.filter(x => x && x.kind === 'scene' && typeof x.id === 'string' && x.id.startsWith('scene:')).sort((a, b) => (b.at || 0) - (a.at || 0)).map(x => ({ id: x.id, name: x.name || 'Scene', n: x.n || 0, at: x.at || 0, thumb: typeof x.thumb === 'string' && /^data:image\/(webp|png|jpeg);base64,/.test(x.thumb) ? x.thumb : '' })); }
+  catch (e) { logErr('compositions list', e); }
+  LIBC.loaded = true; if (currentView === 'lib') renderSidebar();
+}
+async function openComposition(id) { showView('comp'); try { const api = COMPX.api || await featureLoad('compose'); COMPX.api = api; await api.open(id); } catch (e) { logErr('open composition', e); toast('Couldn’t open it: ' + (e.message || e), 'err'); } }
+async function renameComposition(sc) {
+  const n = await askText('Rename composition', sc.name, 'Name', 'Rename'); if (!n) return;
+  const rec = await db.get('extras', sc.id); if (!rec) return; rec.name = n.slice(0, 120); await db.put('extras', rec);
+  try { if (COMPX.api && COMPX.api.renamed) COMPX.api.renamed(sc.id, rec.name); } catch {} libCompsLoad();
+}
+async function deleteComposition(sc) {
+  if (!(await confirmBox('Delete this composition?', `“${sc.name}” will be deleted. The models stay in your Library.`, 'Delete'))) return;
+  await db.delMany([['extras', sc.id]]); try { if (COMPX.api && COMPX.api.deleted) COMPX.api.deleted(sc.id); } catch {} libCompsLoad();
 }
 function collectionTile(c, st) {
   const u = coverUrl(c, st), el = h('div', { class: 'card ccard', tabindex: '0', onclick: () => { lib.col = c.id; renderLibrary(); }, onkeydown: e => { if (e.key === 'Enter') { lib.col = c.id; renderLibrary(); } } },
@@ -5253,6 +5271,7 @@ function renderStatus() {
   backupNagSync();
 }
 function renderLibrary() {
+  if (!LIBC.loaded) { LIBC.loaded = true; libCompsLoad(); }
   if (lib.col.startsWith('tag:') && !allTags().some(t => 'tag:' + t.key === lib.col)) lib.col = 'all';
   if (lib.col.startsWith('smart:') && !lib.smart.some(r => 'smart:' + r.id === lib.col)) lib.col = 'all';
   document.querySelectorAll('[data-sentinel]').forEach(e => e.remove());
@@ -5846,7 +5865,7 @@ async function createBackup(includeFiles, sink, opts = {}) {
         if (x && x.items && x.items.length) hdr.extras.push({ id: a.id, items: x.items.map(it => { const { data, ...rest } = it; return { ...rest, ...add(new Blob([data || new ArrayBuffer(0)], { type: it.type || '' })) }; }) });
       }
     }
-    try { hdr.scenes = (await db.all('extras')).filter(x => x && x.kind === 'scene' && typeof x.id === 'string' && x.id.startsWith('scene:')).map(x => ({ id: x.id, kind: 'scene', name: x.name, items: x.items, n: x.n, at: x.at, assets: x.assets, look: x.look, variants: x.variants, lighting: x.lighting })); } catch (e) { logErr('backup scenes', e); }
+    try { hdr.scenes = (await db.all('extras')).filter(x => x && x.kind === 'scene' && typeof x.id === 'string' && x.id.startsWith('scene:')).map(x => ({ id: x.id, kind: 'scene', name: x.name, items: x.items, n: x.n, at: x.at, assets: x.assets, look: x.look, variants: x.variants, lighting: x.lighting, thumb: x.thumb })); } catch (e) { logErr('backup scenes', e); }
     try { const ids = new Set(lib.assets.map(a => a.id)); hdr.variants = (await db.all('extras')).filter(x => x && x.kind === 'variants' && typeof x.id === 'string' && ids.has(x.id.slice(9))).map(x => ({ id: x.id, items: x.items })); } catch (e) { logErr('backup variants', e); }   /* v14.36: colourways */   /* v14.33: Composition scenes */
     loading(true, 'Writing file…'); await nextFrame();
     let blob = packContainer(hdr, new Blob(parts));
@@ -5899,7 +5918,7 @@ async function restoreBackup(bk, mode) {
       let ok = false; try { ok = Array.isArray(JSON.parse(sc.items)); } catch {} if (!ok) continue;
       if (!replace && await db.get('extras', sc.id)) continue;
       const lk = sc.look && typeof sc.look === 'object' && typeof sc.look.id === 'string' && /^[a-z]{2,16}$/.test(sc.look.id) ? { id: sc.look.id, color: /^#[0-9a-f]{6}$/i.test(sc.look.color || '') ? sc.look.color : undefined, blur: typeof sc.look.blur === 'number' ? Math.max(0, Math.min(1, sc.look.blur)) : undefined, lights: typeof sc.look.lights === 'boolean' ? sc.look.lights : undefined } : undefined;
-      await db.put('extras', { id: sc.id, kind: 'scene', name: cleanStr(sc.name, 120) || 'Scene', items: sc.items, n: cleanNum(sc.n) || 0, at: cleanNum(sc.at) || Date.now(), assets: Array.isArray(sc.assets) ? sc.assets.filter(x => typeof x === 'string').slice(0, 2000) : [], look: lk, variants: cleanVarMap(sc.variants), lighting: typeof sc.lighting === 'string' && sc.lighting.length < 200000 ? (() => { try { return JSON.stringify(cleanRig(JSON.parse(sc.lighting))); } catch { return undefined; } })() : undefined });
+      await db.put('extras', { id: sc.id, kind: 'scene', name: cleanStr(sc.name, 120) || 'Scene', items: sc.items, n: cleanNum(sc.n) || 0, at: cleanNum(sc.at) || Date.now(), assets: Array.isArray(sc.assets) ? sc.assets.filter(x => typeof x === 'string').slice(0, 2000) : [], look: lk, variants: cleanVarMap(sc.variants), thumb: typeof sc.thumb === 'string' && sc.thumb.length < 400000 && /^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/=]*$/.test(sc.thumb) ? sc.thumb : undefined, lighting: typeof sc.lighting === 'string' && sc.lighting.length < 200000 ? (() => { try { return JSON.stringify(cleanRig(JSON.parse(sc.lighting))); } catch { return undefined; } })() : undefined });
     }
     if (Array.isArray(hdr.variants)) for (const r of hdr.variants.slice(0, 20000)) {   /* v14.36: colourways (checked value by value) */
       const rec = cleanVariants(r); if (!rec) continue;
@@ -8197,6 +8216,13 @@ const FX_CTX = {
   comp: {   /* v14.32: what Composition needs from the viewer */
     holder, COMPX, frameBox: (b, m, t) => frameBox(b, m, t), rebuildHelpers: n => rebuildHelpers(n), applyRig: () => applyRigAll(), renderStats: () => renderStats(),
     get curStats() { return curStats; }, set curStats(v) { curStats = v; }, get home() { return home; }, set home(v) { home = v; }, get currentModel() { return currentModel; }, get view() { return currentView; },
+    sceneThumb: async () => { try { const gV = grid && grid.visible, aV = axes && axes.visible; if (grid) grid.visible = false; if (axes) axes.visible = false; if (COMPX.api && COMPX.api.helpers) COMPX.api.helpers(false);
+      let bm;   /* one ordinary draw, then the browser copies and shrinks the frame off the main thread (createImageBitmap): no canvas resize, no shadow redraw, no blocking read-back */
+      try { drawScene(); const src = renderer.domElement, sw = src.width, sh = src.height, k = Math.min(sw / 4, sh / 3), w = Math.round(4 * k), h = Math.round(3 * k); bm = createImageBitmap(src, Math.round((sw - w) / 2), Math.round((sh - h) / 2), w, h, { resizeWidth: 384, resizeHeight: 288, resizeQuality: 'high' }); }
+      finally { if (grid) grid.visible = gV; if (axes) axes.visible = aV; if (COMPX.api && COMPX.api.helpers) COMPX.api.helpers(true); needsRender = true; }
+      const img = await bm, c = document.createElement('canvas'); c.width = 384; c.height = 288; c.getContext('2d').drawImage(img, 0, 0); img.close();
+      return await new Promise(res => { const r = new FileReader(); c.toBlob(b => { if (!b) return res(''); r.onload = () => res(String(r.result)); r.onerror = () => res(''); r.readAsDataURL(b); }, 'image/webp', 0.8); });
+    } catch (e) { logErr('scene picture', e); return ''; } },   /* v14.40: for the Library's Compositions */
     rigGet: () => JSON.stringify(rig), rigSet: js => { try { const r = cleanRig(JSON.parse(js)); rig = r; rigSel = null; rigCommitted = JSON.stringify(r); applyRigAll(); renderLighting(); } catch (e) { logErr('scene lighting', e); } },   /* v14.39 */
     look: () => { const api = FX.api.get('backdrop'), st = api ? api.state() : null; return { id: BD.id, color: bgCP.get(), ...(st ? { blur: st.blur, lights: st.lights } : {}) }; },   /* v14.34: a scene keeps its backdrop */
     setLook: async l => { if (!l || typeof l.id !== 'string') return; if (l.id === 'custom') { if (/^#[0-9a-f]{6}$/i.test(l.color || '')) bgCP.set(l.color); return; }

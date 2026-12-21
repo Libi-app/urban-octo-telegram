@@ -433,7 +433,13 @@ async function makeOffer(link, dev, p) {
   await pc.setLocalDescription(await pc.createOffer()); await iceDone(pc);
   p.oid = b64u(crypto.getRandomValues(new Uint8Array(9)));
   await signal(link, { t: 'offer', sdp: pc.localDescription.sdp, to: dev, for: p.sid, sid: SESSION, oid: p.oid });
-  setTimeout(() => { if (p.pc === pc && (!p.dc || p.dc.readyState !== 'open') && pc.connectionState !== 'connected') { dropPeer(link, dev, true); useRelay(link, dev, p); } }, 6000);   /* v14.38: 6 s (was 12) before the relay takes over */
+  const stuck = () => p.pc === pc && (!p.dc || p.dc.readyState !== 'open') && pc.connectionState !== 'connected';
+  setTimeout(() => {   /* v14.38: 6 s (was 12) before the relay takes over. v14.40: unless a direct path is already found (ICE connected) and only the encrypted handshake is still finishing, as on a slow, busy machine: then it gets until 12 s */
+    if (!stuck()) return;
+    const ice = pc.iceConnectionState;
+    if (ice === 'connected' || ice === 'completed') { setTimeout(() => { if (stuck()) { dropPeer(link, dev, true); useRelay(link, dev, p); } }, 6000); return; }
+    dropPeer(link, dev, true); useRelay(link, dev, p);
+  }, 6000);
 }
 function dropPeer(link, dev, keepStatus) {
   const p = link.peers.get(dev); if (!p) return;
