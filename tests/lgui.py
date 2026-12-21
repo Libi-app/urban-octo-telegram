@@ -126,6 +126,12 @@ async def main():
             await ev("[...document.querySelectorAll('.lgtab')].find(b => b.textContent === 'Studio').click()"); await pg.wait_for_timeout(300); await ev("document.querySelector('.lgtiles').scrollTop = 0"); await pg.wait_for_timeout(100)
             g = await ev("(() => { const g = document.querySelector('.lgtiles'), t = [...g.children].map(c => c.getBoundingClientRect()), gr = g.getBoundingClientRect(); const vis = t.filter(r => r.top >= gr.top - 1 && r.bottom <= gr.bottom + 1).length; return [g.children.length, vis, g.scrollHeight > g.clientHeight, getComputedStyle(g).overflowY]; })()")
             ok(name, 'tiles box shows 4 at once, scrolls down when there are more', g[1] >= min(4, g[0]) and (g[2] == (g[0] > 4)) and g[3] == 'auto', g)
+            # v14.38.1: a long name ("Cinematic teal & orange") stretched its column, shrank the other and scrolled the box sideways
+            lay = await ev("""(async () => { const out = []; for (const t of [...document.querySelectorAll('.lgtab')].map(b => b.textContent)) { [...document.querySelectorAll('.lgtab')].find(b => b.textContent === t).click(); await new Promise(r => requestAnimationFrame(r));
+                const g = document.querySelector('.lgtiles'); if (!g || !g.children.length) continue; const w = [...g.children].map(c => Math.round(c.getBoundingClientRect().width)); out.push([t, Math.min(...w), Math.max(...w), g.scrollWidth - g.clientWidth]); } return out; })()""")
+            bad = [x for x in lay if x[2] - x[1] > 1 or x[3] > 1]
+            ok(name, 'every preset tile is the same width, and long names never push the box sideways', not bad, bad or lay[:3])
+            await ev("[...document.querySelectorAll('.lgtab')].find(b => b.textContent === 'Studio').click()"); await pg.wait_for_timeout(200)
             if name == 'desktop':
                 box = await ev("(() => { const r = document.querySelector('.lgtiles').getBoundingClientRect(); return [r.x + r.width / 2, r.y + 20]; })()")
                 sl0 = await ev("document.querySelector('.lgtiles').scrollLeft")

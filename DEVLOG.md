@@ -4,6 +4,11 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.38.1 — Preset tiles of unequal width (owner report, screenshot)
+- **Cause:** `.lgtiles` used `grid-template-columns: 1fr 1fr`. A `1fr` track has a minimum of `auto`, which is the min-content width, and the labels are `white-space: nowrap`. So "Cinematic teal & orange" set its column's minimum width; the other column shrank (91 vs 143 px on desktop), and in a narrow panel the grid overflowed sideways.
+- **Fix:** `repeat(2, minmax(0, 1fr))`, `.lgtile{min-width:0}`, and `overflow-x: hidden`. The existing ellipsis and the button's `title` show the full name.
+- **Tests:** `tests/lgui.py` gains a check that goes through every group: all tiles the same width and no sideways overflow (it failed on Style before the fix). 69 checks.
+
 ## v14.38 — Faster linking, with a progress screen (owner request)
 - **Measured first:** `/home/claude/work/bench/bench_link.py` (not in the repo) links two browsers through the test relay, with an init-script shim that gives every data channel and WebSocket a realistic line: a strict first-in first-out queue, 40 ms each way, 20 Mbit/s, and `bufferedAmount` and `bufferedamountlow` kept true.
   - The first shim used one timer per message. Chrome clamps nested timers, so messages could be reordered, which broke the stream framing and looked like a stall. The FIFO version fixed it.

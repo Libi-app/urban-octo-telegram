@@ -4,6 +4,10 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.38.1 — 21 Dec 2026
+### Fixed
+- Light → Presets: in groups with a long preset name (Style: "Cinematic teal & orange"), that tile's column grew, the other shrank to half its size, and the list could scroll sideways. Tiles are now always equal; a long name ends in "…" and shows in full on hover.
+
 ## 14.38 — 21 Dec 2026
 ### Changed
 - **Linking devices is much faster.** Measured over a typical home connection (80 ms round trip, 20 Mbit/s) with 40 models (19 MB):

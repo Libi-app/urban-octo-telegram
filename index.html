@@ -4,7 +4,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-e9OL3FxQJtQBHYGhkBpZhA/Xvm0ltQjNdIjn+FBezRs=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-KVb+0N1mpeF4FZ1EGuYbJkKXVk3/DP30LN2h/H7+/fM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://libi-relay.huangswork.workers.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
 <meta name="libi-relay" content="wss://libi-relay.huangswork.workers.dev">
 <meta charset="utf-8">
-<meta name="release" content="14.38">
+<meta name="release" content="14.38.1">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Libi — 3D asset library</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -1322,9 +1322,9 @@ html[data-lay=phone] .lgtile-f{width:30px;height:30px}html[data-lay=phone] .mood
 .lgtabs{gap:4px;padding-bottom:4px;margin-bottom:6px}.lgtab{flex:none}
 .lgtab{font:inherit;font-size:12px;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:transparent;color:inherit;opacity:.75;cursor:pointer}
 .lgtab.on{opacity:1;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25)}
-.lgtiles{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:calc(2 * var(--lgtile-h, 104px) + 6px);overflow-y:auto;overscroll-behavior:contain;padding-right:2px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.28) transparent}
+.lgtiles{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow-x:hidden;gap:6px;max-height:calc(2 * var(--lgtile-h, 104px) + 6px);overflow-y:auto;overscroll-behavior:contain;padding-right:2px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.28) transparent}
 .lgtiles.lgt-many{padding-right:6px}.lgtiles::-webkit-scrollbar{width:6px}.lgtiles::-webkit-scrollbar-thumb{background:rgba(255,255,255,.28);border-radius:3px}
-.lgtile{position:relative}
+.lgtile{position:relative;min-width:0}
 .lgtile-b{display:flex;flex-direction:column;width:100%;padding:0;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#0b0e14;color:inherit;font:inherit;cursor:pointer;text-align:left}
 .lgtile-b img{display:block;width:100%;height:auto;aspect-ratio:3/2}
 .lgtile-b span{font-size:11.5px;line-height:1.25;padding:4px 6px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

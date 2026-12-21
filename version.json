@@ -1,1 +1,1 @@
-{"release": "14.38", "note": "Faster linking: the library fills in within seconds (pictures first, files after) and a progress screen shows what's happening."}
+{"release": "14.38.1", "note": "Fix: lighting preset tiles are all the same size; long names no longer squash the others or scroll the list sideways."}
