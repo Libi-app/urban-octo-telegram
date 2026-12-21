@@ -30,10 +30,10 @@ function mckMeshes() { const L = []; if (!X.model()) return L; X.model().travers
 function mckSetOff(off) { mckShow(!off); }
 function mckShow(on) {
   MCK.show = !!on; try { localStorage.setItem('mck.show', MCK.show ? '1' : '0'); } catch {}
-  if (MCK.grp) MCK.grp.visible = MCK.show; X.redraw(); mckRender();
+  if (MCK.grp) MCK.grp.visible = MCK.show && (!X.view || X.view() === 'viewer'); X.redraw(); mckRender();
 }
-async function mckRun() {
-  if (MCK.show === false) mckShow(true);
+async function mckRun(auto) {
+  if (MCK.show === false) { if (auto) return; mckShow(true); }   /* v14.45: an automatic check never turns the marks back on */
   if (!X.model() || MCK.busy) return; MCK.busy = true; MCK.res = null; mckClear(); mckRender();
   const meshes = mckMeshes(), out = [];
   try {
@@ -105,7 +105,7 @@ function mckDraw() {
     o.matrixAutoUpdate = false; o.matrix.copy(it.mesh.matrixWorld); o.userData.t = t; o.renderOrder = 998; o.visible = !MCK.hide.has(t); o.raycast = () => {}; X.markOv(o, true);
     if (!xr) o.layers.set(0);   /* drawn with the model, so the model hides what's behind it; See through draws them on top instead */
     grp.add(o); }); });
-  X.scene.add(grp); MCK.grp = grp; X.overlay.add(grp); grp.visible = MCK.show !== false; X.redraw();
+  X.scene.add(grp); MCK.grp = grp; X.overlay.add(grp); grp.visible = MCK.show !== false && (!X.view || X.view() === 'viewer'); X.redraw();
 }
 /* frame the next problem of a type */
 function mckGo(t) {
@@ -155,7 +155,7 @@ function mckBind(h) {
   h.querySelectorAll('[data-go]').forEach(b => b.onclick = () => mckGo(b.dataset.go));
   h.querySelectorAll('[data-eye]').forEach(b => b.onclick = () => { const t = b.dataset.eye; if (MCK.hide.has(t)) MCK.hide.delete(t); else MCK.hide.add(t); if (MCK.grp) MCK.grp.children.forEach(o => { o.visible = !MCK.hide.has(o.userData.t); }); X.redraw(); mckRender(); });
 }
-function mckModelChanged() { MCK.res = null; MCK.idx = {}; mckClear(); mckRender(); if (MCK.auto && X.model()) setTimeout(() => { if (X.model() && !MCK.busy && !MCK.res) mckRun(); }, 400); }
+function mckModelChanged() { MCK.res = null; MCK.idx = {}; mckClear(); mckRender(); if (MCK.auto && MCK.show !== false && X.model()) setTimeout(() => { if (X.model() && !MCK.busy && !MCK.res) mckRun(true); }, 400); }
 
 /* ---- feature interface (used by the registry) ---- */
 export function mount(ctx) {
@@ -163,7 +163,7 @@ export function mount(ctx) {
   X.on('model', mckModelChanged);   /* a model was opened or closed */
   mckModelChanged();                 /* set up for the model that is open right now */
   return {
-    run: mckRun, state: () => MCK, setOff: mckSetOff, isOff: () => MCK.show === false, show: mckShow, redraw: () => { if (MCK.res) mckDraw(); }, marks: on => { if (MCK.grp) { MCK.grp.visible = !!on && MCK.show !== false; X.redraw(); } },
+    run: mckRun, state: () => MCK, setOff: mckSetOff, isOff: () => MCK.show === false, show: mckShow, redraw: () => { if (MCK.res) mckDraw(); }, marks: on => { if (MCK.grp) { MCK.grp.visible = !!on && MCK.show !== false; X.redraw(); } }, viewChanged: v => { if (MCK.grp) { MCK.grp.visible = v === 'viewer' && MCK.show !== false; X.redraw(); } },
     /* ✦ Libi tool */
     async libiRun() { await mckRun(); const R = MCK.res; if (!R) return { title: 'Mesh check failed', items: [] }; const items = MCK_T.map(([t, lab]) => ({ t, lab, n: mckCount(t) })).filter(x => x.n).map(x => ({ text: x.lab + ': ' + X.fmtN(x.n), sub: 'marked on the model — View → Mesh check frames each one' }));
       return { title: items.length ? 'Mesh problems found' : 'No mesh problems found', items, note: R.poly && !R.poly.info ? R.poly.why : 'Counts are measured on the triangles; n-gons come from the original file.' }; },

@@ -1,0 +1,116 @@
+"""v14.45 (owner requests): the topology pop-up loses Edges only / Verts only (the Faces, Edges and Verts chips do that);
+View's Scene group (Grid, Axes, Auto-rotate) merged into Display; the default background is a dark grey (#1f2227), and the
+old default near-black (#0f1115) saved in settings moves to it, while a colour picked by hand stays."""
+import os as _os
+_HERE = _os.path.dirname(_os.path.abspath(__file__))
+exec(open(_os.path.join(_HERE, 'section.py')).read().split('\nasync def main')[0])
+
+async def open_page(b, settings=None):
+    ctx = await b.new_context(viewport={'width': 1366, 'height': 820}); pg = await ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
+    if settings is not None:
+        import json as _j
+        await pg.add_init_script("if (!sessionStorage.getItem('done')) { localStorage.setItem('viewer.settings', " + _j.dumps(settings) + "); sessionStorage.setItem('done', 1); }")
+    await pg.goto('http://localhost:8765/?v=v45&engine=webgl'); await pg.wait_for_timeout(1200)
+    await pg.evaluate("document.getElementById('lbStart') && document.getElementById('lbStart').click()"); await pg.wait_for_timeout(2500)
+    return ctx, pg, errs
+
+async def main():
+    async with async_playwright() as p:
+        b = await p.chromium.launch(channel=CHANNEL, args=['--enable-unsafe-swiftshader', '--use-angle=swiftshader'])
+        ctx, pg, errs = await open_page(b)
+        await import_and_wait(pg, [DUCK]); await pg.wait_for_timeout(800)
+        ok('the default background is the dark grey #1f2227', await pg.evaluate("window.__viewer.scene.background.isColor && window.__viewer.scene.background.getHexString()") == '1f2227')
+        px = await pg.evaluate("(() => { const c = window.__viewer.renderer.domElement; window.__viewer.perf.draw(); const g = document.createElement('canvas'); g.width = 4; g.height = 4; g.getContext('2d').drawImage(c, 4, 4, 4, 4, 0, 0, 4, 4); return [...g.getContext('2d').getImageData(1, 1, 1, 1).data].slice(0, 3); })()")
+        ok('…and the view shows it (a grey, not near-black)', all(25 <= v <= 45 for v in px), px)
+        ok('it is the first swatch under Background, with the old near-black still offered', await pg.evaluate("(async () => { document.querySelector('#rail .ritem[data-sec=view]').click(); await new Promise(r => setTimeout(r, 300)); document.querySelector('#bgSw .cswatch').click(); await new Promise(r => setTimeout(r, 200)); const t = [...document.querySelectorAll('.cpop .cpsw')].map(b => b.title.toLowerCase()).slice(0, 2).join(); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); document.querySelectorAll('.cpop').forEach(p => p.remove()); return t; })()") == '#1f2227,#0f1115')
+        # topology pop-up
+        await pg.evaluate("document.getElementById('sbOpt').click()"); await pg.wait_for_timeout(300)
+        btns = await pg.evaluate("[...document.querySelectorAll('#topoPop .presets .btn')].map(b => b.textContent.trim())")
+        ok('the topology pop-up has no Edges only / Verts only (Reset stays)', btns == ['Reset'], btns)
+        await pg.evaluate("document.getElementById('sbOpt').click()")
+        await pg.evaluate("document.getElementById('sbFace').click(); document.getElementById('sbEdge').click()"); await pg.wait_for_timeout(300)
+        ok('the chips still give edges only', await pg.evaluate("!document.getElementById('surf').checked && document.getElementById('edg').checked && !document.getElementById('vtx').checked"))
+        await pg.evaluate("document.getElementById('sbEdge').click(); document.getElementById('sbVert').click()"); await pg.wait_for_timeout(300)
+        ok('…and verts only', await pg.evaluate("!document.getElementById('surf').checked && document.getElementById('vtx').checked"))
+        await pg.evaluate("document.getElementById('sbOpt').click()"); await pg.wait_for_timeout(200); await pg.evaluate("document.getElementById('pReset').click()"); await pg.wait_for_timeout(300)
+        ok('Reset goes back to faces', await pg.evaluate("document.getElementById('surf').checked && !document.getElementById('vtx').checked && !document.getElementById('edg').checked"))
+        # View panel
+        await pg.evaluate("document.querySelector('#rail .ritem[data-sec=view]').click()"); await pg.wait_for_timeout(400)
+        groups = await pg.evaluate("[...document.querySelectorAll('#tab-view > details.grp')].filter(d => getComputedStyle(d).display !== 'none').map(d => d.querySelector('summary').textContent)")
+        ok('View has two groups: Display and Advanced viewers (no Scene, Turntable, Screenshot or Help)', groups == ['Display', 'Advanced viewers'], groups)
+        inner = await pg.evaluate("[...document.querySelectorAll('details[data-g=adv] > details.grp > summary')].map(s => s.textContent)")
+        ok('Advanced viewers holds Mesh check, Game-artist checks, Exploded view, Section cut, Performance', inner == ['Mesh check', 'Game-artist checks', 'Exploded view', 'Section cut', 'Performance'], inner)
+        ok('it starts collapsed, arrow pointing down', not await pg.evaluate("document.querySelector('details[data-g=adv]').open") and await pg.evaluate("getComputedStyle(document.querySelector('details[data-g=adv] > summary'), '::after').transform") != 'none')
+        a0 = await pg.evaluate("getComputedStyle(document.querySelector('details[data-g=adv] > summary'), '::after').transform")
+        await pg.evaluate("document.querySelector('details[data-g=adv] > summary').click()"); await pg.wait_for_timeout(400)
+        a1 = await pg.evaluate("getComputedStyle(document.querySelector('details[data-g=adv] > summary'), '::after').transform")
+        ok('…opens on click, arrow turned up', await pg.evaluate("document.querySelector('details[data-g=adv]').open") and a1 != a0, [a0, a1])
+        await pg.evaluate("document.querySelector('details[data-g=adv] > summary').click()"); await pg.wait_for_timeout(300)
+        ok('Ctrl+K “Go to Section cut” opens Advanced viewers and the group', await pg.evaluate("(async () => { const c = window.__viewer.commands().find(c => c.title === 'Go to Section cut'); c.run(); await new Promise(r => setTimeout(r, 400)); return document.querySelector('details[data-g=adv]').open && document.querySelector('details[data-g=section]').open && !!document.querySelector('details[data-g=section]').offsetParent; })()"))
+        for bid, want in (('vtShot', ['#shotRes', '#shotAlpha', '#shotHelpers', '#shotBtn']), ('vtTurn', ['#ttFmt', '#ttSpin', '#ttDir', '#ttDur', '#ttFps', '#ttQ', '#ttClean', '#ttBtn'])):
+            await pg.evaluate("id => document.getElementById(id).click()", bid); await pg.wait_for_timeout(400)
+            have = await pg.evaluate("w => w.map(s => !!(document.querySelector('.vtpop ' + s)))", want)
+            ok(f'the left toolbar’s {bid[2:]} pop-up has all its settings', all(have), dict(zip(want, have)))
+            await pg.keyboard.press('Escape'); await pg.wait_for_timeout(250)
+        await pg.evaluate("document.getElementById('gearBtn').click()"); await pg.wait_for_timeout(500)
+        ok('Settings has a Key binds button', await pg.evaluate("[...document.querySelectorAll('.modal button')].some(b => b.textContent.trim() === 'Key binds')"))
+        await pg.evaluate("[...document.querySelectorAll('.modal button')].find(b => b.textContent.trim() === 'Key binds').click()"); await pg.wait_for_timeout(600)
+        ks = await pg.evaluate("[document.querySelector('.ks h2') && document.querySelector('.ks h2').textContent, [...document.querySelectorAll('.ks h3')].map(h => h.textContent)]")
+        ok('…which opens the key binds, with touch gestures and file formats', ks[0] == 'Key binds' and 'Touch' in ks[1] and 'Files Libi opens' in ks[1], ks)
+        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(300)
+        await pg.evaluate("document.querySelector('#rail .ritem[data-sec=view]').classList.contains('on') || document.querySelector('#rail .ritem[data-sec=view]').click()"); await pg.wait_for_timeout(300)
+        rows = await pg.evaluate("[...document.querySelectorAll('details[data-g=display] .row > label')].map(l => l.textContent.trim())")
+        ok('Display holds render mode, wireframe, brightness, background, grid, axes and auto-rotate', all(x in rows for x in ['Render mode', 'Wireframe', 'Brightness', 'Background', 'Grid', 'Axes', 'Auto-rotate', 'Rotation speed']), rows)
+        await pg.evaluate("document.getElementById('grid').click()"); await pg.wait_for_timeout(200)
+        ok('Grid still works from there', await pg.evaluate("!document.getElementById('grid').checked"))
+        await pg.evaluate("document.getElementById('grid').click()")
+        # Mesh check marks: off stays off, and only in the Viewer
+        await pg.evaluate("(async () => { const m = await window.__viewer.feature('meshcheck'); await m.run(); })()"); await pg.wait_for_timeout(1500)
+        marks = "(() => { let g = null; window.__viewer.scene.traverse(o => { if (o.name === 'libi-meshcheck') g = o; }); return g ? g.visible : null; })()"
+        ok('(Mesh check draws its marks)', await pg.evaluate(marks) is True)
+        await pg.evaluate("location.hash = '#composition'"); await pg.wait_for_timeout(1200)
+        ok('Mesh check marks don’t follow you into Composition', await pg.evaluate(marks) in (False, None))
+        await pg.evaluate("location.hash = '#viewer'"); await pg.wait_for_timeout(1000)
+        ok('…and are back in the Viewer', await pg.evaluate(marks) is True)
+        await pg.evaluate("(async () => { const m = await window.__viewer.feature('meshcheck'); m.show(false); localStorage.setItem('mck.auto', '1'); m.state().auto = true; })()"); await pg.wait_for_timeout(300)
+        did = await pg.evaluate("window.__viewer.lib.assets[0].id")
+        await pg.evaluate("location.hash = '#library'"); await pg.wait_for_timeout(600)
+        await pg.evaluate(f"window.__viewer.openAsset('{did}')"); await pg.wait_for_timeout(3000)
+        ok('switched off, the automatic check doesn’t turn the marks back on when the model reopens', await pg.evaluate(marks) in (False, None) and await pg.evaluate("(async () => (await window.__viewer.feature('meshcheck')).isOff())()"))
+        await pg.evaluate("(async () => { const m = await window.__viewer.feature('meshcheck'); m.state().auto = false; localStorage.removeItem('mck.auto'); m.show(true); })()")
+        # Library lands on Home
+        await pg.evaluate("location.hash = '#library'"); await pg.wait_for_timeout(600)
+        await pg.evaluate("[...document.querySelectorAll('#side .side-i')].find(e => /All/.test(e.textContent)).click()"); await pg.wait_for_timeout(300)
+        await pg.evaluate("location.hash = '#viewer'"); await pg.wait_for_timeout(600); await pg.evaluate("location.hash = '#library'"); await pg.wait_for_timeout(600)
+        hs = await pg.evaluate("[document.querySelector('#side .side-i.on') && document.querySelector('#side .side-i.on').textContent, !!document.querySelector('.steamhome'), location.hash]")
+        ok('coming back to the Library always lands on Home', 'Home' in (hs[0] or '') and hs[1], hs)
+        await pg.evaluate("(() => { const c = window.__viewer.commands().find(c => c.title === 'Show all models'); c.run(); })()"); await pg.wait_for_timeout(500)
+        ok('…but “Show all models” (Ctrl+K) still opens All', await pg.evaluate("document.querySelector('#side .side-i.on').textContent.includes('All')"))
+        # ✦ Libi
+        tools = {}
+        for h in ('#library', '#viewer', '#composition'):
+            await pg.evaluate(f"location.hash = '{h}'"); await pg.wait_for_timeout(1200)
+            if h == '#viewer': await pg.evaluate(f"window.__viewer.openAsset('{did}')"); await pg.wait_for_timeout(1500)
+            await pg.evaluate("document.getElementById('libiBtn').click()"); await pg.wait_for_timeout(400)
+            tools[h] = await pg.evaluate("[...document.querySelectorAll('#lcPanel .lc-tool .lc-tt')].map(e => e.childNodes[0].textContent)")
+            await pg.evaluate("document.getElementById('libiBtn').click()"); await pg.wait_for_timeout(200)
+        ok('✦ Libi: no “List bones and animations” any more', not any('bones' in t.lower() for L in tools.values() for t in L), tools['#viewer'])
+        ok('✦ Libi in the Viewer offers Export, Screenshot, Turntable, Backdrop, Variants', all(t in tools['#viewer'] for t in ['Export this model…', 'Take a screenshot…', 'Record a turntable video…', 'Pick a backdrop or environment…', 'Make colour variants…']), tools['#viewer'])
+        ok('✦ Libi has a Composition section: ready-made, save, export, backdrop', all(t in tools['#composition'] for t in ['Add a ready-made person or vehicle…', 'Save this scene…', 'Export the scene…', 'Pick a backdrop or environment…']), tools['#composition'])
+        ok('✦ Libi in the Library lists your compositions', 'Show my compositions' in tools['#library'], tools['#library'])
+        await pg.evaluate("document.getElementById('libiBtn').click()"); await pg.wait_for_timeout(400)
+        await pg.evaluate("[...document.querySelectorAll('#lcPanel .lc-tool')].find(b => /ready-made/.test(b.textContent)).click()"); await pg.wait_for_timeout(1200)
+        ok('…and its tools open the real thing (the Ready-made picker)', await pg.evaluate("!!document.querySelector('.cmptabs [data-t=ready].on') && document.getElementById('lcPanel').hidden"))
+        await pg.evaluate("document.querySelectorAll('.modal-ov').forEach(m => m.remove())")
+        ok('no page errors', not errs, errs)
+        await ctx.close()
+        # migration
+        ctx, pg, errs = await open_page(b, '{"bg":"#0f1115"}')
+        ok('a saved old default (#0f1115) becomes the new dark grey', (await pg.evaluate("window.__viewer.settings()"))['bg'] == '#1f2227')
+        await ctx.close()
+        ctx, pg, errs = await open_page(b, '{"bg":"#335577"}')
+        ok('a colour picked by hand stays', (await pg.evaluate("window.__viewer.settings()"))['bg'] == '#335577')
+        await ctx.close()
+        await b.close()
+    n = sum(CHECKS); print(f"\nview45: {n}/{len(CHECKS)}"); sys.exit(0 if n == len(CHECKS) else 1)
+asyncio.run(main())

@@ -7,7 +7,7 @@ exec(open(_os.path.join(_HERE, 'section.py')).read().split('\nasync def main')[0
 
 def hexrgb(h): return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
 def close(a, b, tol): return all(abs(x - y) <= tol for x, y in zip(a, b))
-SOLID = {'dark': '#0f1115', 'grey': '#767778', 'white': '#f4f4f2'}
+SOLID = {'dark': '#1f2227', 'grey': '#767778', 'white': '#f4f4f2'}
 GRAD = {'gradient': ('#7d8898', '#262a31'), 'studio': ('#eef0f2', '#b3b8c0')}
 async def px(pg, fx, fy):
     """the screen colour at a point of the view (as a fraction of the viewer canvas), with the model and panels out of the way"""
@@ -24,7 +24,7 @@ async def main():
         await pg.evaluate("document.getElementById('lbStart') && document.getElementById('lbStart').click()"); await pg.wait_for_timeout(2500)
         await import_and_wait(pg, [DUCK]); await pg.wait_for_timeout(800)
         await pg.evaluate("window.__viewer.camera.position.set(0, 120, 900); window.__viewer.controls.update(); document.getElementById('grid').checked = false; document.getElementById('grid').dispatchEvent(new Event('change'))")   # model small and centred; no grid in the samples
-        ok('the default is Dark, and nothing extra is loaded for it', await pg.evaluate("window.__viewer.scene.background.isColor && window.__viewer.scene.background.getHexString() === '0f1115' && !performance.getEntriesByType('resource').some(r => /backdrop\\.js/.test(r.name))"))
+        ok('the default is Dark, and nothing extra is loaded for it', await pg.evaluate("window.__viewer.scene.background.isColor && window.__viewer.scene.background.getHexString() === '1f2227' && !performance.getEntriesByType('resource').some(r => /backdrop\\.js/.test(r.name))"))
         ok('the left toolbar has a Backdrop button', await pg.evaluate("!!document.querySelector('#vtools #vtBg') && document.getElementById('vtBg').textContent.trim() === 'Backdrop'"))
         await pg.evaluate("document.getElementById('vtBg').click()")
         ok('it opens a picker with 8 backdrops, your own colour, 9 picture scenes (5 new in v14.42) and “Add yours…” (v14.39), Dark marked', await until(lambda: pg.evaluate("document.querySelectorAll('#bdPop .bdt:not([data-pic]):not(.bdadd)').length === 9 && document.querySelectorAll('#bdPop .bdadd').length === 1 && document.querySelectorAll('#bdPop .bdt[data-pic]').length === 9 && document.querySelector('#bdPop .bdt.on').dataset.id === 'dark' && document.getElementById('vtBg').getAttribute('aria-expanded') === 'true'"), 10))
@@ -68,20 +68,20 @@ async def main():
         ok('a tap outside closes it too', not await pg.evaluate("!!document.getElementById('bdPop')"))
         await pg.reload(); await pg.wait_for_timeout(1500)
         await pg.evaluate("document.getElementById('lbStart') && document.getElementById('lbStart').click()"); await pg.wait_for_timeout(1500)
-        ok('after leaving and coming back, Libi is on the default Dark again (backdrops last for the visit)', await until(lambda: pg.evaluate("!!(window.__viewer && window.__viewer.scene.background && window.__viewer.scene.background.isColor && window.__viewer.scene.background.getHexString() === '0f1115' && !localStorage.getItem('view.backdrop'))"), 15))
+        ok('after leaving and coming back, Libi is on the default Dark again (backdrops last for the visit)', await until(lambda: pg.evaluate("!!(window.__viewer && window.__viewer.scene.background && window.__viewer.scene.background.isColor && window.__viewer.scene.background.getHexString() === '1f2227' && !localStorage.getItem('view.backdrop'))"), 15))
         await import_and_wait(pg, [DUCK]); await pg.wait_for_timeout(600)
         await pg.evaluate("document.getElementById('vtBg').click()"); await pg.wait_for_timeout(500)
         await pg.evaluate("(() => { const i = document.querySelector('#bdPop .bdcol'); i.value = '#336655'; i.dispatchEvent(new Event('input', { bubbles: true })); })()"); await pg.wait_for_timeout(300)
         ok('your own colour: applied and marked', await pg.evaluate("window.__viewer.scene.background.isColor && window.__viewer.scene.background.getHexString() === new (window.__viewer.scene.background.constructor)('#336655').getHexString() && document.querySelector('#bdPop .bdt.on').dataset.id === 'custom'"))
         await pg.reload(); await pg.wait_for_timeout(2500)
-        ok('…and it is back to Dark next time too', await until(lambda: pg.evaluate("!!(window.__viewer && window.__viewer.scene.background.isColor && window.__viewer.scene.background.getHexString() === '0f1115')"), 10))
+        ok('…and it is back to Dark next time too', await until(lambda: pg.evaluate("!!(window.__viewer && window.__viewer.scene.background.isColor && window.__viewer.scene.background.getHexString() === '1f2227')"), 10))
         # the left toolbar: annotations, then presentation tools
         tb = await pg.evaluate("[...document.querySelectorAll('#vtools > *')].map(e => e.classList.contains('vtsep') ? '|' : e.textContent.trim())")
         ok('left toolbar: Measure, Pin, Clear, Pins | Shot, Turntable, Variants, Backdrop', tb[:9] == ['Measure', 'Pin', 'Clear', 'Pins', '|', 'Shot', 'Turntable', 'Variants', 'Backdrop'], tb)
         await import_and_wait(pg, [DUCK]); await pg.wait_for_timeout(600)
         await pg.evaluate("document.getElementById('vtTurn').click()"); await pg.wait_for_timeout(300)
-        tp = await pg.evaluate("(() => { const p = document.querySelector('.vtpop'); return p ? { title: p.getAttribute('aria-label'), rec: !!p.querySelector('#ttBtn'), dur: !!p.querySelector('#ttDur'), view: document.querySelector('details[data-g=turn]').textContent.includes('left toolbar') } : null; })()")
-        ok('Turntable opens beside the toolbar with the recorder’s controls (the same ones as View → Turntable video)', tp and tp['title'] == 'Turntable video' and tp['rec'] and tp['dur'] and tp['view'], tp)
+        tp = await pg.evaluate("(() => { const p = document.querySelector('.vtpop'); return p ? { title: p.getAttribute('aria-label'), rec: !!p.querySelector('#ttBtn'), dur: !!p.querySelector('#ttDur'), view: !document.querySelector('details[data-g=turn]').offsetParent } : null; })()")
+        ok('Turntable opens beside the toolbar with the recorder’s controls (v14.45: only there, not in View)', tp and tp['title'] == 'Turntable video' and tp['rec'] and tp['dur'] and tp['view'], tp)
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
         ok('…and Escape puts them back in View → Turntable video', await pg.evaluate("!document.querySelector('.vtpop') && !!document.querySelector('details[data-g=turn] #ttBtn')"))
         await pg.evaluate("document.getElementById('vtShot').click()"); await pg.wait_for_timeout(300)
@@ -90,7 +90,7 @@ async def main():
         ok('opening Backdrop closes the Shot panel (one at a time), and the controls go home', await pg.evaluate("!document.querySelector('.vtpop') && !!document.getElementById('bdPop') && !!document.querySelector('details[data-g=shot] #shotBtn')"))
         await pg.evaluate("document.getElementById('vtBg').click()")
         await pg.evaluate("window.__viewer.commands().find(c => c.title === 'Backdrop: Dark').run()"); await pg.wait_for_timeout(500)
-        ok('Ctrl+K “Backdrop: Dark” goes back to the default', await pg.evaluate("window.__viewer.scene.background.isColor && window.__viewer.scene.background.getHexString() === '0f1115' && localStorage.getItem('view.backdrop') === null"))
+        ok('Ctrl+K “Backdrop: Dark” goes back to the default', await pg.evaluate("window.__viewer.scene.background.isColor && window.__viewer.scene.background.getHexString() === '1f2227' && localStorage.getItem('view.backdrop') === null"))
         ok('no page errors', not errs, errs)
         await ctx.close()
         ctx = await b.new_context(viewport={'width': 412, 'height': 915}, is_mobile=True, has_touch=True)

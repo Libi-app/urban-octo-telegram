@@ -104,7 +104,7 @@ async def main():
     await chk('Viewer', 'materials list', "(() => { document.querySelector('.ritem[data-sec=mat]').click(); return document.querySelectorAll('#panel .mrow, #panel .matrow, #panel [data-mi]').length + ' material rows'; })()")
     # ---------------- ✦ Libi (Libi Core) ----------------
     await chk('Libi', 'panel opens with L, closes with Escape', "(async () => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'l' })); await %s; const o = !document.getElementById('lcPanel').hidden; window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); await %s; return o && document.getElementById('lcPanel').hidden ? 'open → closed' : 'FAIL'; })()" % (T % 300, T % 300))
-    for t in ['health', 'materials', 'bones']:
+    for t in ['health', 'materials']:   # v14.45: the bones tool was removed
       await chk('Libi', 'tool: ' + t, "(async id => { const r = await window.__viewer.core.run(id); return r.title + ' · ' + (r.items || []).length + ' lines'; })", t, wait=300)
     await chk('Libi', 'context sources (file/measured/you/guess)', "(() => { const c = window.__viewer.core.context(); const src = new Set(); ['model','hierarchy','materials','animation','notes'].forEach(k => c[k] && c[k].facts.forEach(f => src.add(f.src))); return [...src].join(', '); })()")
     # ---------------- Studio ----------------

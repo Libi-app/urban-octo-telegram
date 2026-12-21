@@ -4,6 +4,20 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.45 — Dark grey background, Display + Scene merged, Edges only / Verts only removed (owner requests)
+- Background #0f1115 → #1f2227 in `scene.background`, `BG_SWATCHES` (old one kept second), `bgCP`, `DEFAULT_SETTINGS.bg`, backdrop.js `dark`, `BD_PREV.dark`, `#optShot`. Settings load turns a saved `#0f1115` into the new default. App chrome (`--bg`) unchanged.
+- View tab: the Scene `<details>` rows moved into Display. The look-history listener still covers `display` (and `scene`, now absent).
+- **Advanced viewers:** `details.advgrp[data-g=adv]` wraps mcheck, artist, explode, section, perf (closed by default; its open state is remembered like the others). Its arrow is a CSS chevron on `summary::after`, rotated down/up. `cmdGoto()` opens parent `<details>` first; the "Go to Advanced viewers" command isn't listed (its groups are).
+- **Turntable / Screenshot:** the `turn` and `shot` groups stay in the DOM (`.vtstore`, hidden) as the home of the controls that `vtPop()` borrows for the left toolbar's pop-ups, so the pop-ups keep every setting; "Open beside the left toolbar" note dropped. `cmdGoto()` for them clicks `#vtShot` / `#vtTurn`.
+- **Help & shortcuts** group removed. Settings' "Keyboard shortcuts (?)" button → **Key binds**; welcome.js's sheet is titled Key binds and gains Touch and "Files Libi opens" sections.
+- `#pEdges` / `#pVerts` and their handlers removed; `#pReset` stays.
+- **Mesh check:** `mckRun(auto)` no longer forces the marks on for automatic runs, and the automatic check doesn't run while marks are off. `viewChanged(v)` (called from `showView`) hides the marks outside the Viewer.
+- **Library → Home:** `lib.col` starts as `dash` and `showView` sets it (and re-renders, since the Library keeps its last screen) when arriving from another view; commands that pick a tab now set it after `showView`.
+- Full suite caught three knock-on effects of landing on Home: a search typed on Home showed nothing (now filters everything: `byCol('dash')` = all, and Home only renders without a query); linking's `showLibrary` now picks All; Home's `fmtN(a.verts)` threw for older records (`fmtN` tolerates missing numbers). `smoke.py` no longer runs the removed bones tool.
+- **✦ Libi:** `bones` tool and the `animation` facts removed; `comp` destination added. New tools open the real controls (`lcOpen`; results flagged `close` leave no card): export, shot, turn, backdrop, variants (Viewer), cready, csave, cexport (Composition), comps (Library).
+- **Tests:** new `tests/view45.py` (colour in the view, swatches, migration, topology pop-up, chips still give edges/verts only, merged Display, Advanced viewers open/close and Go to, left pop-ups have every setting, Key binds). `backdrop.py` expects the new Dark; `cmdk.py`'s "go to turntable" expects the pop-up.
+- **Speed:** startup 273,835 → 275,540 gzipped (+1.7 KB, 0.6%: the new ✦ Libi tools and styles); nothing runs per frame. Arriving in the Library now draws Home once.
+
 ## v14.44 — Export in seven formats; hiding the side menu folds its panels (owner requests)
 - **Export** (`features/export.js`, new, 10 KB gzipped, loaded on use): `flatten()` turns the visible meshes into world-space data (skinning/morphs via `getVertexPosition`, instancing, mirrored transforms, material groups; UVs flipped for top-down glTF textures). Writers:
   - GLB/glTF via the vendored GLTFExporter, scaled to metres for the moment of export (no extra node: compose.py caught a wrapper that changed the scene's structure).

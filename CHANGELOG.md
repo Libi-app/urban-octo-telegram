@@ -4,6 +4,22 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.45 — 21 Dec 2026
+### Changed
+- **Default background is a dark grey** (#1f2227) instead of near-black (owner request). It applies to the Dark backdrop Libi opens on, the first Background swatch, and Settings → Default viewport background. If yours was the old default it moves to the new one; a colour you picked yourself stays. The old near-black is still the second swatch.
+- **View: Scene merged into Display** (owner request). Render mode, Wireframe, Brightness, Background, Grid, Axes, Auto-rotate and Rotation speed are now one group.
+- **Advanced viewers** (owner request): the old "Composition" heading in View is now one collapsible group, arrow down when closed and up when open, holding Mesh check, Game-artist checks, Exploded view, Section cut and Performance. It starts closed; Ctrl+K "Go to …" opens it.
+- **Turntable video and Screenshot live on the left toolbar only** (owner request): their Shot and Turntable pop-ups already had every setting, so the copies on the right are gone. Ctrl+K "Go to Turntable video / Screenshot" opens the pop-up.
+- **Key binds in Settings** (owner request): Settings → Help → **Key binds** (or the ? key) shows every key, plus touch gestures and the file formats Libi opens and exports.
+- **The Library opens on Home** every time you go to it (owner request). Ctrl+K "Show all models" and other direct links still open their own view; a search typed on Home shows results from the whole Library; a device joining a link shows All, where its models arrive.
+- **✦ Libi tab cleaned up** (owner request): "List bones and animations" is gone. New: Export, Screenshot, Turntable, Backdrop and Variants in the Viewer; a Composition section (ready-made models, Save scene, Export, Backdrop); "Show my compositions" in the Library. Its tools open the real controls.
+### Fixed
+- **Home's "Most complex models" shelf** could throw an error for older models without a vertex count.
+- **Mesh check marks came back after you switched them off** (owner report): with "Check every model automatically" on, reopening a model re-ran the check and turned the marks back on. They also showed in Composition. Now off stays off, and the marks only show in the Viewer.
+### Removed
+- **Edges only / Verts only** in the topology options (owner request): the Faces, Edges and Verts buttons next to them do the same. Reset stays.
+- **Help & shortcuts** in View (owner request): its contents are in Key binds.
+
 ## 14.44 — 21 Dec 2026
 ### Added
 - **Export in seven formats** (owner request): a model's ⋯ menu in the Library has **Export…**, and Composition's Export GLB is now **Export…**. Pick:

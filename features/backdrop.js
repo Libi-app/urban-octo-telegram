@@ -12,7 +12,7 @@
 import * as THREE from 'three';
 let X = null;
 export const LIST = [
-  { id: 'dark', name: 'Dark', tip: 'Libi’s default: easy on the eyes, makes light and metal parts stand out', kind: 'solid', c: '#0f1115' },
+  { id: 'dark', name: 'Dark', tip: 'Libi’s default: easy on the eyes, makes light and metal parts stand out', kind: 'solid', c: '#1f2227' },   /* v14.45: dark grey (was #0f1115) */
   { id: 'vignette', name: 'Vignette', tip: 'Dark with a soft glow behind the model, like a Marmoset beauty shot', kind: 'radial', stops: ['#30353f', '#16191f', '#07080a'] },
   { id: 'gradient', name: 'Classic', tip: 'Blue-grey gradient like Maya’s viewport: neither too dark nor too light', kind: 'linear', stops: ['#7d8898', '#4a525e', '#262a31'] },
   { id: 'grey', name: 'Neutral grey', tip: 'Mid grey: judge colours and materials without the background pushing them', kind: 'solid', c: '#767778' },

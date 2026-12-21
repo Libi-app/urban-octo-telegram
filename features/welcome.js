@@ -99,11 +99,13 @@ const KEYS = () => [
   ['Viewer', [['A / D', 'Previous / next render mode (Studio · Clay · Wireframe · Normals)'], ['F', 'Fit the model to the screen'], ['W', 'Wireframe overlay on / off'], ['G', 'Grid on / off'], ['Space', 'Auto-rotate on / off'], ['Esc', 'Leave a tool, clear the selection'],
     ['Left drag', 'Rotate'], ['Middle drag', 'Pan'], ['Wheel', 'Zoom'], ['Double-click', 'Fit']]],
   ['Lighting (with a light selected)', [['Arrows', 'Aim the light'], ['E', 'Rotate the whole rig'], ['H', 'Hide / show the light'], [mod + 'D', 'Copy the light'], ['Del', 'Delete the light']]],
+  ['Touch', [['1 finger', 'Rotate'], ['2 fingers', 'Pan and zoom'], ['Double-tap', 'Fit']]],   /* v14.45: from the old Help & shortcuts group */
+  ['Files Libi opens', [['3D', 'GLB, glTF, OBJ, STL, PLY, FBX, DAE, 3MF (drop textures with the model)'], ['Export', 'GLB, glTF, FBX, OBJ, STL, 3MF, STEP (a model’s ⋯ → Export…)']]],
 ];
 export function shortcuts() {
   if (sheet) { closeSheet(); return; }
-  sheet = X.h('div', { class: 'wt-ov ks-ov', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Keyboard shortcuts', onmousedown: e => { if (e.target === sheet) closeSheet(); } },
-    X.h('div', { class: 'ks' }, X.h('div', { class: 'ks-h' }, X.h('h2', null, 'Keyboard shortcuts'), X.h('button', { class: 'btn ks-x', 'aria-label': 'Close', onclick: closeSheet }, '✕')),
+  sheet = X.h('div', { class: 'wt-ov ks-ov', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Key binds', onmousedown: e => { if (e.target === sheet) closeSheet(); } },
+    X.h('div', { class: 'ks' }, X.h('div', { class: 'ks-h' }, X.h('h2', null, 'Key binds'), X.h('button', { class: 'btn ks-x', 'aria-label': 'Close', onclick: closeSheet }, '✕')),
       ...KEYS().map(([g, rows]) => X.h('section', null, X.h('h3', null, g), ...rows.map(([k, t]) => X.h('div', { class: 'ks-r' }, X.h('kbd', null, k), X.h('span', null, t)))))));
   document.body.append(sheet); sheet.querySelector('.ks-x').focus();
   sheet._k = e => { if (e.key === 'Escape' || e.key === '?') { e.preventDefault(); e.stopPropagation(); closeSheet(); } };
