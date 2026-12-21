@@ -1,1 +1,1 @@
-{"release": "14.37.1", "note": "Fix: Composition now draws its 3D view. The stats chip says faces, and model names stay readable over bright picture scenes."}
+{"release": "14.38", "note": "Faster linking: the library fills in within seconds (pictures first, files after) and a progress screen shows what's happening."}

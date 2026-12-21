@@ -4,6 +4,24 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.38 — 21 Dec 2026
+### Changed
+- **Linking devices is much faster.** Measured over a typical home connection (80 ms round trip, 20 Mbit/s) with 40 models (19 MB):
+  - **Direct:** the first model shows after 0.7 s (it was 12.7 s) and all 40 after 1.6 s (it was 12.9 s). All files arrive in 10 s.
+  - **Through the relay:** the first model shows after 6.7 s (it was 25.8 s) and all 40 after 7.9 s (it was 26 s).
+  - **Phone (brings files when opened):** all 40 show after 1.6 s (it was 4.3 s).
+  
+  How:
+  - **Pictures first.** New models arrive as their pictures and details first, newest first, so the Library fills within seconds. Their files follow, and you can open any model meanwhile; it comes straight away if needed.
+  - **Several at a time.** Up to 4 models (3 files) are in flight at once instead of one, within a 48 MB memory budget, so a phone never holds several big models at once.
+  - **Models show as they arrive.** The Library used to update only when the whole sync was done.
+  - **Faster connecting.** Libi stops waiting for network addresses once a usable one is found. If a direct connection can't be made, it switches to the relay after 6 s instead of 12.
+### Added
+- **A progress screen while linking.** It shows in the Library from the moment you press Link: "Connecting to …", "Comparing your library with …", then "Bringing your library from … · 12 of 40 models · pictures first, files next", with a progress bar and placeholder cards, then the files in MB.
+  - On an empty library it fills the screen; otherwise it's a bar above your models.
+  - The sending device shows "Sending … to …" and asks you to keep Libi open.
+  - With reduced motion turned on, the spinner and shimmer stay still.
+
 ## 14.37.1 — 21 Dec 2026
 ### Fixed
 - **Composition now draws its 3D view.** The panel, list and tools worked, but the scene itself was never drawn, so it looked empty. Clicking a model in the view to select it didn't work either. Found while filming the showcase video.

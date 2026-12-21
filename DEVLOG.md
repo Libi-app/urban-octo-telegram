@@ -4,6 +4,42 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.38 — Faster linking, with a progress screen (owner request)
+- **Measured first:** `/home/claude/work/bench/bench_link.py` (not in the repo) links two browsers through the test relay, with an init-script shim that gives every data channel and WebSocket a realistic line: a strict first-in first-out queue, 40 ms each way, 20 Mbit/s, and `bufferedAmount` and `bufferedamountlow` kept true.
+  - The first shim used one timer per message. Chrome clamps nested timers, so messages could be reordered, which broke the stream framing and looked like a stall. The FIFO version fixed it.
+  - The causes, with 40 models / 19 MB:
+    - one model per round trip (`await` on each request);
+    - the Library redrawn only after the whole sync (first card 12.7 s, all 12.9 s);
+    - `iceDone` waiting up to 4 s on each side;
+    - 12 s before the relay fallback (first card 25.8 s on the relay).
+- **`leaderSync`:**
+  - ids sorted newest first;
+  - new models (only on one side) go as `'lite'` (details and pictures), whatever the mode; changed files of existing models are unchanged;
+  - `pool(ids, 4, …)` keeps up to 4 requests in flight. The channel's send queue still sends each model whole and in order, and `receive()` claims its blobs synchronously on arrival, as before;
+  - the `plan` message now also carries `out`, the number the other side will be asked for.
+- **`fillIn`:**
+  - newest first, `pool(…, 3)`, with a 48 MB `BUDGET` on in-flight bytes (a bigger model goes alone, so phones don't hold several large models). The scheduler was tested on its own: peak in-flight memory stays within the budget, and the oversized item ran alone;
+  - it tells the other side (`{t:'fill', total, bytes}`), which counts what it serves;
+  - `bring()` replaces the per-model `fetchModel` loop (`fetchModel` is still used for on-demand opens).
+- **Live Library:** `receive()` calls `libSoon()`, which runs `renderLibrary` at most every 600 ms (first one after at least 120 ms).
+- **`iceDone`:** finishes 250 ms after the first srflx/relay candidate, or at 1.5 s once any candidate exists, with 4 s as the cap. The relay fallback starts after 6 s (was 12).
+- **Progress screen (`inState` / `inUI`):**
+  - phases `connect` (from the moment Link is pressed: `st.joining`), `compare`, `list` (with placeholder cards for what's still coming), `files` (MB, including the bytes of the stream in progress), `send` and `sendfiles`;
+  - inserted before `#libGrid`; `.big` when there are no models of your own (and `.libempty` is hidden then);
+  - it redraws only when its text or bar changes, on a 1 s timer that exists only while it shows;
+  - spinner, indeterminate bar and shimmer are CSS only, and stopped under `prefers-reduced-motion`.
+- **Accept** now switches to the Library, so the screen is seen.
+- **Results** (same line): direct first card 0.74 s / all cards 1.59 s / all files 10.15 s; relay 6.7 / 7.9 / 17.0 s; phone mode 0.76 / 1.61 s (was 4.27 s with nothing shown until the end). Startup +0.6 KB gzipped (CSS); link.js +2.9 KB, loaded only when linked.
+- **Tests:** new `tests/linkspeed.py` (17 checks, run over the same simulated line):
+  - screen within 1.5 s, big on an empty library;
+  - list phase with count, bar and placeholders;
+  - cards before half the sync time; all cards before all files; all cards within 8 s;
+  - files phase in MB; every file byte-exact; nothing left "away"; the screen goes away;
+  - sender view; still connected;
+  - phone fit (two placeholders across); reduced motion.
+  
+  link (29), devices (18) and relayed (10) pass unchanged.
+
 ## v14.37.1 — Fixes found while filming the showcase video
 - **Composition never rendered:**
   - **Cause:** `tick()` returned unless `currentView === 'viewer'`, a guard dating back to Stage 1, before Composition existed. Composition shares the canvas, so it drew nothing: 0 calls per frame and a frame counter that never moved.

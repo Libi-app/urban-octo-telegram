@@ -97,12 +97,71 @@ function newLink(room, key, saved) { return { room, key, saved, peers: new Map()
 
 /* ---------- status and the Settings panel ---------- */
 function redraw() {
+  inUI();
   for (const p of st.panels) { try { p(); } catch {} } if (st.invite && st.invite.draw) st.invite.draw();
   /* the Devices button shows a pulsing dot while models are coming or going */
   try { const b = document.getElementById('devBtn'), busy = [...st.links.values()].some(l => [...l.peers.values()].some(p => p.status === 'syncing' || p.xfer)) || !!st.fill;
     if (b) { b.classList.toggle('linkbusy', busy); b.title = busy ? 'Devices — bringing your libraries into step…' : 'Your devices: show or scan a code to have this library on your phone or another computer'; } } catch {}
 }
 let redrawT = 0; const redrawSoon = () => { if (!redrawT) redrawT = setTimeout(() => { redrawT = 0; redraw(); }, 300); };
+/* v14.38: the Library shows models as they arrive (it used to wait for the whole sync) */
+let libT = 0, libAt = 0; const libSoon = () => { if (libT) return; const wait = Math.max(120, 600 - (Date.now() - libAt)); libT = setTimeout(() => { libT = 0; libAt = Date.now(); try { S.renderLibrary(); } catch {} inUI(); }, wait); };
+/* v14.38: the progress screen in the Library. Linking used to look like nothing was happening until the whole sync was done.
+   It shows from the moment Link is pressed: connecting, comparing, models arriving (pictures first, with placeholder cards for
+   those still to come), then their files. On an empty library it fills the screen; otherwise it's a bar above the models. */
+function inState() {
+  let send = null, cmp = null, conn = null;
+  for (const link of st.links.values()) for (const p of link.peers.values()) {
+    const pl = p.plan;
+    if (pl && pl.total && (pl.fromThem || !('toThem' in pl))) return { kind: 'list', name: p.name, done: Math.min(pl.done, pl.total), total: pl.total };
+    if (pl && pl.total && pl.toThem) send = send || { kind: 'send', name: p.name, done: Math.min(pl.done, pl.total), total: pl.total };
+    else if (p.out && p.out.total && p.out.done < p.out.total) send = send || { kind: 'send', name: p.name, done: p.out.done, total: p.out.total };
+    else if (p.outFill) send = send || { kind: 'sendfiles', name: p.name, done: p.outFill.done, total: p.outFill.total, bytes: p.outFill.bytes, got: p.outFill.sent };
+    else if (p.status === 'syncing') cmp = cmp || { kind: 'compare', name: p.name };
+    else if (p.status === 'connecting' && st.joining && st.joining.room === link.room) conn = conn || { kind: 'connect', name: p.name };
+  }
+  if (st.fill) return { kind: 'files', name: st.fill.from || 'your other device', done: st.fill.done, total: st.fill.total, bytes: st.fill.bytes, got: st.fill.got + inBytes() };
+  if (send) return send; if (cmp) return cmp; if (conn) return conn;
+  if (st.joining && Date.now() - st.joining.at < 40000 && ![...(st.links.get(st.joining.room) || { peers: new Map() }).peers.values()].some(p => p.ch && p.ch.dc.readyState === 'open')) return { kind: 'connect', name: st.joining.name };
+  return null;
+}
+const inBytes = () => { let n = 0; for (const l of st.links.values()) for (const p of l.peers.values()) if (p.xfer && p.xfer.dir === 'in') n += p.xfer.at; return n; };
+let inT = 0;
+function inUI() {
+  const grid = document.getElementById('libGrid'); if (!grid) return;
+  let el = document.getElementById('linkIn'); const s = inState();
+  if (!s) { if (el) el.remove(); clearInterval(inT); inT = 0; return; }
+  if (!inT) inT = setInterval(inUI, 1000);   // keeps the counts moving, and takes the screen away when it's done
+  const mine = S.lib.assets.filter(a => !/^Sample - /.test(a.name)).length, big = !mine;
+  if (!el || el.parentElement !== grid.parentElement) { if (el) el.remove(); el = document.createElement('div'); el.id = 'linkIn'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); grid.parentElement.insertBefore(el, grid); }
+  el.className = 'linkin' + (big ? ' big' : '') + ' k-' + s.kind;
+  const nm = s.name || 'your other device', pct = (s.kind === 'files' || s.kind === 'sendfiles') && s.bytes ? Math.min(1, s.got / s.bytes) : s.total ? s.done / s.total : null;
+  const title = { connect: `Connecting to ${nm}…`, compare: `Comparing your library with ${nm}…`, list: `Bringing your library from ${nm}`, files: `Bringing the files from ${nm}`, send: `Sending your models to ${nm}`, sendfiles: `Sending the files to ${nm}` }[s.kind];
+  const sub = s.kind === 'connect' ? 'Keep Libi open on both devices. This usually takes a few seconds.'
+    : s.kind === 'compare' ? 'Working out what each device needs.'
+    : s.kind === 'list' ? `${s.done} of ${s.total} ${s.total === 1 ? 'model' : 'models'} · pictures first, files next`
+    : s.kind === 'files' ? `${s.done} of ${s.total} ${s.total === 1 ? 'model' : 'models'} · ${MB(s.got)} of ${MB(s.bytes)} MB · you can open any model now`
+    : s.kind === 'sendfiles' ? `${s.done} of ${s.total} ${s.total === 1 ? 'model' : 'models'} · ${MB(Math.min(s.got, s.bytes))} of ${MB(s.bytes)} MB · keep Libi open here until it's done`
+    : `${s.done} of ${s.total} ${s.total === 1 ? 'model' : 'models'}`;
+  const key = [s.kind, nm, s.done, s.total, Math.round((pct || 0) * 200), big, sub].join('|'); if (el.dataset.k === key) return; el.dataset.k = key;
+  const h = X.h, skel = s.kind === 'list' ? Math.max(0, Math.min(big ? 8 : 4, s.total - s.done)) : s.kind === 'connect' || s.kind === 'compare' ? (big ? 4 : 0) : 0;
+  el.textContent = '';
+  el.append(h('div', { class: 'li-top' },
+      h('span', { class: 'li-spin', 'aria-hidden': 'true' }),
+      h('div', { class: 'li-txt' }, h('b', { text: title }), h('span', { text: sub }),
+        h('div', { class: 'li-bar' + (pct === null ? ' ind' : ''), role: 'progressbar', 'aria-label': title, ...(pct === null ? {} : { 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(Math.round(pct * 100)) }) }, h('i', { style: pct === null ? '' : `width:${(pct * 100).toFixed(1)}%` })))),
+    skel ? h('div', { class: 'li-skel', 'aria-hidden': 'true' }, ...Array.from({ length: skel }, () => h('div', { class: 'li-card' }, h('i'), h('b'), h('s')))) : '');
+}
+/* a few transfers in flight on one connection: each still goes out whole and in order, but the round trips overlap */
+/* weight: the bytes a transfer holds in memory (on both devices) while it's under way; at most BUDGET in flight, so a phone never
+   holds several big models at once: a model bigger than that goes on its own */
+const BUDGET = 48 * 1048576;
+async function pool(list, n, fn, alive = () => true, weight = () => 0) {
+  let i = 0, held = 0; const wake = new Set();
+  const one = async () => { while (i < list.length) { if (!alive()) throw new Error('connection closed'); const k = i, w = Math.max(0, weight(list[k]) || 0);
+      if (held > 0 && held + w > BUDGET) { await new Promise(r => wake.add(r)); continue; }
+      i++; held += w; try { await fn(list[k], k); } finally { held -= w; for (const r of [...wake]) { wake.delete(r); r(); } } } };
+  await Promise.all(Array.from({ length: Math.min(n, list.length) }, one)); }
 const MB = n => (n / 1048576).toFixed(n < 10485760 ? 1 : 0);
 const ago = t => { if (!t) return 'never'; const s = Math.round((Date.now() - t) / 1000); return s < 60 ? 'just now' : s < 3600 ? `${Math.round(s / 60)} min ago` : s < 86400 ? `${Math.round(s / 3600)} h ago` : S.fmtDateTime(t); };
 function peerLine(p) {
@@ -200,10 +259,11 @@ async function accept(secretB64, nameEnc) {
   if (!ok) return;
   try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch {}
   const link = newLink(room, key, true); st.links.set(room, link); await saveLink(link);
-  start(); connect(link); redraw();
+  st.joining = { room, name: other.replace(/[“”]/g, ''), at: Date.now() };   /* v14.38: the progress screen shows from this moment */
+  start(); connect(link); redraw(); try { S.showLibrary && S.showLibrary(); } catch {}
   X.toast('Linking… keep Libi open on both devices.', 'info', 5000);
   setTimeout(async () => { if (st.links.get(room) === link && ![...link.peers.values()].some(p => !p.tentative)) {
-    X.toast('Couldn\'t reach the other device. Is Libi still showing the code there? Show a new code and scan again.', 'err', 9000);
+    st.joining = null; inUI(); X.toast('Couldn\'t reach the other device. Is Libi still showing the code there? Show a new code and scan again.', 'err', 9000);
     disconnect(link); st.links.delete(room); await S.safeOp('sync', 'readwrite', o => o.delete(recKey(room))); countLinks(); redraw(); } }, 30000);
 }
 /* a connection attempt that didn't work is tried again by itself a few times (3 s, 8 s, 20 s) before "Can't reach it" is shown */
@@ -355,7 +415,12 @@ async function onNote(link, o) {
     X.toast('A device unlinked itself from this one.', 'info', 5000); redraw();
   }
 }
-function iceDone(pc) { return new Promise(res => { if (pc.iceGatheringState === 'complete') return res(); const t = setTimeout(res, 4000); pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); res(); } }); }); }
+/* v14.38: don't wait the full 4 s for address gathering to finish: once a public (STUN) address is known, a short moment more is
+   enough; with only local addresses, 1.5 s. (Gathering often lingers on unused network interfaces.) */
+function iceDone(pc) { return new Promise(res => { if (pc.iceGatheringState === 'complete') return res(); let done = false, early = 0; const fin = () => { if (done) return; done = true; clearTimeout(t); clearTimeout(early); clearTimeout(t2); res(); };
+  const t = setTimeout(fin, 4000), t2 = setTimeout(() => { if (pc.localDescription && /a=candidate/.test(pc.localDescription.sdp)) fin(); }, 1500);
+  pc.addEventListener('icecandidate', e => { if (e.candidate && / typ (srflx|relay) /.test(e.candidate.candidate) && !early) early = setTimeout(fin, 250); });
+  pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') fin(); }); }); }
 function newPC(link, dev, p) {
   const pc = new RTCPeerConnection({ iceServers: ICE }); p.pc = pc; p.pcAt = Date.now(); p.status = 'connecting';
   pc.onconnectionstatechange = () => { if (p.pc !== pc) return; if (pc.connectionState === 'failed') { dropPeer(link, dev, true); useRelay(link, dev, p); } else if (pc.connectionState === 'disconnected' || pc.connectionState === 'closed') { p.status = 'away'; redraw(); } };
@@ -368,7 +433,7 @@ async function makeOffer(link, dev, p) {
   await pc.setLocalDescription(await pc.createOffer()); await iceDone(pc);
   p.oid = b64u(crypto.getRandomValues(new Uint8Array(9)));
   await signal(link, { t: 'offer', sdp: pc.localDescription.sdp, to: dev, for: p.sid, sid: SESSION, oid: p.oid });
-  setTimeout(() => { if (p.pc === pc && (!p.dc || p.dc.readyState !== 'open') && pc.connectionState !== 'connected') { dropPeer(link, dev, true); useRelay(link, dev, p); } }, 12000);
+  setTimeout(() => { if (p.pc === pc && (!p.dc || p.dc.readyState !== 'open') && pc.connectionState !== 'connected') { dropPeer(link, dev, true); useRelay(link, dev, p); } }, 6000);   /* v14.38: 6 s (was 12) before the relay takes over */
 }
 function dropPeer(link, dev, keepStatus) {
   const p = link.peers.get(dev); if (!p) return;
@@ -448,7 +513,7 @@ function wire(link, dev, p, dc) {
   dc.binaryType = 'arraybuffer'; dc.bufferedAmountLowThreshold = 1024 * 1024; p.dc = dc;
   const ch = p.ch = { dc, pending: new Map(), seq: 1, inStream: null, blobs: [], waiters: [], queue: Promise.resolve(), busy: false, again: false, peer: p };
   dc.onopen = async () => {
-    p.status = 'connected'; p.lastSeen = Date.now(); p.openedAt = Date.now(); p.connTs = p.lastTs || 0; p.tentative = false; p.tries = 0; redraw();
+    p.status = 'connected'; p.lastSeen = Date.now(); p.openedAt = Date.now(); p.connTs = p.lastTs || 0; p.tentative = false; p.tries = 0; if (st.joining && st.joining.room === link.room) { st.joining = null; if (DEVICE < dev) p.status = 'syncing'; } redraw();
     if (!link.saved) { link.saved = true; await saveLink(link); start(); X.toast(`Linked with ${p.name}.`, 'info', 5000); }
     else saveLink(link);
     if (DEVICE < dev) leaderSync(link, dev, p); else send(ch, { t: 'poke' });
@@ -511,12 +576,14 @@ async function handle(link, dev, p, ch, o) {
     if (o.t === 'poke') { if (DEVICE < dev) schedule(link, dev, p, 300); else send(ch, { t: 'poke' }); }
     else if (o.t === 'man') reply(ch, o.rq, { t: 'man', ...manifest() });
     else if (o.t === 'put') { const r = await receive(ch, o, p); if (p.plan && (o.files !== null || o.lite) && !o.re) { p.plan.done++; redrawSoon(); } if (o.re && ch.pending.has(o.re)) { const w = ch.pending.get(o.re); ch.pending.delete(o.re); w.resolve(r); } else reply(ch, o.rq, { t: 'ok', r }); }
-    else if (o.t === 'get') { const a = S.lib.assets.find(x => x.id === o.id); if (!a) reply(ch, o.rq, { t: 'ok', r: 'missing' }); else await sendModel(ch, a, o.files === 'lite' ? 'lite' : !!o.files, { re: o.rq, strict: !!o.strict }); }
-    else if (o.t === 'plan') { p.plan = { total: Math.max(0, Math.min(100000, S.cleanNum(o.total) || 0)), done: 0 }; redrawSoon(); }
+    else if (o.t === 'get') { const a = S.lib.assets.find(x => x.id === o.id); if (!a) reply(ch, o.rq, { t: 'ok', r: 'missing' }); else { await sendModel(ch, a, o.files === 'lite' ? 'lite' : !!o.files, { re: o.rq, strict: !!o.strict });
+        if (o.files === 'lite' && p.out) p.out.done++; else if (o.files === true && p.outFill) { p.outFill.done++; p.outFill.sent += S.cleanNum(a.size) || 0; if (p.outFill.done >= p.outFill.total) p.outFill = null; } redrawSoon(); } }
+    else if (o.t === 'plan') { const tot = Math.max(0, Math.min(100000, S.cleanNum(o.total) || 0)), out = Math.max(0, Math.min(100000, S.cleanNum(o.out) || 0)); p.plan = tot ? { total: tot, done: 0 } : null; p.out = out ? { total: out, done: 0 } : null; redrawSoon(); }
+    else if (o.t === 'fill') { const tot = Math.max(0, Math.min(100000, S.cleanNum(o.total) || 0)); p.outFill = tot ? { total: tot, done: 0, bytes: Math.max(0, S.cleanNum(o.bytes) || 0), sent: 0 } : null; redrawSoon(); }
     else if (o.t === 'del') { const ids = (Array.isArray(o.ids) ? o.ids : []).filter(safeId), list = S.lib.assets.filter(a => ids.includes(a.id)); if (list.length) { await applying(() => S.removeAssets(list)); S.renderLibrary(); } reply(ch, o.rq, { t: 'ok' }); }
     else if (o.t === 'cols') { await applyCols(o); reply(ch, o.rq, { t: 'ok' }); }
     else if (o.t === 'oc') { const a = S.lib.assets.find(x => x.id === o.id); if (a) { const oc = S.cleanNum(o.oc), lo = S.cleanNum(o.lo); if (oc > (a.openCount || 0) || lo > (a.lastOpenedAt || 0)) { a.openCount = Math.max(a.openCount || 0, oc); a.lastOpenedAt = Math.max(a.lastOpenedAt || 0, lo) || undefined; await applying(() => S.db.put('assets', a)); } } }
-    else if (o.t === 'done') { p.plan = null; p.xfer = null; if (myMode() === 'all') setTimeout(fillIn, 500); p.lastStats = typeof o.stats === 'string' ? o.stats.slice(0, 80) : ''; p.status = 'connected'; p.lastSeen = Date.now(); redraw(); if (o.arrived > 0) { X.toast(`${o.arrived} ${o.arrived === 1 ? 'model' : 'models'} arrived from ${p.name}.`, 'info', 5000); S.renderLibrary(); } }
+    else if (o.t === 'done') { p.plan = null; p.out = null; p.xfer = null; if (myMode() === 'all') setTimeout(fillIn, 500); p.lastStats = typeof o.stats === 'string' ? o.stats.slice(0, 80) : ''; p.status = 'connected'; p.lastSeen = Date.now(); redraw(); if (o.arrived > 0) { X.toast(`${o.arrived} ${o.arrived === 1 ? 'model' : 'models'} arrived from ${p.name}.`, 'info', 5000); S.renderLibrary(); } }
   } catch (e) { X.logErr('link ' + o.t, e); if (o.rq) reply(ch, o.rq, { t: 'ok', r: 'failed' }); }
 }
 function manifest() {
@@ -585,7 +652,7 @@ async function receive(ch, o, p) {
   if (staleFiles) await applying(() => S.db.delMany([['blobs', id], ['extras', id]]));
   const th = rows.find(x => x[0] === 'thumbs'); if (th) S.registerThumbs(th[1]);
   const k3 = S.lib.assets.findIndex(a => a.id === id); if (k3 >= 0) S.lib.assets[k3] = r; else { S.lib.assets.push(r); try { S.newIds().add(id); } catch {} }
-  return 'ok';
+  libSoon(); return 'ok';
 }
 
 /* ---------- the leading device compares and decides ---------- */
@@ -612,22 +679,26 @@ async function leaderSync(link, dev, p) {
     /* models */
     const local = new Map(eligible().map(a => [a.id, a])), remote = new Map();
     for (const m of Array.isArray(man.assets) ? man.assets.slice(0, 100000) : []) { const id = safeId(m && m.id); if (id && m.rec) remote.set(id, m); }
-    const ids = [...new Set([...local.keys(), ...remote.keys()])]; let i = 0;
+    /* newest first (the Library's order), so what's on screen arrives first */
+    const when = id => { const L = local.get(id), R = remote.get(id); return (L && L.importedAt) || (R && R.rec && S.cleanNum(R.rec.importedAt)) || 0; };
+    const ids = [...new Set([...local.keys(), ...remote.keys()])].sort((x, y) => when(y) - when(x)); let i = 0;
     { let toThem = 0, fromThem = 0; for (const id of ids) { const L = local.get(id), R = remote.get(id), Sh = state.assets[id];
         if (L && !R && !(Sh && hashOf(L) === Sh)) toThem++; else if (R && !L && !(Sh && hashOf({ ...R.rec, id }) === Sh)) fromThem++; }
-      p.plan = toThem + fromThem ? { total: toThem + fromThem, done: 0 } : null; if (toThem) send(ch, { t: 'plan', total: toThem }); redraw(); }
-    for (const id of ids) {
-      if (++i % 3 === 0) { p.progress = `${i} / ${ids.length}`; redraw(); await yieldUI(); }
-      if (ch.dc.readyState !== 'open') throw new Error('connection closed');
+      p.plan = toThem + fromThem ? { total: toThem + fromThem, done: 0, toThem, fromThem } : null; if (toThem || fromThem) send(ch, { t: 'plan', total: toThem, out: fromThem }); redraw(); }   /* v14.38: 'out' lets the other side show what it is sending */
+    /* v14.38: a model new to the other side goes first as its pictures and details ('lite'): the Library there fills in within
+       seconds. A device that keeps every file then brings the files over (fillIn), several at a time. */
+    const NEW = 'lite';
+    await pool(ids, 4, async id => {
+      if (++i % 3 === 0) { p.progress = `${i} / ${ids.length}`; redrawSoon(); }
       const L = local.get(id), R = remote.get(id), Sh = state.assets[id];
       const Lh = L && hashOf(L), Rh = R && hashOf({ ...R.rec, id });
       if (L && R) {
         if ((R.oc || 0) > (L.openCount || 0) || (R.lo || 0) > (L.lastOpenedAt || 0)) { L.openCount = Math.max(L.openCount || 0, S.cleanNum(R.oc)); L.lastOpenedAt = Math.max(L.lastOpenedAt || 0, S.cleanNum(R.lo)) || undefined; await applying(() => S.db.put('assets', L)); }
         if ((L.openCount || 0) > (R.oc || 0) || (L.lastOpenedAt || 0) > (R.lo || 0)) send(ch, { t: 'oc', id, oc: L.openCount || 0, lo: L.lastOpenedAt || 0 });
-        if (Lh === Rh) { state.assets[id] = Lh; continue; }
+        if (Lh === Rh) { state.assets[id] = Lh; return; }
         if (Lh === Sh) {   // changed there
-          if (fileSig(R.rec) !== fileSig(L)) { const r = await request(ch, { t: 'get', id, files: myMode() === 'opened' ? 'lite' : true }); if (r === 'ok') { state.assets[id] = Rh; stats.got++; } continue; }
-          const r = await receive(ch, { t: 'put', id, rec: R.rec, oc: R.oc, lo: R.lo, files: null }, p); if (r === 'ok') { state.assets[id] = Rh; stats.got++; } continue; }
+          if (fileSig(R.rec) !== fileSig(L)) { const r = await request(ch, { t: 'get', id, files: myMode() === 'opened' ? 'lite' : true }); if (r === 'ok') { state.assets[id] = Rh; stats.got++; } return; }
+          const r = await receive(ch, { t: 'put', id, rec: R.rec, oc: R.oc, lo: R.lo, files: null }, p); if (r === 'ok') { state.assets[id] = Rh; stats.got++; } return; }
         if (Rh !== Sh) {   // changed on both: the details here win, tags and collections from both are kept
           const rr = R.rec || {}; L.tags = [...new Set([...(L.tags || []), ...(Array.isArray(rr.tags) ? rr.tags : []).filter(t => typeof t === 'string')])].slice(0, 50);
           const cids = new Set(lib.cols.map(c => c.id)); L.collectionIds = [...new Set([...(L.collectionIds || []), ...(Array.isArray(rr.collectionIds) ? rr.collectionIds : []).filter(c => cids.has(c))])];
@@ -636,12 +707,12 @@ async function leaderSync(link, dev, p) {
         const res = await sendModel(ch, L, fileSig(L) !== fileSig(R.rec || {}) ? (p.mode === 'opened' ? 'lite' : true) : false); if (res && res.r === 'ok') { state.assets[id] = hashOf(L); stats.sent++; }
       } else if (L) {
         if (Sh && Lh === Sh) { await applying(() => S.removeAssets([L])); delete state.assets[id]; stats.gone++; }   // deleted there
-        else { const res = await sendModel(ch, L, p.mode === 'opened' ? 'lite' : true); const r = res && res.r; if (p.plan) p.plan.done++; if (r === 'ok') { state.assets[id] = Lh; stats.sent++; } else if (r === 'space') stats.space++; else stats.skipped++; }
+        else { const res = await sendModel(ch, L, NEW); const r = res && res.r; if (p.plan) p.plan.done++; redrawSoon(); if (r === 'ok') { state.assets[id] = Lh; stats.sent++; } else if (r === 'space') stats.space++; else stats.skipped++; }
       } else {
         if (Sh && Rh === Sh) { await request(ch, { t: 'del', ids: [id] }); delete state.assets[id]; stats.gone++; }   // deleted here
-        else { const r = await request(ch, { t: 'get', id, files: myMode() === 'opened' ? 'lite' : true }); if (p.plan) p.plan.done++; if (r === 'ok') { state.assets[id] = Rh; stats.got++; } else if (r === 'space') stats.space++; else stats.skipped++; }
+        else { const r = await request(ch, { t: 'get', id, files: NEW }); if (p.plan) p.plan.done++; redrawSoon(); if (r === 'ok') { state.assets[id] = Rh; stats.got++; } else if (r === 'space') stats.space++; else stats.skipped++; }
       }
-    }
+    }, () => ch.dc.readyState === 'open', id => { const L = local.get(id), R = remote.get(id); return L && R && fileSig(L) !== fileSig(R.rec || {}) ? Math.max(S.cleanNum(L.size) || 0, S.cleanNum(R.rec && R.rec.size) || 0) : 0; });   /* lite transfers hold almost nothing */
     for (const id of Object.keys(state.assets)) if (!local.has(id) && !remote.has(id) && !S.lib.assets.some(a => a.id === id)) delete state.assets[id];
     p.lastSeen = Date.now(); await saveLink(link);
     const bits = []; if (stats.sent) bits.push(`${stats.sent} sent`); if (stats.got) bits.push(`${stats.got} received`); if (stats.gone) bits.push(`${stats.gone} removed`); if (stats.space) bits.push(`${stats.space} didn't fit on ${p.name}`); if (stats.skipped) bits.push(`${stats.skipped} skipped`);
@@ -671,10 +742,21 @@ async function fetchModel(id, progress = () => {}) {
 }
 async function fillIn() {   /* a device set to keep everything brings over the files of models it only has the picture of */
   if (st.fill || myMode() !== 'all') return;
-  const away = S.lib.assets.filter(a => a.away); if (!away.length || !openPeers().length) return;
-  st.fill = { done: 0, total: away.length }; redraw();
-  try { for (const a of away) { if (myMode() !== 'all' || !openPeers().length) break; try { if (!(await S.db.get('blobs', a.id))) await fetchModel(a.id); } catch {} st.fill.done++; redrawSoon(); } }
-  finally { st.fill = null; redraw(); }
+  const away = S.lib.assets.filter(a => a.away).sort((x, y) => (y.importedAt || 0) - (x.importedAt || 0)); if (!away.length || !openPeers().length) return;
+  st.fill = { done: 0, total: away.length, bytes: away.reduce((n, a) => n + (S.cleanNum(a.size) || 0), 0), got: 0, from: away[0].away }; redraw(); inUI();
+  for (const p of openPeers()) send(p.ch, { t: 'fill', total: away.length, bytes: st.fill.bytes });   /* so the other side can show what it is sending */
+  try {
+    await pool(away, 3, async a => {   /* v14.38: three at a time (was one), so the round trips overlap */
+      if (myMode() !== 'all' || !openPeers().length) return;
+      try { if (!(await S.db.get('blobs', a.id))) await bring(a); } catch {}
+      st.fill.done++; st.fill.got += S.cleanNum(a.size) || 0; redrawSoon(); libSoon();
+    }, () => true, a => S.cleanNum(a.size) || 0);
+  } finally { st.fill = null; for (const p of openPeers()) send(p.ch, { t: 'fill', total: 0 }); redraw(); libSoon(); }
+}
+async function bring(a) {   /* one model's files, from whichever linked device has them (the one named on it first) */
+  const peers = openPeers().sort((x, y) => (x.name === a.away ? -1 : 0) - (y.name === a.away ? -1 : 0));
+  for (const p of peers) { try { const r = await request(p.ch, { t: 'get', id: a.id, files: true, strict: true }); if (r === 'ok' || r === 'space') return r; } catch {} }
+  return 'missing';
 }
 async function rename() {
   const nm = await S.askText('Name this device', ownName() || autoName(), 'e.g. Studio PC, My Pixel', 'Save'); if (nm === null) return;
