@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-BqLiJ0+7DT+a3ZpOrKbhcrfyNQKuV9e2fFh916AYM+o=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-xfcG9uemKe33h99xwvPuGlss3ErWWM5nMTU/EsIKa/0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://libi-relay.huangswork.workers.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-BqLiJ0+7DT+a3ZpOrKbhcrfyNQKuV9e2fFh916AYM+o=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-qtrhG63MtvirHFlUTq9jSoS9RpMB2ROFqYVFxzYpc2A='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://libi-relay.huangswork.workers.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
 <meta name="libi-relay" content="wss://libi-relay.huangswork.workers.dev">
 <meta charset="utf-8">
-<meta name="release" content="14.45">
+<meta name="release" content="14.46">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Libi — 3D asset library</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -8093,6 +8093,20 @@ LC.register({ id: 'materials', group: 'Inspect', where: ['viewer'], kind: 'read'
 /* v14.45 (owner request): ✦ Libi knows the newer features. They open the real controls, so nothing here is a second copy. */
 const lcOpen = (label, fn) => async () => { await fn(); return { title: label, items: [], note: 'Opened. Libi closes so you can use it.', close: true }; };
 const lcClick = id => () => { lcToggle(false); const b = $(id); if (b) b.click(); };
+/* v14.45 (owner request): every feature reachable from ✦ Libi, using the same commands as Ctrl+K */
+const lcCmd = id => async () => { lcToggle(false); const c = cmdList().find(x => x.id === id); if (!c) throw new Error('That isn’t available here'); await c.run(); return { title: c.title, items: [], close: true }; };
+const ALLV = ['lib', 'viewer', 'comp'];
+LC.register({ id: 'link', group: 'Devices & library', where: ALLV, kind: 'read', title: 'Link a phone or computer…', summary: 'Show a code; your library copies straight to your other device, encrypted, no account or cloud.', run: lcCmd('lib.devices') });
+LC.register({ id: 'scan', group: 'Devices & library', where: ALLV, kind: 'read', title: 'Scan a link code…', summary: 'Join a library shown on another device.', run: lcCmd('lib.scan') });
+LC.register({ id: 'import', group: 'Devices & library', where: ALLV, kind: 'read', title: 'Import models…', summary: 'GLB, glTF, OBJ, STL, PLY, FBX, DAE, 3MF, with their textures.', run: lcCmd('lib.import') });
+LC.register({ id: 'backup', group: 'Devices & library', where: ALLV, kind: 'read', title: 'Back up or restore the library…', summary: 'One file with your models, scenes, collections and settings.', run: lcCmd('lib.backup') });
+LC.register({ id: 'newcol', group: 'Organise', where: ['lib'], kind: 'read', title: 'New collection…', summary: 'Group models your way; collections are under + Add… in the sidebar.', run: lcCmd('lib.newcol') });
+LC.register({ id: 'measure', group: 'Measure & notes', where: ['viewer'], kind: 'read', title: 'Measure distances', summary: 'Click two points on the model; real units.', available: lcNeedModel, run: lcCmd('tool.measure') });
+LC.register({ id: 'pin', group: 'Measure & notes', where: ['viewer'], kind: 'read', title: 'Pin a note on the model', summary: 'Click a spot and write a note; pins are saved with the model.', available: lcNeedModel, run: lcCmd('tool.pin') });
+LC.register({ id: 'light', group: 'Look', where: ['viewer', 'comp'], kind: 'read', title: 'Light it: presets and your own lights…', summary: 'Three-point, Softbox, Golden hour…; Turn all lights; shadows follow the model.', run: async () => { lcToggle(false); panelShow('light'); return { title: 'Light', items: [], close: true }; } });
+LC.register({ id: 'settings', group: 'App', where: ALLV, kind: 'read', title: 'Settings…', summary: 'Units, colours, storage, the startup tutorial and more.', run: lcCmd('app.settings') });
+LC.register({ id: 'keys', group: 'App', where: ALLV, kind: 'read', title: 'Key binds', summary: 'Every key and touch gesture.', run: lcCmd('app.keys') });
+LC.register({ id: 'tour', group: 'App', where: ALLV, kind: 'read', title: 'Show the tutorial', summary: 'Seven cards on the key features.', run: lcCmd('app.tour') });
 LC.register({ id: 'cready', group: 'Build', where: ['comp'], kind: 'read', title: 'Add a ready-made person or vehicle…', summary: 'Cars, a pickup, a scooter, a bicycle, and people standing, walking, sitting or waving.',
   run: lcOpen('Ready-made', async () => { lcToggle(false); document.body.classList.add('comp-sc'); railSync(); const b = document.querySelector('#compPanel [data-a=add]'); if (b) { b.click(); await new Promise(r => setTimeout(r, 250)); const t = document.querySelector('.cmptabs [data-t=ready]'); if (t) t.click(); } }) });
 LC.register({ id: 'csave', group: 'Build', where: ['comp'], kind: 'read', title: 'Save this scene…', summary: 'Name it; it appears in the Library under Compositions.', available: () => !!(COMPX.api && COMPX.api.state().items.length) || 'Add a model first',

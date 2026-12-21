@@ -4,6 +4,12 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.46 — ✦ Libi covers every feature (owner request)
+- `lcCmd(id)` runs a Ctrl+K command from `cmdList()` and leaves no result card; new tools: link, scan, import, backup, settings, keys, tour (all views), measure, pin (Viewer), light (Viewer, Composition; `panelShow('light')`), newcol (Library).
+- **Test:** `view45.py` +3 checks (35): the tools are listed in every view, and Link opens the link screen.
+- **CI on 14.45:** the interface group failed two Exploded-view timing checks (258 ms a step on the runner); a re-run passed.
+- **Speed:** startup 275,540 → 276,290 gzipped (+0.75 KB); nothing runs until a tool is clicked.
+
 ## v14.45 — Dark grey background, Display + Scene merged, Edges only / Verts only removed (owner requests)
 - Background #0f1115 → #1f2227 in `scene.background`, `BG_SWATCHES` (old one kept second), `bgCP`, `DEFAULT_SETTINGS.bg`, backdrop.js `dark`, `BD_PREV.dark`, `#optShot`. Settings load turns a saved `#0f1115` into the new default. App chrome (`--bg`) unchanged.
 - View tab: the Scene `<details>` rows moved into Display. The look-history listener still covers `display` (and `scene`, now absent).

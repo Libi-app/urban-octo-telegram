@@ -4,6 +4,10 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.46 — 22 Dec 2026
+### Changed
+- **✦ Libi reaches every feature** (owner request): Link a phone or computer, Scan a link code, Import models, Back up or restore, Settings, Key binds and Show the tutorial (everywhere); Measure, Pin a note and Light (Viewer); Light (Composition); New collection (Library). They run the same commands as Ctrl+K.
+
 ## 14.45 — 21 Dec 2026
 ### Changed
 - **Default background is a dark grey** (#1f2227) instead of near-black (owner request). It applies to the Dark backdrop Libi opens on, the first Background swatch, and Settings → Default viewport background. If yours was the old default it moves to the new one; a colour you picked yourself stays. The old near-black is still the second swatch.
