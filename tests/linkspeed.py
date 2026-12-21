@@ -56,6 +56,7 @@ async def main():
         url = await A.evaluate("(async () => (await window.__viewer.feature('link')).inviteUrl())()")
         await A.evaluate("[...document.querySelectorAll('.modal .macts .btn')].find(x => x.textContent === 'Done').click()")
         await A.evaluate("document.querySelector('#dnav [data-d=lib]').click()")
+        await A.evaluate("(() => { window.__sent = null; window.__sentT = setInterval(() => { const e = document.getElementById('linkIn'); if (!window.__sent && e && /Sending (your models|the files) to/.test(e.innerText)) window.__sent = e.innerText.replace(/\\s+/g, ' '); }, 100); })()")   # recorded in the page too
         await B.goto(url); await B.wait_for_timeout(1500); await B.evaluate("document.getElementById('lbStart') && document.getElementById('lbStart').click()")
         await until(lambda: B.evaluate("!![...document.querySelectorAll('.modal h4')].find(x => x.textContent === 'Link this device?')"), 15)
         await B.evaluate("[...document.querySelectorAll('.modal .macts .btn')].find(x => x.textContent === 'Link').click()")
@@ -68,13 +69,13 @@ async def main():
             try:
                 last = await B.evaluate("(() => { const t = window.__tl; return t[t.length - 1]; })()")
                 if 'list' not in shots and last['ui'] and 'Bringing your library' in last['ui']['text']: shots['list'] = await B.screenshot(type='jpeg', quality=70)
-                if sent_ui is None: sent_ui = await A.evaluate("(() => { const e = document.getElementById('linkIn'); return e && /Sending (your models|the files) to/.test(e.innerText) ? e.innerText.replace(/\\s+/g, ' ') : null; })()")
                 if last['files'] >= N and not last['ui']:
                     if done: break
                     done = True   # one more sample, to see the screen gone for good
             except Exception: pass
             await asyncio.sleep(0.4)
         await B.evaluate("clearInterval(window.__tlT)"); tl = await B.evaluate("window.__tl")
+        sent_ui = await A.evaluate("(() => { clearInterval(window.__sentT); return window.__sent; })()")
         seen = {}
         for s in tl:
             u = s['ui'] or {}; t = s['t']
