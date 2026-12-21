@@ -93,9 +93,66 @@ function draw(b, canvas) {
 function lum(hex) { const c = new THREE.Color(hex); return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b; }
 function keyNow() { return X.renderer.toneMapping + '|' + X.renderer.toneMappingExposure; }
 
+/* ---------------- v14.39: your own picture ----------------
+   A 360° panorama (about twice as wide as tall) surrounds the model like a picture scene and can light it; an ordinary photo
+   fills the background behind it ('cover': never stretched) and can tint the light (off by default: a flat photo only gives a
+   rough colour cast). Kept on this device only (IndexedDB, downscaled), so it's there to pick again; Libi still opens on Dark. */
+const MINE = 'backdrop:mine', M = { rec: null, canvas: null, raw: null, env: null, envKey: '', lights: null, blur: 0 };   /* your picture starts sharp */
+const isPano = (w, h) => w >= 1024 && Math.abs(w / h - 2) < 0.12;
+async function mineRec() { if (M.rec) return M.rec; try { const r = await X.libx.db.get('extras', MINE); if (r && r.data instanceof Blob) M.rec = r; } catch {} return M.rec; }
+async function useFile(file) {
+  if (!file || !(/^image\//.test(file.type) || /\.(jpe?g|png|webp|avif|gif|bmp)$/i.test(file.name || ''))) throw new Error('that file isn’t a picture');
+  if (file.size > 60 * 1048576) throw new Error('that picture is over 60 MB');
+  let bmp; try { bmp = await createImageBitmap(file); } catch { throw new Error('that picture couldn’t be read'); }
+  const pano = isPano(bmp.width, bmp.height), max = pano ? 4096 : 2560, k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(bmp.width * k)); c.height = Math.max(1, Math.round(bmp.height * k));
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); bmp.close && bmp.close();
+  const blob = await new Promise(r => c.toBlob(b => r(b), 'image/webp', 0.9)) || await new Promise(r => c.toBlob(b => r(b), 'image/jpeg', 0.9));
+  if (!blob) throw new Error('that picture couldn’t be kept');
+  const rec = { id: MINE, kind: 'backdrop', name: String(file.name || 'picture').slice(0, 120), pano, w: c.width, h: c.height, type: blob.type, data: blob, at: Date.now() };
+  await X.libx.db.put('extras', rec); M.rec = rec; M.raw = null; M.lights = null; if (M.env) { M.env.dispose(); M.env = null; }
+  return apply('mine');
+}
+async function removeMine() { try { await X.libx.db.delMany([['extras', MINE]]); } catch {} M.rec = null; M.raw = null; if (M.env) { M.env.dispose(); M.env = null; } if (S.id === 'mine') apply('dark'); return state(); }
+async function mineInfo() { const r = await mineRec(); return r ? { name: r.name, pano: !!r.pano, w: r.w, h: r.h, url: URL.createObjectURL(r.data) } : null; }
+async function rawCanvas() {   /* the stored picture, decoded once per visit */
+  if (M.raw) return M.raw; const r = await mineRec(); if (!r) return null;
+  const bmp = await createImageBitmap(r.data), c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height; c.getContext('2d').drawImage(bmp, 0, 0); bmp.close && bmp.close();
+  M.raw = c; return c;
+}
+function avgLum(c) { const t = document.createElement('canvas'); t.width = t.height = 16; const g = t.getContext('2d'); g.drawImage(c, 0, 0, 16, 16); const d = g.getImageData(0, 0, 16, 16).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255; return s / 256; }
+function mineEnv(raw) {   /* the light from it: the picture wrapped round the scene, filtered (made once per picture) */
+  if (M.env) return M.env;
+  const t = new THREE.CanvasTexture(raw); t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace;
+  M.env = X.pmrem().fromEquirectangular(t).texture; t.dispose(); return M.env;
+}
+function drawFlat(raw, c) {   /* the photo, blurred by the Blur slider, into the backdrop canvas */
+  const W = Math.min(raw.width, 2048), H = Math.round(raw.height * W / raw.width); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+  const g = c.getContext('2d'); g.filter = M.blur > 0 ? `blur(${Math.round(M.blur * 24 * W / 1024)}px)` : 'none'; g.drawImage(raw, 0, 0, W, H); g.filter = 'none';
+}
+async function applyMine(opts) {
+  const r = await mineRec(), raw = r && await rawCanvas(); if (!raw) return apply('dark');
+  if (S.id !== 'mine') return state();   // something else was picked while it loaded
+  if (M.lights === null) M.lights = !!r.pano;
+  let t;
+  if (r.pano) { t = new THREE.CanvasTexture(raw); t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; X.setBackdropTexture(t, avgLum(raw), opts); X.setBackdropBlur(M.blur); }
+  else {
+    const c = document.createElement('canvas'); drawFlat(raw, c);
+    t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter;
+    let ka = '';   /* 'cover': crop to the view's shape instead of stretching; checked each frame, redone only when the view's shape changes */
+    t.userData.backdrop = { id: 'mine', sync: () => { const el = X.renderer.domElement, va = el.width / Math.max(1, el.height), ia = c.width / c.height, k2 = va.toFixed(3) + '|' + ia.toFixed(3); if (k2 === ka) return; ka = k2;
+      if (ia > va) { t.repeat.set(va / ia, 1); t.offset.set((1 - va / ia) / 2, 0); } else { t.repeat.set(1, ia / va); t.offset.set(0, (1 - ia / va) / 2); } } };
+    t.userData.backdrop.sync(); S.tex = t; X.setBackdropTexture(t, avgLum(raw), opts); X.setBackdropBlur(0);
+  }
+  if (r.pano) S.tex = t;
+  X.setEnvLight(M.lights ? mineEnv(raw) : null);
+  X.emit('backdrop'); return state();
+}
+
 function apply(id, opts = {}) {
   const pic = PICS.find(x => x.id === id);
   if (S.tex) { S.tex.dispose(); S.tex = null; }
+  if (id === 'mine') { S.id = 'mine'; return applyMine(opts); }
   if (pic) {   /* a picture scene: behind the model, and its light */
     S.id = pic.id; const t = envFor(pic.id);
     X.setBackdropTexture(t, pic.lum, opts); X.setBackdropBlur(S.blur); X.setEnvLight(S.lights ? t : null);
@@ -114,12 +171,15 @@ function apply(id, opts = {}) {
   }
   X.emit('backdrop'); return state();
 }
-function state() { const pic = PICS.some(x => x.id === S.id); return { id: S.id, kind: pic ? 'pic' : (LIST.find(x => x.id === S.id) || {}).kind || 'solid', texture: !!S.tex, list: LIST.map(b => b.id), pics: PICS.map(p => p.id), blur: S.blur, lights: S.lights, lit: !!X.envLight(), built: [...S.env.keys()] }; }
+function state() { const pic = PICS.some(x => x.id === S.id); return { mine: S.id === 'mine' ? { pano: !!(M.rec && M.rec.pano), lights: !!M.lights, blur: M.blur } : null, id: S.id, kind: S.id === 'mine' ? 'mine' : pic ? 'pic' : (LIST.find(x => x.id === S.id) || {}).kind || 'solid', texture: !!S.tex, list: LIST.map(b => b.id), pics: PICS.map(p => p.id), blur: S.id === 'mine' ? M.blur : S.blur, lights: S.lights, lit: !!X.envLight(), built: [...S.env.keys()] }; }
 const isPic = () => PICS.some(x => x.id === S.id);
-function blur(v) { S.blur = Math.max(0, Math.min(1, +v || 0)); if (isPic()) { X.setBackdropBlur(S.blur); } return state(); }
-function lights(on) { S.lights = !!on; if (isPic()) X.setEnvLight(S.lights ? envFor(S.id) : null); return state(); }
+function blur(v) {   /* your picture keeps its own blur (it starts sharp); the picture scenes share theirs */
+  const b = Math.max(0, Math.min(1, +v || 0));
+  if (S.id === 'mine' && M.rec) { M.blur = b; if (M.rec.pano) X.setBackdropBlur(b); else if (S.tex && M.raw) { drawFlat(M.raw, S.tex.image); S.tex.needsUpdate = true; X.redraw(); } return state(); }
+  S.blur = b; if (isPic()) X.setBackdropBlur(S.blur); return state(); }
+function lights(on) { if (S.id === 'mine') { M.lights = !!on; if (M.raw) X.setEnvLight(M.lights ? mineEnv(M.raw) : null); return state(); } S.lights = !!on; if (isPic()) X.setEnvLight(S.lights ? envFor(S.id) : null); return state(); }
 
 export function mount(ctx) {
   X = ctx;
-  return { LIST, PICS, apply, state, blur, lights, custom: () => { S.id = 'custom'; if (S.tex) { S.tex.dispose(); S.tex = null; } X.setBackdropBlur(0); X.setEnvLight(null); return state(); } };
+  return { LIST, PICS, apply, state, blur, lights, useFile, removeMine, mineInfo, hasMine: async () => !!(await mineRec()), custom: () => { S.id = 'custom'; if (S.tex) { S.tex.dispose(); S.tex = null; } X.setBackdropBlur(0); X.setEnvLight(null); return state(); } };
 }

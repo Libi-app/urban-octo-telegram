@@ -4,6 +4,36 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.39 — Shadows, Turn all lights, lighting in Composition, multi-field editing, your own backdrop picture (owner requests)
+- **Shadows:**
+  - **Cause:** the directional shadow camera was a box of ±1.2 × the model's half-diagonal, with near/far at D ± 1.3r. A low sun's shadow lies far along the light's direction, beyond `far`, so it was cut off: the seat and body cast nothing, only leg stubs showed, and the cut gave the straight edges in the owner's car screenshot. On top of that, `normalBias = 1.2% of the model` slid grazing shadows about 0.5 m.
+  - **Fix:** `fitSunShadow()` builds the shadow camera's view from the light and target, transforms the model box's 8 corners plus each corner's projection onto the floor (capped at 12·S) into light space, and fits left/right/bottom/top and near/far with a 3% pad. `normalBias` = 1.5 texels; `bias` −0.0002. Spot far = D + max(2r, 8·S).
+  - **`rigGeo`:** now has `size` and, in Composition, the scene's centre (`C.stats.center`).
+  - **Tests:** `tests/shadows.py` (7 checks): a table at Dawn seen from above.
+    - Dark floor: shadow pixels 26,904 vs 7,832 on the old code; the bar is the tabletop's area, 24,525.
+    - Sunset: the gradient is subtracted by comparing with the table hidden (22,156 vs 3,084).
+    - Also: the far plane reaches the floor shadow, the texel offset, the spot reach. The old code fails 5 of 7.
+- **Turn all lights:** the yaw/pitch/roll sliders move from Advanced into `#lgTurn` above the Lights list (same ids). ↺/↻ step 45° and wrap at ±180; each step is one undo step. `loadLightPreset` doesn't touch `rig.rot`, so the turn carries over to new presets.
+- **Lighting in Composition:**
+  - `litRoot()` (the Viewer model, or `COMPX.root` with models in it) replaces `currentModel` in the shadow flags, catcher, markers, gizmo base, the panel's "nothing to light" state and the mood strip.
+  - CSS shows `#rail` and `#panel` in Composition, with only the Light item and section.
+  - `railSync` sets `body.comp-lg`, plus `--panelW` (from `offsetLeft`, because the panel's slide-in made `getBoundingClientRect` read 28 px) and `--railR`, so `.cpanel` sits left of them. On phones `.cpanel` hides while the sheet is open.
+  - `rigOwner()` is null in Composition, so lighting edits never write `asset.lighting`. `COMPX.rigBefore` keeps the Viewer's rig and restores it when you leave.
+  - Scenes save `lighting` (`V.rigGet` / `V.rigSet`); backups carry it, cleaned with `cleanRig` on restore.
+  - Fixed along the way: the light history label `JSON.parse('')` crash when no model had been opened.
+- **Multi-field editing:** `C.fsel` (a set of field keys) and `C.lockScale` (in localStorage).
+  - Ctrl/Shift/⌘+click toggles a field; the row buttons (`.crowb`) select x/y/z; a plain click outside the selection clears it.
+  - `oninput` mirrors the typed text into the other selected fields; `fromFields(edited)` writes the value to all selected fields, or with the chain scales the other axes by `new/old`.
+  - The panel now re-focuses the field being typed in after a redraw. Before, Enter dropped focus, so Esc went to the scene and deselected the model.
+- **Your own picture (`backdrop.js`):**
+  - It's decoded with `createImageBitmap`, downscaled (4096 for 2:1 panoramas, 2560 for photos), stored as WebP in `extras` `backdrop:mine`, and decoded once per visit.
+  - Panorama: an equirect `CanvasTexture` as the background, plus `pmrem.fromEquirectangular` for light.
+  - Photo: a canvas texture with 'cover' repeat/offset recomputed in the backdrop `sync()` when the view's shape changes, blurred with canvas `filter: blur()`; its light is optional (off by default).
+  - Your picture has its own blur (starts at 0) and lights setting; the sliders update when switching.
+  - Non-pictures and files over 60 MB are refused. Picker: `#bdMine` holds your tile (✕ removes) and Add yours…/Change…; you can also drop a picture on the panel.
+- **Tests:** shadows (7), complight (18), bdmine (16) new; compose 65 (+10 multi-field, plus the rail check now expects Light only); lgui 69 (the Advanced check now expects the turn controls outside it); backdrop 30 (counts Add yours…).
+- **Size:** startup +3.4 KB gzipped (1.3%); backdrop.js +2.0 KB and compose.js +1.3 KB, loaded on use.
+
 ## v14.38.1 — Preset tiles of unequal width (owner report, screenshot)
 - **Cause:** `.lgtiles` used `grid-template-columns: 1fr 1fr`. A `1fr` track has a minimum of `auto`, which is the min-content width, and the labels are `white-space: nowrap`. So "Cinematic teal & orange" set its column's minimum width; the other column shrank (91 vs 143 px on desktop), and in a narrow panel the grid overflowed sideways.
 - **Fix:** `repeat(2, minmax(0, 1fr))`, `.lgtile{min-width:0}`, and `overflow-x: hidden`. The existing ellipsis and the button's `title` show the full name.

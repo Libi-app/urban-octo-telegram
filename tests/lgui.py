@@ -97,7 +97,7 @@ async def main():
             await pg.keyboard.press('Control+z'); await pg.wait_for_timeout(900)
             ok(name, 'Ctrl+Z goes back to the previous mood', (await ev("window.__viewer.getRig()"))['preset'] == fav[shown], (await ev("window.__viewer.getRig()"))['preset'])
             # advanced
-            ok(name, 'Advanced is closed by default and holds the rig rotation', await ev("!document.getElementById('lgAdv').open && !!document.querySelector('#lgAdv #lgRotY') && !!document.querySelector('#lgAdv #lgDirsBtn')"))
+            ok(name, 'Advanced is closed by default; Turn all lights is out in the open, not under it (v14.39)', await ev("!document.getElementById('lgAdv').open && !document.querySelector('#lgAdv #lgRotY') && !!document.querySelector('#lgTurn #lgRotY') && !!document.querySelector('#lgAdv #lgDirsBtn')"))
             # custom preset → Mine
             await ev("[...document.querySelectorAll('.lgtab')].find(b => b.textContent === 'Mine').click()"); await pg.wait_for_timeout(200)
             await ev("document.querySelector('.lgp-add').click()"); await pg.wait_for_timeout(400)

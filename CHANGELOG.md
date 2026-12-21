@@ -4,6 +4,26 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.39 — 21 Dec 2026
+### Fixed
+- **Shadows match the model.** With a low sun (Dawn, Golden hour, Autumn…), most of a model's shadow was cut off: a car's body or a chair's seat cast nothing or a straight-edged slab, and only thin shadows from the legs or wheels showed. The sun's shadow now covers the model and its whole cast across the floor, and it stays attached at any sun height. Spotlights reach the floor too.
+### Added
+- **Turn all lights** (Light → above the Lights list): a slider plus ↺ / ↻ buttons that turn every light together by 45°. Tilt and roll are one tap away, and so is Turn in view (E). It used to be hidden under Advanced as "Rotate whole rig". Picking another preset keeps the turn.
+- **Lighting in Composition.** The side menu shows Light there: presets, your own lights, Turn all lights and shadows all light the scene. The Composition panel moves aside; on a phone the two take turns.
+  - Lighting set in Composition belongs to the scene: Save scene keeps it, and opening the scene brings it back. It's in backups too.
+  - It never changes a model's own saved lighting, and the Viewer's lighting comes back when you leave Composition.
+- **Edit several number fields at once** (Composition, owner request):
+  - Ctrl/Shift+click fields to select several; type once to set them all (the others follow as you type).
+  - Click Position, Rotation or Scale to select its X, Y and Z.
+  - The 🔗 chain on Scale keeps proportions: change one axis and the others scale with it.
+  - Esc clears the selection; it's all one undo step.
+- **Your own picture as the backdrop** (Backdrop → Your picture → Add yours…, or drop a picture on the panel):
+  - **A 360° panorama** (twice as wide as tall) surrounds the model and lights it.
+  - **An ordinary photo** fills the background without being stretched; it starts sharp, has its own Blur, and can light the model if you turn that on.
+  - It's kept on this device to pick again, and can be changed or removed (✕). Libi still opens on Dark.
+### Changed
+- Light presets keep your Turn all lights setting.
+
 ## 14.38.1 — 21 Dec 2026
 ### Fixed
 - Light → Presets: in groups with a long preset name (Style: "Cinematic teal & orange"), that tile's column grew, the other shrank to half its size, and the list could scroll sideways. Tiles are now always equal; a long name ends in "…" and shows in full on hover.

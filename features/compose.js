@@ -18,7 +18,7 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 let X = null, V = null;
 const DRAFT = 'comp.draft';
-const C = { items: [], sel: null, multi: new Set(), src: new Map(), ready: new Map(), root: null, tc: null, mode: 'translate', snap: false, inside: false, saved: null, mine: null, uid: 1, panel: null, boxes: [], warned: false, restored: false, scene: null, savedJson: '[]' };
+const C = { fsel: new Set(), lockScale: (() => { try { return localStorage.getItem('comp.lockScale') === '1'; } catch { return false; } })(), items: [], sel: null, multi: new Set(), src: new Map(), ready: new Map(), root: null, tc: null, mode: 'translate', snap: false, inside: false, saved: null, mine: null, uid: 1, panel: null, boxes: [], warned: false, restored: false, scene: null, savedJson: '[]' };
 const fmt = n => n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(n >= 1e4 ? 0 : 1) + 'K' : String(n);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const r3 = v => Math.round(v * 1000) / 1000;
@@ -113,7 +113,7 @@ async function saveScene(asNew) {
     const n = await X.libx.askText(asNew ? 'Save as a new scene' : 'Save scene', sc ? sc.name + ' copy' : 'Scene ' + ((await scenesList()).length + 1), 'Scene name', 'Save'); if (!n) return false;
     sc = { id: 'scene:' + sid(), name: n.slice(0, 120) };
   }
-  const json = snapshot(), rec = { id: sc.id, kind: 'scene', name: sc.name, items: json, n: C.items.length, at: Date.now(), assets: [...new Set(C.items.map(i => i.assetId))], look: V.look ? V.look() : undefined, variants: await variantsShown() };   /* v14.34: and its backdrop or picture scene; v14.36: and each model's colourway */
+  const json = snapshot(), rec = { id: sc.id, kind: 'scene', name: sc.name, items: json, n: C.items.length, at: Date.now(), assets: [...new Set(C.items.map(i => i.assetId))], look: V.look ? V.look() : undefined, lighting: V.rigGet ? V.rigGet() : undefined, variants: await variantsShown() };   /* v14.34: and its backdrop or picture scene; v14.36: and each model's colourway */
   if ((await db().put('extras', rec)) === false) { X.toast('The browser refused to save the scene.', 'err'); return false; }
   C.scene = sc; C.savedJson = json; draftSave(); panel(); title();
   X.toast(`Saved “${sc.name}”.`, 'ok', 2200); return true;
@@ -125,6 +125,7 @@ async function openScene(id) {
   await X.libx.histQuietRun(() => restore(rec.items));
   C.scene = { id: rec.id, name: rec.name }; C.savedJson = snapshot(); draftSave(); frameAll(); panel(); title();
   if (rec.look && V.setLook) { try { await V.setLook(rec.look); } catch (e) { X.logErr('scene look', e); } }
+  if (typeof rec.lighting === 'string' && V.rigSet) V.rigSet(rec.lighting);   /* v14.39: and its lighting */
   if (rec.variants && typeof rec.variants === 'object' && Object.keys(rec.variants).length) { try { const VA = await X.load('variants'); for (const [aid, vid] of Object.entries(rec.variants)) { const s = C.ready.get(aid); if (s) await VA.applyTo(aid, s.obj, vid); } } catch (e) { X.logErr('scene variants', e); } }
 }
 async function variantsShown() {   /* which colourway each model shows (only those not Original; only if the variants module was used) */
@@ -356,7 +357,7 @@ function frameAll() { const b = sceneBox(); if (b.isEmpty()) return; const c = b
 function changed(structural) {
   const b = sceneBox(), size = b.isEmpty() ? new THREE.Vector3(1, 1, 1) : b.getSize(new THREE.Vector3());
   const tris = C.items.reduce((n, it) => n + (it.hidden ? 0 : it.tris || 0), 0);
-  C.stats = { name: 'Composition', bytes: 0, st: { tris, verts: 0, meshes: 0, mats: 0, hasPoints: false }, size };
+  C.stats = { name: 'Composition', bytes: 0, st: { tris, verts: 0, meshes: 0, mats: 0, hasPoints: false }, size, center: b.isEmpty() ? null : b.getCenter(new THREE.Vector3()) };   /* v14.39: lights centre on the scene */
   if (C.inside) {
     V.curStats = C.stats; V.COMPX.count = C.items.length;
     if (structural) { if (!b.isEmpty()) { const c = b.getCenter(new THREE.Vector3()); V.frameBox(b, false, new THREE.Vector3(c.x, (b.max.y + b.min.y) / 2, c.z)); } V.applyRig(); applySnap(); }
@@ -380,8 +381,15 @@ function fields() {
   const e = new THREE.Euler().setFromQuaternion(it.g.quaternion, 'XYZ'), v = { px: it.g.position.x, py: it.g.position.y, pz: it.g.position.z, rx: THREE.MathUtils.radToDeg(e.x), ry: THREE.MathUtils.radToDeg(e.y), rz: THREE.MathUtils.radToDeg(e.z), sx: it.g.scale.x, sy: it.g.scale.y, sz: it.g.scale.z };
   p.querySelectorAll('[data-f]').forEach(inp => { if (document.activeElement !== inp) inp.value = String(Math.round(v[inp.dataset.f] * (inp.dataset.f[0] === 'r' ? 10 : 1000)) / (inp.dataset.f[0] === 'r' ? 10 : 1000)); });
 }
-function fromFields() {
+function fromFields(edited) {
   const p = C.panel, it = C.sel; if (!p || !it) return;
+  if (edited) {   /* v14.39: the edited value goes to every selected field; with Scale linked, the other axes keep their proportions */
+    const src = p.querySelector(`[data-f="${edited}"]`), val = parseFloat(src && src.value);
+    if (isFinite(val)) {
+      if (C.fsel.size > 1 && C.fsel.has(edited)) p.querySelectorAll('[data-f]').forEach(o => { if (C.fsel.has(o.dataset.f)) o.value = String(val); });
+      else if (C.lockScale && edited[0] === 's') { const old = it.g.scale[edited[1]], k = Math.abs(old) > 1e-9 ? val / old : 1; ['x', 'y', 'z'].forEach(a => { if ('s' + a !== edited) { const o = p.querySelector(`[data-f="s${a}"]`); if (o) o.value = String(Math.round(it.g.scale[a] * k * 1e4) / 1e4); } }); }
+    }
+  }
   const g = k => { const x = parseFloat(p.querySelector(`[data-f="${k}"]`).value); return isFinite(x) ? x : 0; };
   it.g.position.set(g('px'), g('py'), g('pz'));
   it.g.quaternion.setFromEuler(new THREE.Euler(...['rx', 'ry', 'rz'].map(k => THREE.MathUtils.degToRad(g(k))), 'XYZ'));
@@ -391,17 +399,20 @@ function fromFields() {
 const ICON = {
   eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
   eyeOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 4.4-1"/></svg>',
+  chain: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>',
   lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
   unlock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>',
 };
 function panel() {
   const p = C.panel; if (!p) return;
+  const ae = document.activeElement, foc = ae && ae.dataset && ae.dataset.f && p.contains(ae) ? ae.dataset.f : null;   /* v14.39: typing goes on in the same field after a redraw */
   const n = C.items.length, it = C.sel, phone = V.isPhone(), many = C.multi.size > 1, open = p.classList.contains('open');
   const tool = (m, label, key) => `<button data-m="${m}" class="${C.mode === m ? 'on' : ''}" aria-pressed="${C.mode === m}" title="${label} (${key})">${label}</button>`;
   const row = x => `<div class="crow${C.multi.has(x) ? ' on' : ''}${x === it ? ' lead' : ''}${x.hidden ? ' off' : ''}" data-uid="${x.uid}" role="option" aria-selected="${C.multi.has(x)}" tabindex="0"><span class="cnm" title="${esc(x.name)}">${esc(x.name)}</span><em>${fmt(x.tris || 0)}</em>
     <button class="cic" data-a="hide" aria-label="${x.hidden ? 'Show' : 'Hide'} ${esc(x.name)}" title="${x.hidden ? 'Show' : 'Hide'}">${x.hidden ? ICON.eyeOff : ICON.eye}</button>
     <button class="cic${x.locked ? ' lk' : ''}" data-a="lock" aria-label="${x.locked ? 'Unlock' : 'Lock'} ${esc(x.name)}" title="${x.locked ? 'Unlock (it can move again)' : 'Lock (so it can’t be moved by accident)'}">${x.locked ? ICON.lock : ICON.unlock}</button></div>`;
-  const num = (f, lab, unit, step) => `<label class="cnum"><span>${lab}</span><input type="number" step="${step}" data-f="${f}" aria-label="${unit} ${lab}"></label>`;
+  const num = (f, lab, unit, step) => `<label class="cnum${C.fsel.has(f) ? ' fsel' : ''}"><span>${lab}</span><input type="number" step="${step}" data-f="${f}" aria-label="${unit} ${lab}"></label>`;
+  const rowb = (r, lab) => `<button class="crowb" data-row="${r}" title="Select X, Y and Z of ${lab.replace('°', '')} to set them together">${lab}</button>`;   /* v14.39 */
   const name = C.scene ? C.scene.name : 'Unsaved scene';
   p.innerHTML = `<div class="cph"><b class="cscname" title="${esc(name)}">${esc(name)}</b>${n && dirty() ? '<span class="cdirty" title="Changes not saved">●</span>' : ''}<span class="hint">${n ? `${n} model${n === 1 ? '' : 's'}` : ''}</span>${phone ? `<button class="cic cexp" data-a="expand" aria-label="${open ? 'Show less' : 'Show the scene list'}" aria-expanded="${open}">${open ? '▾' : '▴'}</button>` : ''}</div>
     <div class="cpacts"><button class="btn primary" data-a="add">+ Add model</button><button class="btn" data-a="frame" ${n ? '' : 'disabled'} title="Fit the whole scene in view">Frame all</button></div>
@@ -410,9 +421,10 @@ function panel() {
       <label class="csnap" title="Snap to steps: ${snapSteps().t} m, 15°, ×0.1"><span class="sw2"><input type="checkbox" data-a="snap" ${C.snap ? 'checked' : ''}><i></i></span>Snap</label></div>` : ''}
     <div class="clist" role="listbox" aria-multiselectable="true" aria-label="Models in the scene">${n ? C.items.map(row).join('') : '<p class="hint">Add models from your Library to build a scene. Each one is placed next to the last, on the floor.</p>'}</div>
     ${it ? `<div class="csel"><div class="csh"><b title="${many ? '' : esc(it.name)}">${many ? C.multi.size + ' models selected' : esc(it.name)}</b>${!many && it.locked ? '<span class="hint">locked</span>' : ''}</div>
-      ${many ? '<p class="hint">The gizmo moves, turns and scales them together around the one you picked last.</p>' : `<div class="cgrid"><span>Position</span>${num('px', 'X', 'Position', 0.01)}${num('py', 'Y', 'Position', 0.01)}${num('pz', 'Z', 'Position', 0.01)}
-        <span>Rotation°</span>${num('rx', 'X', 'Rotation', 1)}${num('ry', 'Y', 'Rotation', 1)}${num('rz', 'Z', 'Rotation', 1)}
-        <span>Scale</span>${num('sx', 'X', 'Scale', 0.01)}${num('sy', 'Y', 'Scale', 0.01)}${num('sz', 'Z', 'Scale', 0.01)}</div>`}
+      ${many ? '<p class="hint">The gizmo moves, turns and scales them together around the one you picked last.</p>' : `<div class="cgrid">${rowb('p', 'Position')}${num('px', 'X', 'Position', 0.01)}${num('py', 'Y', 'Position', 0.01)}${num('pz', 'Z', 'Position', 0.01)}
+        ${rowb('r', 'Rotation°')}${num('rx', 'X', 'Rotation', 1)}${num('ry', 'Y', 'Rotation', 1)}${num('rz', 'Z', 'Rotation', 1)}
+        <span class="clab">${rowb('s', 'Scale')}<button class="clink${C.lockScale ? ' on' : ''}" data-a="lockscale" aria-pressed="${C.lockScale}" title="${C.lockScale ? 'Proportions kept: changing one axis scales the others too. Click to unlink.' : 'Link X, Y and Z: changing one axis scales the others by the same amount'}" aria-label="Keep proportions">${ICON.chain}</button></span>${num('sx', 'X', 'Scale', 0.01)}${num('sy', 'Y', 'Scale', 0.01)}${num('sz', 'Z', 'Scale', 0.01)}</div>
+        <p class="hint cfhint">${C.fsel.size > 1 ? `${C.fsel.size} fields selected: type once to set them all · Esc clears` : 'Ctrl or Shift + click fields to change several at once; click Position, Rotation or Scale for all three.'}</p>`}
       <div class="cacts"><button class="btn" data-a="floor" title="Put it on the floor">Drop to floor</button><button class="btn" data-a="duplicate" title="Duplicate (Ctrl+D)">Duplicate</button><button class="btn" data-a="focus" title="Look at it (F)">Focus</button>
         <button class="btn" data-a="reset" title="Undo its rotation and scale">Reset</button>${many ? '' : '<button class="btn" data-a="rename">Rename</button><button class="btn" data-a="viewer" title="Open this model in Viewer">Open in Viewer</button>'}<button class="btn danger" data-a="delete" title="Remove from the scene (Delete)">Remove</button></div></div>` : ''}
     <p class="hint ctip">${phone ? 'Tap a model to select it. Drag it with one finger to slide it on the floor, pinch on it to scale it, or use the gizmo’s arrows.' : 'Click a model to select it (Shift or Ctrl adds more). Drag the gizmo’s middle to move freely; scroll while dragging to push it away or closer. W / E / R switch tools.'}</p>`;
@@ -425,13 +437,29 @@ function panel() {
       if (a === 'add') return pickModel(); if (a === 'frame') return frameAll();
       if (a === 'save') return saveScene(false); if (a === 'scenes') return scenesDialog(); if (a === 'export') return exportGLB();
       if (a === 'expand') { p.classList.toggle('open'); panel(); return; }
+      if (a === 'lockscale') { C.lockScale = !C.lockScale; try { localStorage.setItem('comp.lockScale', C.lockScale ? '1' : '0'); } catch {} panel(); return; }
       const r = b.closest('.crow'), x = r ? C.items.find(y => y.uid === +r.dataset.uid) : null; act(a, x);
     };
   });
   p.querySelectorAll('.crow').forEach(r => { const x = () => C.items.find(y => y.uid === +r.dataset.uid);
     r.onclick = e => select(x(), e.shiftKey || e.ctrlKey || e.metaKey); r.ondblclick = () => act('rename', x()); r.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(x(), e.shiftKey || e.ctrlKey); } }; });
-  p.querySelectorAll('[data-f]').forEach(inp => { inp.onchange = fromFields; });
+  /* v14.39: several fields at once. Ctrl/Shift/⌘+click adds or removes a field; a row's name selects its X, Y and Z; typing
+     in any selected field shows in the others and sets them all. A plain click on a field outside the selection clears it. */
+  const mark = () => { p.querySelectorAll('[data-f]').forEach(i => i.closest('.cnum').classList.toggle('fsel', C.fsel.has(i.dataset.f))); const h = p.querySelector('.cfhint'); if (h) h.textContent = C.fsel.size > 1 ? `${C.fsel.size} fields selected: type once to set them all · Esc clears` : 'Ctrl or Shift + click fields to change several at once; click Position, Rotation or Scale for all three.'; };
+  p.querySelectorAll('[data-f]').forEach(inp => {
+    inp.onchange = () => fromFields(inp.dataset.f);
+    inp.onpointerdown = e => { const f = inp.dataset.f;
+      if (e.shiftKey || e.ctrlKey || e.metaKey) { e.preventDefault(); if (!C.fsel.size) { const a = document.activeElement; if (a && a.dataset && a.dataset.f && a !== inp) C.fsel.add(a.dataset.f); }
+        C.fsel.has(f) ? C.fsel.delete(f) : C.fsel.add(f); mark(); inp.focus(); inp.select(); }
+      else if (!C.fsel.has(f) && C.fsel.size) { C.fsel.clear(); mark(); } };
+    inp.oninput = () => { if (C.fsel.size > 1 && C.fsel.has(inp.dataset.f)) p.querySelectorAll('[data-f]').forEach(o => { if (o !== inp && C.fsel.has(o.dataset.f)) o.value = inp.value; }); };
+    inp.onkeydown = e => { if (e.key === 'Escape' && C.fsel.size) { e.preventDefault(); e.stopPropagation(); C.fsel.clear(); fields(); mark(); } };
+  });
+  p.querySelectorAll('.crowb').forEach(b => { b.onclick = e => { const r = b.dataset.row, keys = ['x', 'y', 'z'].map(a => r + a);
+      if (!(e.shiftKey || e.ctrlKey || e.metaKey)) C.fsel.clear(); keys.forEach(k => C.fsel.add(k)); mark();
+      const i = p.querySelector(`[data-f="${keys[0]}"]`); if (i) { i.focus(); i.select(); } }; });
   fields();
+  if (foc) { const f = p.querySelector(`[data-f="${foc}"]`); if (f) f.focus(); }
 }
 
 /* ---------------- entering and leaving ---------------- */

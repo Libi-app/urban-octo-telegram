@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-e9OL3FxQJtQBHYGhkBpZhA/Xvm0ltQjNdIjn+FBezRs=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-KVb+0N1mpeF4FZ1EGuYbJkKXVk3/DP30LN2h/H7+/fM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://libi-relay.huangswork.workers.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-KGpD7PpmCjURrT2KVWglZq1Zi8LEIsxaht1cZ1BusTE=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-t2Ab1W1JicpYWqEYG+8fAIdmYYKyHSnHsXQOIBz0oy8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://libi-relay.huangswork.workers.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
 <meta name="libi-relay" content="wss://libi-relay.huangswork.workers.dev">
 <meta charset="utf-8">
-<meta name="release" content="14.38.1">
+<meta name="release" content="14.39">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Libi — 3D asset library</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -30,10 +30,10 @@
   "./diag/bench.js": "./diag/bench.js?v=7G4wFZM5R2",
   "./diag/diagnostics.js": "./diag/diagnostics.js?v=WsUffvrm5c",
   "./features/artist.js": "./features/artist.js?v=jbrn8f94Yz",
-  "./features/backdrop.js": "./features/backdrop.js?v=s1RLh3aBPS",
+  "./features/backdrop.js": "./features/backdrop.js?v=I9YyfAe7MC",
   "./features/batch.js": "./features/batch.js?v=ovNgv0y8Es",
   "./features/command-search.js": "./features/command-search.js?v=qTTf2TeKAZ",
-  "./features/compose.js": "./features/compose.js?v=c6RTm3gpYd",
+  "./features/compose.js": "./features/compose.js?v=R3znkwnz1d",
   "./features/explode.js": "./features/explode.js?v=dy88iRZj5F",
   "./features/link.js": "./features/link.js?v=5eb6dYXdM2",
   "./features/meshcheck.js": "./features/meshcheck.js?v=SGfRBsdWMO",
@@ -68,10 +68,10 @@
   "./diag/bench.js": "sha256-7G4w+FZM5R2D5ER/ySQQHEYVGUaeZjOjYcL9Noe6Zgk=",
   "./diag/diagnostics.js": "sha256-W/sUffvrm5cQhIOxVk8oolY5Dt2ULwkhvpCwrtrHgpE=",
   "./features/artist.js": "sha256-jbrn8f94YzIarQZ9uvsEKQzm3D4Ik5dUKNtAncYBFNI=",
-  "./features/backdrop.js": "sha256-s1RLh3aBPSRNJV9v4gKzhQDSJbh99nm93QYVW0HSVns=",
+  "./features/backdrop.js": "sha256-I9YyfAe7MCqMEG/JbpU+pDPdEmussqkUAq7b0CQdfnQ=",
   "./features/batch.js": "sha256-ovNgv0y8Eso1nsD75L57WzN5v7zBdNZT9j3Sn5mov1M=",
   "./features/command-search.js": "sha256-qTTf2TeKAZE5Pph3/UliTSgwz+GGhc/dmS8qrkEllFE=",
-  "./features/compose.js": "sha256-c6RTm3gpYdZEC6QJMR6BvnGMRl8DuLnbSI0UzAF+vgs=",
+  "./features/compose.js": "sha256-R3znkwnz1dbphLM5my0EBrl4Qb2XqnAfOMLzdR0v28U=",
   "./features/explode.js": "sha256-dy88iRZj5FDwcBaJ5BcN4dYIwD8oiZBlmBcgUprYQYo=",
   "./features/link.js": "sha256-/5eb+6dYXdM2ZyJJA6VJtqplIybQVTGJzJ4FlUw3IVc=",
   "./features/meshcheck.js": "sha256-SGfRBsdWM+OnBxOZNUTbCp3BRqrNw19K5hKEIZrPAmo=",
@@ -159,10 +159,10 @@
   "./diag/bench.js?v=7G4wFZM5R2": "sha256-7G4w+FZM5R2D5ER/ySQQHEYVGUaeZjOjYcL9Noe6Zgk=",
   "./diag/diagnostics.js?v=WsUffvrm5c": "sha256-W/sUffvrm5cQhIOxVk8oolY5Dt2ULwkhvpCwrtrHgpE=",
   "./features/artist.js?v=jbrn8f94Yz": "sha256-jbrn8f94YzIarQZ9uvsEKQzm3D4Ik5dUKNtAncYBFNI=",
-  "./features/backdrop.js?v=s1RLh3aBPS": "sha256-s1RLh3aBPSRNJV9v4gKzhQDSJbh99nm93QYVW0HSVns=",
+  "./features/backdrop.js?v=I9YyfAe7MC": "sha256-I9YyfAe7MCqMEG/JbpU+pDPdEmussqkUAq7b0CQdfnQ=",
   "./features/batch.js?v=ovNgv0y8Es": "sha256-ovNgv0y8Eso1nsD75L57WzN5v7zBdNZT9j3Sn5mov1M=",
   "./features/command-search.js?v=qTTf2TeKAZ": "sha256-qTTf2TeKAZE5Pph3/UliTSgwz+GGhc/dmS8qrkEllFE=",
-  "./features/compose.js?v=c6RTm3gpYd": "sha256-c6RTm3gpYdZEC6QJMR6BvnGMRl8DuLnbSI0UzAF+vgs=",
+  "./features/compose.js?v=R3znkwnz1d": "sha256-R3znkwnz1dbphLM5my0EBrl4Qb2XqnAfOMLzdR0v28U=",
   "./features/explode.js?v=dy88iRZj5F": "sha256-dy88iRZj5FDwcBaJ5BcN4dYIwD8oiZBlmBcgUprYQYo=",
   "./features/link.js?v=5eb6dYXdM2": "sha256-/5eb+6dYXdM2ZyJJA6VJtqplIybQVTGJzJ4FlUw3IVc=",
   "./features/meshcheck.js?v=SGfRBsdWMO": "sha256-SGfRBsdWM+OnBxOZNUTbCp3BRqrNw19K5hKEIZrPAmo=",
@@ -878,7 +878,7 @@ body.rzing{cursor:ew-resize;user-select:none;-webkit-user-select:none}body.rzing
 #lgComp{margin-top:6px}
 @media (max-width:720px){#lgKeys{display:none}}
 #lgKeys{line-height:1.7}#lgKeys b{color:var(--text);font-weight:600}
-#lgRotBtn.on{border-color:var(--accent);background:rgba(110,168,255,.14)}
+#lgRotBtn.on{border-color:var(--accent);background:rgba(110,168,255,.14)}.lgturn{margin:2px 0 10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.03)}.lgturn .lgsub{margin-top:0}.lgturnrow{gap:6px}.lgturnrow input{flex:1;min-width:0}.lgstep{flex:none;min-width:32px;min-height:30px;padding:2px 8px;font-size:15px}.lgtilt summary{cursor:pointer;font-size:12px;color:var(--muted);margin:4px 0}
 
 /* ===================== v4.0: responsive layout (data-lay = desk | compact | phone) ===================== */
 /* shared: smaller controls on tablets and phones so the model stays the centre piece */
@@ -1408,6 +1408,9 @@ html[data-lay=phone] .vtools .btn{min-height:30px;padding:3px 8px;font-size:11px
   .linkin.big .li-spin{width:54px;height:54px;border-width:4px}.linkin.big .li-bar{width:100%;height:8px;margin-top:12px}.linkin.big .li-skel{margin-top:34px;text-align:left}
   html[data-lay=phone] .li-skel{grid-template-columns:repeat(2,1fr);gap:10px}
   #libScroll:has(.linkin.big) .libempty{display:none}
+  .bdmw{position:relative}.bdmx{position:absolute;top:2px;right:2px;width:20px;height:20px;padding:0;border:0;border-radius:6px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;cursor:pointer;opacity:.8}.bdmx:hover{opacity:1}
+  .bdadd{cursor:pointer}.bdplus{display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--muted);background:repeating-linear-gradient(45deg,rgba(255,255,255,.04) 0 6px,rgba(255,255,255,.08) 6px 12px)!important;border:1px dashed rgba(255,255,255,.25)}
+  .bdpop.bddrop{outline:2px dashed var(--accent,#66c0f4);outline-offset:-4px}
   @keyframes lispin{to{transform:rotate(360deg)}}@keyframes liind{0%{transform:translateX(-100%)}100%{transform:translateX(290%)}}@keyframes lishim{0%{background-position:100% 0}100%{background-position:-200% 0}}
   @media (prefers-reduced-motion:reduce){.li-spin,.li-bar.ind i,.li-card i{animation:none}}
   .linkrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line)}.linkrow .linkname{font-weight:600}.linkrow .linkst{margin:2px 0 0}.linkinv{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:360px}.linkinv ol{margin:0;padding-left:18px;align-self:stretch}.linkinv p{align-self:stretch;margin:0}.linkqr{background:#fff;padding:8px;border-radius:10px;line-height:0}.linkqr svg{max-width:70vw;height:auto}#linkInvSt{white-space:pre-line;text-align:center}.modal .hint a{color:var(--accent,#7fb4ff)}.syncbox .syncst{margin:4px 0 8px}.syncbox .syncst.ok{color:#7fd99a}.syncbox .syncst.warn{color:#ffb45c}.syncbox .syncst.err{color:#ff8a80}
@@ -1455,8 +1458,12 @@ html[data-lay=phone] #dnav:has(.dn-libi.on) .dn-tabs button.on{background:transp
 .cfile .btn{font-size:11.5px;padding:4px 6px}.cscname{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cdirty{color:#f0b45a;font-size:10px}.crow.lead{box-shadow:inset 0 0 0 1px rgba(102,192,244,.8)}
 .modal:has(.cscenes){max-width:min(580px,94vw)}.cscenes{display:flex;flex-direction:column;gap:6px;min-width:0;max-height:50vh;overflow:auto}.cscn{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:8px;border:1px solid var(--line)}.cscn.on{border-color:var(--accent)}.cscm{flex:1;min-width:0;display:flex;flex-direction:column}.cscm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cscn .btn{padding:4px 9px;font-size:11.5px}.cscn .btn.danger{color:#ff8a80}
 /* v14.32 Composition */
-body.in-comp #rail,body.in-comp #panel,body.in-comp #railShow,body.in-comp #vEmpty,body.in-comp #openBtn,body.in-comp #panelBtn,body.in-comp .phandle,body.in-comp #statBar,body.in-comp #empty{display:none!important}
+body.in-comp #vEmpty,body.in-comp #openBtn,body.in-comp #panelBtn,body.in-comp .phandle,body.in-comp #statBar,body.in-comp #empty{display:none!important}
 body.in-comp #pinBtn,body.in-comp #pinsEye{opacity:.35;pointer-events:none}
+/* v14.39: Lighting works in Composition: the rail shows only Light, the panel only its Lighting section */
+body.in-comp #rail .ritem:not([data-sec=light]){display:none!important}body.in-comp #panel .tabs>[data-tab]:not([data-tab=light]){display:none!important}
+body.in-comp .cpanel{right:calc(var(--railR,0px) + 12px)}body.in-comp.comp-lg .cpanel{right:calc(var(--panelW,400px) + 12px)}
+html[data-lay=phone] body.in-comp.comp-lg .cpanel{display:none}
 .cpanel{position:fixed;z-index:40;top:64px;right:12px;width:310px;max-height:calc(100vh - 150px);overflow:auto;padding:10px 12px 12px;border-radius:14px;border:1px solid var(--line);background:rgba(14,17,23,.86);backdrop-filter:blur(16px) saturate(1.25);-webkit-backdrop-filter:blur(16px) saturate(1.25);font-size:12.5px}
 .cpanel[hidden]{display:none}html.light .cpanel{filter:invert(1) hue-rotate(180deg)}
 .cph{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}.cph b{font-size:13px}.cph .cexp{margin-left:auto}
@@ -1468,7 +1475,10 @@ body.in-comp #pinBtn,body.in-comp #pinsEye{opacity:.35;pointer-events:none}
 .cic{display:inline-grid;place-items:center;width:26px;height:26px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--muted);cursor:pointer}.cic:hover{background:rgba(255,255,255,.08);color:var(--text)}.cic svg{width:15px;height:15px}.cic.lk{color:#f0b45a}
 .csel{border-top:1px solid var(--line);padding-top:8px}.csh{display:flex;gap:8px;align-items:baseline;margin-bottom:6px;min-width:0}.csh b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cgrid{display:grid;grid-template-columns:auto repeat(3,1fr);gap:4px 6px;align-items:center;margin-bottom:8px}.cgrid>span{color:var(--muted);font-size:11px}
-.cnum{display:flex;align-items:center;gap:3px;min-width:0}.cnum span{color:var(--muted);font-size:10px;width:8px}.cnum input{width:100%;min-width:0;padding:3px 4px;border-radius:6px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--text);font:inherit;font-size:11.5px;font-variant-numeric:tabular-nums}
+.cnum{display:flex;align-items:center;gap:3px;min-width:0}.cnum span{color:var(--muted);font-size:10px;width:8px}.crowb{background:none;border:0;padding:2px 4px 2px 0;color:var(--muted);font:inherit;font-size:11px;text-align:left;cursor:pointer;border-radius:5px}.crowb:hover{color:var(--text)}
+.clab{display:flex;align-items:center;gap:2px}.clink{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;padding:0;border:1px solid transparent;border-radius:6px;background:none;color:var(--muted);cursor:pointer}.clink svg{width:13px;height:13px}.clink.on{color:var(--accent,#66c0f4);border-color:rgba(102,192,244,.45);background:rgba(102,192,244,.12)}
+.cnum.fsel input{border-color:var(--accent,#66c0f4);background:rgba(102,192,244,.14);box-shadow:0 0 0 1px rgba(102,192,244,.35)}.cfhint{margin:-2px 0 8px;font-size:11px}
+.cnum input{width:100%;min-width:0;padding:3px 4px;border-radius:6px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--text);font:inherit;font-size:11.5px;font-variant-numeric:tabular-nums}
 .cacts{display:flex;flex-wrap:wrap;gap:5px}.cacts .btn{padding:4px 9px;font-size:11.5px;min-height:28px}.cacts .btn.danger{color:#ff8a80}.ctip{margin:8px 0 0;font-size:11px;line-height:1.35}
 .modal:has(.cmpadd){max-width:min(700px,94vw)}.cmpadd{display:flex;flex-direction:column;gap:8px;min-width:0}.cmpq{padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--text);font:inherit}
 .cmpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));overflow-x:hidden;gap:8px;max-height:min(56vh,460px);overflow:auto;padding:2px}
@@ -1736,17 +1746,21 @@ html[data-lay=phone] .cpanel .cic{width:34px;height:34px}html[data-lay=phone] .c
       <select id="lgPreset" hidden></select>
       <div class="isub" id="lgNote" hidden></div>
       <div id="lgDockSlot"><div id="lgDock">
+        <div class="lgturn" id="lgTurn" role="group" aria-label="Turn all lights">
+        <div class="lgsub">Turn all lights</div>
+        <div class="row lgrow lgturnrow"><button class="btn lgstep" id="lgRotL" title="Turn all lights 45° one way" aria-label="Turn all lights 45 degrees left">↺</button><input type="range" id="lgRotY" min="-180" max="180" step="1" value="0" aria-label="Turn all lights around the model"><button class="btn lgstep" id="lgRotR" title="Turn all lights 45° the other way" aria-label="Turn all lights 45 degrees right">↻</button><span class="lgv" id="lgRotYV">0°</span></div>
+        <details class="lgtilt"><summary>Tilt and roll</summary>
+        <div class="row lgrow"><label for="lgRotX">Tilt</label><input type="range" id="lgRotX" min="-90" max="90" step="1" value="0"><span class="lgv" id="lgRotXV">0°</span></div>
+        <div class="row lgrow"><label for="lgRotZ">Roll</label><input type="range" id="lgRotZ" min="-180" max="180" step="1" value="0"><span class="lgv" id="lgRotZV">0°</span></div>
+        </details>
+        <div class="presets"><button class="btn" id="lgRotBtn" title="Show rotation rings in the viewport and drag them (E)">Turn in view (E)</button><button class="btn" id="lgRotReset">Reset</button></div>
+        </div>
         <h3>Lights</h3>
         <div class="lglist" id="lgList"></div>
         <div class="presets" id="lgAdd"></div>
         <div id="lgEdit"></div>
         <details class="lgadv" id="lgAdv"><summary>Advanced</summary>
         <div class="presets"><button class="btn" id="lgDirsBtn" title="Show or hide the direction arrows, beams and cones of the lights">Directions: on</button></div>
-        <div class="lgsub">Rotate whole rig</div>
-        <div class="row lgrow"><label for="lgRotY">Yaw</label><input type="range" id="lgRotY" min="-180" max="180" step="1" value="0"><span class="lgv" id="lgRotYV">0°</span></div>
-        <div class="row lgrow"><label for="lgRotX">Pitch</label><input type="range" id="lgRotX" min="-90" max="90" step="1" value="0"><span class="lgv" id="lgRotXV">0°</span></div>
-        <div class="row lgrow"><label for="lgRotZ">Roll</label><input type="range" id="lgRotZ" min="-180" max="180" step="1" value="0"><span class="lgv" id="lgRotZV">0°</span></div>
-        <div class="presets"><button class="btn" id="lgRotBtn" title="Show rotation rings in the viewport and drag them (E)">Rotate in view (E)</button><button class="btn" id="lgRotReset">Reset rotation</button></div>
         <p class="hint" id="lgKeys"><b>Del</b> delete · <b>Ctrl+D</b> copy · <b>H</b> hide · <b>Arrows</b> aim · <b>E</b> rotate rig · <b>Esc</b> off</p>
         </details>
       </div></div>
@@ -4373,12 +4387,14 @@ function showView(v) {
   closeMenu();   /* a menu from one destination never floats over another */
   const was = currentView;
   if (was === 'comp' && v !== 'comp' && COMPX.api) { try { if (typeof vtPopClose === 'function') vtPopClose(); COMPX.api.leave(); } catch (e) { logErr('composition leave', e); } }
+  if (v === 'comp' && was !== 'comp') COMPX.rigBefore = JSON.stringify(rig);   /* v14.39: Composition lights its scene; the Viewer's lighting comes back after */
   currentView = v; setTimeout(() => { try { moodRender(); } catch {} }, 0);
+  if (was === 'comp' && v !== 'comp' && COMPX.rigBefore) { try { const js = COMPX.rigBefore; COMPX.rigBefore = null; rig = cleanRig(JSON.parse(js)); rigSel = null; rigCommitted = js; applyRigAll(); renderLighting(); } catch (e) { logErr('lighting back', e); } }
   if (v === 'viewer') setTimeout(() => { try { fxCheckHomes(); } catch {} }, 0);
   document.body.classList.toggle('in-lib', v === 'lib');   /* the Library covers the 3D view, which then stops drawing */
   document.body.classList.toggle('in-comp', v === 'comp');
   if (v === 'viewer' || v === 'comp') { resize(); needsRender = shDirty = true; }
-  if (v === 'comp' && was !== 'comp') { if (typeof vtPopClose === 'function') vtPopClose(); featureLoad('compose').then(api => { COMPX.api = api; if (currentView === 'comp') api.enter(); }).catch(e => { logErr('composition', e); toast('Could not open Composition: ' + (e.message || e)); }); }
+  if (v === 'comp' && was !== 'comp') { try { if (!panel.classList.contains('hidden') && curSec() !== 'light') setPanel(false); railSync(); } catch {} if (typeof vtPopClose === 'function') vtPopClose(); featureLoad('compose').then(api => { COMPX.api = api; if (currentView === 'comp') api.enter(); }).catch(e => { logErr('composition', e); toast('Could not open Composition: ' + (e.message || e)); }); }
   const hh = '#' + VIEW_HASH[v]; if (location.hash !== hh) { if (!location.hash) history.replaceState(null, '', hh); else location.hash = VIEW_HASH[v]; }
   navSync();
 }
@@ -5830,7 +5846,7 @@ async function createBackup(includeFiles, sink, opts = {}) {
         if (x && x.items && x.items.length) hdr.extras.push({ id: a.id, items: x.items.map(it => { const { data, ...rest } = it; return { ...rest, ...add(new Blob([data || new ArrayBuffer(0)], { type: it.type || '' })) }; }) });
       }
     }
-    try { hdr.scenes = (await db.all('extras')).filter(x => x && x.kind === 'scene' && typeof x.id === 'string' && x.id.startsWith('scene:')).map(x => ({ id: x.id, kind: 'scene', name: x.name, items: x.items, n: x.n, at: x.at, assets: x.assets, look: x.look, variants: x.variants })); } catch (e) { logErr('backup scenes', e); }
+    try { hdr.scenes = (await db.all('extras')).filter(x => x && x.kind === 'scene' && typeof x.id === 'string' && x.id.startsWith('scene:')).map(x => ({ id: x.id, kind: 'scene', name: x.name, items: x.items, n: x.n, at: x.at, assets: x.assets, look: x.look, variants: x.variants, lighting: x.lighting })); } catch (e) { logErr('backup scenes', e); }
     try { const ids = new Set(lib.assets.map(a => a.id)); hdr.variants = (await db.all('extras')).filter(x => x && x.kind === 'variants' && typeof x.id === 'string' && ids.has(x.id.slice(9))).map(x => ({ id: x.id, items: x.items })); } catch (e) { logErr('backup variants', e); }   /* v14.36: colourways */   /* v14.33: Composition scenes */
     loading(true, 'Writing file…'); await nextFrame();
     let blob = packContainer(hdr, new Blob(parts));
@@ -5883,7 +5899,7 @@ async function restoreBackup(bk, mode) {
       let ok = false; try { ok = Array.isArray(JSON.parse(sc.items)); } catch {} if (!ok) continue;
       if (!replace && await db.get('extras', sc.id)) continue;
       const lk = sc.look && typeof sc.look === 'object' && typeof sc.look.id === 'string' && /^[a-z]{2,16}$/.test(sc.look.id) ? { id: sc.look.id, color: /^#[0-9a-f]{6}$/i.test(sc.look.color || '') ? sc.look.color : undefined, blur: typeof sc.look.blur === 'number' ? Math.max(0, Math.min(1, sc.look.blur)) : undefined, lights: typeof sc.look.lights === 'boolean' ? sc.look.lights : undefined } : undefined;
-      await db.put('extras', { id: sc.id, kind: 'scene', name: cleanStr(sc.name, 120) || 'Scene', items: sc.items, n: cleanNum(sc.n) || 0, at: cleanNum(sc.at) || Date.now(), assets: Array.isArray(sc.assets) ? sc.assets.filter(x => typeof x === 'string').slice(0, 2000) : [], look: lk, variants: cleanVarMap(sc.variants) });
+      await db.put('extras', { id: sc.id, kind: 'scene', name: cleanStr(sc.name, 120) || 'Scene', items: sc.items, n: cleanNum(sc.n) || 0, at: cleanNum(sc.at) || Date.now(), assets: Array.isArray(sc.assets) ? sc.assets.filter(x => typeof x === 'string').slice(0, 2000) : [], look: lk, variants: cleanVarMap(sc.variants), lighting: typeof sc.lighting === 'string' && sc.lighting.length < 200000 ? (() => { try { return JSON.stringify(cleanRig(JSON.parse(sc.lighting))); } catch { return undefined; } })() : undefined });
     }
     if (Array.isArray(hdr.variants)) for (const r of hdr.variants.slice(0, 20000)) {   /* v14.36: colourways (checked value by value) */
       const rec = cleanVariants(r); if (!rec) continue;
@@ -6855,9 +6871,12 @@ function perfApplyShadowType() {
   renderer.shadowMap.type = t; try { eachMat(m => { m.needsUpdate = true; }); } catch {} try { rig.lights.forEach(applyLight); } catch {} shDirty = needsRender = true;
 }
 
+/* v14.39: what the lights shine on: the Viewer's model, or the Composition scene */
+const litRoot = () => currentView === 'comp' ? (COMPX.count && COMPX.root ? COMPX.root : null) : currentModel;
 function rigGeo() {
-  const s = curStats && curStats.size; if (!s) return { S: 1, c: new THREE.Vector3(0, 0.5, 0), r: 1 };
-  return { S: Math.max(s.x, s.y, s.z) || 1, c: new THREE.Vector3(0, s.y / 2, 0), r: (s.length() / 2) || 1 };
+  const s = curStats && curStats.size; if (!s) return { S: 1, c: new THREE.Vector3(0, 0.5, 0), r: 1, size: new THREE.Vector3(1, 1, 1) };
+  const cc = curStats.center;   /* v14.39: a Composition scene isn't centred on the origin like a Viewer model */
+  return { S: Math.max(s.x, s.y, s.z) || 1, c: cc ? new THREE.Vector3(cc.x, cc.y, cc.z) : new THREE.Vector3(0, s.y / 2, 0), r: (s.length() / 2) || 1, size: s.clone ? s.clone() : new THREE.Vector3(s.x, s.y, s.z) };
 }
 const rigQ = () => new THREE.Quaternion().setFromEuler(new THREE.Euler(THREE.MathUtils.degToRad(rig.rot.x), THREE.MathUtils.degToRad(rig.rot.y), THREE.MathUtils.degToRad(rig.rot.z), 'YXZ'));
 const dirOf = l => { const az = THREE.MathUtils.degToRad(l.az), el = THREE.MathUtils.degToRad(THREE.MathUtils.clamp(l.el, -89, 89)); return new THREE.Vector3(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az)).applyQuaternion(rigQ()); };
@@ -6902,14 +6921,36 @@ function applyLight(l) {
   if (o.shadow) {
     const sh = o.shadow, gs = perfParams().shadows, want = !!l.shadow && !SHQ.off && gs !== 'off' && (!SHQ.limit || l.id === SHQ.keep) && (gs !== 'one' || l.id === gfxShadowLight()); o.castShadow = want && rig.on;
     if (want) {
-      sh.bias = -0.0004; sh.normalBias = g.S * 0.012; sh.radius = 3; const ms = l.type === 'point' ? (perfShadowFast() ? 512 : 1024) : l.type === 'directional' ? Math.min(4096, perfParams().shadow) : Math.min(2048, perfParams().shadow); if (sh.mapSize.x !== ms) { sh.mapSize.set(ms, ms); if (sh.map) { sh.map.dispose(); sh.map = null; } }
+      sh.bias = -0.0004; sh.normalBias = g.S * 0.012; sh.radius = 3;   /* directional: both replaced by fitSunShadow below */ const ms = l.type === 'point' ? (perfShadowFast() ? 512 : 1024) : l.type === 'directional' ? Math.min(4096, perfParams().shadow) : Math.min(2048, perfParams().shadow); if (sh.mapSize.x !== ms) { sh.mapSize.set(ms, ms); if (sh.map) { sh.map.dispose(); sh.map = null; } }
       const cam = sh.camera;
-      if (l.type === 'directional') { const r = g.r * 1.2; cam.left = -r; cam.right = r; cam.top = r; cam.bottom = -r; cam.near = Math.max(g.S * 0.01, D - r * 1.3); cam.far = D + r * 1.3; }
-      else { cam.near = Math.max(g.S * 0.02, D - g.r * 1.3); cam.far = D + g.r * 2; }
+      if (l.type === 'directional') fitSunShadow(o, sh, g);
+      else { cam.near = Math.max(g.S * 0.02, D - g.r * 1.3); cam.far = D + Math.max(g.r * 2, g.S * 8); }   /* v14.39: a low spot's shadow reaches across the floor too */
       cam.updateProjectionMatrix();
     }
   }
   needsRender = shDirty = true;
+}
+/* v14.39: the sun's shadow box covers where the shadow really falls: the model and its cast across the floor (a low sun throws it
+   far: 9.5× the height at 6°), up to 12× the model's size. It used to be a box around the model only, so a low sun's shadow was cut
+   off: big parts (a chair's seat, a car's body) cast nothing and only thin leg shadows showed. The offset that keeps a surface from
+   shadowing itself is now one shadow-map texel, not 1.2% of the model: at a grazing sun that fixed offset slid the shadow ~0.5 m off. */
+const _sunCam = new THREE.OrthographicCamera(), _sunP = new THREE.Vector3(), _sunL = new THREE.Vector3(), _sunT = new THREE.Vector3();
+function fitSunShadow(o, sh, g) {
+  const cam = sh.camera, hx = g.size.x / 2, hy = g.size.y / 2, hz = g.size.z / 2, floor = g.c.y - hy, far = 12 * g.S;
+  o.updateMatrixWorld(); o.getWorldPosition(_sunCam.position); o.target.getWorldPosition(_sunT);
+  _sunL.subVectors(_sunT, _sunCam.position).normalize();
+  _sunCam.up.set(0, 1, 0); if (Math.abs(_sunL.y) > 0.999) _sunCam.up.set(0, 0, 1);
+  _sunCam.lookAt(_sunT); _sunCam.updateMatrixWorld(); const inv = _sunCam.matrixWorldInverse;
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+  const add = p => { p.applyMatrix4(inv); x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); z0 = Math.min(z0, -p.z); z1 = Math.max(z1, -p.z); };
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) {
+    _sunP.set(g.c.x + sx * hx, g.c.y + sy * hy, g.c.z + sz * hz); const py = _sunP.y, px = _sunP.x, pz = _sunP.z; add(_sunP);
+    if (_sunL.y < -1e-3) { const t = Math.min((py - floor) / -_sunL.y, far); _sunP.set(px + _sunL.x * t, py + _sunL.y * t, pz + _sunL.z * t); add(_sunP); }   // where this corner's shadow lands
+  }
+  const pad = 0.03 * g.S; cam.left = x0 - pad; cam.right = x1 + pad; cam.bottom = y0 - pad; cam.top = y1 + pad;
+  cam.near = Math.max(g.S * 0.005, z0 - pad); cam.far = z1 + pad;
+  const texel = Math.max(cam.right - cam.left, cam.top - cam.bottom) / (sh.mapSize.x || 2048);
+  sh.normalBias = texel * 1.5; sh.bias = -0.0002;
 }
 const rigShadowsOn = () => rig.on && !SHQ.off && rig.lights.some(l => l.shadow && LOBJ.get(l.id) && LOBJ.get(l.id).obj.shadow);
 function applyRigAll() {
@@ -6926,18 +6967,18 @@ function applyRigEnv() {
   needsRender = shDirty = true;
 }
 function syncShadowFlags() {
-  if (!currentModel) return; const on = rigShadowsOn();
-  currentModel.traverse(c => { if (c.isMesh && !isOv(c)) { c.castShadow = on; c.receiveShadow = on; } });
+  const R = litRoot(); if (!R) return; const on = rigShadowsOn();
+  R.traverse(c => { if (c.isMesh && !isOv(c)) { c.castShadow = on; c.receiveShadow = on; } });
 }
 function updateCatcher() {
   const g = rigGeo(); catcher.scale.setScalar(g.S * 14); catcher.position.y = g.S * 0.0004;
-  catcher.visible = !!currentModel && rigShadowsOn() && rig.ground && !scene.overrideMaterial; needsRender = shDirty = true;
+  catcher.visible = !!litRoot() && rigShadowsOn() && rig.ground && !scene.overrideMaterial; needsRender = shDirty = true;
 }
 /* ---- viewport markers ---- */
 const mkGroup = markOv(new THREE.Group(), true); mkGroup.name = 'lightMarkers'; scene.add(mkGroup);
 function rebuildMarkers() {
   while (mkGroup.children.length) { const c = mkGroup.children.pop(); c.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
-  const show = rig.on && rig.markers && !rig.hide && !!currentModel && lightTabActive(), i = ov.meas.indexOf(mkGroup);
+  const show = rig.on && rig.markers && !rig.hide && !!litRoot() && lightTabActive(), i = ov.meas.indexOf(mkGroup);
   if (show && i < 0) ov.meas.push(mkGroup); else if (!show && i >= 0) ov.meas.splice(i, 1);
   mkGroup.visible = show; if (!show) { needsRender = shDirty = true; return; }
   const g = rigGeo(), u = g.S * 0.04, dirs = rig.dirs;
@@ -7001,7 +7042,7 @@ async function ensureTC() {
 }
 const lightTabActive = () => { const b = document.querySelector('.tabs .on'); return !!b && b.dataset.tab === 'light'; };
 async function syncTC() {
-  const l = rig.lights.find(x => x.id === rigSel), base = rig.on && !rig.hide && !!currentModel && lightTabActive();
+  const l = rig.lights.find(x => x.id === rigSel), base = rig.on && !rig.hide && !!litRoot() && lightTabActive();
   const wantRot = base && rotGizmo, want = wantRot || (base && rig.move && l && l.type !== 'sky' && l.type !== 'ambient');
   if (!want) { if (tc) { tc.detach(); const i = ov.meas.indexOf(tcH); if (i >= 0) ov.meas.splice(i, 1); } needsRender = shDirty = true; return; }
   await ensureTC(); if (!tc) return;
@@ -7035,18 +7076,20 @@ $('lpanel').addEventListener('click', e => { if (!e.target.closest('button,selec
 /* ---- persistence ---- */
 const DEFAULT_RIG_KEY = 'light.default';
 var presetLoading = false, undoSt = [], redoSt = [], rigCommitted = '', undoPending = false;
+/* v14.39: lighting changed in Composition belongs to the scene (saved with it), not to the Viewer's model */
+const rigOwner = () => currentView === 'comp' ? null : currentAsset;
 function saveRigSoon(keepPreset) {
   if (rig.preset && !presetLoading && !keepPreset) { rig.preset = ''; const sp = $('lgPreset'); if (sp) sp.value = ''; }
   undoPending = true;   // one undo step per burst of edits (v13.7: kept in the shared history)
-  clearTimeout(rigSaveT); rigSaveT = setTimeout(() => { rigCommitted = JSON.stringify(rig); undoPending = false; histCommit('light'); if (!currentAsset) return; currentAsset.lighting = JSON.parse(rigCommitted); saveAsset(currentAsset); }, 500);
+  clearTimeout(rigSaveT); rigSaveT = setTimeout(() => { rigCommitted = JSON.stringify(rig); undoPending = false; histCommit('light'); const ow = rigOwner(); if (!ow) return; ow.lighting = JSON.parse(rigCommitted); saveAsset(ow); }, 500);
 }
 function applyRigState(js) {
   const keep = rigSel; rig = cleanRig(JSON.parse(js)); rigSel = rig.lights.some(l => l.id === keep) ? keep : null; rigCommitted = js;
-  applyRigAll(); renderLighting(); if (currentAsset) { currentAsset.lighting = JSON.parse(js); saveAsset(currentAsset); }
+  applyRigAll(); renderLighting(); { const ow = rigOwner(); if (ow) { ow.lighting = JSON.parse(js); saveAsset(ow); } }
 }
 function stepUndo(dir) { if (HIST) (dir < 0 ? HIST.undo() : HIST.redo()); }
 /** closes the current burst of edits so the next change becomes its own undo step */
-function commitRig() { clearTimeout(rigSaveT); rigCommitted = JSON.stringify(rig); undoPending = false; histCommit('light'); if (currentAsset) { currentAsset.lighting = JSON.parse(rigCommitted); saveAsset(currentAsset); } }
+function commitRig() { clearTimeout(rigSaveT); rigCommitted = JSON.stringify(rig); undoPending = false; histCommit('light'); const ow = rigOwner(); if (ow) { ow.lighting = JSON.parse(rigCommitted); saveAsset(ow); } }
 function deleteLight(id) { const l = rig.lights.find(x => x.id === id); if (!l) return; commitRig(); rig.lights = rig.lights.filter(x => x !== l); rigSel = null; applyRigAll(); renderLighting(); saveRigSoon(); commitRig(); }
 function duplicateLight(id) {
   const l = rig.lights.find(x => x.id === id); if (!l) return; if (rig.lights.length >= 16) { toast('Maximum 16 lights.', 'info', 2500); return; }
@@ -7086,8 +7129,8 @@ function renderLightList() {
   if (!rig.lights.length) host.append(h('p', { class: 'hint', text: 'No lights yet. Add one below or pick a preset.' }));
 }
 function renderLighting() {
-  if (!$('lgBody')) return; $('lgOn').checked = rig.on; $('lgPreset').value = rig.preset || ''; try { lgPRender(); syncHideUI(); } catch {} $('lgBody').hidden = !rig.on; $('lgPre').hidden = !currentModel; try { moodRender(); } catch {} $('lgComp').hidden = !currentModel; $('lgScene').hidden = !rig.on; edInputs = {};
-  const hasModel = !!currentModel; $('lgNone').hidden = hasModel; $('lgMaster').hidden = !hasModel;
+  if (!$('lgBody')) return; $('lgOn').checked = rig.on; $('lgPreset').value = rig.preset || ''; try { lgPRender(); syncHideUI(); } catch {} $('lgBody').hidden = !rig.on; $('lgPre').hidden = !litRoot(); try { moodRender(); } catch {} $('lgComp').hidden = !litRoot(); $('lgScene').hidden = !rig.on; edInputs = {};
+  const hasModel = !!litRoot(); $('lgNone').hidden = hasModel; $('lgNone').textContent = currentView === 'comp' ? 'Add a model to the scene first.' : 'Open a model first.'; $('lgMaster').hidden = !hasModel;
   const mode = $('preset') ? $('preset').value : 'studio'; const hasRect = rig.on && rig.lights.some(x => x.type === 'rect' && x.on); let weak = false; if (hasRect && currentModel) currentModel.traverse(c => { if (c.isMesh && !isOv(c)) [].concat(c.material).forEach(m => { if (m && !(m.isMeshStandardMaterial)) weak = true; }); });
   $('lgNote').textContent = ['unlit', 'matcap', 'normals'].includes(mode) ? 'The current render mode (' + mode + ') ignores lights. Switch to Studio, Clay or Textured in the View tab.' : (weak && mode !== 'clay' && mode !== 'ao') ? 'Rect lights only affect standard (PBR) materials. This model has other material types: switch the View tab to Clay, or use Point/Spot/Directional lights.' : '';
   $('lgNote').hidden = !$('lgNote').textContent;
@@ -7392,7 +7435,7 @@ var MOOD = { on: (() => { try { const v = localStorage.getItem('lg.mood'); retur
 function moodSet(on) { MOOD.on = !!on; try { localStorage.setItem('lg.mood', MOOD.on ? '1' : '0'); } catch {} moodRender(); const c = $('lgMood'); if (c) c.checked = MOOD.on; }
 function moodRender() {
   const el = $('moodStrip'); if (!el) return;
-  const show = MOOD.on && !!currentModel && currentView === 'viewer' && LGP.fav.length > 0;
+  const show = MOOD.on && !!litRoot() && (currentView === 'viewer' || currentView === 'comp') && LGP.fav.length > 0;
   el.hidden = !show; root.classList.toggle('has-mood', show); if (!show) return;
   el.textContent = '';
   const nShow = moodShown(), extra = LGP.fav.slice(nShow);
@@ -7437,6 +7480,9 @@ function initLightingUI() {
   $('lgAmb').oninput = e => { rig.amb = +e.target.value; $('lgAmbV').textContent = Math.round(rig.amb * 100) + '%'; applyRigEnv(); saveRigSoon(); };
   [['X', 'x'], ['Y', 'y'], ['Z', 'z']].forEach(([n, k]) => { $('lgRot' + n).oninput = e => rotateRig(k, +e.target.value); });
   $('lgRotBtn').onclick = () => setRotGizmo(!rotGizmo);
+  /* v14.39: turn every light together by 45° (the owner couldn't find the sliders, which were under Advanced) */
+  const turnBy = d => { commitRig(); let v = (rig.rot.y || 0) + d; v = ((v + 180) % 360 + 360) % 360 - 180; rotateRig('y', v); commitRig(); };
+  $('lgRotL').onclick = () => turnBy(-45); $('lgRotR').onclick = () => turnBy(45);
   $('lgRotReset').onclick = () => { commitRig(); rig.rot = { x: 0, y: 0, z: 0 }; rig.lights.forEach(applyLight); rebuildMarkers(); syncTC(); syncRotUI(); saveRigSoon(true); commitRig(); needsRender = shDirty = true; };
   $('lgDirsBtn').onclick = () => { rig.dirs = !rig.dirs; renderLighting(); rebuildMarkers(); saveRigSoon(); };
   $('lgGround').onchange = e => { rig.ground = e.target.checked; updateCatcher(); saveRigSoon(); };
@@ -8151,6 +8197,7 @@ const FX_CTX = {
   comp: {   /* v14.32: what Composition needs from the viewer */
     holder, COMPX, frameBox: (b, m, t) => frameBox(b, m, t), rebuildHelpers: n => rebuildHelpers(n), applyRig: () => applyRigAll(), renderStats: () => renderStats(),
     get curStats() { return curStats; }, set curStats(v) { curStats = v; }, get home() { return home; }, set home(v) { home = v; }, get currentModel() { return currentModel; }, get view() { return currentView; },
+    rigGet: () => JSON.stringify(rig), rigSet: js => { try { const r = cleanRig(JSON.parse(js)); rig = r; rigSel = null; rigCommitted = JSON.stringify(r); applyRigAll(); renderLighting(); } catch (e) { logErr('scene lighting', e); } },   /* v14.39 */
     look: () => { const api = FX.api.get('backdrop'), st = api ? api.state() : null; return { id: BD.id, color: bgCP.get(), ...(st ? { blur: st.blur, lights: st.lights } : {}) }; },   /* v14.34: a scene keeps its backdrop */
     setLook: async l => { if (!l || typeof l.id !== 'string') return; if (l.id === 'custom') { if (/^#[0-9a-f]{6}$/i.test(l.color || '')) bgCP.set(l.color); return; }
       const api = await featureLoad('backdrop'); if (typeof l.blur === 'number') api.blur(l.blur); if (typeof l.lights === 'boolean') api.lights(l.lights); BD.id = l.id; api.apply(l.id); bdSync(); },
@@ -8293,6 +8340,32 @@ function bdPlace(pop) {
   pop.style.left = x + 'px'; pop.style.top = y + 'px';
 }
 function bdClose() { const p = $('bdPop'); if (p) p.remove(); $('vtBg').setAttribute('aria-expanded', 'false'); $('vtBg').classList.remove('on'); document.removeEventListener('pointerdown', bdOutside, true); window.removeEventListener('keydown', bdKey, true); }
+/* v14.39: your own picture as the backdrop: a photo, or a 360° panorama that also lights the model */
+let bdMineURL = '';
+const bdSliders = st => { const r = $('bdBlur'); if (r) { r.value = String(Math.round(st.blur * 100)); const v = $('bdBlurV'); if (v) v.textContent = r.value + '%'; } };
+async function bdMineDraw(api) {
+  const box = $('bdMine'); if (!box) return; const info = await api.mineInfo(); if (!box.isConnected) { if (info) URL.revokeObjectURL(info.url); return; }
+  if (bdMineURL) URL.revokeObjectURL(bdMineURL); bdMineURL = info ? info.url : '';
+  const choose = async file => {
+    if (!file) return; loading(true, 'Preparing your picture');
+    try { BD.id = 'mine'; await api.useFile(file); const st = api.state(); if ($('bdLights')) $('bdLights').checked = !!(st.mine && st.mine.lights); bdSliders(st); await bdMineDraw(api); bdSync();
+      toast(st.mine && st.mine.pano ? 'Your 360° picture surrounds the model and lights it.' : 'Your picture is behind the model. Turn on “Lights the model” to tint the light with it.', 'ok', 4500); }
+    catch (e) { toast('Couldn’t use it: ' + (e.message || e) + '.', 'err', 5000); if (BD.id === 'mine' && !(await api.hasMine())) { BD.id = 'dark'; api.apply('dark'); bdSync(); } }
+    finally { loading(false); }
+  };
+  const inp = h('input', { type: 'file', accept: 'image/*', hidden: true, 'aria-label': 'Choose a picture', onchange: e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; choose(f); } });
+  box.textContent = '';
+  if (info) box.append(h('div', { class: 'bdmw' },
+    h('button', { class: 'bdt', 'data-id': 'mine', 'data-pic': '1', title: `${info.name} (${info.pano ? '360° panorama' : 'photo'}, kept on this device)`, 'aria-pressed': 'false', onclick: async () => { BD.id = 'mine'; await api.apply('mine'); const st = api.state(); if ($('bdLights')) $('bdLights').checked = !!(st.mine && st.mine.lights); bdSliders(st); bdSync(); } },
+      h('span', { class: 'bdsw', style: `background:url("${info.url}") center/cover` }), h('span', { class: 'bdn', text: info.pano ? 'Your 360°' : 'Your picture' })),
+    h('button', { class: 'bdmx', title: 'Remove your picture', 'aria-label': 'Remove your picture', onclick: async () => { await api.removeMine(); if (BD.id === 'mine') BD.id = 'dark'; await bdMineDraw(api); bdSync(); } }, '✕')));
+  box.append(h('label', { class: 'bdt bdadd', title: 'Use a photo, or a 360° panorama (twice as wide as tall) that also lights the model. It stays on this device.' },
+    h('span', { class: 'bdsw bdplus', 'aria-hidden': 'true' }, '+'), h('span', { class: 'bdn', text: info ? 'Change…' : 'Add yours…' }), inp));
+  /* drop a picture onto the panel */
+  const pop = $('bdPop'); if (pop && !pop.dataset.drop) { pop.dataset.drop = '1'; pop.addEventListener('dragover', e => { if ([...(e.dataTransfer.items || [])].some(i => /^image\//.test(i.type))) { e.preventDefault(); pop.classList.add('bddrop'); } });
+    pop.addEventListener('dragleave', () => pop.classList.remove('bddrop')); pop.addEventListener('drop', e => { const f = [...(e.dataTransfer.files || [])].find(x => /^image\//.test(x.type)); if (!f) return; e.preventDefault(); e.stopPropagation(); pop.classList.remove('bddrop'); choose(f); }); }
+  if (pop) bdPlace(pop);
+}
 function bdOutside(e) { const p = $('bdPop'); if (p && !p.contains(e.target) && !$('vtBg').contains(e.target)) bdClose(); }
 function bdKey(e) { if (e.key === 'Escape') { e.stopPropagation(); bdClose(); $('vtBg').focus(); } }
 $('vtBg').onclick = async () => {
@@ -8306,13 +8379,15 @@ $('vtBg').onclick = async () => {
       (() => { const inp = h('input', { type: 'color', class: 'bdcol', 'aria-label': 'Pick your own colour', value: bgCP.get(), oninput: e => { bgCP.set(e.target.value); } });
         return h('label', { class: 'bdt', 'data-id': 'custom', title: 'Any colour of your own' }, h('span', { class: 'bdsw', style: 'background:' + bgCP.get() }), h('span', { class: 'bdn', text: 'Your colour' }), inp); })()),
     h('div', { class: 'bdsub', text: 'Picture scenes' }),
-    h('div', { class: 'bdgrid' }, ...api.PICS.map(b => h('button', { class: 'bdt', 'data-id': b.id, 'data-pic': '1', title: b.tip + '. Lights the model too.', 'aria-pressed': 'false', onclick: () => { BD.id = b.id; api.apply(b.id); bdSync(); } },
+    h('div', { class: 'bdgrid' }, ...api.PICS.map(b => h('button', { class: 'bdt', 'data-id': b.id, 'data-pic': '1', title: b.tip + '. Lights the model too.', 'aria-pressed': 'false', onclick: () => { BD.id = b.id; api.apply(b.id); const st = api.state(); bdSliders(st); if ($('bdLights')) $('bdLights').checked = !!st.lights; bdSync(); } },
       h('span', { class: 'bdsw', style: 'background:' + BD_PREV[b.id] }), h('span', { class: 'bdn', text: b.name })))),
+    h('div', { class: 'bdsub', text: 'Your picture' }), h('div', { class: 'bdgrid', id: 'bdMine' }),   /* v14.39: filled below (it's read from storage) */
     h('div', { class: 'bdpic', id: 'bdPic', hidden: true },
       h('label', { class: 'row lgrow' }, h('span', { text: 'Blur' }), h('input', { type: 'range', id: 'bdBlur', min: '0', max: '100', step: '1', value: String(Math.round(api.state().blur * 100)), 'aria-label': 'Blur the picture scene', oninput: e => { api.blur(e.target.value / 100); $('bdBlurV').textContent = e.target.value + '%'; } }), h('span', { class: 'lgv', id: 'bdBlurV', text: Math.round(api.state().blur * 100) + '%' })),
       h('label', { class: 'row', title: 'The scene’s light and reflections fall on the model. Off: it is only a picture behind it.' }, h('span', { text: 'Lights the model' }), h('span', { class: 'sw2' }, h('input', { type: 'checkbox', id: 'bdLights', checked: api.state().lights || undefined, onchange: e => api.lights(e.target.checked) }), h('i')))),
     h('p', { class: 'bdtip', text: 'Pick a backdrop that contrasts with the model: dark parts read best on light, light parts on dark.' }));
   document.body.append(pop);
+  bdMineDraw(api);
   bdPlace(pop);
   $('vtBg').setAttribute('aria-expanded', 'true'); $('vtBg').classList.add('on'); bdSync();
   setTimeout(() => { document.addEventListener('pointerdown', bdOutside, true); window.addEventListener('keydown', bdKey, true); (pop.querySelector('.bdt.on') || pop.querySelector('.bdt')).focus(); }, 0);
@@ -8484,7 +8559,7 @@ HIST.area('light', {
   get: () => rigCommitted,
   set: js => { clearTimeout(rigSaveT); undoPending = false; applyRigState(js); },
   flush: () => { if (undoPending) commitRig(); },
-  label: (b, a) => { const B = JSON.parse(b), A = JSON.parse(a), nb = (B.lights || []).length, na = (A.lights || []).length;
+  label: (b, a) => { const pj = x => { try { return x ? JSON.parse(x) : {}; } catch { return {}; } }, B = pj(b), A = pj(a), nb = (B.lights || []).length, na = (A.lights || []).length;   /* v14.39: empty before any model (Composition) */
     if (A.on !== B.on) return A.on ? 'Turn lighting on' : 'Turn lighting off';
     if (A.preset && A.preset !== B.preset) return 'Lighting preset'; return na > nb ? 'Add light' : na < nb ? 'Delete light' : 'Lighting change'; } });
 const LOOK_IDS = [['preset', 'Render mode'], ['wire', 'Wireframe'], ['wireBright', 'Wireframe brightness'], ['expo', 'Brightness'], ['grid', 'Grid'], ['axes', 'Axes'], ['rotate', 'Auto-rotate'], ['rotSpeed', 'Rotation speed']];
@@ -8814,6 +8889,8 @@ function railSync() {
   document.querySelectorAll('.ritem').forEach(b => { const on = open && b.dataset.sec === cur; b.classList.toggle('on', on); if (on) act = b; });
   if (act) { ind.style.width = act.offsetWidth + 'px'; ind.style.height = act.offsetHeight + 'px'; ind.style.transform = `translate(${act.offsetLeft}px,${act.offsetTop}px)`; ind.style.opacity = 1; } else ind.style.opacity = 0;
   const t = panel.querySelector('.ptt'); if (t) t.textContent = SEC_LABEL[cur] || 'Controls';
+  { const rl = $('rail'), rr = !rl || rl.hidden || RAIL.off || root.dataset.lay === 'phone' ? 0 : Math.max(0, innerWidth - rl.offsetLeft); root.style.setProperty('--railR', rr + 'px');   /* the Composition panel stays clear of the rail */
+    const cl = currentView === 'comp' && open && cur === 'light'; document.body.classList.toggle('comp-lg', cl); if (cl) { const fit = () => root.style.setProperty('--panelW', Math.max(0, innerWidth - panel.offsetLeft) + 'px'); fit(); requestAnimationFrame(fit); } }   /* offsetLeft: where it rests, not mid-slide */   /* v14.39: the Composition panel moves aside */
   $('railShow').hidden = !RAIL.off || $('rail').hidden;
   { const s = $('railShow'), t = RAIL.tab, ph = root.dataset.lay === 'phone';   // the open-menu tab appears exactly where the hide arrow was, so the pointer does not have to travel
     if (RAIL.off && t && t.lay === root.dataset.lay) { const w = ph ? 76 : 30, h = ph ? 28 : 76, l = Math.max(2, Math.min(innerWidth - w - 2, t.cx - w / 2)), tp = Math.max(2, Math.min(innerHeight - h - 2, t.cy - h / 2));
