@@ -23,7 +23,7 @@ async def main():
         await pg.evaluate("window.__viewer.camera.position.set(0, 120, 520); window.__viewer.controls.update()")
         im_dark = await shot(pg)
         await pg.evaluate("document.getElementById('vtBg').click()"); await pg.wait_for_timeout(600)
-        ok('the Backdrop picker has a “Picture scenes” row: Photo studio, Showroom, Overcast, Sunset', await pg.evaluate("document.querySelector('#bdPop .bdsub') && document.querySelector('#bdPop .bdsub').textContent === 'Picture scenes' && [...document.querySelectorAll('#bdPop .bdt[data-pic] .bdn')].map(e => e.textContent).join() === 'Photo studio,Showroom,Overcast,Sunset'"))
+        ok('the Backdrop picker has a “Picture scenes” row: Photo studio, Showroom, Overcast, Sunset, and since v14.42 City street, Park, Parking garage, Desert road, Night city', await pg.evaluate("document.querySelector('#bdPop .bdsub') && document.querySelector('#bdPop .bdsub').textContent === 'Picture scenes' && [...document.querySelectorAll('#bdPop .bdt[data-pic] .bdn')].map(e => e.textContent).join() === 'Photo studio,Showroom,Overcast,Sunset,City street,Park,Parking garage,Desert road,Night city'"))
         ok('…and its Blur / Lights controls stay hidden until a picture scene is picked', await pg.evaluate("document.getElementById('bdPic').hidden"))
         times = {}
         for k in ['pstudio', 'showroom', 'overcast', 'sunset']:
