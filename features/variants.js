@@ -56,7 +56,7 @@ async function create(name) {
 async function edit(id, i, prop, value) {   /* change one value of one material in a variant, live, and keep it */
   const T = target(); if (!T) return; const r = await load(T.assetId), v = r.items.find(x => x.id === id); if (!v) return;
   let e = v.mats.find(x => x.i === i); if (!e) { e = { i }; v.mats.push(e); }
-  e[prop] = value; put(T.root, [e]); X.redrawView(); clearTimeout(edit.t); edit.t = setTimeout(() => { save(r); X.redraw(); }, 300);
+  e[prop] = value; put(T.root, [e]); X.redrawView(); clearTimeout(edit.t); edit.t = setTimeout(() => { save(r); X.redraw(); X.emit('variant'); }, 300);   /* v14.42: the Library picture follows */
 }
 async function rename(id, name) { const T = target(); if (!T) return; const r = await load(T.assetId), v = r.items.find(x => x.id === id); if (v && name) { v.name = name.slice(0, 60); await save(r); } }
 async function remove(id) { const T = target(); if (!T) return; const r = await load(T.assetId); r.items = r.items.filter(x => x.id !== id); await save(r); if (S.active.get(T.root) === id) await choose('orig', T); }

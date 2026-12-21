@@ -344,22 +344,63 @@ async function act(what, it) {
   else if (what === 'rename' && one) { const n = await X.libx.askText('Rename in this scene', one.name, 'Name', 'Rename'); if (n && n !== one.name) { one.name = n.slice(0, 120); one.g.name = one.name; panel(); commit('Rename to “' + one.name + '”'); } }
   else if (what === 'viewer' && one) { V.openAsset(one.assetId); }
 }
+const RM_ICON = {   /* v14.42: ready-made items, drawn as simple outlines */
+  sedan: '<path d="M2 15h20v-3l-3-1-3-4H8L5 11l-3 1z"/><circle cx="7" cy="16" r="2"/><circle cx="17" cy="16" r="2"/>',
+  suv: '<path d="M2 16h20v-4l-2-1-2-5H6L4 11l-2 1z"/><circle cx="7" cy="16.5" r="2.2"/><circle cx="17" cy="16.5" r="2.2"/>',
+  pickup: '<path d="M2 15h20v-4h-8V7H9L6 11H2z"/><circle cx="6.5" cy="16" r="2"/><circle cx="17.5" cy="16" r="2"/>',
+  scooter: '<circle cx="5.5" cy="16" r="2.5"/><circle cx="18.5" cy="16" r="2.5"/><path d="M8 16h7l2-9h2M15 16l-2-5H8"/>',
+  bicycle: '<circle cx="5.5" cy="15.5" r="3.5"/><circle cx="18.5" cy="15.5" r="3.5"/><path d="M5.5 15.5L10 8h6l2.5 7.5M10 8l2 7.5h-6.5M9 6h3M16 8l-1-3h2"/>',
+  standing: '<circle cx="12" cy="4" r="2"/><path d="M12 7v8M8 10h8M12 15l-3 6M12 15l3 6"/>',
+  walking: '<circle cx="12" cy="4" r="2"/><path d="M12 7l-1 8M8 11l3-3 4 3M11 15l-4 5M11 15l4 2 1 4"/>',
+  sitting: '<circle cx="10" cy="4" r="2"/><path d="M10 7v7h6v7M10 10l4 2M4 14h12M5 14v7"/>',
+  waving: '<circle cx="12" cy="4" r="2"/><path d="M12 7v8M12 9l-4 2M12 9l4-5M12 15l-3 6M12 15l3 6"/>',
+  child: '<circle cx="12" cy="8" r="2"/><path d="M12 11v5M9 13h6M12 16l-2 5M12 16l2 5"/>',
+};
 async function pickModel() {
   const S = X.libx, list = S.lib.assets.slice().sort((a, b) => (b.lastOpenedAt || b.importedAt || 0) - (a.lastOpenedAt || a.importedAt || 0));
-  if (!list.length) { X.toast('Your Library is empty. Import a model first.', 'info'); return; }
+  let tab = list.some(a => !a.readyMade) ? 'lib' : 'ready', chosen = null, ov = null;
   const q = X.h('input', { type: 'search', placeholder: 'Search your Library', 'aria-label': 'Search your Library', class: 'cmpq' }), grid = X.h('div', { class: 'cmpgrid', role: 'list' });
-  let chosen = null, ov = null;
-  const draw = () => { grid.textContent = ''; const t = q.value.trim().toLowerCase();
-    list.filter(a => !t || a.name.toLowerCase().includes(t)).slice(0, 120).forEach(a => {
+  const tabs = X.h('div', { class: 'scnseg cmptabs', role: 'tablist' });
+  const pick = id => { chosen = id; const b = ov && ov.querySelector('.macts .btn.primary'); if (b) b.click(); };
+  const RM = [   /* the list lives in readymade.js, which loads only when one is picked; names here match it */
+    ['Vehicles', [['sedan', 'Sedan'], ['suv', 'SUV'], ['pickup', 'Pickup truck'], ['scooter', 'Scooter'], ['bicycle', 'Bicycle']]],
+    ['People', [['standing', 'Person standing'], ['walking', 'Person walking'], ['sitting', 'Person sitting'], ['waving', 'Person waving'], ['child', 'Child']]]];
+  const draw = () => {
+    grid.textContent = ''; tabs.querySelectorAll('button').forEach(b => { const on = b.dataset.t === tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+    q.hidden = tab !== 'lib';
+    if (tab === 'ready') {
+      for (const [grp, items] of RM) {
+        grid.append(X.h('div', { class: 'cmpgrp', text: grp }));
+        for (const [id, name] of items) {
+          const have = list.find(a => a.readyMade === id), th = have && S.thumbURLs.get(have.id), u = th && (th.hero || Object.values(th)[0]);
+          const ic = X.h('i', { class: 'cmpic' }); if (!u) ic.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${RM_ICON[id]}</svg>`;
+          grid.append(X.h('button', { class: 'cmpcard', role: 'listitem', title: 'Add ' + name, 'data-rm': id, onclick: () => pick('rm:' + id) }, u ? X.h('img', { src: u, alt: '' }) : ic, X.h('span', { text: name })));
+        }
+      }
+      grid.append(X.h('p', { class: 'hint cmpnote', text: 'Made in Libi: stylised, real-world sizes. The first time you add one it’s saved to your Library, tagged Ready-made.' }));
+      return;
+    }
+    const t = q.value.trim().toLowerCase(), shown = list.filter(a => !t || a.name.toLowerCase().includes(t)).slice(0, 120);
+    if (!shown.length) grid.append(X.h('p', { class: 'hint cmpnote', text: list.length ? 'Nothing matches.' : 'Your Library is empty. Import a model, or pick one from Ready-made.' }));
+    shown.forEach(a => {
       const th = S.thumbURLs.get(a.id), u = th && (th.hero || Object.values(th)[0]);
-      grid.append(X.h('button', { class: 'cmpcard', role: 'listitem', title: 'Add ' + a.name, 'data-id': a.id, onclick: () => { chosen = a.id; const b = ov && ov.querySelector('.macts .btn.primary'); if (b) b.click(); } },
+      grid.append(X.h('button', { class: 'cmpcard', role: 'listitem', title: 'Add ' + a.name, 'data-id': a.id, onclick: () => pick(a.id) },
         u ? X.h('img', { src: u, alt: '' }) : X.h('i'), X.h('span', { text: a.name })));
     }); };
+  for (const [t, label] of [['lib', 'Your Library'], ['ready', 'Ready-made']]) tabs.append(X.h('button', { role: 'tab', 'data-t': t, onclick: () => { tab = t; draw(); } }, label));
   q.oninput = draw; draw();
-  const p = S.modal({ title: 'Add a model to the scene', body: X.h('div', { class: 'cmpadd' }, q, grid), buttons: [{ label: 'Cancel', value: null }, { label: 'Add', kind: 'primary hidden-act', value: () => chosen }] });
+  const p = S.modal({ title: 'Add a model to the scene', body: X.h('div', { class: 'cmpadd' }, tabs, q, grid), buttons: [{ label: 'Cancel', value: null }, { label: 'Add', kind: 'primary hidden-act', value: () => chosen }] });
   ov = [...document.querySelectorAll('.modal-ov')].pop();
-  const id = await p; if (!id) return;
-  try { const it = await add(id); select(it); changed(true); commit(`Add “${it.name}”`); if (C.items.length === 1) frameAll(); sizeHint(it); }
+  let id = await p; if (!id) return;
+  try {
+    if (id.startsWith('rm:')) {   /* a ready-made one: made and saved to the Library the first time */
+      const R = await X.load('readymade'), rid = id.slice(3), was = S.lib.assets.some(a => a.readyMade === rid);
+      if (!was) X.toast('Making it…', 'info', 1500);
+      const a = await R.asset(rid); if (!a) throw new Error('it could not be made');
+      id = a.id;
+    }
+    const it = await add(id); select(it); changed(true); commit(`Add “${it.name}”`); if (C.items.length === 1) frameAll(); sizeHint(it);
+  }
   catch (e) { X.toast('Could not add it: ' + (e.message || e), 'err'); }
 }
 function sizeHint(it) {   /* models from different sources often use different units (cm vs m): say so when one is far bigger or smaller */

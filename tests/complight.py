@@ -38,7 +38,7 @@ async def main():
         # Composition
         await pg.evaluate("document.querySelector('#dnav [data-d=comp]').click()"); await pg.wait_for_timeout(1500)
         rail = await pg.evaluate("[...document.querySelectorAll('#rail .ritem')].filter(b => getComputedStyle(b).display !== 'none').map(b => b.dataset.sec)")
-        ok('Composition shows the side menu with Light only', rail == ['light'], rail)
+        ok('Composition shows the side menu with Scene and Light (v14.42)', rail == ['cscene', 'light'], rail)
         await cs(pg, f"await a.add('{did}'); await a.add('{did}');"); await pg.wait_for_timeout(600)
         await pg.evaluate("document.getElementById('panel').classList.contains('hidden') && document.querySelector('#rail .ritem[data-sec=light]').click()"); await pg.wait_for_timeout(800)   # it toggles: it may still be open from the Viewer
         lay = await pg.evaluate("""(() => { const P = document.getElementById('panel'), c = document.querySelector('.cpanel'), r = P.getBoundingClientRect(), cr = c.getBoundingClientRect(), rl = document.getElementById('rail').getBoundingClientRect();
@@ -87,7 +87,7 @@ async def main():
         ph = await pg.evaluate("(() => { const P = document.getElementById('panel'), c = document.querySelector('.cpanel'); return { open: !P.classList.contains('hidden'), cpanel: getComputedStyle(c).display, turn: document.getElementById('lgTurn').getBoundingClientRect().height > 0 }; })()")
         ok('on a phone, Lighting opens as a sheet while the Composition panel steps aside', ph['open'] and ph['cpanel'] == 'none' and ph['turn'], ph)
         await pg.evaluate("document.querySelector('#rail .ritem[data-sec=light]').click()"); await pg.wait_for_timeout(600)
-        ok('…and comes back when Lighting closes', await pg.evaluate("getComputedStyle(document.querySelector('.cpanel')).display !== 'none'"))
+        ok('…closing Lighting leaves the view clear, and Scene brings the panel back (v14.42)', await pg.evaluate("getComputedStyle(document.querySelector('.cpanel')).display === 'none'") and await pg.evaluate("(async () => { document.querySelector('#rail .ritem[data-sec=cscene]').click(); await new Promise(r => setTimeout(r, 400)); return getComputedStyle(document.querySelector('.cpanel')).display !== 'none'; })()"))
         ok('no page errors (phone)', not errs, errs)
         await b.close()
     n = sum(CHECKS); print(f"\ncomplight: {n}/{len(CHECKS)}"); sys.exit(0 if n == len(CHECKS) else 1)

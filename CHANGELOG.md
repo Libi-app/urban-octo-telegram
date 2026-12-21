@@ -4,6 +4,19 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.42 — 21 Dec 2026
+### Added
+- **Ready-made people and vehicles** (Composition → + Add model → Ready-made): Sedan, SUV, Pickup truck, Scooter, Bicycle; Person standing, walking, sitting and waving, and a Child. Made in Libi (stylised, real-world sizes, on the floor, facing front). The first time you add one it's saved to your Library, tagged Ready-made, so scenes, backups and linked devices treat it like any model. With an empty Library the picker opens on Ready-made.
+- **Five more environments** (Backdrop → Picture scenes): City street, Park, Parking garage, Desert road and Night city. Like the others they sit behind the model and light it. Made in Libi, offline.
+### Changed
+- **Composition is cleaner** (owner requests):
+  - The left toolbar keeps Shot, Turntable, Variants and Backdrop; Measure, Pin, Clear and Pins stay in Viewer.
+  - The scene panel (models, Save scene, Scenes…) is now **Scene** in the right toolbar, next to Light. They take turns; close both and the view is clear. On a phone it sits above the toolbar instead of covering it.
+- **The accent colour follows Settings → Dashboard colours**: tabs, primary buttons and highlights take the preset's colour (Emerald → green, Magenta → pink…). Cyan keeps Libi's blue.
+- **Library thumbnails show what you see**: picking or editing a variant in the Viewer redraws the model's thumbnail; Original puts it back. Thumbnails wait for textures that arrive as separate files, and on WebGPU a warm-up draw makes sure textures are in. A textured model's older thumbnail is redrawn once, the next time you open it.
+### Fixed
+- **Composition: no way to bring the side menu back.** After hiding it (›), its show tab was under the scene panel. The panel now leaves room for it and the tab sits on top.
+
 ## 14.41 — 21 Dec 2026
 ### Fixed
 - **Phones: the camera stopped moving in Composition** after you pinch-scaled, slid or rotated a model (owner report). Lifting the fingers wasn't passed on to the camera, so it kept a "ghost finger" down and read every later drag as a two-finger gesture. A touch the phone cancelled during a gizmo drag could also leave the camera switched off. Both are fixed, and the next touch now clears anything left over.

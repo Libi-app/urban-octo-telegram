@@ -393,6 +393,8 @@ Reference: Paradigm 3D Viewer. Rules: keep every feature and format, never weake
 - **Presentation mode** — *Later (owner's decision, 21 Dec 2026)*: save camera shots in order and play them with smooth moves, like slides in 3D.
 - **Screenshots:** high resolution and transparent, from Composition too.
 
+**Since v14.42 (owner requests):** ready-made people and vehicles (made in Libi) and five more environments; Composition's scene panel is the right toolbar's Scene section; Measure and Pins are Viewer-only.
+
 **Part 4: Material variants (Light)** ✓ *done in v14.36 (left toolbar → Variants; Viewer and Composition; saved per model, in backups and in scenes)*
 - Save colourways and switch them with one tap. Switching only swaps material settings; the model isn't reloaded.
 - It becomes a client configurator in Phase 10.

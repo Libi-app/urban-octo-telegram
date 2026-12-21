@@ -26,7 +26,7 @@ async def main():
         ok('the Composition tab sits next to Viewer', await pg.evaluate("[...document.querySelectorAll('#dnav [data-d]')].map(b => b.dataset.d).join() === 'lib,viewer,comp'"))
         ok('nothing of Composition loads until the tab opens', not await pg.evaluate("performance.getEntriesByType('resource').some(r => /compose\\.js/.test(r.name))"))
         await pg.evaluate("document.querySelector('#dnav [data-d=comp]').click()")
-        ok('opening it shows the scene panel, hides the Viewer’s model, and its side menu offers only Light (v14.39)', await until(lambda: pg.evaluate("!!document.getElementById('compPanel') && !document.getElementById('compPanel').hidden && !window.__viewer.model().visible && [...document.querySelectorAll('#rail .ritem')].filter(b => getComputedStyle(b).display !== 'none').map(b => b.dataset.sec).join() === 'light' && location.hash === '#composition'"), 15))
+        ok('opening it shows the scene panel, hides the Viewer’s model, and its side menu offers Scene and Light (v14.42)', await until(lambda: pg.evaluate("!!document.getElementById('compPanel') && !document.getElementById('compPanel').hidden && !window.__viewer.model().visible && [...document.querySelectorAll('#rail .ritem')].filter(b => getComputedStyle(b).display !== 'none').map(b => b.dataset.sec).join() === 'cscene,light' && location.hash === '#composition'"), 15))
         ok('…an empty scene says how to start, and the left toolbar is there', await pg.evaluate("/Add models from your Library/.test(document.getElementById('compPanel').textContent) && getComputedStyle(document.getElementById('vtools')).display !== 'none'"))
         e0 = await shot(pg)   # the empty scene, to compare with
         # add via the picker
@@ -156,11 +156,8 @@ async def main():
         ok('backups include saved scenes', bk)
         ex = await cs(pg, "const r = await a.exportGLB(); const e = a.lastExport(); if (!e) return null; const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js'); const g = await new GLTFLoader().parseAsync(e.buf, ''); const top = g.scene.children[0]; return { bytes: r.bytes, top: top.name, kids: top.children.length, names: top.children.map(c => c.name) };")
         ok('Export GLB writes the shown models into one file, under the scene’s name (the hidden one is left out)', ex and ex['bytes'] > 1000 and ex['top'] == 'Garage_layout' and ex['kids'] == 3, ex)
-        # measure on the scene
-        await pg.evaluate("document.getElementById('measBtn').click()"); await pg.wait_for_timeout(200)
-        mp = await pg.evaluate("(() => { const v = window.__viewer, g = v.scene.getObjectByName('Composition').children[0]; const out = []; for (const dx of [-0.3, 0.3]) { const p = g.position.clone(); p.x += dx; p.y += 0.35; p.project(v.camera); const r = v.renderer.domElement.getBoundingClientRect(); out.push([r.left + (p.x + 1) / 2 * r.width, r.top + (1 - p.y) / 2 * r.height]); } return out; })()")
-        for x, y in mp: await pg.mouse.click(x, y); await pg.wait_for_timeout(250)
-        ok('Measure works on the scene’s models', await pg.evaluate("[...document.querySelectorAll('.vlab.meas')].some(e => /\\d/.test(e.textContent))"))
+        # v14.42 (owner request): Measure and Pins are Viewer tools, not in Composition
+        ok('Measure isn’t offered in Composition (it stays in Viewer)', await pg.evaluate("!document.getElementById('measBtn').offsetParent"))
         await pg.evaluate("document.getElementById('measBtn').classList.contains('on') && document.getElementById('measBtn').click(); document.getElementById('toolClear').click()")
         # leave: viewer exactly as before
         await pg.evaluate("document.querySelector('#dnav [data-d=viewer]').click()"); await pg.wait_for_timeout(500)
