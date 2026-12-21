@@ -248,8 +248,22 @@ function onScreenRect(pt) {   /* is a screen point over the selection (its on-sc
   for (let i = 0; i < 8; i++) { const p = new THREE.Vector3(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).project(X.camera); const sx = r.left + (p.x + 1) / 2 * r.width, sy = r.top + (1 - p.y) / 2 * r.height; x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy); }
   const pad = 24; return pt.x >= x0 - pad && pt.x <= x1 + pad && pt.y >= y0 - pad && pt.y <= y1 + pad;
 }
+/* v14.41 (owner report: on a phone the camera stopped moving after scaling or rotating a model). Two causes, both fixed:
+   1. onTouchUp stops the lift of a finger used for a slide or pinch, and the camera controls listen for lifts on the
+      document, so a finger they had already taken (the first finger of a pinch) stayed "down" for them forever: every
+      later drag was read as a two-finger gesture around that ghost point. Now they're told about the lift directly.
+   2. The gizmo has no pointercancel: a touch the phone cancels mid-drag (system gesture, notification, palm) left it
+      dragging, and dragging keeps the camera switched off. A cancel now ends its drag.
+   And a safety net: when the first finger of a new touch lands, no gesture can still be going on, so anything left over is cleared. */
+function freeCamera() {
+  const oc = X.controls; if (!oc) return;
+  if (C.tc && C.tc.dragging) { try { C.tc.pointerUp({ button: 0 }); } catch {} }
+  if (oc._pointers && oc._pointers.length) { oc._pointers.length = 0; try { oc.domElement.ownerDocument.removeEventListener('pointermove', oc._onPointerMove); oc.domElement.ownerDocument.removeEventListener('pointerup', oc._onPointerUp); } catch {} oc.state = -1; }
+  C.dragging = false; T.mode = null; oc.enabled = true;
+}
 function onTouchDown(e) {
   if (!C.inside || e.pointerType !== 'touch') return;
+  if (!T.pts.size && !C.dragging) { const oc = X.controls; if (!oc.enabled || (oc._pointers && oc._pointers.length) || T.mode) { C.freed = (C.freed || 0) + 1; freeCamera(); } }   /* first finger: nothing can be mid-gesture */
   T.pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (T.mode) { if (T.mode === 'slide' && T.pts.size === 2) startPinch(); e.stopPropagation(); e.preventDefault(); return; }
   if (!C.sel || selList().some(x => x.locked)) return;
@@ -282,7 +296,9 @@ function onTouchMove(e) {
 function onTouchUp(e) {
   if (e.pointerType !== 'touch') return;
   T.pts.delete(e.pointerId);
+  if (e.type === 'pointercancel' && !T.pts.size && C.tc && C.tc.dragging) { try { C.tc.pointerUp({ button: 0 }); } catch {} }   /* the gizmo ignores cancels */
   if (!T.mode) return; e.stopPropagation();
+  const oc = X.controls; if (oc._pointers && oc._pointers.includes(e.pointerId)) { try { oc._onPointerUp(e); } catch { freeCamera(); } }   /* the lift we just stopped: the camera controls had this finger */
   if (T.pts.size === 0) { const m = T.mode; T.mode = null; X.controls.enabled = true; changed(true); const n = C.multi.size; commit((m === 'pinch' ? 'Scale' : 'Move') + (n > 1 ? ` ${n} models` : ` “${C.sel ? C.sel.name : ''}”`)); }
 }
 /* scroll while holding the gizmo's middle: push the model away or bring it closer */

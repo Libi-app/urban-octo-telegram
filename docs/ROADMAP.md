@@ -222,7 +222,7 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 
 **Part 5: Consistency, first run, keyboard and phone polish** ✓ *done in v14.0*
 - One name everywhere: the viewer header still says "Universal 3D Viewer".
-- A first-run welcome: a 3-step tour, plus "Try a sample model" in the empty library.
+- A first-run welcome: a 3-step tour, plus "Try a sample model" in the empty library. *Since v14.41 (owner request): a 7-card tutorial of the key features at every startup, with Skip, and an off switch in Settings → Help.*
 - Keyboard and phone polish left over from earlier to-do lists.
 
 ---

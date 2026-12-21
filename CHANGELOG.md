@@ -4,6 +4,14 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.41 — 21 Dec 2026
+### Fixed
+- **Phones: the camera stopped moving in Composition** after you pinch-scaled, slid or rotated a model (owner report). Lifting the fingers wasn't passed on to the camera, so it kept a "ghost finger" down and read every later drag as a two-finger gesture. A touch the phone cancelled during a gizmo drag could also leave the camera switched off. Both are fixed, and the next touch now clears anything left over.
+### Changed
+- **A short tutorial at every startup** (owner request): 7 cards on the key features (Library, Viewer, Light, Composition, Show your work, Devices, Search & undo), each pointing at its button. It never changes view or opens anything.
+  - **Skip tutorial** closes it for this time; it shows again next startup.
+  - **Settings → Help → Show the tutorial at startup** turns it off (and back on). The card's "Turn off in Settings" link goes straight there. "Show the tutorial now" is in Settings and Ctrl+K.
+
 ## 14.40 — 21 Dec 2026
 ### Changed
 - **Compositions in the Library** (owner request). The sidebar's "My collections" group is now **Compositions**: the scenes you saved in Composition, each with a small picture and its model count.

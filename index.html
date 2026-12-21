@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-lzhB7u+UyqK4f5rt9/NU3W3o4kGVgU2FEQDNXwjmMaM=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-m78pcw4x5EISZfgdICn9zHEOJXYPIMGqViM82vIeIrs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://libi-relay.huangswork.workers.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RtKRxPHy7SUqwRCdRIaq2ThsVPfWrAQtFz9b3kflbzM=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-GxTbiomruWQhU2/+p3j7UWNDHv05aubwNv3R0u+yFUw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://libi-relay.huangswork.workers.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
 <meta name="libi-relay" content="wss://libi-relay.huangswork.workers.dev">
 <meta charset="utf-8">
-<meta name="release" content="14.40">
+<meta name="release" content="14.41">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Libi — 3D asset library</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -33,7 +33,7 @@
   "./features/backdrop.js": "./features/backdrop.js?v=I9YyfAe7MC",
   "./features/batch.js": "./features/batch.js?v=ovNgv0y8Es",
   "./features/command-search.js": "./features/command-search.js?v=qTTf2TeKAZ",
-  "./features/compose.js": "./features/compose.js?v=MdkXHRXzzT",
+  "./features/compose.js": "./features/compose.js?v=i5cIjcq38l",
   "./features/explode.js": "./features/explode.js?v=dy88iRZj5F",
   "./features/link.js": "./features/link.js?v=TaMSCnQ5mJ",
   "./features/meshcheck.js": "./features/meshcheck.js?v=SGfRBsdWMO",
@@ -43,7 +43,7 @@
   "./features/variants.js": "./features/variants.js?v=v4CCyNml5A",
   "./features/vdiff.js": "./features/vdiff.js?v=R8QPsS3pgz",
   "./features/versions.js": "./features/versions.js?v=c4Etcp5Kjp",
-  "./features/welcome.js": "./features/welcome.js?v=D3CaDevZbQ",
+  "./features/welcome.js": "./features/welcome.js?v=a0coTAGWyT",
   "./workers/fbx.js": "./workers/fbx.js?v=tijvutFgk9",
   "./workers/gif.js": "./workers/gif.js?v=AxgyJegYJs",
   "./workers/loaders/BufferGeometryUtils.js": "./workers/loaders/BufferGeometryUtils.js?v=XDc8X1BiUU",
@@ -71,7 +71,7 @@
   "./features/backdrop.js": "sha256-I9YyfAe7MCqMEG/JbpU+pDPdEmussqkUAq7b0CQdfnQ=",
   "./features/batch.js": "sha256-ovNgv0y8Eso1nsD75L57WzN5v7zBdNZT9j3Sn5mov1M=",
   "./features/command-search.js": "sha256-qTTf2TeKAZE5Pph3/UliTSgwz+GGhc/dmS8qrkEllFE=",
-  "./features/compose.js": "sha256-MdkXHRXzzTeut3NrmONBMeWmgmnFJiokqVjzGGIS/to=",
+  "./features/compose.js": "sha256-i5cIjcq38l2T4s7pWRVmP1RE+eXD/4NTAKvOfF9BfZ0=",
   "./features/explode.js": "sha256-dy88iRZj5FDwcBaJ5BcN4dYIwD8oiZBlmBcgUprYQYo=",
   "./features/link.js": "sha256-TaMSCnQ5mJfuYMPCLC1HjjAdjflh03mvx991HAjthRk=",
   "./features/meshcheck.js": "sha256-SGfRBsdWM+OnBxOZNUTbCp3BRqrNw19K5hKEIZrPAmo=",
@@ -81,7 +81,7 @@
   "./features/variants.js": "sha256-v4CCyNml5AvRd7oIusgWBvXokuROWrbLp22zo6ZGOPE=",
   "./features/vdiff.js": "sha256-R8QPsS3pgzvNevf0NXMMyIqKTKttjqbpXBW/cNab5Hs=",
   "./features/versions.js": "sha256-c4Etcp5KjpzaGx35Q2g13SF3t+ZTMlb147GPik+n7Pk=",
-  "./features/welcome.js": "sha256-D3CaDevZbQqR0ZAHPi7KOd8A0iaTq2zVKpBhCjdGuEU=",
+  "./features/welcome.js": "sha256-a0coTAGWyTypo9IAELRqsWNTTKuoxRBF4OjRTRySBWo=",
   "./vendor/three/build/three.core.js": "sha256-YT43D3Zjj974OSZkK/JW3JYVaEki3hzh9jqFg+XXhXg=",
   "./vendor/three/build/three.module.js": "sha256-EE9WFFiZciCUVWSQ14eq4GF8wvwzgvMd8C1yTqGu40E=",
   "./vendor/three/build/three.tsl.js": "sha256-2PPNuLhbeZpWMb2ajXfhhdiM4esbsFH0izMnKKVCPj8=",
@@ -162,7 +162,7 @@
   "./features/backdrop.js?v=I9YyfAe7MC": "sha256-I9YyfAe7MCqMEG/JbpU+pDPdEmussqkUAq7b0CQdfnQ=",
   "./features/batch.js?v=ovNgv0y8Es": "sha256-ovNgv0y8Eso1nsD75L57WzN5v7zBdNZT9j3Sn5mov1M=",
   "./features/command-search.js?v=qTTf2TeKAZ": "sha256-qTTf2TeKAZE5Pph3/UliTSgwz+GGhc/dmS8qrkEllFE=",
-  "./features/compose.js?v=MdkXHRXzzT": "sha256-MdkXHRXzzTeut3NrmONBMeWmgmnFJiokqVjzGGIS/to=",
+  "./features/compose.js?v=i5cIjcq38l": "sha256-i5cIjcq38l2T4s7pWRVmP1RE+eXD/4NTAKvOfF9BfZ0=",
   "./features/explode.js?v=dy88iRZj5F": "sha256-dy88iRZj5FDwcBaJ5BcN4dYIwD8oiZBlmBcgUprYQYo=",
   "./features/link.js?v=TaMSCnQ5mJ": "sha256-TaMSCnQ5mJfuYMPCLC1HjjAdjflh03mvx991HAjthRk=",
   "./features/meshcheck.js?v=SGfRBsdWMO": "sha256-SGfRBsdWM+OnBxOZNUTbCp3BRqrNw19K5hKEIZrPAmo=",
@@ -172,7 +172,7 @@
   "./features/variants.js?v=v4CCyNml5A": "sha256-v4CCyNml5AvRd7oIusgWBvXokuROWrbLp22zo6ZGOPE=",
   "./features/vdiff.js?v=R8QPsS3pgz": "sha256-R8QPsS3pgzvNevf0NXMMyIqKTKttjqbpXBW/cNab5Hs=",
   "./features/versions.js?v=c4Etcp5Kjp": "sha256-c4Etcp5KjpzaGx35Q2g13SF3t+ZTMlb147GPik+n7Pk=",
-  "./features/welcome.js?v=D3CaDevZbQ": "sha256-D3CaDevZbQqR0ZAHPi7KOd8A0iaTq2zVKpBhCjdGuEU=",
+  "./features/welcome.js?v=a0coTAGWyT": "sha256-a0coTAGWyTypo9IAELRqsWNTTKuoxRBF4OjRTRySBWo=",
   "./workers/fbx.js?v=tijvutFgk9": "sha256-tijvutFgk9ImaWQEY6il1Uys4Xh66bvLppxAzqLy6cI=",
   "./workers/gif.js?v=AxgyJegYJs": "sha256-Axg/yJegYJsDNKR+uR4iIVJcRwQMTCM2Wmbu2Qr56B0=",
   "./workers/loaders/BufferGeometryUtils.js?v=XDc8X1BiUU": "sha256-XDc8X1BiUULXTg4Kjxy4raqOQT0bVd5szzSbg/vS2YI=",
@@ -1303,6 +1303,9 @@ html[data-lay=phone] .camdock{display:none!important}
 .wt-ov{position:fixed;inset:0;z-index:400;background:rgba(5,7,10,.55)}
 .wt-ring{position:fixed;border-radius:12px;box-shadow:0 0 0 2px var(--accent,#66c0f4),0 0 0 9999px rgba(5,7,10,.35);pointer-events:none;transition:all .25s ease}
 .wt-card{position:fixed;width:min(340px,calc(100vw - 16px));padding:16px 16px 14px;border-radius:14px;background:#141922;border:1px solid var(--line);box-shadow:0 16px 50px rgba(0,0,0,.55);transition:left .25s,top .25s}
+.wt-tag{display:inline-block;margin-top:8px;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600;letter-spacing:.02em;color:var(--accent,#66c0f4);background:rgba(102,192,244,.12)}
+.wt-off{margin-top:10px;padding-top:9px;border-top:1px solid var(--line);font-size:11.5px;opacity:.65}.wt-offb{border:0;background:none;color:inherit;font:inherit;padding:0;cursor:pointer;text-decoration:underline}.wt-offb:hover{opacity:1;color:var(--accent,#66c0f4)}
+#tourRow.flash{animation:tourFlash 1.6s ease 2}@keyframes tourFlash{50%{background:rgba(102,192,244,.16)}}@media (prefers-reduced-motion:reduce){#tourRow.flash{animation:none;background:rgba(102,192,244,.12)}}
 .wt-card h2{font-size:17px;margin:6px 0 6px}.wt-card p{margin:0 0 14px;line-height:1.5;font-size:13.5px;opacity:.9}
 .wt-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;opacity:.7}.wt-skip{border:0;background:none;color:inherit;font:inherit;cursor:pointer;text-decoration:underline;padding:4px}
 .wt-foot{display:flex;align-items:center;gap:8px}.wt-dots{display:flex;gap:5px;margin-right:auto}.wt-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.25)}.wt-dots i.on{background:var(--accent,#66c0f4)}
@@ -5593,7 +5596,7 @@ function tuneAO() {
 }
 
 const SETTINGS_KEY = 'viewer.settings';
-const DEFAULT_SETTINGS = { keepVersions: 5, theme: 'dark', wireColor: '#2ecc71', vtxColor: '#ffd633', edgColor: '#ff9f1a', defUnit: '', shotRes: '2048', shotAlpha: false, shotHelpers: false, preset: 'studio', bg: '#0f1115', hudColor: '#35e0ff', hudColor2: '#8b5cff', wireBright: 0.7 };
+const DEFAULT_SETTINGS = { keepVersions: 5, theme: 'dark', wireColor: '#2ecc71', vtxColor: '#ffd633', edgColor: '#ff9f1a', defUnit: '', shotRes: '2048', shotAlpha: false, shotHelpers: false, preset: 'studio', bg: '#0f1115', hudColor: '#35e0ff', hudColor2: '#8b5cff', wireBright: 0.7, tourOnStart: true };   /* v14.41: tutorial at every startup unless turned off */
 let settings = { ...DEFAULT_SETTINGS };
 function loadSettings() {
   settings = { ...DEFAULT_SETTINGS };
@@ -5623,7 +5626,7 @@ function applySettings() {
 }
 function gfxHint() { const L = perfParams().label; return L === 'Low' ? 'Low: 30 fps cap, renders at 75% resolution, no shadows, no edge smoothing, no glass blur, big models simplified sooner. Coolest and longest battery.'
   : L === 'Medium' ? 'Medium: up to 60 fps, sharp on most screens (up to 1.5×), one soft-edged shadow, edge smoothing.' : 'High: no frame cap, full sharpness (up to 2×), soft shadows from every light, most detail kept.'; }
-function openSettings() { let qh;
+function openSettings(focus) { let qh;
   const ov = h('div', { class: 'modal-ov' }), close = () => { ov.remove(); window.removeEventListener('keydown', onKey, true); };
   const onKey = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
   window.addEventListener('keydown', onKey, true); ov.addEventListener('pointerdown', e => { if (e.target === ov) close(); });
@@ -5660,7 +5663,8 @@ function openSettings() { let qh;
     h('div', { class: 'row' }, h('button', { class: 'btn', id: 'offSave', onclick: offlineSaveNow }, 'Save for offline now')),
     h('p', { class: 'hint', text: 'Once saved, Libi opens in this browser without internet. To get an app icon, use your browser’s “Install app” / “Add to Home screen”.' }),
     sec('Help & diagnostics'),
-    h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => { close(); welcomeStart(); } }, 'Show the welcome tour'), h('button', { class: 'btn', onclick: () => { close(); shortcutsOpen(); } }, 'Keyboard shortcuts (?)')),
+    h('div', { class: 'row', id: 'tourRow', title: 'A short tutorial of the key features each time Libi starts. Skip closes it for that time only.' }, h('label', { text: 'Show the tutorial at startup' }), chk(settings.tourOnStart, v => set('tourOnStart', v))),
+    h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => { close(); welcomeStart(); } }, 'Show the tutorial now'), h('button', { class: 'btn', onclick: () => { close(); shortcutsOpen(); } }, 'Keyboard shortcuts (?)')),
     h('p', { class: 'hint', text: 'If something looks wrong on a device or browser, copy this and paste it in your report. It lists the device, browser, graphics card, settings and recent errors — no model files or names of your models.' }),
     h('div', { class: 'row' }, h('button', { class: 'btn', id: 'diagCopy', onclick: async e => { const b = e.currentTarget; b.disabled = true; try { const m = await import('./diag/diagnostics.js'); const r = await m.copyDiagnostics(window.__viewer); toast(r.copied ? 'Diagnostics copied — paste them in your report.' : 'Select the text and copy it.', 'ok', 4000); } catch (err) { logErr('diagnostics', err); toast('Could not collect diagnostics: ' + (err && err.message || err), 'err'); } b.disabled = false; } }, 'Copy diagnostics')),
     sec('Import'),
@@ -5669,6 +5673,7 @@ function openSettings() { let qh;
       h('button', { class: 'btn', onclick: () => { settings = { ...DEFAULT_SETTINGS }; saveSettings(); applySettings(); close(); openSettings(); } }, 'Reset to defaults'),
       h('button', { class: 'btn primary', onclick: close }, 'Done')));
   ov.append(box); document.body.append(ov); offlineRender();
+  if (focus === 'help') { const r = box.querySelector('#tourRow'); if (r) { r.scrollIntoView({ block: 'center' }); r.classList.add('flash'); const c = r.querySelector('input'); if (c) c.focus({ preventScroll: true }); } }   /* v14.41: from the tutorial's “Turn off in Settings” */
 }
 $('setBtn').onclick = openSettings; $('gearBtn').onclick = openSettings;
 { // remember which panel groups are open
@@ -6198,7 +6203,7 @@ $('diagBtn').onclick = async () => { try { const m = await import('./diag/diagno
     else if (!currentModel) { try { showView('viewer'); } catch {} }   /* v14.3: start in the viewer, with 'Insert model here' when nothing is open */
     window.__libiReady = true;   /* tests wait for this instead of guessing how long starting takes */
     setTimeout(() => { L.classList.add('gone'); cancelAnimationFrame(raf); setTimeout(() => { L.style.display = 'none'; }, 700); }, 300);
-    setTimeout(() => { try { welcomeMaybe(); } catch {} }, 1400);   /* v14.0: first run only */
+    setTimeout(() => { try { welcomeMaybe(); } catch {} }, 1400);   /* v14.41: every startup, unless turned off in Settings */
     try { moveNotice(); } catch (e) { logErr('move notice', e); }
   }
   $('lbStart').onclick = enter;
@@ -8243,6 +8248,7 @@ const FX_CTX = {
     computeStats: o => computeStats(o), disposeObject: o => disposeObject(o), progressDialog: t => progressDialog(t), optBuild: (g, m, k) => optBuild(g, m, k), restoreExtras: a => restoreExtras(a),   /* v14.37: batch tools */
     selected: () => selList(), select: ids => { lib.sel = new Set(ids); syncSelUI(); }, downloadBlob: (n, b) => downloadBlob(n, b), get busy() { return batchBusy; }, set busy(v) { batchBusy = !!v; },
     relay: () => RELAY_URL, modal: o => modal(o), confirmBox: (...a) => confirmBox(...a), newIds: () => newIds, askText: (...a) => askText(...a) },
+  openSettings: f => openSettings(f), startupTour: () => !!settings.tourOnStart,
   openFirst: async () => { if (!lib.assets.length) await addSample(); const a = lib.assets.find(x => /sample/i.test(x.name)) || lib.assets[0]; if (a) await openAsset(a.id); },
   /* v13.7: a feature that changes something registers it here so Ctrl+Z covers it (see docs/FEATURES.md) */
   commands: () => cmdList(),
@@ -8686,7 +8692,7 @@ defineFeature({ id: 'vdiff', title: 'Version diff', file: './features/vdiff.js',
 defineFeature({ id: 'welcome', title: 'Welcome', file: './features/welcome.js' });
 async function welcomeStart() { try { (await featureLoad('welcome')).start(); } catch {} }
 async function shortcutsOpen() { try { (await featureLoad('welcome')).shortcuts(); } catch {} }
-function welcomeMaybe() { if (MOVE.incoming || MOVE.orphan) return; let done = true; try { done = localStorage.getItem('tour.done') === '1'; } catch {} if (!done && !navigator.webdriver) welcomeStart(); }
+function welcomeMaybe(force) { if (MOVE.incoming || MOVE.orphan || !settings.tourOnStart || document.querySelector('.modal-ov,.cmdk-ov,.wt-ov')) return; if (!navigator.webdriver || force) welcomeStart(); }   /* v14.41: every startup while Settings → Help → Show the tutorial at startup is on (tests start it with force) */
 window.addEventListener('keydown', e => {
   if (e.key !== '?' || e.ctrlKey || e.metaKey || e.altKey) return; const t = e.target;
   if ((t && /INPUT|SELECT|TEXTAREA/.test(t.tagName)) || (t && t.isContentEditable) || document.querySelector('.modal-ov,.cmdk-ov,.wt-ov:not(.ks-ov)') || recording) return;
@@ -8745,7 +8751,7 @@ function cmdList() {
   add('app.settings', 'Settings', 'App', () => openSettings(), { keywords: 'preferences options' });
   add('app.diag', 'Copy diagnostics', 'App', async () => { const d = await import('./diag/diagnostics.js'); await d.copyDiagnostics(window.__viewer); }, { keywords: 'report bug support debug' });
   add('app.keys', 'Keyboard shortcuts', 'App', () => shortcutsOpen(), { hint: '?', keywords: 'keys hotkeys help' });
-  add('app.tour', 'Show the welcome tour', 'App', () => welcomeStart(), { keywords: 'help intro start tutorial guide' });
+  add('app.tour', 'Show the tutorial', 'App', () => welcomeStart(), { keywords: 'help intro start tutorial guide welcome tour' });
   add('app.libi', 'Open ✦ Libi', 'App', cmdClick('#libiBtn'), { hint: 'L', keywords: 'assistant tools core' });
   lib.cols.forEach(c => add('col.' + c.id, 'Collection: ' + c.name, 'Collections', () => { lib.col = c.id; showView('library'); renderLibrary(); }, { keywords: 'show folder' }));
   lib.assets.forEach(a => add('open.' + a.id, 'Open ' + a.name, 'Models', () => openAsset(a.id), { keywords: 'model asset ' + (a.ext || a.format || '') + ' ' + (a.tags || []).join(' ') }));
@@ -8765,7 +8771,7 @@ window.addEventListener('keydown', e => {
   if (document.querySelector('.modal-ov') || recording) return;
   e.preventDefault(); e.stopPropagation(); cmdOpen();
 }, true);
-window.__viewer = { model: () => currentModel, shadowRefreshes: () => SHD.total, core: LC, ui: VUI, hist: HIST, welcome: () => welcomeStart(), shortcuts: () => shortcutsOpen(), commands: () => cmdList(), cmdk: q => cmdOpen(q), lighting: { swatch: k => lgSwatch(LPRESETS[k].lights(), LPRESETS[k].amb), mood: on => moodSet(on), presets: () => Object.keys(LPRESETS) }, info: appInfo, offline: () => offlineStatus(), backupCheck: () => { renderStatus(); return { due: backupDue(), banner: !$('bkNag').hidden, bannerText: $('bkNag').textContent.slice(0, 120), footer: $('libStat').textContent }; }, setQuality: m => perfSetMode(m), features: FX, featureLoad, mck: () => { const a = FX.api.get('meshcheck'); return a ? a.state() : null; }, mckRun: async () => (await featureLoad('meshcheck')).run(), loading, clearViewer: () => { clearViewer(); vEmptySync(); }, testShow: (o, name) => { showView('viewer'); const st = computeStats(o); show(o, [], name, 0, { id: null, name, ext: 'glb', fileCount: 1, size: 0, unit: 'm', importedAt: Date.now(), openCount: 0, tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size, test: true }); }, gpu: () => ({ IS_GPU, why: GPU.why }), fbx: { off: fbxOff, unpack: fbxUnpack }, ao: () => ao, setRigOn: o => setRigOn(o), loadLightPreset: k => loadLightPreset(k), errs: () => errLog.slice(), importLim: IMPORT_LIM, feature: id => featureLoad(id), relay: () => RELAY_URL, lt: { render: () => renderLibrary(), licence: ids => editLicence(lib.assets.filter(a => ids.includes(a.id))), remove: ids => removeAssets(lib.assets.filter(x => ids.includes(x.id))), put: a => db.put('assets', a), putCol: c => { if (!lib.cols.some(x => x.id === c.id)) lib.cols.push(c); return db.put('collections', c); }, cols: () => lib.cols.slice(), blob: id => db.get('blobs', id), thumbs: id => db.get('thumbs', id) }, bk: { make: async (files, password) => { let out = null; await createBackup(files, { real: false, write: async b => { out = b; return 'library.a3dlib'; } }, { password }); return out; }, read: f => unpackContainer(f), unlock: (f, pw) => decryptBackup(f, pw), snapNow: r => snapshotNow(r), snaps: () => snapList(), snapRestore: sn => restoreSnapshot(sn), safe: (st) => safeOp(st, 'readonly', x => x.getAll()), restore: (b, m) => histQuietRun(() => restoreBackup(b, m)), pack: (hdr, payload) => packContainer(hdr, payload) }, ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, applyRigAll, SHD, HUDP, renderer, sceneSel: () => scn.sel, ghostCount: () => GHOST.hidden.length, perf: { PERF, LOD, OPT, PF_MODES, tickOnce: () => { if (lightCompileWait()) return 'wait'; drawScene(); needsRender = false; return 'drawn'; }, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
+window.__viewer = { model: () => currentModel, shadowRefreshes: () => SHD.total, core: LC, ui: VUI, hist: HIST, welcome: () => welcomeStart(), welcomeMaybe: f => welcomeMaybe(f), settings: () => ({ ...settings }), shortcuts: () => shortcutsOpen(), commands: () => cmdList(), cmdk: q => cmdOpen(q), lighting: { swatch: k => lgSwatch(LPRESETS[k].lights(), LPRESETS[k].amb), mood: on => moodSet(on), presets: () => Object.keys(LPRESETS) }, info: appInfo, offline: () => offlineStatus(), backupCheck: () => { renderStatus(); return { due: backupDue(), banner: !$('bkNag').hidden, bannerText: $('bkNag').textContent.slice(0, 120), footer: $('libStat').textContent }; }, setQuality: m => perfSetMode(m), features: FX, featureLoad, mck: () => { const a = FX.api.get('meshcheck'); return a ? a.state() : null; }, mckRun: async () => (await featureLoad('meshcheck')).run(), loading, clearViewer: () => { clearViewer(); vEmptySync(); }, testShow: (o, name) => { showView('viewer'); const st = computeStats(o); show(o, [], name, 0, { id: null, name, ext: 'glb', fileCount: 1, size: 0, unit: 'm', importedAt: Date.now(), openCount: 0, tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size, test: true }); }, gpu: () => ({ IS_GPU, why: GPU.why }), fbx: { off: fbxOff, unpack: fbxUnpack }, ao: () => ao, setRigOn: o => setRigOn(o), loadLightPreset: k => loadLightPreset(k), errs: () => errLog.slice(), importLim: IMPORT_LIM, feature: id => featureLoad(id), relay: () => RELAY_URL, lt: { render: () => renderLibrary(), licence: ids => editLicence(lib.assets.filter(a => ids.includes(a.id))), remove: ids => removeAssets(lib.assets.filter(x => ids.includes(x.id))), put: a => db.put('assets', a), putCol: c => { if (!lib.cols.some(x => x.id === c.id)) lib.cols.push(c); return db.put('collections', c); }, cols: () => lib.cols.slice(), blob: id => db.get('blobs', id), thumbs: id => db.get('thumbs', id) }, bk: { make: async (files, password) => { let out = null; await createBackup(files, { real: false, write: async b => { out = b; return 'library.a3dlib'; } }, { password }); return out; }, read: f => unpackContainer(f), unlock: (f, pw) => decryptBackup(f, pw), snapNow: r => snapshotNow(r), snaps: () => snapList(), snapRestore: sn => restoreSnapshot(sn), safe: (st) => safeOp(st, 'readonly', x => x.getAll()), restore: (b, m) => histQuietRun(() => restoreBackup(b, m)), pack: (hdr, payload) => packContainer(hdr, payload) }, ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, applyRigAll, SHD, HUDP, renderer, sceneSel: () => scn.sel, ghostCount: () => GHOST.hidden.length, perf: { PERF, LOD, OPT, PF_MODES, tickOnce: () => { if (lightCompileWait()) return 'wait'; drawScene(); needsRender = false; return 'drawn'; }, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
 
 
 /* ---------- v5.0: floating HUD windows (drag, minimise, remember position) ---------- */

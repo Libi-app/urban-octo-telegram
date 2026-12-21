@@ -1,5 +1,5 @@
 {
- "version": "c54585c96d1b",
+ "version": "aec1a8747e93",
  "app": [
   "./",
   "index.html",
@@ -101,7 +101,7 @@
   "vendor/three/examples/jsm/utils/WorkerPool.js"
  ],
  "sha": {
-  "index.html": "sha256-gMFbEhEOHxszZFM2+s8lHh1eZD7I5DiPkx2VKj+vO4M=",
+  "index.html": "sha256-yuDzIjra5et+jQ+J73vlCLZfx2NlSHbV7azxxH7/5bA=",
   "manifest.webmanifest": "sha256-VPWwx+AU16VXmlual4H2WAed4Aj3iGioNS2fu7lq66w=",
   "icon-192.png": "sha256-ok4WS0WfellIPLuZ1mdy8pni8AE4mJawJHYYzv31aP4=",
   "icon-512.png": "sha256-16MUWfYWeildhfwddUsqEidyJ1uwXp6kjBpb0t09dvY=",
@@ -112,7 +112,7 @@
   "features/backdrop.js": "sha256-I9YyfAe7MCqMEG/JbpU+pDPdEmussqkUAq7b0CQdfnQ=",
   "features/batch.js": "sha256-ovNgv0y8Eso1nsD75L57WzN5v7zBdNZT9j3Sn5mov1M=",
   "features/command-search.js": "sha256-qTTf2TeKAZE5Pph3/UliTSgwz+GGhc/dmS8qrkEllFE=",
-  "features/compose.js": "sha256-MdkXHRXzzTeut3NrmONBMeWmgmnFJiokqVjzGGIS/to=",
+  "features/compose.js": "sha256-i5cIjcq38l2T4s7pWRVmP1RE+eXD/4NTAKvOfF9BfZ0=",
   "features/explode.js": "sha256-dy88iRZj5FDwcBaJ5BcN4dYIwD8oiZBlmBcgUprYQYo=",
   "features/link.js": "sha256-TaMSCnQ5mJfuYMPCLC1HjjAdjflh03mvx991HAjthRk=",
   "features/meshcheck.js": "sha256-SGfRBsdWM+OnBxOZNUTbCp3BRqrNw19K5hKEIZrPAmo=",
@@ -122,7 +122,7 @@
   "features/variants.js": "sha256-v4CCyNml5AvRd7oIusgWBvXokuROWrbLp22zo6ZGOPE=",
   "features/vdiff.js": "sha256-R8QPsS3pgzvNevf0NXMMyIqKTKttjqbpXBW/cNab5Hs=",
   "features/versions.js": "sha256-c4Etcp5KjpzaGx35Q2g13SF3t+ZTMlb147GPik+n7Pk=",
-  "features/welcome.js": "sha256-D3CaDevZbQqR0ZAHPi7KOd8A0iaTq2zVKpBhCjdGuEU=",
+  "features/welcome.js": "sha256-a0coTAGWyTypo9IAELRqsWNTTKuoxRBF4OjRTRySBWo=",
   "workers/fbx.js": "sha256-tijvutFgk9ImaWQEY6il1Uys4Xh66bvLppxAzqLy6cI=",
   "workers/gif.js": "sha256-Axg/yJegYJsDNKR+uR4iIVJcRwQMTCM2Wmbu2Qr56B0=",
   "workers/loaders/BufferGeometryUtils.js": "sha256-XDc8X1BiUULXTg4Kjxy4raqOQT0bVd5szzSbg/vS2YI=",
@@ -197,6 +197,6 @@
   "vendor/three/examples/jsm/utils/SkeletonUtils.js": "sha256-sWMqcDIGw9gw3p/L5RVpZ3DQS3GhXua1CvptLDKYyG8=",
   "vendor/three/examples/jsm/utils/WorkerPool.js": "sha256-WscJX9VmvJrkg3YFX9Zu3yfLnrv54Sadwga/1JM66es="
  },
- "bytes": 8589432,
+ "bytes": 8594379,
  "files": 96
 }
