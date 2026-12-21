@@ -4,6 +4,13 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.43 — 21 Dec 2026
+### Changed
+- **Startup tutorial** (owner request):
+  - Every card now points at its feature: Light points at the Light button, and Show your work at Shot, Turntable, Variants and Backdrop. To do that it shows each one where it lives (Library for the Library and Devices, Viewer for the rest).
+  - The last card is now **✦ Libi**: it opens Libi's panel so you see what it can do where you are (find duplicates in the Library, check a model in the Viewer).
+  - Finishing or skipping the tutorial brings you to the Viewer, with Libi's panel closed.
+
 ## 14.42 — 21 Dec 2026
 ### Added
 - **Ready-made people and vehicles** (Composition → + Add model → Ready-made): Sedan, SUV, Pickup truck, Scooter, Bicycle; Person standing, walking, sitting and waving, and a Child. Made in Libi (stylised, real-world sizes, on the floor, facing front). The first time you add one it's saved to your Library, tagged Ready-made, so scenes, backups and linked devices treat it like any model. With an empty Library the picker opens on Ready-made.

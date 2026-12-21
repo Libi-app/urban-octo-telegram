@@ -6,31 +6,37 @@ const phone = () => document.documentElement.dataset.lay === 'phone';
 const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 const mod = mac ? '⌘' : 'Ctrl+';
 
-/* v14.41 (owner request): a short tutorial at every startup, 7 cards for the key features. It points at the real buttons
-   where they're on screen and never changes view or opens anything, so Skip leaves Libi exactly as it was.
+/* v14.41 (owner request): a short tutorial at every startup, 7 cards for the key features.
+   v14.43 (owner request): every card points at its feature, moving between Library and Viewer as needed; the last card is
+   ✦ Libi (it opens, so you see what it does); finishing or skipping lands in the Viewer.
    Settings → Help → "Show the tutorial at startup" turns it off (and back on). */
 const vis = el => el && el.offsetParent !== null && el.getBoundingClientRect().width > 0 ? el : null;
 const q = sel => vis(document.querySelector(sel));
+const span = (...sels) => {   /* several buttons as one target (the box around them) */
+  const els = sels.map(q).filter(Boolean); if (!els.length) return null;
+  return { getBoundingClientRect: () => { const r = els.map(e => e.getBoundingClientRect()), l = Math.min(...r.map(x => x.left)), t = Math.min(...r.map(x => x.top)), R = Math.max(...r.map(x => x.right)), B = Math.max(...r.map(x => x.bottom)); return { left: l, top: t, right: R, bottom: B, width: R - l, height: B - t }; } };
+};
+const go = v => { if (X.view && X.view() === v) return false; X.showView(v); return true; };
+const libi = on => { const b = document.getElementById('libiBtn'), open = b && b.getAttribute('aria-expanded') === 'true'; if (b && open !== on) { b.click(); return true; } return false; };
 function steps() {
   const P = phone();
   return [
-    { tag: 'Library', title: 'All your 3D models in one place', target: () => q('#dnav [data-d=lib]') || q('label[for=fileInput]'),
+    { tag: 'Library', title: 'All your 3D models in one place', view: 'lib', target: () => q('#dnav [data-d=lib]') || q('label[for=fileInput]'),
       text: P ? 'Tap Add to bring in GLB, FBX, OBJ, STL and more. Models stay on this phone, open offline, and can be searched, starred and sorted.'
               : 'Drop 3D files anywhere (GLB, FBX, OBJ, STL and more) or click Add. Models stay on this device, open offline, and can be searched, starred and batch-processed.' },
-    { tag: 'Viewer', title: 'Inspect any model', target: () => q('#dnav [data-d=viewer]'),
+    { tag: 'Viewer', title: 'Inspect any model', view: 'viewer', target: () => q('#dnav [data-d=viewer]'),
       text: P ? 'One finger rotates, two fingers pan and zoom. Switch between Studio, Clay and Wireframe, measure, pin notes, and check materials and stats.'
               : 'Drag to rotate, scroll to zoom, double-click to fit. Switch Studio, Clay and Wireframe, measure, pin notes, and check materials, faces and textures.' },
-    { tag: 'Light', title: 'Light it like a studio', target: () => null,
-      text: 'In the Light section, pick a preset (Three-point, Softbox, Golden hour…), add your own lights, and turn the whole set with Turn all lights. Shadows follow the model.' },
-    { tag: 'Composition', title: 'Build scenes from several models', target: () => q('#dnav [data-d=comp]'),
-      text: 'Arrange models together, set their position, rotation and scale, then press Save scene. Your scenes appear in the Library under Compositions.' },
-    { tag: 'Show your work', title: 'Pictures, videos and backdrops', target: () => null,
-      text: 'Take high-resolution or transparent screenshots, record a turntable video (MP4 or GIF), and place models on a backdrop, including a picture of your own.' },
-    { tag: 'Devices', title: 'Your library on your other devices', target: () => q('#devBtn'),
+    { tag: 'Light', title: 'Light it like a studio', view: 'viewer', target: () => q('#rail .ritem[data-sec=light]'),
+      text: `${P ? 'Tap' : 'Open'} Light to pick a preset (Three-point, Softbox, Golden hour…), add your own lights, and turn the whole set with Turn all lights. Shadows follow the model.` },
+    { tag: 'Composition', title: 'Build scenes from several models', view: 'viewer', target: () => q('#dnav [data-d=comp]'),
+      text: 'Arrange your models, or ready-made people and vehicles, then press Save scene. Your scenes appear in the Library under Compositions.' },
+    { tag: 'Show your work', title: 'Pictures, videos and backdrops', view: 'viewer', target: () => span('#vtShot', '#vtTurn', '#vtVar', '#vtBg'),
+      text: 'Shot takes high-resolution or transparent pictures, Turntable records a video (MP4 or GIF), Variants keeps colourways, and Backdrop puts the model in a scene, even a picture of your own.' },
+    { tag: 'Devices', title: 'Your library on your other devices', view: 'lib', target: () => q('#devBtn'),
       text: 'Link your phone or another computer with a code. Models copy straight between your devices, encrypted, with no account and no cloud.' },
-    { tag: 'Search & undo', title: 'Find anything, undo anything', target: () => q('.cmdkBtn'),
-      text: P ? 'Tap 🔍 to search every command, model and lighting mood. ↶ undoes your last change.'
-              : `${mod}K searches every command, model and lighting mood. ${mod}Z undoes any change. Press ? for all the shortcuts.` },
+    { tag: '✦ Libi', title: 'Ask Libi', view: 'viewer', open: true, target: () => q('#libiBtn'),
+      text: `${P ? 'Tap' : 'Click'} ✦ Libi${P ? '' : ' (or press L)'} to see what it can do where you are: find duplicate or unsorted models in the Library, or check a model’s health and materials in the Viewer. Changes ask first and can be undone.` },
   ];
 }
 function ring(el) {
@@ -47,6 +53,8 @@ function place(card, b) {
 }
 async function show(i) {
   const S = steps(); step = Math.max(0, Math.min(S.length - 1, i)); const s = S[step];
+  let moved = false; try { if (s.view) moved = go(s.view); moved = libi(!!s.open) || moved; } catch (e) { X.logErr('tutorial step', e); }
+  if (moved) { await new Promise(r => setTimeout(r, 220)); if (!ov) return; }   /* let the new view settle before pointing at it */
   const card = ov.querySelector('.wt-card');
   card.querySelector('.wt-n').textContent = `${step + 1} of ${S.length}`;
   card.querySelector('.wt-tag').textContent = s.tag;
@@ -59,9 +67,11 @@ async function show(i) {
   place(card, ring(t));
   card.querySelector('.wt-next').focus({ preventScroll: true });
 }
-function finish() {
+function finish() {   /* finished or skipped: close Libi if the tutorial opened it, and land in the Viewer */
+  const was = !!ov;
   if (ov) ov.remove(); ov = null; if (onKey) window.removeEventListener('keydown', onKey, true); onKey = null;
   window.removeEventListener('resize', relayout);
+  if (was) { try { libi(false); go('viewer'); } catch (e) { X.logErr('tutorial end', e); } }
 }
 const relayout = () => { if (ov) show(step); };
 export function start() {

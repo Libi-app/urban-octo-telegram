@@ -66,7 +66,8 @@ async def main():
             ok(name, 'it covers at least 5 key features', n >= 5, n)
             seen = []
             for k in range(n):
-                seen.append(await ev("[document.querySelector('.wt-tag').textContent, document.querySelector('.wt-card h2').textContent, document.querySelector('.wt-card p').textContent, document.querySelector('.wt-n').textContent]"))
+                await pg.wait_for_timeout(450)   # a step may switch view first
+                seen.append(await ev("[!document.querySelector('.wt-ring').hidden, location.hash, document.querySelector('.wt-tag').textContent, document.querySelector('.wt-card h2').textContent, document.querySelector('.wt-card p').textContent, document.querySelector('.wt-n').textContent]"))
                 if k == 0:
                     card = await ev("(() => { const r = document.querySelector('.wt-card').getBoundingClientRect(); return [r.left >= 0, r.right <= innerWidth, r.top >= 0, r.bottom <= innerHeight]; })()")
                     ok(name, 'step 1 points at the Library and the card stays on screen', await ev("!document.querySelector('.wt-ring').hidden") and all(card), card)
@@ -74,18 +75,23 @@ async def main():
                     if k % 2: await ev("document.querySelector('.wt-next').click()")
                     else: await pg.keyboard.press('ArrowRight')
                     await pg.wait_for_timeout(250)
+            rings, hashes = [x.pop(0) for x in seen], [x.pop(0) for x in seen]
             tags = [x[0] for x in seen]
-            ok(name, 'the cards are Library, Viewer, Light, Composition, Show your work, Devices, Search & undo', tags == ['Library', 'Viewer', 'Light', 'Composition', 'Show your work', 'Devices', 'Search & undo'], tags)
+            ok(name, 'the cards are Library, Viewer, Light, Composition, Show your work, Devices, ✦ Libi (v14.43)', tags == ['Library', 'Viewer', 'Light', 'Composition', 'Show your work', 'Devices', '✦ Libi'], tags)
+            ok(name, 'every card points at its feature (v14.43: Light and Show your work too)', all(rings), rings)
+            ok(name, 'it shows each feature where it lives (Library for Library and Devices, Viewer for the rest)', hashes == ['#library', '#viewer', '#viewer', '#viewer', '#viewer', '#library', '#viewer'], hashes)
+            ok(name, 'the ✦ Libi card opens Libi’s panel', not await ev("document.getElementById('lcPanel').hidden"))
             ok(name, 'each has a title and a short explanation (under 220 characters)', all(x[1] and 40 <= len(x[2]) <= 220 for x in seen), [len(x[2]) for x in seen])
             ok(name, 'it counts the steps (1 of 7 … 7 of 7)', seen[0][3] == f'1 of {n}' and seen[-1][3] == f'{n} of {n}', [seen[0][3], seen[-1][3]])
-            ok(name, "it never changes view or opens anything", await ev("location.hash") == h0 and await ev("window.__viewer.lib.assets.length") == n0 and await ev("document.getElementById('subtitle').textContent") == m0, [h0, n0, m0, await ev("location.hash"), await ev("window.__viewer.lib.assets.length")])
+            ok(name, "it opens nothing and adds nothing", await ev("window.__viewer.lib.assets.length") == n0 and await ev("document.getElementById('subtitle').textContent") == m0)
             ok(name, 'last step button says Start using Libi', await ev("document.querySelector('.wt-next').textContent") == 'Start using Libi')
             await ev("document.querySelector('.wt-next').click()"); await pg.wait_for_timeout(300)
-            ok(name, 'finishing closes it', not await ev("!!document.querySelector('.wt-ov')"))
+            ok(name, 'finishing closes it, closes Libi and lands in the Viewer (v14.43)', not await ev("!!document.querySelector('.wt-ov')") and await ev("location.hash") == '#viewer' and await ev("document.getElementById('lcPanel').hidden"))
+            await ev("location.hash = '#library'"); await pg.wait_for_timeout(400)
             await ev("window.__viewer.welcomeMaybe(true)"); await pg.wait_for_timeout(800)
             ok(name, 'it has a Skip tutorial button and says how to turn it off', await ev("document.querySelector('.wt-skip').textContent") == 'Skip tutorial' and 'Turn off in Settings' in await ev("document.querySelector('.wt-off').textContent"))
             await ev("document.querySelector('.wt-skip').click()"); await pg.wait_for_timeout(300)
-            ok(name, 'Skip closes it…', not await ev("!!document.querySelector('.wt-ov')"))
+            ok(name, 'Skip closes it and lands in the Viewer…', not await ev("!!document.querySelector('.wt-ov')") and await ev("location.hash") == '#viewer')
             await pg.reload(); await pg.wait_for_timeout(1500); await ev("document.getElementById('lbStart') && document.getElementById('lbStart').click()"); await pg.wait_for_timeout(2500)
             await ev("window.__viewer.welcomeMaybe(true)"); await pg.wait_for_timeout(800)
             ok(name, '…but it shows again at the next startup', await ev("!!document.querySelector('.wt-ov')"))

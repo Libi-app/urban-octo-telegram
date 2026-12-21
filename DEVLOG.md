@@ -4,6 +4,12 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.43 — Tutorial: indicators on every card, ✦ Libi card, ends in the Viewer (owner request)
+- `welcome.js`: each step has a `view` ('lib' or 'viewer'); `show()` switches to it (`ctx.view()` added so it only switches when needed and only waits 220 ms after a switch) and rings the target: card 3 the rail's Light item, card 5 the box around Shot/Turntable/Variants/Backdrop (`span()`), card 6 Devices (Library), card 7 `#libiBtn` with Libi's panel opened (`open: true`). `finish()` (Next on the last card, Skip, Esc) closes Libi if open and calls `showView('viewer')`.
+- Card 7 replaces "Search & undo" (owner: show Libi's search function); the shortcut info stays under ? and Settings.
+- **Test:** `welcome.py` now checks that every card rings something, the view of each card, that Libi opens on card 7, and that finish and Skip land in the Viewer (59 checks). It also caught card 7's text at 223 characters; shortened.
+- **Speed:** startup +13 bytes; welcome.js 3.4 → 4.0 KB gzipped (loaded 1.4 s after start while on). Opening shows the first card in 8–10 ms when Libi is already on the Library (240 ms when it has to switch first); no long tasks while stepping through.
+
 ## v14.42 — Composition cleanup, ready-made models and environments, accent colour, thumbnails (owner requests)
 - **Left toolbar in Composition:** `body.in-comp` hides `#measBtn`, `#pinBtn`, `#toolClear`, `#pinsEye` and the first separator (owner: keep Shot/Turntable/Variants/Backdrop in both). `setTool()` refuses Measure/Pin in Composition and entering Composition turns an active tool off.
 - **Scene section:** a new rail item `cscene` (Composition only). `compScene(on)` toggles `body.comp-sc`; CSS hides `.cpanel` without it. Opening any other section (rail, Ctrl+K) clears it, and Scene closes the panel; railSync marks the right item. Entering Composition opens Scene unless Light is open. Phone: `.cpanel` bottom = bnav + 70 px (above the rail).
