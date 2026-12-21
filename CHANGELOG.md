@@ -4,6 +4,20 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.44 — 21 Dec 2026
+### Added
+- **Export in seven formats** (owner request): a model's ⋯ menu in the Library has **Export…**, and Composition's Export GLB is now **Export…**. Pick:
+  - **GLB / glTF**: materials, textures and animation; in metres.
+  - **FBX** (binary 7.4): meshes, materials and textures embedded, with the model's units. For Maya, 3ds Max, Blender, Unity and Unreal.
+  - **OBJ**: a zip with the OBJ, its MTL and the textures as PNG.
+  - **STL**: binary, in millimetres, for 3D printing.
+  - **3MF**: with colours and the model's units, Z up, for 3D printing.
+  - **STEP** (AP214): the surface as flat faces, for CAD tools. It's a mesh in STEP form, not smooth CAD surfaces, and large models make large files.
+  - The file is made on this device. A Library export is the model as imported (saved material edits and variants aren't applied).
+  - **Not yet: Alembic.**
+### Changed
+- **Hiding the side menu folds everything away** (owner request): Light (or any section), Composition's Scene panel and the lighting mood strip close with it. Showing the menu again opens what was open.
+
 ## 14.43 — 21 Dec 2026
 ### Changed
 - **Startup tutorial** (owner request):

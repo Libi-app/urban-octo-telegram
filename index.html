@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-9U56+J6CbGrmYDPKKXZZBIjLlIpzx85bpq6GOW4NLnU=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-ovSAhmLqEbAzMtBkJ4VyojXIxioT034CDD2fw1E9vxc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://libi-relay.huangswork.workers.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-xNAj5mBvgp3OV+G8r9OktJtvN2+U4/JDMzymnwVoL30=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-OpYzu+7BU0+Wa9/q2+wwWh/Uqa3/yMdoK8Og6PloA3o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://libi-relay.huangswork.workers.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
 <meta name="libi-relay" content="wss://libi-relay.huangswork.workers.dev">
 <meta charset="utf-8">
-<meta name="release" content="14.43">
+<meta name="release" content="14.44">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Libi — 3D asset library</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -33,8 +33,9 @@
   "./features/backdrop.js": "./features/backdrop.js?v=P5ubJe5h5f",
   "./features/batch.js": "./features/batch.js?v=ovNgv0y8Es",
   "./features/command-search.js": "./features/command-search.js?v=qTTf2TeKAZ",
-  "./features/compose.js": "./features/compose.js?v=O55nQYpzGp",
+  "./features/compose.js": "./features/compose.js?v=hvfdBbdcho",
   "./features/explode.js": "./features/explode.js?v=dy88iRZj5F",
+  "./features/export.js": "./features/export.js?v=5mLUbQNbjf",
   "./features/link.js": "./features/link.js?v=TaMSCnQ5mJ",
   "./features/meshcheck.js": "./features/meshcheck.js?v=SGfRBsdWMO",
   "./features/readymade.js": "./features/readymade.js?v=fBi5A4Hxwo",
@@ -72,8 +73,9 @@
   "./features/backdrop.js": "sha256-P5ubJe5/h5fXSRdVOiOPTK2VgSW3FDv5d27qaPuQRKk=",
   "./features/batch.js": "sha256-ovNgv0y8Eso1nsD75L57WzN5v7zBdNZT9j3Sn5mov1M=",
   "./features/command-search.js": "sha256-qTTf2TeKAZE5Pph3/UliTSgwz+GGhc/dmS8qrkEllFE=",
-  "./features/compose.js": "sha256-O55nQYpzGpW8nVhf5inIVbQQQWFXPSfi+hytO0rdLb0=",
+  "./features/compose.js": "sha256-hvf/dBbdchoY2/H7g4y4oyDtVSRyW5GSSPd/8PbWvO8=",
   "./features/explode.js": "sha256-dy88iRZj5FDwcBaJ5BcN4dYIwD8oiZBlmBcgUprYQYo=",
+  "./features/export.js": "sha256-5mLUbQNbjf3Dt5rZRS19tLtBP/luh8tS8tpTYBX5uqo=",
   "./features/link.js": "sha256-TaMSCnQ5mJfuYMPCLC1HjjAdjflh03mvx991HAjthRk=",
   "./features/meshcheck.js": "sha256-SGfRBsdWM+OnBxOZNUTbCp3BRqrNw19K5hKEIZrPAmo=",
   "./features/readymade.js": "sha256-fBi5A4Hxwo2dQNS73mdqO3uB/kp6ZFXR3pEEGF12hs8=",
@@ -164,8 +166,9 @@
   "./features/backdrop.js?v=P5ubJe5h5f": "sha256-P5ubJe5/h5fXSRdVOiOPTK2VgSW3FDv5d27qaPuQRKk=",
   "./features/batch.js?v=ovNgv0y8Es": "sha256-ovNgv0y8Eso1nsD75L57WzN5v7zBdNZT9j3Sn5mov1M=",
   "./features/command-search.js?v=qTTf2TeKAZ": "sha256-qTTf2TeKAZE5Pph3/UliTSgwz+GGhc/dmS8qrkEllFE=",
-  "./features/compose.js?v=O55nQYpzGp": "sha256-O55nQYpzGpW8nVhf5inIVbQQQWFXPSfi+hytO0rdLb0=",
+  "./features/compose.js?v=hvfdBbdcho": "sha256-hvf/dBbdchoY2/H7g4y4oyDtVSRyW5GSSPd/8PbWvO8=",
   "./features/explode.js?v=dy88iRZj5F": "sha256-dy88iRZj5FDwcBaJ5BcN4dYIwD8oiZBlmBcgUprYQYo=",
+  "./features/export.js?v=5mLUbQNbjf": "sha256-5mLUbQNbjf3Dt5rZRS19tLtBP/luh8tS8tpTYBX5uqo=",
   "./features/link.js?v=TaMSCnQ5mJ": "sha256-TaMSCnQ5mJfuYMPCLC1HjjAdjflh03mvx991HAjthRk=",
   "./features/meshcheck.js?v=SGfRBsdWMO": "sha256-SGfRBsdWM+OnBxOZNUTbCp3BRqrNw19K5hKEIZrPAmo=",
   "./features/readymade.js?v=fBi5A4Hxwo": "sha256-fBi5A4Hxwo2dQNS73mdqO3uB/kp6ZFXR3pEEGF12hs8=",
@@ -1049,6 +1052,7 @@ html{--railw:58px}html.rail-off{--railw:0px}
 .rail{position:fixed;z-index:7;right:8px;top:54px;width:50px;display:flex;flex-direction:column;align-items:stretch;padding:4px;border-radius:14px;
   background:rgba(14,17,23,.78);backdrop-filter:blur(16px) saturate(1.25);-webkit-backdrop-filter:blur(16px) saturate(1.25);border:1px solid rgba(255,255,255,.08);box-shadow:0 8px 26px rgba(0,0,0,.45)}
 .rail[hidden],.railshow[hidden]{display:none!important}
+html.rail-off #moodStrip{display:none!important}   /* v14.44: hiding the side menu folds Light's mood strip away too */
 body.in-comp .railshow{z-index:41}   /* v14.42: above the Composition panel */
 html.rail-off .rail{display:none}
 .rbtns{position:relative;display:flex;flex-direction:column}
@@ -1472,6 +1476,7 @@ body.in-comp #measBtn,body.in-comp #pinBtn,body.in-comp #toolClear,body.in-comp 
 body.in-comp:not(.comp-sc) .cpanel{display:none!important}   /* v14.42 (owner request): the scene panel is the right toolbar's Scene section, so the view stays clear when it's closed */body.in-comp #panel .tabs>[data-tab]:not([data-tab=light]){display:none!important}
 body.in-comp .cpanel{right:calc(var(--railR,0px) + 12px)}body.in-comp.comp-lg .cpanel{right:calc(var(--panelW,400px) + 12px)}
 html[data-lay=phone] body.in-comp.comp-lg .cpanel{display:none}
+.xfgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:6px 0 4px}.xf{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--text);font:inherit;cursor:pointer}.xf b{font-size:15px}.xf small{opacity:.6;font-size:11px}.xf:hover{border-color:rgba(var(--ac1r),.5)}.xf.on{border-color:var(--ac1);background:rgba(var(--ac1r),.14);box-shadow:0 0 0 1px var(--ac1) inset}.xfnote{min-height:2.6em;margin:6px 0 0}html[data-lay=phone] .xfgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
 .cmptabs{margin-bottom:8px}.cmpgrp{grid-column:1/-1;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;opacity:.6;margin:6px 0 -2px}.cmpnote{grid-column:1/-1;margin:6px 0 0}.cmpcard .cmpic{display:grid;place-items:center;color:var(--ac1)}.cmpcard .cmpic svg{width:56%;height:56%}
 .cpanel{position:fixed;z-index:40;top:64px;right:12px;width:310px;max-height:calc(100vh - 150px);overflow:auto;padding:10px 12px 12px;border-radius:14px;border:1px solid var(--line);background:rgba(14,17,23,.86);backdrop-filter:blur(16px) saturate(1.25);-webkit-backdrop-filter:blur(16px) saturate(1.25);font-size:12.5px}
 .cpanel[hidden]{display:none}html.light .cpanel{filter:invert(1) hue-rotate(180deg)}
@@ -4431,7 +4436,7 @@ function showView(v) {
   document.body.classList.toggle('in-comp', v === 'comp'); if (v !== 'comp') document.body.classList.remove('comp-sc');
   if (v === 'viewer' || v === 'comp') { resize(); needsRender = shDirty = true; }
   if (v === 'lib' && was === 'comp') libCompsLoad();   /* v14.40: a scene saved there shows in the sidebar */
-  if (v === 'comp' && was !== 'comp') { try { if (!panel.classList.contains('hidden') && curSec() !== 'light') setPanel(false); document.body.classList.toggle('comp-sc', panel.classList.contains('hidden')); railSync(); } catch {}   /* v14.42: arrive with the Scene section open, unless Light is */ if (typeof vtPopClose === 'function') vtPopClose(); featureLoad('compose').then(api => { COMPX.api = api; if (currentView === 'comp') api.enter(); }).catch(e => { logErr('composition', e); toast('Could not open Composition: ' + (e.message || e)); }); }
+  if (v === 'comp' && was !== 'comp') { try { if (!panel.classList.contains('hidden') && curSec() !== 'light') setPanel(false); document.body.classList.toggle('comp-sc', panel.classList.contains('hidden') && !RAIL.off);   /* v14.44: not while the menu is hidden */ railSync(); } catch {}   /* v14.42: arrive with the Scene section open, unless Light is */ if (typeof vtPopClose === 'function') vtPopClose(); featureLoad('compose').then(api => { COMPX.api = api; if (currentView === 'comp') api.enter(); }).catch(e => { logErr('composition', e); toast('Could not open Composition: ' + (e.message || e)); }); }
   const hh = '#' + VIEW_HASH[v]; if (location.hash !== hh) { if (!location.hash) history.replaceState(null, '', hh); else location.hash = VIEW_HASH[v]; }
   navSync();
 }
@@ -5315,6 +5320,21 @@ function renderLibrary() {
   renderSidebar(); renderFilters(); renderGrid(); syncSelUI(); renderStatus();
 }
 $('libScroll').addEventListener('click', e => { if (e.target === $('libScroll') || e.target === $('libGrid')) selClear(); });
+/* v14.44 (owner request): export a model in another format. It is read fresh from its stored files, so the file is the model
+   as imported, in its own units (the Viewer's framing doesn't move it). */
+async function assetObject(a) {
+  const rec = await modelFiles(a.id, a); if (!rec) throw new Error('the stored file is missing');
+  const files = rec.files.map(f => new File([f.data || f.blob], f.name, { type: f.type })), main = files.find(f => f.name === a.mainName) || files[0];
+  const { obj, anims } = await jobRun(j => parseModel(main, files.filter(f => f !== main), j)); if (anims && anims.length) obj.animations = anims; obj.name = a.name; return obj;
+}
+async function exportAsset(a) {
+  const api = await featureLoad('export'); if (!(await licenceGate([a], 'file'))) return;
+  const fmt = await api.pick(`Export “${a.name}”`, 'Pick a format. The file is made on this device and downloaded.'); if (!fmt) return;
+  let obj = null; loading(true, 'Exporting ' + a.name);
+  try { obj = await assetObject(a); const r = await api.exportAs(fmt, obj, a.name, a.unit || DEFAULT_UNIT[a.ext] || 'm'); await downloadBlob(r.filename, r.blob); toast(`Exported “${r.filename}” (${fmtBytes(r.blob.size)}).`, 'ok', 4000); return r; }
+  catch (e) { logErr('export', e); toast('Could not export: ' + (e && e.message ? e.message : e), 'err', 8000); }
+  finally { loading(false); if (obj) try { disposeObject(obj); } catch {} }
+}
 function assetMenu(anchor, a) {
   popMenu(anchor, [
     { label: 'Open', fn: () => openAsset(a.id) },
@@ -5327,6 +5347,7 @@ function assetMenu(anchor, a) {
     { label: 'Tags…', fn: () => editTags(a) },
     lib.sel.size > 1 && lib.sel.has(a.id) ? { label: `Licence of ${lib.sel.size} selected…`, fn: () => editLicence(selList()) } : { label: 'Licence…', fn: () => editLicence([a]) },   /* v14.17 */
     { head: 'File' },
+    { label: 'Export…', fn: () => exportAsset(a) },   /* v14.44: GLB, glTF, FBX, OBJ, STL, 3MF, STEP */
     { label: (a.version || 1) > 1 ? `Versions (v${a.version})…` : 'Versions…', fn: () => featureLoad('versions').then(api => api.dialog(a.id)) },   /* v14.16 */
     { label: 'Rebuild thumbnails', fn: () => batchThumbs([a], a.name) },
     { sep: true },
@@ -8734,6 +8755,7 @@ defineFeature({ id: 'versions', title: 'Versions', file: './features/versions.js
 defineFeature({ id: 'batch', title: 'Batch tools', file: './features/batch.js',   /* v14.37 (Phase 6 · Part 5) */
   commands: [['Check…', 'check budget triangles textures report'], ['Optimise…', 'optimise optimize reduce triangles shrink textures lighter'], ['Convert to GLB…', 'convert glb fbx obj gltf export'], ['Rename…', 'rename names prefix suffix'], ['Download files (zip)', 'download zip export files']].map(([n, k], i) => ({ id: 'batch.' + i, label: 'Batch: ' + n.replace('…', '') + ' selected models', keywords: 'batch many selected bulk ' + k,
     run: async () => { if (!lib.sel.size) { toast('Select models in the Library first (Ctrl+click or tick them).', 'info', 4000); return; } (await featureLoad('batch')).menu()[i].fn(); } })) });
+defineFeature({ id: 'export', title: 'Export', file: './features/export.js' });   /* v14.44: other formats, written on this device */
 defineFeature({ id: 'readymade', title: 'Ready-made models', file: './features/readymade.js' });   /* v14.42: people and vehicles for Composition, made in code */
 defineFeature({ id: 'variants', title: 'Variants', file: './features/variants.js',   /* v14.36 (Phase 6 · Part 4) */
   commands: [{ id: 'variants.open', label: 'Variants (colourways)', keywords: 'variant colourway colorway material colour color swap finish configurator', run: () => { if (!VTP.open || VTP.open.btn !== $('vtVar')) varPop(); } }] });
@@ -8822,7 +8844,7 @@ window.addEventListener('keydown', e => {
   if (document.querySelector('.modal-ov') || recording) return;
   e.preventDefault(); e.stopPropagation(); cmdOpen();
 }, true);
-window.__viewer = { model: () => currentModel, shadowRefreshes: () => SHD.total, core: LC, ui: VUI, hist: HIST, welcome: () => welcomeStart(), welcomeMaybe: f => welcomeMaybe(f), settings: () => ({ ...settings }), shortcuts: () => shortcutsOpen(), commands: () => cmdList(), cmdk: q => cmdOpen(q), lighting: { swatch: k => lgSwatch(LPRESETS[k].lights(), LPRESETS[k].amb), mood: on => moodSet(on), presets: () => Object.keys(LPRESETS) }, info: appInfo, offline: () => offlineStatus(), backupCheck: () => { renderStatus(); return { due: backupDue(), banner: !$('bkNag').hidden, bannerText: $('bkNag').textContent.slice(0, 120), footer: $('libStat').textContent }; }, setQuality: m => perfSetMode(m), features: FX, featureLoad, mck: () => { const a = FX.api.get('meshcheck'); return a ? a.state() : null; }, mckRun: async () => (await featureLoad('meshcheck')).run(), loading, clearViewer: () => { clearViewer(); vEmptySync(); }, testShow: (o, name) => { showView('viewer'); const st = computeStats(o); show(o, [], name, 0, { id: null, name, ext: 'glb', fileCount: 1, size: 0, unit: 'm', importedAt: Date.now(), openCount: 0, tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size, test: true }); }, gpu: () => ({ IS_GPU, why: GPU.why }), fbx: { off: fbxOff, unpack: fbxUnpack }, ao: () => ao, setRigOn: o => setRigOn(o), loadLightPreset: k => loadLightPreset(k), errs: () => errLog.slice(), importLim: IMPORT_LIM, feature: id => featureLoad(id), relay: () => RELAY_URL, lt: { render: () => renderLibrary(), licence: ids => editLicence(lib.assets.filter(a => ids.includes(a.id))), remove: ids => removeAssets(lib.assets.filter(x => ids.includes(x.id))), put: a => db.put('assets', a), putCol: c => { if (!lib.cols.some(x => x.id === c.id)) lib.cols.push(c); return db.put('collections', c); }, cols: () => lib.cols.slice(), blob: id => db.get('blobs', id), thumbs: id => db.get('thumbs', id) }, bk: { make: async (files, password) => { let out = null; await createBackup(files, { real: false, write: async b => { out = b; return 'library.a3dlib'; } }, { password }); return out; }, read: f => unpackContainer(f), unlock: (f, pw) => decryptBackup(f, pw), snapNow: r => snapshotNow(r), snaps: () => snapList(), snapRestore: sn => restoreSnapshot(sn), safe: (st) => safeOp(st, 'readonly', x => x.getAll()), restore: (b, m) => histQuietRun(() => restoreBackup(b, m)), pack: (hdr, payload) => packContainer(hdr, payload) }, ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, applyRigAll, SHD, HUDP, renderer, sceneSel: () => scn.sel, ghostCount: () => GHOST.hidden.length, perf: { PERF, LOD, OPT, PF_MODES, tickOnce: () => { if (lightCompileWait()) return 'wait'; drawScene(); needsRender = false; return 'drawn'; }, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
+window.__viewer = { model: () => currentModel, shadowRefreshes: () => SHD.total, core: LC, ui: VUI, hist: HIST, welcome: () => welcomeStart(), welcomeMaybe: f => welcomeMaybe(f), settings: () => ({ ...settings }), shortcuts: () => shortcutsOpen(), commands: () => cmdList(), cmdk: q => cmdOpen(q), lighting: { swatch: k => lgSwatch(LPRESETS[k].lights(), LPRESETS[k].amb), mood: on => moodSet(on), presets: () => Object.keys(LPRESETS) }, info: appInfo, offline: () => offlineStatus(), backupCheck: () => { renderStatus(); return { due: backupDue(), banner: !$('bkNag').hidden, bannerText: $('bkNag').textContent.slice(0, 120), footer: $('libStat').textContent }; }, setQuality: m => perfSetMode(m), features: FX, featureLoad, mck: () => { const a = FX.api.get('meshcheck'); return a ? a.state() : null; }, mckRun: async () => (await featureLoad('meshcheck')).run(), loading, clearViewer: () => { clearViewer(); vEmptySync(); }, testShow: (o, name) => { showView('viewer'); const st = computeStats(o); show(o, [], name, 0, { id: null, name, ext: 'glb', fileCount: 1, size: 0, unit: 'm', importedAt: Date.now(), openCount: 0, tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size, test: true }); }, gpu: () => ({ IS_GPU, why: GPU.why }), fbx: { off: fbxOff, unpack: fbxUnpack }, ao: () => ao, setRigOn: o => setRigOn(o), loadLightPreset: k => loadLightPreset(k), errs: () => errLog.slice(), importLim: IMPORT_LIM, feature: id => featureLoad(id), relay: () => RELAY_URL, lt: { exportAsset: a => exportAsset(a), assetObject: a => assetObject(a), render: () => renderLibrary(), licence: ids => editLicence(lib.assets.filter(a => ids.includes(a.id))), remove: ids => removeAssets(lib.assets.filter(x => ids.includes(x.id))), put: a => db.put('assets', a), putCol: c => { if (!lib.cols.some(x => x.id === c.id)) lib.cols.push(c); return db.put('collections', c); }, cols: () => lib.cols.slice(), blob: id => db.get('blobs', id), thumbs: id => db.get('thumbs', id) }, bk: { make: async (files, password) => { let out = null; await createBackup(files, { real: false, write: async b => { out = b; return 'library.a3dlib'; } }, { password }); return out; }, read: f => unpackContainer(f), unlock: (f, pw) => decryptBackup(f, pw), snapNow: r => snapshotNow(r), snaps: () => snapList(), snapRestore: sn => restoreSnapshot(sn), safe: (st) => safeOp(st, 'readonly', x => x.getAll()), restore: (b, m) => histQuietRun(() => restoreBackup(b, m)), pack: (hdr, payload) => packContainer(hdr, payload) }, ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, applyRigAll, SHD, HUDP, renderer, sceneSel: () => scn.sel, ghostCount: () => GHOST.hidden.length, perf: { PERF, LOD, OPT, PF_MODES, tickOnce: () => { if (lightCompileWait()) return 'wait'; drawScene(); needsRender = false; return 'drawn'; }, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
 
 
 /* ---------- v5.0: floating HUD windows (drag, minimise, remember position) ---------- */
@@ -8992,8 +9014,13 @@ function railSync() {
 }
 function railBadge(sec, n) { n = 0;   /* v14.3: the owner asked for no numbers on the side sections */ const e = document.querySelector('.ritem[data-sec="' + sec + '"] .rbadge'); if (e) { e.textContent = n > 99 ? '99+' : n; e.hidden = !n; } }
 document.querySelectorAll('.ritem').forEach(b => b.onclick = () => railSelect(b.dataset.sec));
-$('railHide').onclick = () => { { const hr = $('railHide').getBoundingClientRect(); RAIL.tab = { cx: hr.left + hr.width / 2, cy: hr.top + hr.height / 2, lay: root.dataset.lay }; } RAIL.off = true; try { localStorage.setItem('hud.rail', 'off'); } catch {} railSync(); syncPanels(); updateBh(); };
-$('railShow').onclick = () => { RAIL.off = false; try { localStorage.removeItem('hud.rail'); } catch {} railSync(); syncPanels(); updateBh(); };
+$('railHide').onclick = () => { { const hr = $('railHide').getBoundingClientRect(); RAIL.tab = { cx: hr.left + hr.width / 2, cy: hr.top + hr.height / 2, lay: root.dataset.lay }; }
+  /* v14.44 (owner request): hiding the menu closes what it has open too (Light, Scene, any section) and remembers it for Show */
+  RAIL.was = { open: !panel.classList.contains('hidden'), sec: curSec(), sc: document.body.classList.contains('comp-sc') }; if (RAIL.was.open) setPanel(false); document.body.classList.remove('comp-sc');
+  RAIL.off = true; try { localStorage.setItem('hud.rail', 'off'); } catch {} railSync(); syncPanels(); updateBh(); };
+$('railShow').onclick = () => { RAIL.off = false; try { localStorage.removeItem('hud.rail'); } catch {} const w = RAIL.was; RAIL.was = null;
+  if (w && w.sc && currentView === 'comp') document.body.classList.add('comp-sc'); else if (w && w.open) { try { tabBtn(w.sec).click(); setPanel(true); } catch {} }   /* back as it was */
+  railSync(); syncPanels(); updateBh(); };
 document.querySelectorAll('.tabs [data-tab]').forEach(b => b.addEventListener('click', () => setTimeout(railSync, 0)));
 /* the Tools section is gone: View has Display + Performance, Info has measurements, pins and notes */ $('panelBtn').onclick = () => railSelect(curSec() || 'view');
 window.addEventListener('resize', () => setTimeout(railSync, 120));

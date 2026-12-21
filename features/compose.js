@@ -156,22 +156,25 @@ async function scenesDialog() {
   done = () => { const b = ov && [...ov.querySelectorAll('.macts .btn')].find(x => x.textContent === 'Close'); if (b) b.click(); };
   if ((await p) === 'new') newScene();
 }
-async function exportGLB() {
+async function exportGLB() { return exportScene('glb'); }
+/* v14.44 (owner request): Export… in any of Libi's formats (GLB, glTF, FBX, OBJ, STL, 3MF, STEP) */
+async function exportScene(fmt) {
   const vis = C.items.filter(i => !i.hidden); if (!vis.length) { X.toast('Nothing to export: the scene is empty or everything is hidden.', 'info'); return null; }
   const assets = [...new Set(vis.map(i => i.assetId))].map(id => V.asset(id)).filter(Boolean);
   if (!(await V.licenceGate(assets, 'file'))) return null;
+  const E = await X.load('export'), title = (C.scene && C.scene.name) || 'Scene';
+  if (!fmt) { fmt = await E.pick(`Export “${title}”`, 'The shown models, as placed, in one file (in metres where the format has units).'); if (!fmt) return null; }
   X.libx.loading(true, 'Exporting the scene');
-  const out = new THREE.Group(); out.name = (C.scene && C.scene.name) || 'Scene';
+  const out = new THREE.Group(); out.name = title;
   try {
-    const { GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js');
     if (C.tc) C.tc.detach();
     vis.forEach(i => out.add(i.g));   /* borrowed for the export, then put back */
-    let buf; try { buf = await new GLTFExporter().parseAsync(out, { binary: true, onlyVisible: true }); }
+    let r; try { r = await E.exportAs(fmt, out, title, 'm'); }
     finally { C.items.forEach(i => C.root.add(i.g)); attach(); }
-    const name = (out.name.replace(/[^\w\- ]+/g, '_').trim() || 'Scene') + '.glb';
-    await V.downloadBlob(name, new Blob([buf], { type: 'model/gltf-binary' }));
-    C.lastExport = { name, bytes: buf.byteLength, buf };
-    return { name, bytes: buf.byteLength };
+    await V.downloadBlob(r.filename, r.blob);
+    const buf = fmt === 'glb' ? await r.blob.arrayBuffer() : null;
+    C.lastExport = { name: r.filename, bytes: r.blob.size, buf, fmt };
+    return { name: r.filename, bytes: r.blob.size };
   } catch (e) { X.logErr('scene export', e); X.toast('Could not export: ' + (e.message || e), 'err'); return null; }
   finally { X.libx.loading(false); X.redraw(); }
 }
@@ -473,7 +476,7 @@ function panel() {
   const name = C.scene ? C.scene.name : 'Unsaved scene';
   p.innerHTML = `<div class="cph"><b class="cscname" title="${esc(name)}">${esc(name)}</b>${n && dirty() ? '<span class="cdirty" title="Changes not saved">●</span>' : ''}<span class="hint">${n ? `${n} model${n === 1 ? '' : 's'}` : ''}</span>${phone ? `<button class="cic cexp" data-a="expand" aria-label="${open ? 'Show less' : 'Show the scene list'}" aria-expanded="${open}">${open ? '▾' : '▴'}</button>` : ''}</div>
     <div class="cpacts"><button class="btn primary" data-a="add">+ Add model</button><button class="btn" data-a="frame" ${n ? '' : 'disabled'} title="Fit the whole scene in view">Frame all</button></div>
-    <div class="cpacts cfile"><button class="btn" data-a="save" ${n ? '' : 'disabled'} title="Save this scene on this device (Ctrl+S). It shows in the Library under Compositions.">Save scene</button><button class="btn" data-a="scenes" title="Open, rename or delete saved scenes">Scenes…</button><button class="btn" data-a="export" ${n ? '' : 'disabled'} title="Download the scene as one GLB file">Export GLB</button></div>
+    <div class="cpacts cfile"><button class="btn" data-a="save" ${n ? '' : 'disabled'} title="Save this scene on this device (Ctrl+S). It shows in the Library under Compositions.">Save scene</button><button class="btn" data-a="scenes" title="Open, rename or delete saved scenes">Scenes…</button><button class="btn" data-a="export" ${n ? '' : 'disabled'} title="Download the scene as GLB, glTF, FBX, OBJ, STL, 3MF or STEP">Export…</button></div>
     ${it ? `<div class="ctools"><div class="scnseg ctool" role="radiogroup" aria-label="Tool">${tool('translate', 'Move', 'W')}${tool('rotate', 'Rotate', 'E')}${tool('scale', 'Scale', 'R')}</div>
       <label class="csnap" title="Snap to steps: ${snapSteps().t} m, 15°, ×0.1"><span class="sw2"><input type="checkbox" data-a="snap" ${C.snap ? 'checked' : ''}><i></i></span>Snap</label></div>` : ''}
     <div class="clist" role="listbox" aria-multiselectable="true" aria-label="Models in the scene">${n ? C.items.map(row).join('') : '<p class="hint">Add models from your Library to build a scene. Each one is placed next to the last, on the floor.</p>'}</div>
@@ -492,7 +495,7 @@ function panel() {
     b.onclick = e => {
       e.stopPropagation();
       if (a === 'add') return pickModel(); if (a === 'frame') return frameAll();
-      if (a === 'save') return saveScene(false); if (a === 'scenes') return scenesDialog(); if (a === 'export') return exportGLB();
+      if (a === 'save') return saveScene(false); if (a === 'scenes') return scenesDialog(); if (a === 'export') return exportScene();
       if (a === 'expand') { p.classList.toggle('open'); panel(); return; }
       if (a === 'lockscale') { C.lockScale = !C.lockScale; try { localStorage.setItem('comp.lockScale', C.lockScale ? '1' : '0'); } catch {} panel(); return; }
       const r = b.closest('.crow'), x = r ? C.items.find(y => y.uid === +r.dataset.uid) : null; act(a, x);
@@ -574,7 +577,7 @@ export function mount(ctx) {
     enter, leave, add: async (id, o) => { const it = await add(id, o); changed(true); commit(`Add “${it.name}”`); if (C.items.length === 1) frameAll(); return it.uid; },
     select: (uid, addTo) => select(find(uid), addTo), act: (a, uid) => act(a, uid ? find(uid) : null), mode: setMode, snap: v => { C.snap = !!v; applySnap(); panel(); },
     move: (uid, t) => { const it = find(uid); if (!it) return; setT(it.g, t); attach(); changed(true); commit(`Move “${it.name}”`); },
-    frameAll, save: asNew => saveScene(asNew), open: id => openScene(id), newScene, scenes: scenesList, exportGLB, dialog: scenesDialog, lastExport: () => C.lastExport || null,
+    frameAll, save: asNew => saveScene(asNew), open: id => openScene(id), newScene, scenes: scenesList, exportGLB, exportAs: fmt => exportScene(fmt), dialog: scenesDialog, lastExport: () => C.lastExport || null,
     clear: async () => { C.items.slice().forEach(remove); changed(true); commit('Clear the scene'); },
     renamed: (id, name) => { if (C.scene && C.scene.id === id) { C.scene.name = name; draftSave(); title(); panel(); } },   /* v14.40: renamed or deleted from the Library */
     deleted: id => { if (C.scene && C.scene.id === id) { C.scene = null; draftSave(); title(); panel(); } },

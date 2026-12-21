@@ -4,6 +4,23 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.44 — Export in seven formats; hiding the side menu folds its panels (owner requests)
+- **Export** (`features/export.js`, new, 10 KB gzipped, loaded on use): `flatten()` turns the visible meshes into world-space data (skinning/morphs via `getVertexPosition`, instancing, mirrored transforms, material groups; UVs flipped for top-down glTF textures). Writers:
+  - GLB/glTF via the vendored GLTFExporter, scaled to metres for the moment of export (no extra node: compose.py caught a wrapper that changed the scene's structure).
+  - FBX binary 7.4 (own writer): Geometry with normals, UVs and per-polygon materials, Model, Material, Texture + Video with the PNG embedded (`Content`), units in GlobalSettings (`UnitScaleFactor`, cm per unit), Blender's FileId/CreationTime/footer constants.
+  - OBJ + MTL + PNG textures, zipped with batch.js's zip.
+  - STL binary in mm.
+  - 3MF: Z up, `basematerials` colours, the model's unit.
+  - STEP AP214: SHELL_BASED_SURFACE_MODEL of OPEN_SHELLs, one FACE_SURFACE (PLANE + POLY_LOOP) per triangle; inch/foot models go out in mm; refused over 300k faces (~350 bytes a triangle).
+- Library: `assetObject(a)` parses the stored files fresh (the model as imported); `exportAsset(a)` → licence gate → `pick()` → `exportAs()` → download. Composition: `exportScene(fmt)` (Export…), `exportGLB` kept for the API.
+- I first vendored three's OBJ and STL exporters from a local r187 copy (identical hashes); the OBJ one can't write MTL or several materials per mesh, so both are written here and the vendoring was undone.
+- **Verified:** read back with three's GLTF, FBX, STL and 3MF loaders (triangles, materials, texture, size, units, Z up); the OBJ zip re-imported into Libi with its texture; FBX and OBJ thumbnails compared with the original (mean difference 8/255 against 106 for another model; texture the right way up, checked by eye). STEP: structure checked (all references defined, one face per triangle); no CAD program here to open it.
+- **Not done: Alembic.** It's a binary container (Ogawa) normally written by its C++ library; there's no writer or reader here to verify one against.
+- **Side menu:** `railHide` remembers what was open (section, or Composition's Scene), closes it and hides the mood strip (`html.rail-off #moodStrip`); `railShow` reopens it. Entering Composition with the menu hidden doesn't open Scene.
+- **Speed:** startup +0.9 KB gzipped (272,897 → 273,835). Exports of a 23,700-triangle model: GLB 42 ms, glTF 27, STL 28, FBX 156, 3MF 166, OBJ 451, STEP 518 (behind "Exporting…").
+- **Tests:** new `tests/export44.py` (27 checks).
+- **CI on 14.43:** two failures unrelated to it (a browser install exiting with code 100; scan.py's worst picture at 60 ms against "under 60"); re-run of the failed jobs passed.
+
 ## v14.43 — Tutorial: indicators on every card, ✦ Libi card, ends in the Viewer (owner request)
 - `welcome.js`: each step has a `view` ('lib' or 'viewer'); `show()` switches to it (`ctx.view()` added so it only switches when needed and only waits 220 ms after a switch) and rings the target: card 3 the rail's Light item, card 5 the box around Shot/Turntable/Variants/Backdrop (`span()`), card 6 Devices (Library), card 7 `#libiBtn` with Libi's panel opened (`open: true`). `finish()` (Next on the last card, Skip, Esc) closes Libi if open and calls `showView('viewer')`.
 - Card 7 replaces "Search & undo" (owner: show Libi's search function); the shortcut info stays under ? and Settings.
