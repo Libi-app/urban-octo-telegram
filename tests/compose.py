@@ -5,7 +5,7 @@ drop to floor, duplicate, hide, lock, remove; undo/redo; the scene comes back af
 toolbar work there; on a phone the panel fits and expands."""
 import os as _os
 _HERE = _os.path.dirname(_os.path.abspath(__file__))
-exec(open(_os.path.join(_HERE, 'explode.py')).read().split('\nasync def main')[0])
+exec(open(_os.path.join(_HERE, 'section.py')).read().split('\nasync def main')[0])   # explode's set-up plus screenshot helpers (shot, diff)
 
 async def cs(pg, js): return await pg.evaluate("(async () => { const a = await window.__viewer.feature('compose'); " + js + " })()")
 def chair():
@@ -28,6 +28,7 @@ async def main():
         await pg.evaluate("document.querySelector('#dnav [data-d=comp]').click()")
         ok('opening it shows the scene panel, hides the Viewer’s model and its side menu', await until(lambda: pg.evaluate("!!document.getElementById('compPanel') && !document.getElementById('compPanel').hidden && !window.__viewer.model().visible && getComputedStyle(document.getElementById('rail')).display === 'none' && location.hash === '#composition'"), 15))
         ok('…an empty scene says how to start, and the left toolbar is there', await pg.evaluate("/Add models from your Library/.test(document.getElementById('compPanel').textContent) && getComputedStyle(document.getElementById('vtools')).display !== 'none'"))
+        e0 = await shot(pg)   # the empty scene, to compare with
         # add via the picker
         await pg.evaluate("document.querySelector('#compPanel [data-a=add]').click()"); await pg.wait_for_timeout(400)
         ok('“+ Add model” lists the Library with pictures', await pg.evaluate("document.querySelectorAll('.cmpgrid .cmpcard').length >= 2"))
@@ -39,9 +40,15 @@ async def main():
         st = await cs(pg, "return a.state();")
         ok('two chairs share one loaded model (2 models loaded for 3 placed)', st['loaded'] == 2 and len(st['items']) == 3, [st['loaded'], len(st['items'])])
         ok('…and each new model lands beside the last, on the floor, not on top of it', st['items'][1]['t'][0] > st['items'][0]['t'][0] and st['items'][2]['t'][0] > st['items'][1]['t'][0] and all(abs(i['world'][1]) < 1e-3 for i in st['items']), [i['t'][0] for i in st['items']])
+        ok('the chip says “faces”, matching its number (it said “tris”)', await pg.evaluate("document.getElementById('triU').textContent === 'faces'"))
         ok('the chip shows the scene’s triangles', await pg.evaluate("/^Composition/.test(document.getElementById('subtitle').textContent) && /^[0-9.]+K?$/.test(document.getElementById('triN').textContent) && !document.getElementById('triChip').hidden"), await pg.evaluate("document.getElementById('triN').textContent"))
         # click to select
         await cs(pg, "a.select(null); a.frameAll();"); await pg.wait_for_timeout(500)
+        e1 = await shot(pg)
+        ok('the scene is actually drawn in the 3D view (it never was before 14.37.1)', diff(e0, e1) > 150, diff(e0, e1))
+        await pg.evaluate("(() => { const V = window.__viewer, c = V.camera, t = V.controls.target; const v = c.position.clone().sub(t); v.applyAxisAngle(new c.up.constructor(0, 1, 0), 0.9); c.position.copy(t).add(v); V.controls.update(); })()")
+        e2 = await shot(pg)
+        ok('…and turning the camera redraws it', diff(e1, e2) > 150, diff(e1, e2))
         pos = await pg.evaluate("(() => { const v = window.__viewer, g = v.scene.getObjectByName('Composition').children[1]; const p = g.position.clone(); p.y += 0.4; p.project(v.camera); const r = v.renderer.domElement.getBoundingClientRect(); return [r.left + (p.x + 1) / 2 * r.width, r.top + (1 - p.y) / 2 * r.height]; })()")
         await pg.mouse.click(pos[0], pos[1]); await pg.wait_for_timeout(300)
         st = await cs(pg, "return a.state();")

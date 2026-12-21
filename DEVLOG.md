@@ -4,6 +4,19 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.37.1 — Fixes found while filming the showcase video
+- **Composition never rendered:**
+  - **Cause:** `tick()` returned unless `currentView === 'viewer'`, a guard dating back to Stage 1, before Composition existed. Composition shares the canvas, so it drew nothing: 0 calls per frame and a frame counter that never moved.
+  - **Why it wasn't caught:** compose.py's 52 checks read state and DOM, never pixels.
+  - **Fix:** the loop now also runs in `comp`; the redraw after a resize also covers Composition with models.
+  - **Tests:** compose.py now screenshots the empty scene, the scene with models and the view after turning the camera. Those checks fail on 14.37 (diff 0), and so does click-to-select, which raycasts against what's drawn; all pass on 14.37.1. compose.py now loads section.py's screenshot helpers.
+- **#triChip:** the number is `faceN(tris)` (tris / 2), but the label said "tris". The label is now `#triU`: "faces", or "face" for one. `facesText` handles one face.
+- **`body.bgtex .title #subtitle`:** gets a translucent dark backing. No negative margin, which clipped at the screen edge on phones.
+- **Not bugs, noted while filming:**
+  - The Backdrop popover focuses its first tile on open, so a scripted (non-pointer) click leaves a focus ring there. Real pointer clicks move focus.
+  - The left toolbar button keeps keyboard focus after Esc, which is correct for keyboard users.
+- **Tests:** compose 55 (+3).
+
 ## v14.37 — Batch tools (Phase 6 · Part 5; the last part of the overnight run)
 - **features/batch.js (about 27 KB, loaded on first use from the bulk bar's Batch ▾):**
   - **Order:** one model at a time through `run()`, with progress and Cancel. Another batch job can't start at the same time (shares `batchBusy` with Rebuild thumbnails).

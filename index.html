@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-GE2U3CDvi04ZRQO/6k8KAf3zf/SLMQ+aYpzB3hSHIiY=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-57R/HuqtegUNbWpcxD5zqYC6bYn29pPODW+LPN9pz0s='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://libi-relay.huangswork.workers.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-GE2U3CDvi04ZRQO/6k8KAf3zf/SLMQ+aYpzB3hSHIiY=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-On0agSM9GXMflR/8bxhBoql8PTEU9YMDKUU1AaWaeyI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://libi-relay.huangswork.workers.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
 <meta name="libi-relay" content="wss://libi-relay.huangswork.workers.dev">
 <meta charset="utf-8">
-<meta name="release" content="14.37">
+<meta name="release" content="14.37.1">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Libi — 3D asset library</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -1399,7 +1399,7 @@ html[data-lay=phone] .vtools .btn{min-height:30px;padding:3px 8px;font-size:11px
 .art-leg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;margin:6px 0 4px;font-size:11px;color:var(--mut,#98a0ad)}.art-leg i{grid-column:1/-1;height:8px;border-radius:4px;background:linear-gradient(90deg,#295cf2,#1ac7d9,#33c752,#f2d12e,#eb4238)}.art-leg span:nth-of-type(2){text-align:center}.art-leg span:nth-of-type(3){text-align:right}
 .art-stats{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:6px 0;font-size:12px}.art-stats dt{color:var(--mut,#98a0ad)}.art-stats dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 .art-sub{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut,#98a0ad);margin:8px 0 4px}.art-parts{list-style:none;margin:0 0 6px;padding:0;font-size:12px}.art-parts li{position:relative;display:flex;gap:8px;align-items:center;padding:3px 4px 5px;min-width:0}.art-parts .tname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.art-parts em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--mut,#98a0ad)}.art-parts i{position:absolute;left:4px;bottom:1px;height:2px;width:var(--w);background:#eb4238;border-radius:1px;opacity:.8}.art-warn{color:#e88ab8;font-weight:600}
-body.bgtex .title #subtitle{text-shadow:0 1px 3px rgba(0,0,0,.7)}body.bgtex .title .trichip{background:rgba(14,17,23,.62)}body.bglight .title #subtitle{color:#1b1f26;text-shadow:none}body.bglight .title .trichip{color:#3a404b;border-color:rgba(0,0,0,.16);background:rgba(255,255,255,.6)}body.bglight .title .trichip b,body.bglight .title .trichip i{color:#1b1f26}
+body.bgtex .title #subtitle{text-shadow:0 1px 3px rgba(0,0,0,.7);background:rgba(14,17,23,.55);padding:1px 7px;border-radius:6px;width:max-content;max-width:100%}   /* v14.37.1: readable over bright picture scenes like Sunset */body.bgtex .title .trichip{background:rgba(14,17,23,.62)}body.bglight .title #subtitle{color:#1b1f26;text-shadow:none}body.bglight .title .trichip{color:#3a404b;border-color:rgba(0,0,0,.16);background:rgba(255,255,255,.6)}body.bglight .title .trichip b,body.bglight .title .trichip i{color:#1b1f26}
 .bdpop{position:fixed;z-index:90;width:276px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow:auto;background:#1c2028;border:1px solid var(--line);border-radius:12px;padding:10px 10px 8px;box-shadow:0 12px 34px rgba(0,0,0,.55)}
 html.light .bdpop{background:#f6f7f9;border-color:rgba(0,0,0,.1);box-shadow:0 12px 34px rgba(0,0,0,.18)}html.light .bdt:hover{background:rgba(0,0,0,.05)}html.light .bdsw{box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
 .vtsep{display:block;height:1px;margin:3px 8px;background:var(--line)}.vtpop{width:340px}.vtpop .row{margin:6px 0}
@@ -1534,7 +1534,7 @@ html[data-lay=phone] .cpanel .cic{width:34px;height:34px}html[data-lay=phone] .c
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
     <span class="lbl">Library</span>
   </button>
-  <div class="title"><small id="subtitle">No model loaded</small><button class="trichip" id="triChip" hidden aria-expanded="false" aria-controls="statBar" title="Show faces, edges and vertices"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><b id="triN">0</b><span>tris</span><i id="triFps"></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div><button class="btn ub cmdkBtn" aria-label="Search commands"></button><div class="undogrp" role="group" aria-label="Undo and redo"><button class="btn ub" data-u aria-label="Undo" disabled></button><button class="btn ub" data-r aria-label="Redo" disabled></button></div><div class="vstatus" id="vStatus" aria-live="polite"></div>
+  <div class="title"><small id="subtitle">No model loaded</small><button class="trichip" id="triChip" hidden aria-expanded="false" aria-controls="statBar" title="Show faces, edges and vertices"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><b id="triN">0</b><span id="triU">faces</span><i id="triFps"></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div><button class="btn ub cmdkBtn" aria-label="Search commands"></button><div class="undogrp" role="group" aria-label="Undo and redo"><button class="btn ub" data-u aria-label="Undo" disabled></button><button class="btn ub" data-r aria-label="Redo" disabled></button></div><div class="vstatus" id="vStatus" aria-live="polite"></div>
   <label class="btn primary" id="openBtn" for="fileInput">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
     <span class="lbl">Import</span>
@@ -1978,7 +1978,7 @@ window.addEventListener('error', e => { if (/ResizeObserver loop/.test(e.message
 window.addEventListener('unhandledrejection', e => { logErr('unhandledrejection', e.reason); toast('Error: ' + ((e.reason && e.reason.message) || e.reason), 'err', 8000); });
 const fmtN = n => n.toLocaleString();
 const faceN = t => Math.round((t || 0) / 2);
-const facesText = a => (a.optTris && a.optTris < a.tris * 0.9) ? `${fmtN(faceN(a.optTris))} faces optimized (from ${fmtN(faceN(a.tris))})` : `${fmtN(faceN(a.tris))} faces`;   // shows the optimized count while the original is still stored          // one face = two triangles, so faces are counted from the triangle total
+const facesText = a => (a.optTris && a.optTris < a.tris * 0.9) ? `${fmtN(faceN(a.optTris))} faces optimized (from ${fmtN(faceN(a.tris))})` : `${fmtN(faceN(a.tris))} ${faceN(a.tris) === 1 ? 'face' : 'faces'}`;   // shows the optimized count while the original is still stored          // one face = two triangles, so faces are counted from the triangle total
 const fmtBytes = b => b > 1e6 ? (b / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB';
 const ext = n => (n.split('.').pop() || '').toLowerCase();
 const base = n => decodeURIComponent(n.split(/[\\/]/).pop().split('?')[0]).toLowerCase();
@@ -2881,7 +2881,7 @@ function renderStats() {
   const dl = $('stats'); dl.textContent = '';
   $('camDock').hidden = !curStats; vlayoutSync(); $('rail').hidden = false; $('railShow').hidden = !RAIL.off;   /* v14.3: the side sections stay without a model */ if (typeof railSync === 'function') railSync();
   if (!curStats) return;
-  const shownT = perfShowing() ? OPT.shown : curStats.st.tris; $('sbF').textContent = faceN(shownT).toLocaleString('en-US'); $('triN').textContent = fmtCompact(faceN(shownT)); $('sbE').textContent = faceN(shownT).toLocaleString('en-US'); $('sbV').textContent = Number(curStats.st.verts).toLocaleString('en-US');
+  const shownT = perfShowing() ? OPT.shown : curStats.st.tris; $('sbF').textContent = faceN(shownT).toLocaleString('en-US'); $('triN').textContent = fmtCompact(faceN(shownT)); $('triU').textContent = faceN(shownT) === 1 ? 'face' : 'faces';   /* v14.37.1: the number is faces; it used to say “tris” */ $('sbE').textContent = faceN(shownT).toLocaleString('en-US'); $('sbV').textContent = Number(curStats.st.verts).toLocaleString('en-US');
   const { name, bytes, st, size } = curStats;
   const disp = dispUnit;
   const dim = v => `${fmtLen(v * UNIT_M[curUnit()] / UNIT_M[disp])} ${disp}`;
@@ -7667,7 +7667,7 @@ function perfApplyRatio() {
   const want = Math.min(pr, Math.max(0.5, lo)); if (Math.abs(renderer.getPixelRatio() - want) < 0.02) return;
   renderer.setPixelRatio(want); renderer.setSize(stage.clientWidth || window.innerWidth, stage.clientHeight || window.innerHeight, false); if (ao.composer) ao.composer.setSize(stage.clientWidth || window.innerWidth, stage.clientHeight || window.innerHeight);
   needsRender = true;
-  if (currentModel && currentView === 'viewer') { try { drawScene(); needsRender = false; } catch (e) { logErr('redraw after resize', e); } }   // resizing clears the canvas: draw again in the same step so the model never blinks out
+  if ((currentModel && currentView === 'viewer') || (currentView === 'comp' && COMPX.count)) { try { drawScene(); needsRender = false; } catch (e) { logErr('redraw after resize', e); } }   // resizing clears the canvas: draw again in the same step so the model never blinks out
 }
 controls.addEventListener('start', () => { PERF.interacting = true; clearTimeout(pfIdle); if (PERF.adapt && PERF.want < PERF.scale) { PERF.scale = PERF.want; perfApplyRatio(); } });
 /* v13.9.2: camera-drag measurements for "Copy diagnostics". Each drag longer than 0.3 s records which button moved the camera,
@@ -7751,7 +7751,7 @@ function tick() {
   requestAnimationFrame(tick);
   { const cap = perfParams().fps; if (cap && cap < 55) { const now = performance.now(); if (now - GFXF.last < 1000 / cap - 2) return; GFXF.last = now; } }   /* Low: 30 fps cap — half the GPU work and heat */
   const dt = Math.min(clock.getDelta(), 0.1);
-  if (currentView !== 'viewer') return;            // library is showing: no rendering needed
+  if (currentView !== 'viewer' && currentView !== 'comp') return;   // library is showing: no rendering needed (v14.37.1: Composition shares this view and draws too — it never did)
   if (tween) {
     const t = Math.min((performance.now() - tween.s) / tween.ms, 1), k = tween.ease === 'inout' ? (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2) : 1 - Math.pow(1 - t, 3);
     camera.position.lerpVectors(tween.p0, tween.p1, k); controls.target.lerpVectors(tween.t0, tween.t1, k);

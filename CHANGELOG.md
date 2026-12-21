@@ -4,6 +4,13 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.37.1 — 21 Dec 2026
+### Fixed
+- **Composition now draws its 3D view.** The panel, list and tools worked, but the scene itself was never drawn, so it looked empty. Clicking a model in the view to select it didn't work either. Found while filming the showcase video.
+- The stats chip showed the number of faces but called them "tris" (a 4,080-triangle chair read "2K tris"). It now says "faces", like the rest of Libi.
+- Library cards said "1 faces". They now say "1 face".
+- The model name at the top left was hard to read over bright picture scenes such as Sunset. It now gets the same dark backing as the stats chip.
+
 ## 14.37 — 21 Dec 2026
 ### Added
 - **Batch tools in the Library** (Phase 6 Part 5): select models, then **Batch ▾** (also in Ctrl+K as "Batch: …"):

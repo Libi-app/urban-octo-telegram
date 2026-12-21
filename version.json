@@ -1,1 +1,1 @@
-{"release": "14.37", "note": "Batch tools in the Library: check, optimise, convert to GLB, rename or download many models at once."}
+{"release": "14.37.1", "note": "Fix: Composition now draws its 3D view. The stats chip says faces, and model names stay readable over bright picture scenes."}
