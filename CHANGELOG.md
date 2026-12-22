@@ -4,6 +4,10 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.48 — 22 Dec 2026
+### Changed
+- **Section cuts let the light in** (owner request): the part you cut away no longer casts a shadow, so the light shines into the model and its insides are lit. The shadow follows the cut as you move it.
+
 ## 14.47 — 22 Dec 2026
 ### Fixed
 - **Variants kept jumping back to the top** (owner report): clicking outside the panel closed it, so it reopened at the top. It now stays open, scrolled where you left it, until you close it (its ×, the Variants button or Esc), so you can work on the model beside it.

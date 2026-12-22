@@ -81,6 +81,14 @@ async def main():
         ok('…and its close button closes it', not await pg.evaluate("!!document.querySelector('.vtpop')"))
         await pg.evaluate("(async () => { const v = await window.__viewer.feature('variants'); const L = await v.list(); for (const it of L.items) await v.remove(it.id); await v.choose('orig'); })()")
         await pg.set_viewport_size({'width': 1366, 'height': 820}); await pg.wait_for_timeout(300)
+        # v14.48: a section cut lets light in (the cut-away part casts no shadow)
+        await pg.evaluate(f"window.__viewer.openAsset('{await pg.evaluate("window.__viewer.lib.assets.find(a => /duck/i.test(a.name)).id")}')"); await pg.wait_for_timeout(2000)
+        await pg.evaluate("(async () => { const s = await window.__viewer.featureLoad('section'); s.on(); s.set({ axis: 'y', flip: false, at: 0.5, ta: 0, tb: 0, cap: 'red' }); })()"); await pg.wait_for_timeout(800)
+        cs = await pg.evaluate("(() => { const out = []; window.__viewer.model().traverse(o => { if (o.isMesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => out.push(!!m.clipShadows && (m.clippingPlanes || []).length > 0)); }); return out; })()")
+        ok('section cut: the cut-away part casts no shadow, so light reaches inside (v14.48)', cs and all(cs), cs)
+        await pg.evaluate("(async () => (await window.__viewer.feature('section')).off())()"); await pg.wait_for_timeout(400)
+        cs2 = await pg.evaluate("(() => { const out = []; window.__viewer.model().traverse(o => { if (o.isMesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => out.push(!!m.clipShadows || (m.clippingPlanes || []).length > 0)); }); return out; })()")
+        ok('…and turning the cut off puts the materials back', not any(cs2), cs2)
         # Mesh check marks: off stays off, and only in the Viewer
         await pg.evaluate("(async () => { const m = await window.__viewer.feature('meshcheck'); await m.run(); })()"); await pg.wait_for_timeout(1500)
         marks = "(() => { let g = null; window.__viewer.scene.traverse(o => { if (o.name === 'libi-meshcheck') g = o; }); return g ? g.visible : null; })()"

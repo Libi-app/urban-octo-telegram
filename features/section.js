@@ -52,7 +52,7 @@ function place() {
 }
 function showHelper() {
   if (!S.helper) return; S.helper.visible = true; clearTimeout(S.helpT);
-  S.helpT = setTimeout(() => { if (S.helper) { S.helper.visible = false; X.redrawView(); } }, 1500);   /* shown while you move the cut, then out of the way */
+  S.helpT = setTimeout(() => { if (S.helper) { S.helper.visible = false; X.redraw(); } }, 1500);   /* shown while you move the cut, then out of the way */
 }
 function makeHelper() {
   const g = new THREE.BufferGeometry(), v = [-1, -1, 0, 1, -1, 0, 1, -1, 0, 1, 1, 0, 1, 1, 0, -1, 1, 0, -1, 1, 0, -1, -1, 0, 0, 0, 0, 0, 0, 0.35];
@@ -71,7 +71,7 @@ function on() {
   S.capMat = new THREE.MeshBasicMaterial({ color: CAPS[S.cap] || CAPS.red, side: THREE.BackSide });   /* no depth nudge (it leaked red along outer edges): caps use the mesh's own vertices, so they land on exactly the same depth and win by drawing after it */
   if (W && W.ClippingGroup) {
     S.holder = m.parent; const sc = X.scene; S.hIdx = sc.children.indexOf(S.holder);
-    S.cg = new W.ClippingGroup(); S.cg.name = 'Section cut'; S.cg.clippingPlanes = [S.plane];
+    S.cg = new W.ClippingGroup(); S.cg.name = 'Section cut'; S.cg.clippingPlanes = [S.plane]; S.cg.clipShadows = true;   /* v14.48 (owner request): the cut-away part casts no shadow, so light reaches inside */
     sc.remove(S.holder); S.cg.add(S.holder); sc.add(S.cg); sc.children.splice(sc.children.indexOf(S.cg), 1); sc.children.splice(Math.max(0, S.hIdx), 0, S.cg);
     S.cg.add(S.root);
   } else {
@@ -91,7 +91,7 @@ function off() {
     if (i >= 0) { sc.children.splice(sc.children.indexOf(S.holder), 1); sc.children.splice(i, 0, S.holder); }
     S.cg = null; S.holder = null;
   }
-  S.mats.forEach((planes, mat) => { mat.clippingPlanes = planes; mat.needsUpdate = true; }); S.mats.clear();
+  S.mats.forEach((planes, mat) => { mat.clippingPlanes = planes; mat.clipShadows = !!mat.userData.secClipShadows0; delete mat.userData.secClipShadows0; mat.needsUpdate = true; }); S.mats.clear();
   if (X.renderer && 'localClippingEnabled' in X.renderer && !X.webgpu()) X.renderer.localClippingEnabled = false;
   if (S.capMat) { try { S.capMat.dispose(); } catch (e) { X.logErr('section caps', e); } S.capMat = null; }
   if (S.helper) { S.helper.removeFromParent(); try { S.helper.geometry.dispose(); S.helper.material.dispose(); } catch (e) { X.logErr('section helper', e); } S.helper = null; }
@@ -104,11 +104,11 @@ function tick() {   /* each drawn frame while the cut is on */
   if ((late || loose) && !S.fixing) { S.fixing = true; queueMicrotask(() => {   /* never re-parent while three.js is walking the scene */
     S.fixing = false; if (!S.on) return; const p = S.root.parent; if (p) { p.remove(S.root); p.add(S.root); }   /* caps last, so they read this frame's positions */
     if (S.cg) X.scene.children.filter(k => k.userData && k.userData.libiStandins).forEach(k => S.cg.add(k));   /* the parts view's stand-ins are cut too */
-    X.redrawView(); }); }
+    X.redraw(); }); }
   const list = drawn(), seen = new Set();
-  if (!S.cg) { const m = X.model(), h = m && m.parent; if (h) h.children.forEach(k => { if (k !== m) k.traverse(o => { if (o.isMesh && o.userData.artCopy) (Array.isArray(o.material) ? o.material : [o.material]).forEach(mt => { if (mt && !S.mats.has(mt)) { S.mats.set(mt, mt.clippingPlanes); mt.clippingPlanes = [S.plane]; mt.needsUpdate = true; } }); }); }); }   /* Game-artist check copies are cut too (WebGL) */
+  if (!S.cg) { const m = X.model(), h = m && m.parent; if (h) h.children.forEach(k => { if (k !== m) k.traverse(o => { if (o.isMesh && o.userData.artCopy) (Array.isArray(o.material) ? o.material : [o.material]).forEach(mt => { if (mt && !S.mats.has(mt)) { S.mats.set(mt, mt.clippingPlanes); mt.userData.secClipShadows0 = mt.clipShadows; mt.clipShadows = true; mt.clippingPlanes = [S.plane]; mt.needsUpdate = true; } }); }); }); }   /* Game-artist check copies are cut too (WebGL) */
   for (const o of list) {
-    if (!S.cg) (Array.isArray(o.material) ? o.material : [o.material]).forEach(mt => { if (mt && !S.mats.has(mt) && mt !== S.capMat) { S.mats.set(mt, mt.clippingPlanes); mt.clippingPlanes = [S.plane]; mt.needsUpdate = true; } });
+    if (!S.cg) (Array.isArray(o.material) ? o.material : [o.material]).forEach(mt => { if (mt && !S.mats.has(mt) && mt !== S.capMat) { S.mats.set(mt, mt.clippingPlanes); mt.userData.secClipShadows0 = mt.clipShadows; mt.clipShadows = true; mt.clippingPlanes = [S.plane]; mt.needsUpdate = true; } });
     if (S.cap === 'off' || o.isSkinnedMesh || o.isInstancedMesh || o.morphTargetInfluences || !solid(o.material)) continue;
     let c = S.caps.get(o);
     if (!c) { c = new THREE.Mesh(o.geometry, S.capMat); c.matrixAutoUpdate = false; c.raycast = () => {}; c.castShadow = c.receiveShadow = false; c.frustumCulled = o.frustumCulled; c.userData.secCap = true; c.name = 'Section cap'; c.renderOrder = (o.renderOrder || 0) + 1; S.caps.set(o, c); S.root.add(c); }   /* drawn with the model (layer 0), not as an overlay */
@@ -156,7 +156,7 @@ function set(p, live) {
   if ('at' in p) S.at = Math.max(0, Math.min(1, +p.at || 0)); if ('ta' in p) S.ta = Math.max(-60, Math.min(60, Math.round(+p.ta || 0))); if ('tb' in p) S.tb = Math.max(-60, Math.min(60, Math.round(+p.tb || 0)));
   if ('cap' in p && (CAPS[p.cap] || p.cap === 'off')) { S.cap = p.cap; if (S.capMat && CAPS[S.cap]) S.capMat.color.setHex(CAPS[S.cap]); if (S.cap === 'off') { S.caps.forEach(c => c.removeFromParent()); S.caps.clear(); } }
   save();
-  if (S.on) { place(); showHelper(); live ? X.redrawView() : X.redraw(); }
+  if (S.on) { place(); showHelper(); live ? X.redraw() : X.redraw(); }
   panel(); return state();
 }
 function state() {

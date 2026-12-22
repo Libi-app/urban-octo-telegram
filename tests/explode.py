@@ -186,7 +186,7 @@ async def main():
                     const shDrag = window.__viewer.shadowRefreshes() - sh0; sl.dispatchEvent(new Event('change', { bubbles: true })); for (let w = 0; w < 30 && window.__viewer.shadowRefreshes() - sh0 - shDrag < 1; w++) await new Promise(r => setTimeout(r, 100)); const shAfter = window.__viewer.shadowRefreshes() - sh0 - shDrag; const same = sl === document.getElementById('xpSpread'); t.sort((a, b) => a - b); return { med: t[30], same, shDrag, shAfter }; })()""")
                 s2 = await api(pg, "return a.state();")
                 ok('dragging the slider back and forth rebuilds nothing and keeps the same slider', s2['builds'] == 1 and drag['same'], [s2['builds'], drag])
-                ok('…and each step is just a frame or two (no loading)', drag['med'] < 120, drag)
+                ok('…and each step is just a frame or two (no loading)', drag['med'] < 120 * _TS, drag)
                 ok('…shadows are not redrawn on each drag step and catch up once it is let go', drag['shDrag'] <= 1 and drag['shAfter'] >= 1, drag)   # 60 steps: none per step (one stray from the View panel opening just before is allowed)
                 # opening a part spreads its own parts
                 w0 = wheels[0]['n']; await api(pg, f"a.open({w0}); await a.set(1); await new Promise(r => setTimeout(r, 300)); return 1;")   # full spread: the wheel's own parts move last (assembly order)

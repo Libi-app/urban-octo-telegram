@@ -349,7 +349,7 @@ Reference: Paradigm 3D Viewer. Rules: keep every feature and format, never weake
 - **Errors on each piece:** Mesh check results (n-gons, holes, flipped faces and so on) are marked on each exploded piece, with a count per piece in the Scene list. Hidden inner meshes can be checked too.
 - A "Collapse" button returns everything to its place. Nothing is changed on the model itself.
 
-**Part 2: Section cut (Light)** ✓ *done in v14.27*
+**Part 2: Section cut (Light)** ✓ *done in v14.27* Since v14.48 (owner request) the cut-away part casts no shadow, so light reaches inside.
 - A clipping plane that slices through the model to show the inside. It can be moved and rotated, with a coloured cap where it cuts.
 
 **Part 3: Game-artist checks (Light to Medium)** ✓ *done in v14.28*

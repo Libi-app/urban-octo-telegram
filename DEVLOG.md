@@ -4,6 +4,13 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.48 — Light reaches inside a section cut (owner request)
+- The shadow map drew the whole model, so the cut-away part still shaded the inside. WebGL: each clipped material gets `clipShadows = true` (restored on off); WebGPU: the `ClippingGroup` gets `clipShadows = true`. section.js now calls `X.redraw()` (marks shadows dirty) instead of `redrawView()`, so the shadow follows the cut.
+- Checked by eye on the duck cut in half: the old build still drew the whole duck's floor shadow; the new one only the remaining half's.
+- **Test:** `view45.py` +2 (40). section 37 and shadows 7 pass.
+- **Speed:** moving the cut redraws the shadow map each change (one extra shadow pass per drag step); nothing changes while the cut is still.
+- **CI on 14.47:** bdmine stopped on the runner once; the re-run passed it, but explode's drag-timing check ran slow there (median 264 ms per step, no rebuilds, no shadow redraws). The check now uses the same CI time scale as the other timing checks (`120 ms × LIBI_TIME_SCALE`).
+
 ## v14.47 — Variants panel stays put (owner report)
 - The left toolbar's Variants pop-up closed on any outside click (`vtPopOut`), so it reopened scrolled to the top. Its `VTP.open` now has `pin: true`, which `vtPopOut` respects; ×, the Variants button and Esc still close it. `variants.js` `render()` also keeps the scroll of the panel and its ancestors across redraws.
 - **Test:** `view45.py` +3 (38): scroll kept after a colour change, after a click in the view (panel still open), and × closes it. My first test changed a colour without clicking out and passed on the old code too; the click-out check is the one that catches it.
