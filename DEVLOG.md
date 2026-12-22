@@ -4,6 +4,11 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.47 — Variants panel stays put (owner report)
+- The left toolbar's Variants pop-up closed on any outside click (`vtPopOut`), so it reopened scrolled to the top. Its `VTP.open` now has `pin: true`, which `vtPopOut` respects; ×, the Variants button and Esc still close it. `variants.js` `render()` also keeps the scroll of the panel and its ancestors across redraws.
+- **Test:** `view45.py` +3 (38): scroll kept after a colour change, after a click in the view (panel still open), and × closes it. My first test changed a colour without clicking out and passed on the old code too; the click-out check is the one that catches it.
+- **Speed:** no change.
+
 ## v14.46 — ✦ Libi covers every feature (owner request)
 - `lcCmd(id)` runs a Ctrl+K command from `cmdList()` and leaves no result card; new tools: link, scan, import, backup, settings, keys, tour (all views), measure, pin (Viewer), light (Viewer, Composition; `panelShow('light')`), newcol (Library).
 - **Test:** `view45.py` +3 checks (35): the tools are listed in every view, and Link opens the link screen.

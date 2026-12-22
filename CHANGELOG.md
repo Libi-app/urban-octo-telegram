@@ -4,6 +4,10 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.47 — 22 Dec 2026
+### Fixed
+- **Variants kept jumping back to the top** (owner report): clicking outside the panel closed it, so it reopened at the top. It now stays open, scrolled where you left it, until you close it (its ×, the Variants button or Esc), so you can work on the model beside it.
+
 ## 14.46 — 22 Dec 2026
 ### Changed
 - **✦ Libi reaches every feature** (owner request): Link a phone or computer, Scan a link code, Import models, Back up or restore, Settings, Key binds and Show the tutorial (everywhere); Measure, Pin a note and Light (Viewer); Light (Composition); New collection (Library). They run the same commands as Ctrl+K.

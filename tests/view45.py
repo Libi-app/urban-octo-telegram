@@ -64,6 +64,23 @@ async def main():
         await pg.evaluate("document.getElementById('grid').click()"); await pg.wait_for_timeout(200)
         ok('Grid still works from there', await pg.evaluate("!document.getElementById('grid').checked"))
         await pg.evaluate("document.getElementById('grid').click()")
+        # v14.47: the Variants panel keeps its scroll after a change
+        await pg.set_viewport_size({'width': 1366, 'height': 400}); await pg.wait_for_timeout(300)
+        sid = await pg.evaluate("(async () => { const M = await window.__viewer.featureLoad('readymade'); const a = await M.asset('sedan'); return a.id; })()")
+        await pg.evaluate(f"window.__viewer.openAsset('{sid}')"); await pg.wait_for_timeout(2500)
+        await pg.evaluate("(async () => { const v = await window.__viewer.feature('variants'); const x = await v.create('Scroll test'); })()"); await pg.wait_for_timeout(300)
+        await pg.evaluate("document.getElementById('vtVar').click()"); await pg.wait_for_timeout(700)
+        sc = await pg.evaluate("""(() => { document.querySelector('.vtpop').style.maxHeight = '180px'; const h = document.querySelector('.vtpop .vlist'); let el = h; while (el && !(el.scrollHeight > el.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(el).overflowY))) el = el.parentElement; if (!el) return JSON.stringify([!!h, !!document.querySelector('.vtpop'), innerHeight, document.querySelector('.vtpop') && [document.querySelector('.vtpop').clientHeight, document.querySelector('.vtpop').scrollHeight], window.__viewer.model() && window.__viewer.model().name]); el.scrollTop = el.scrollHeight; el.dataset.t = 'sc'; return el.scrollTop; })()""")
+        await pg.evaluate("(() => { const i = document.querySelector('.vtpop .vm input[type=color]'); i.value = '#33aa55'; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); })()"); await pg.wait_for_timeout(800)
+        after = await pg.evaluate("(() => { const el = document.querySelector('[data-t=sc]'); return el ? el.scrollTop : null; })()")
+        ok('Variants: after changing a colour the panel stays where it was scrolled (v14.47)', sc and after is not None and abs(after - sc) < 2, [sc, after])
+        await pg.mouse.click(700, 200); await pg.wait_for_timeout(600)
+        st2 = await pg.evaluate("(() => { const p = document.querySelector('.vtpop'); return p ? [p.scrollTop, document.getElementById('vtVar').classList.contains('on')] : null; })()")
+        ok('Variants: clicking out in the view keeps it open, still scrolled where it was (v14.47)', st2 is not None and st2[1] and abs(st2[0] - sc) < 2, [sc, st2])
+        await pg.evaluate("document.querySelector('.vtpop .x, .vtpop button[aria-label=Close]') ? document.querySelector('.vtpop .x, .vtpop button[aria-label=Close]').click() : document.getElementById('vtVar').click()"); await pg.wait_for_timeout(300)
+        ok('…and its close button closes it', not await pg.evaluate("!!document.querySelector('.vtpop')"))
+        await pg.evaluate("(async () => { const v = await window.__viewer.feature('variants'); const L = await v.list(); for (const it of L.items) await v.remove(it.id); await v.choose('orig'); })()")
+        await pg.set_viewport_size({'width': 1366, 'height': 820}); await pg.wait_for_timeout(300)
         # Mesh check marks: off stays off, and only in the Viewer
         await pg.evaluate("(async () => { const m = await window.__viewer.feature('meshcheck'); await m.run(); })()"); await pg.wait_for_timeout(1500)
         marks = "(() => { let g = null; window.__viewer.scene.traverse(o => { if (o.name === 'libi-meshcheck') g = o; }); return g ? g.visible : null; })()"

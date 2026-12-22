@@ -64,6 +64,12 @@ async function remove(id) { const T = target(); if (!T) return; const r = await 
 /* ---------------- the panel ---------------- */
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 async function render(host) {
+  /* v14.47 (owner report): a redraw (after a colour or slider change) kept jumping back to the top. Keep where you were
+     scrolled until the panel is closed: remember the scroll of the panel and anything around it, put it back after. */
+  const keep = []; for (let el = host; el && el !== document.body; el = el.parentElement) if (el.scrollTop) keep.push([el, el.scrollTop]);
+  try { await draw(host); } finally { for (const [el, y] of keep) el.scrollTop = y; }
+}
+async function draw(host) {
   const T = target();
   if (!T) { host.innerHTML = `<p class="hint">${X.view() === 'comp' ? 'Select a model in the scene to see its variants.' : 'Open a model to make colourways of it.'}</p>`; return; }
   const r = await load(T.assetId), act = S.active.get(T.root) || 'orig', base = S.base.get(T.root) || [];
