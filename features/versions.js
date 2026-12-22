@@ -127,17 +127,18 @@ async function dialog(id) {
   const draw = async () => {
     const vs = await list(id), keep = S.settings.keepVersions | 0, used = vs.reduce((s, v) => s + v.files.reduce((t, f) => t + sizeOf(f.data), 0), 0);
     box.textContent = '';
-    box.append(h('div', { class: 'row' }, h('button', { class: 'btn primary', id: 'verAdd', onclick: () => { if (close) close(); addFromFiles(id); } }, 'Add a new version…'),
-      h('span', { class: 'hint', text: keep ? `Keeps the ${keep} most recent earlier ${keep === 1 ? 'version' : 'versions'} on this device${vs.length ? ` · ${MB(used)} used` : ''}.` : 'Earlier versions aren\'t kept (Settings → Library).' })));
+    box.append(h('div', { class: 'row' }, h('button', { class: 'btn primary', id: 'verAdd', onclick: () => { if (close) close(); addFromFiles(id); } }, 'Add a new version from a file…'),
+      h('span', { class: 'hint', text: keep ? `Keeps the ${keep} most recent earlier ${keep === 1 ? 'version' : 'versions'} on this device${vs.length ? ` · ${MB(used)} used` : ''}.` : 'Earlier versions aren\'t kept (Settings → Library).' })),
+      h('p', { class: 'hint', id: 'verAddHint', text: 'Pick the updated file. Libi copies it in and keeps it here; your folder isn\'t changed.' }));   /* v14.49 (owner): the file window is for choosing, not saving */
     const row = (label, info, btns) => h('div', { class: 'verrow' }, h('div', { style: 'flex:1;min-width:0' }, h('div', { class: 'linkname', text: label }), h('div', { class: 'hint', text: info })), h('div', { class: 'row' }, ...btns));
     box.append(row(`Version ${a.version || 1} · current`, `${S.fmtDate(a.versionAt || a.importedAt)} · ${(a.ext || '').toUpperCase()} · ${MB(a.size || 0)} · ${fmtTris(a.tris)}`, []));
     for (const v of vs) box.append(row(`Version ${v.n}`, `${S.fmtDate(v.savedAt)} · ${(v.from.ext || '').toUpperCase()} · ${MB(v.from.size || 0)} · ${fmtTris(v.from.tris)}`, [
       h('button', { class: 'btn', 'data-ver': v.n, 'data-act': 'view', onclick: () => { if (close) close(); view(id, v.n); } }, 'View'),
       h('button', { class: 'btn', 'data-ver': v.n, 'data-act': 'compare', title: 'Show what changed since this version: added in green, removed in red, moved in yellow', onclick: async () => { if (close) close(); (await X.load('vdiff')).compare(id, v.n); } }, 'Compare'),
       h('button', { class: 'btn', 'data-ver': v.n, 'data-act': 'restore', onclick: async () => { if (await restore(id, v.n)) draw(); } }, 'Restore'),
-      h('button', { class: 'btn', 'data-ver': v.n, 'data-act': 'download', title: 'Download its files', onclick: () => download(id, v.n) }, 'Download'),
+      h('button', { class: 'btn', 'data-ver': v.n, 'data-act': 'download', title: 'Saves a copy of this version\'s files to your computer (it also stays in Libi)', onclick: () => download(id, v.n) }, 'Save a copy'),
       h('button', { class: 'btn danger', 'data-ver': v.n, 'data-act': 'delete', onclick: async () => { if (await remove(id, v.n)) draw(); } }, 'Delete')]));
-    if (!vs.length) box.append(h('p', { class: 'hint', text: 'No earlier versions yet. When this model\'s file changes, use Add a new version… (or import the file again and choose "Make it a new version"). The version you have now is kept.' }));
+    if (!vs.length) box.append(h('p', { class: 'hint', text: 'No earlier versions yet. When this model\'s file changes, use Add a new version from a file… (or import the file again and choose "Make it a new version"). The version you have now is kept.' }));
   };
   await draw();
   const p = S.modal({ title: `Versions of “${a.name}”`, body: box, buttons: [{ label: 'Close', kind: 'primary', value: true }] });

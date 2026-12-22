@@ -290,7 +290,7 @@ Reference: Paradigm 3D Viewer. Rules: keep every feature and format, never weake
 ## Phase 3: Library foundation ✓
 *How models are stored, so versions, moving between devices, cloud sync later and licences all build on the same base.*
 
-**Part 1: Versions in the library (local) ✓** *(done, v14.16)*
+**Part 1: Versions in the library (local) ✓** *(done, v14.16)* Since v14.49 the add button says "from a file…" and that the file is copied in (owner request).
 - Each model keeps a short version history on the device, with a setting for how many versions to keep.
 - Stored in a shape that can sync to the cloud later without being converted.
 - *Why here:* comparing versions, moving models between devices and cloud sync later all need this. Designing it now avoids moving data around later.

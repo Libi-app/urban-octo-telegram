@@ -80,6 +80,8 @@ async def main():
         await until(lambda: pg.evaluate("!!document.getElementById('verAdd')"), 10)
         txt = await pg.evaluate("document.querySelector('.verbox').innerText")
         ok('Versions shows the current version and says none are saved yet', 'Version 1 · current' in txt and 'No earlier versions' in txt, txt[:120])
+        lbl = await pg.evaluate("[document.getElementById('verAdd').textContent, (document.getElementById('verAddHint') || {}).textContent || '']")
+        ok('the add button says it takes a file, and the hint says the file is copied in and the folder is not changed (v14.49)', lbl[0] == 'Add a new version from a file…' and 'copies it in' in lbl[1] and "folder isn't changed" in lbl[1], lbl)
         async with pg.expect_file_chooser() as fc:
             await pg.evaluate("document.getElementById('verAdd').click()")
         await (await fc.value).set_files(STORK)

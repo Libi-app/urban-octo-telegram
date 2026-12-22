@@ -4,6 +4,10 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.49 — Versions wording (owner request)
+- The owner read the file window from "Add a new version…" as saving to their folder. It only picks the file to copy in. Button → "Add a new version from a file…", new hint `#verAddHint`; per-version "Download" → "Save a copy" (tooltip: it also stays in Libi).
+- **Test:** versions.py +1 (19); vdiff passes. No code path changed, so no speed check beyond startup size (one string).
+
 ## v14.48 — Light reaches inside a section cut (owner request)
 - The shadow map drew the whole model, so the cut-away part still shaded the inside. WebGL: each clipped material gets `clipShadows = true` (restored on off); WebGPU: the `ClippingGroup` gets `clipShadows = true`. section.js now calls `X.redraw()` (marks shadows dirty) instead of `redrawView()`, so the shadow follows the cut.
 - Checked by eye on the duck cut in half: the old build still drew the whole duck's floor shadow; the new one only the remaining half's.

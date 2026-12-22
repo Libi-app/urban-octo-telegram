@@ -4,6 +4,10 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.49 — 22 Dec 2026
+### Changed
+- **Versions: clearer wording** (owner request). The button is now "Add a new version from a file…", with a line under it: the file is copied into Libi and your folder isn't changed. An earlier version's "Download" is now "Save a copy".
+
 ## 14.48 — 22 Dec 2026
 ### Changed
 - **Section cuts let the light in** (owner request): the part you cut away no longer casts a shadow, so the light shines into the model and its insides are lit. The shadow follows the cut as you move it.
