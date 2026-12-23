@@ -4,6 +4,15 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.50 — 23 Dec 2026
+### Fixed (phones and tablets, owner report and a mobile test run)
+- **Pins:** the note no longer closes when you tap its text box. Save, Cancel and other dialog buttons are 44 px tall on touch screens, and the note stays above the on-screen keyboard.
+- **Backdrop:** with a bottom panel open, the left tools (Backdrop, Variants, Turntable, Shot) were covered. The tool column now ends above the panel and scrolls. On landscape phones it stays clear of the top bar.
+- **Camera:** if the phone never reported a finger lifting (an edge swipe, a notification), the camera stopped responding until a refresh. The next touch now clears it.
+- **Advanced viewers:** opens with every section closed, closes them when you close it, and scrolls its list into view.
+- **Menus:** a model card's ⋯ menu stays on screen, above the phone's tab bar.
+- **Settings:** a close button pinned at the top.
+
 ## 14.49 — 22 Dec 2026
 ### Changed
 - **Versions: clearer wording** (owner request). The button is now "Add a new version from a file…", with a line under it: the file is copied into Libi and your folder isn't changed. An earlier version's "Download" is now "Save a copy".

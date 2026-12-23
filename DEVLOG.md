@@ -4,6 +4,15 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.50 — Phone and tablet fixes (owner report + mobile test run)
+- **Pins (owner: "annotate doesn't work, hard to press Save"):** on touch the drop's tap also fires a click on the new marker under the finger, which reopened the note before its outside-tap listener was armed (setTimeout 0); the stale listener then closed the next note on any tap. The listener now arms only while its note is open; a marker click doesn't reopen its own open note. `html[data-lay] .btn` made every button 32 px: dialog actions (`.macts`, `.pinpop`) are 44 px on `pointer:coarse`. The note follows `visualViewport` to stay above the keyboard; its text is 16 px (no iPhone zoom).
+- **Backdrop (owner: "can't press it, needs refreshing"):** a phone's bottom panel covered the lower half of the tool column. `vtFit()` limits the column to above any open panel (ResizeObserver on `.panel`), and it scrolls. Short landscape screens: the column starts below the top bar. A second tap while backdrop.js loads can't open two panels.
+- **Camera (owner: "breaks after many swipes, freezing"):** reproduced by swallowing one pointerup — OrbitControls kept the finger in `_pointers` and ignored every swipe after. A capture-phase `pointerdown` on the canvas: a primary pointer means no finger is down, so stale pointers are cleared (Composition already did this since 14.41). 600 random gestures: no slowdown, no heap growth.
+- **Advanced viewers (owner: "can't swipe down, tabs open"):** Mesh check no longer starts open (it loaded the mesh check as soon as the group opened); closing the group closes its sections; opening a section opens the group; opening the group scrolls it into view.
+- **Mobile sweep** (phone 412×860 and tablet 820×1180, real CDP touch, every main screen and dialog): card ⋯ menu could run past the screen bottom → placed again on resize, kept above the tab bar; Settings had only "Done" at the bottom → pinned ✕. Tablet: no problems found.
+- **Tests:** new `mobile.py` (19 checks; 6+ fail on 14.49), added to CI. `smoke.py`'s Mesh check step no longer depends on an earlier step having loaded it. smoke, welcome, touchcam, view45, backdrop, explode, artist, section, lgui, compose, sweep, variants, versions, turntable pass.
+- **Speed:** startup +6.6 KB (0.7%). Open 652–674 ms vs 626–792 ms, orbit frame 35–36 ms vs 33–40 ms (software renderer, noise).
+
 ## v14.49 — Versions wording (owner request)
 - The owner read the file window from "Add a new version…" as saving to their folder. It only picks the file to copy in. Button → "Add a new version from a file…", new hint `#verAddHint`; per-version "Download" → "Save a copy" (tooltip: it also stays in Libi).
 - **Test:** versions.py +1 (19); vdiff passes. No code path changed, so no speed check beyond startup size (one string).

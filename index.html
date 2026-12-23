@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-BGbXU6oE7z2wA+9GH8fPg1/qdWIKtefWh+nVHFZ+O5Q=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-xj+eAmk7dvOJi22/mXin/GgVcUyzP1CebnckgyQTxyg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://libi-relay.huangswork.workers.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-BGbXU6oE7z2wA+9GH8fPg1/qdWIKtefWh+nVHFZ+O5Q=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-6NHzZo3jzS1lx0f6whnpABuw4jzLY7gpjLdMSvDcnHY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://libi-relay.huangswork.workers.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
 <meta name="libi-relay" content="wss://libi-relay.huangswork.workers.dev">
 <meta charset="utf-8">
-<meta name="release" content="14.49">
+<meta name="release" content="14.50">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Libi — 3D asset library</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -689,6 +689,7 @@ html.light .cpop{filter:invert(1) hue-rotate(180deg)}html.light .hudpre .btn,htm
 .pin{position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:700;display:grid;place-items:center;border:2px solid #fff;cursor:pointer;pointer-events:auto;box-shadow:0 2px 8px rgba(0,0,0,.5);will-change:transform}
 .pinpop{position:fixed;z-index:60;width:240px;background:#1c2028;border:1px solid var(--line);border-radius:12px;padding:10px;box-shadow:0 12px 30px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:8px}
 .pinpop textarea{width:100%;resize:vertical;background:#12151a;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-size:13px;box-sizing:border-box}
+@media (pointer:coarse){.pinpop{width:min(300px,calc(100vw - 16px))}.pinpop textarea{font-size:16px}}   /* v14.50 (owner report): easy to tap on phones; 16px stops iPhones zooming into the note */
 .trow{display:flex;align-items:center;gap:6px;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line);font-size:12px}
 .trow .lk{background:none;border:0;color:var(--text);text-align:left;cursor:pointer;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0;font:inherit}
 .trow .x{background:none;border:0;color:var(--muted);cursor:pointer}
@@ -890,6 +891,7 @@ body.rzing{cursor:ew-resize;user-select:none;-webkit-user-select:none}body.rzing
 /* shared: smaller controls on tablets and phones so the model stays the centre piece */
 html[data-lay] .panel{font-size:12px}
 html[data-lay] .btn{min-height:32px;padding:5px 10px;font-size:12px;border-radius:10px}
+@media (pointer:coarse){html[data-lay] .macts .btn,html[data-lay] .pinpop .btn{min-height:44px;padding:6px 16px;font-size:13px}}   /* v14.50 (owner report): Save, Cancel and the like are easy to tap on phones and tablets */
 html[data-lay] .btn svg{width:16px;height:16px}
 html[data-lay] .panel .row{margin:5px 0;min-height:26px;gap:8px}
 html[data-lay] select{min-height:30px;padding:3px 6px;font-size:12px;max-width:130px}
@@ -1394,6 +1396,8 @@ html[data-lay=phone] .undogrp .btn.ub{padding:6px}
 .vtools .btn.on{background:var(--ac1);color:#0b1a26;border-color:var(--ac1)}
 body.in-lib .vtools{display:none}body.no-model .vtools .vt{opacity:.38;pointer-events:none}
 html[data-lay=phone] .vtools{top:calc(max(8px,env(safe-area-inset-top)) + 140px);transform:none;left:8px;padding:4px}
+html[data-lay=phone] .vtools{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}html[data-lay=phone] .vtools::-webkit-scrollbar{display:none}   /* v14.50: stops above an open bottom panel (vtFit) and scrolls */
+@media (max-height:520px){html:not([data-lay=phone]) .vtools{top:60px;transform:none;max-height:calc(100dvh - 118px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}}   /* v14.50: landscape phones: clear of the top bar */
 html[data-lay=phone] .vtools .btn{min-height:30px;padding:3px 8px;font-size:11px}
 #tstrip{display:none!important}   /* Info → Overview already shows these views */
   #moveBar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 24px);padding:10px 14px;border-radius:12px;background:#1d2a3d;border:1px solid #35527c;color:#e8eef7;box-shadow:0 8px 30px rgba(0,0,0,.45);font-size:14px}
@@ -1673,7 +1677,7 @@ html[data-lay=phone] .cpanel .cic{width:34px;height:34px}html[data-lay=phone] .c
     <div class="row"><label for="rotSpeed">Rotation speed</label><input type="range" id="rotSpeed" min="0.2" max="8" step="0.1" value="1.5"></div>
   </details>   <!-- v14.45 (owner request): Scene's Grid, Axes and Auto-rotate merged into Display -->
   <details class="grp advgrp" data-g="adv"><summary>Advanced viewers</summary>   <!-- v14.45 (owner request): one collapsible group for the analysis tools -->
-  <details class="grp" data-g="mcheck" open><summary>Mesh check</summary><div id="mckBox"><p class="hint">Open a model to check it.</p></div></details>
+  <details class="grp" data-g="mcheck"><summary>Mesh check</summary><div id="mckBox"><p class="hint">Open a model to check it.</p></div></details>
   <details class="grp" data-g="artist"><summary>Game-artist checks</summary><div id="artBox"><p class="hint">Open a model to check it.</p></div></details>
   <details class="grp" data-g="explode"><summary>Exploded view</summary><div id="xpBox"><p class="hint">Open a model to explode it.</p></div></details>
   <details class="grp" data-g="section"><summary>Section cut</summary><div id="secBox"><p class="hint">Open a model to cut through it.</p></div></details>
@@ -1927,6 +1931,17 @@ camera.add(headlight); headlight.position.set(0.5, 1, 1);
 scene.add(camera);
 
 const controls = new OrbitControls(camera, renderer.domElement);
+/* v14.50 (owner report: "camera breaks after many swipes, freezing the screen"). A phone sometimes never reports a finger lifting (an edge swipe,
+   a notification pulled down, an app switch). The camera then believed a finger was still down and ignored every swipe after it. The first
+   finger of a new touch means no other finger is down, so anything left over is cleared before the camera sees it. */
+var CAM_FREED = 0;
+window.addEventListener('pointerdown', e => {
+  if (!e.isPrimary || e.target !== renderer.domElement) return;
+  const P = controls._pointers; if (!P || !P.length || P.includes(e.pointerId)) return;
+  P.length = 0; if (controls._pointerPositions) for (const k in controls._pointerPositions) delete controls._pointerPositions[k];
+  try { const d = renderer.domElement.ownerDocument; d.removeEventListener('pointermove', controls._onPointerMove); d.removeEventListener('pointerup', controls._onPointerUp); } catch {}
+  controls.state = -1; CAM_FREED++;
+}, true);
 controls.enableDamping = true; controls.dampingFactor = 0.08;
 controls.screenSpacePanning = true;
 controls.autoRotateSpeed = 1.5;
@@ -4565,9 +4580,14 @@ function popMenu(anchor, items) {
   document.body.append(m); menuEl = m; m._anchor = anchor; m.setAttribute('role', 'menu'); m.querySelectorAll('.mi').forEach(b => b.setAttribute('role', 'menuitem'));
   { const f = m.querySelector('.mi'); if (f) setTimeout(() => { try { f.focus({ preventScroll: true }); } catch {} }, 0); }
   m.addEventListener('keydown', e => { if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return; e.preventDefault(); const it = [...m.querySelectorAll('.mi')], i = it.indexOf(document.activeElement); const n = it[(i + (e.key === 'ArrowDown' ? 1 : -1) + it.length) % it.length]; if (n) n.focus(); });
-  const r = anchor.getBoundingClientRect(), w = m.offsetWidth, hh = m.offsetHeight;
-  m.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.right - w)) + 'px';
-  m.style.top = (r.bottom + hh + 8 > window.innerHeight ? Math.max(8, r.top - hh - 4) : r.bottom + 4) + 'px';
+  /* v14.50 (mobile sweep): on phones the card menu ran past the bottom (Versions, Delete out of reach). It is placed again whenever its size
+     changes (some items arrive a moment later) and kept above the bottom tab bar. */
+  const place = () => { if (!m.isConnected) return;
+    const r = anchor.getBoundingClientRect(), w = m.offsetWidth, nav = document.getElementById('dnav'), nt = nav ? nav.getBoundingClientRect().top : 0, nb = nt > window.innerHeight / 2 ? nt : window.innerHeight;   /* the phone's tab bar sits at the bottom */
+    const H = Math.min(window.innerHeight, nb) - 8; m.style.maxHeight = Math.max(160, H - 8) + 'px'; const hh = m.offsetHeight;
+    m.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.right - w)) + 'px';
+    m.style.top = Math.max(8, Math.min(H - hh, r.bottom + hh + 4 <= H ? r.bottom + 4 : r.top - hh - 4 >= 8 ? r.top - hh - 4 : H - hh)) + 'px'; };
+  place(); if (window.ResizeObserver) new ResizeObserver(place).observe(m);
   setTimeout(() => {
     const off = e => { if (menuEl && !menuEl.contains(e.target)) { closeMenu(); document.removeEventListener('pointerdown', off, true); } };
     document.addEventListener('pointerdown', off, true);
@@ -5705,6 +5725,7 @@ function openSettings(focus) { let qh;
   const row = (label, ctl, hint) => h('div', { class: 'row', title: hint || '' }, h('label', { text: label }), ctl);
   const sec = t => h('h3', { text: t });
   const box = h('div', { class: 'modal wide', role: 'dialog', 'aria-modal': 'true', style: 'max-height:86vh;overflow:auto' },
+    h('button', { class: 'mx', 'aria-label': 'Close settings', title: 'Close (Esc)', style: 'position:sticky;top:0;float:right;margin:-6px -6px 0 8px;z-index:2;background:#1c2028', onclick: () => close() }, '✕'),   /* v14.50 (mobile sweep): phones have no Esc and Done was at the very bottom */
     h('h4', { text: 'Settings' }), h('p', { class: 'hint', style: 'margin:0 0 4px', text: 'General preferences, saved on this device and in backups. Model options (wireframe colours, units, screenshots, render preset) are in the viewer panel and remembered automatically.' }),
     sec('Appearance'),
     row('Theme', sel([['dark', 'Dark'], ['light', 'Light'], ['auto', 'Match system']], settings.theme, v => set('theme', v, applyTheme))),
@@ -6638,7 +6659,7 @@ function rebuildPins() {
   pinsOf().forEach((pin, i) => {
     const L = addLabel('pin', String(i + 1), v => (currentModel ? currentModel.localToWorld(v.fromArray(pin.p)) : v.set(0, 0, 0)), () => pinHidden(pin));
     L.el.title = (pin.k ? 'Locked · ' : 'Drag to move · ') + pin.t; L.el.classList.toggle('locked', !!pin.k);
-    L.el.onclick = e => { e.stopPropagation(); if (L.el._moved) { L.el._moved = false; return; } openPinEditor(pin, L.el, false); };
+    L.el.onclick = e => { e.stopPropagation(); if (L.el._moved) { L.el._moved = false; return; } if (pinPop && pinPop._pin === pin) return; openPinEditor(pin, L.el, false); };   /* v14.50: the drop's own tap doesn't reopen it */
     L.el.onpointerdown = e => startPinDrag(e, pin, L); pinLbls.push(L);
   });
   renderToolLists();
@@ -6669,14 +6690,19 @@ function openPinEditor(pin, anchor, isNew) {
   const done = () => { pin.t = ta.value.trim(); closePinEditor(); savePins(); rebuildPins(); };       // a pin without a note is kept; only Delete removes it
   const pop = h('div', { class: 'pinpop' }, ta, h('div', { class: 'macts', style: 'margin:0' },
     h('button', { class: 'btn', onclick: () => { closePinEditor(); removePin(pin); } }, 'Delete'), h('button', { class: 'btn', title: 'Locked pins cannot be dragged', onclick: () => { pin.k = !pin.k; done(); } }, pin.k ? '🔓 Unlock' : '🔒 Lock'), h('button', { class: 'btn primary', onclick: done }, 'Save')));
-  document.body.append(pop); pinPop = pop; updateLabels();          // make sure the marker is positioned before measuring it
+  pop._pin = pin; document.body.append(pop); pinPop = pop; updateLabels();          // make sure the marker is positioned before measuring it
   const r = anchor.getBoundingClientRect(), w = pop.offsetWidth, hh = pop.offsetHeight;
   pop.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left - w / 2 + 12)) + 'px';
   pop.style.top = (r.bottom + hh + 12 > window.innerHeight ? Math.max(8, r.top - hh - 10) : r.bottom + 10) + 'px';
   const off = e => { if (!pop.contains(e.target) && !anchor.contains(e.target)) done(); };
   const key = e => { if (e.key === 'Escape') { e.stopPropagation(); done(); } };
-  setTimeout(() => document.addEventListener('pointerdown', off, true), 0); window.addEventListener('keydown', key, true);
-  pop._off = () => { document.removeEventListener('pointerdown', off, true); window.removeEventListener('keydown', key, true); };
+  /* v14.50 (owner report, phones): the tap that drops a pin also "clicks" the new marker under the finger, which reopened the note before this
+     listener was armed, leaving a stale one that closed the next note on any tap (even on the note box or Save). Arm only while this note is open. */
+  let armed = true; const arm = setTimeout(() => { if (armed) document.addEventListener('pointerdown', off, true); }, 0); window.addEventListener('keydown', key, true);
+  const vv = window.visualViewport, fit = () => { if (!pop.isConnected || !vv) return; const r = pop.getBoundingClientRect(), bot = vv.offsetTop + vv.height - 8;   /* keep it above the on-screen keyboard */
+    if (r.bottom > bot) pop.style.top = Math.max(vv.offsetTop + 8, bot - r.height) + 'px'; };
+  if (vv) vv.addEventListener('resize', fit);
+  pop._off = () => { armed = false; clearTimeout(arm); document.removeEventListener('pointerdown', off, true); window.removeEventListener('keydown', key, true); if (vv) vv.removeEventListener('resize', fit); };
   if (window.innerWidth > 720) ta.focus();            // on phones don't pop the keyboard over the model; tap the box to write a note
 }
 function flyToPin(p) {
@@ -8380,6 +8406,18 @@ function fxModelChanged() {
 }
 
 document.addEventListener('toggle', e => { if (e.target && e.target.matches && e.target.matches('details.grp') && e.target.open) fxCheckHomes(); }, true);
+/* v14.50 (owner report, phones): Advanced viewers opened with sections already open (and loading), below the visible part of the panel.
+   Its sections now start closed: closing the group closes them, and opening it brings its list into view. */
+document.addEventListener('toggle', e => {
+  const d = e.target; if (!d || !d.matches) return;
+  if (d.open && d.matches('details.advgrp > details')) { const g = d.parentElement; if (!g.open) g.open = true; else fxCheckHomes(); return; }   /* opening one of its sections opens the group */
+  if (!d.matches('details.advgrp')) return;
+  if (!d.open) { d.querySelectorAll(':scope > details[open]').forEach(x => { x.open = false; }); return; }
+  if (d.querySelector(':scope > details[open]')) return;   /* opened by a command that also opened one tool: it scrolls there itself */
+  const sc = d.closest('.panel'); if (!sc) return;
+  requestAnimationFrame(() => { const r = d.getBoundingClientRect(), p = sc.getBoundingClientRect(), head = 64;
+    if (r.bottom > p.bottom) sc.scrollBy({ top: Math.min(r.top - p.top - head, r.bottom - p.bottom + 8), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
+}, true);
 /* ---- Mesh check (features/meshcheck.js) ---- */
 defineFeature({ id: 'meshcheck', title: 'Mesh check', file: './features/meshcheck.js', home: 'mcheck', needsModel: true,
   autoLoad: () => { try { return localStorage.getItem('mck.auto') === '1'; } catch { return false; } },
@@ -8498,10 +8536,27 @@ async function bdMineDraw(api) {
 }
 function bdOutside(e) { const p = $('bdPop'); if (p && !p.contains(e.target) && !$('vtBg').contains(e.target)) bdClose(); }
 function bdKey(e) { if (e.key === 'Escape') { e.stopPropagation(); bdClose(); $('vtBg').focus(); } }
+/* v14.50 (owner report): on phones an open bottom panel covered the lower tools (Backdrop, Variants…), so they couldn't be tapped until a refresh.
+   The tool column now ends above whatever panel is open over it, and scrolls if it has to. */
+function vtFit() {
+  const vt = $('vtools'); if (!vt) return;
+  if (document.documentElement.dataset.lay !== 'phone') { if (vt.style.maxHeight) vt.style.maxHeight = ''; return; }
+  const v = vt.getBoundingClientRect(); let lim = window.innerHeight;
+  document.querySelectorAll('.panel').forEach(p => { const r = p.getBoundingClientRect(); if (!r.width || !r.height || getComputedStyle(p).visibility === 'hidden') return;
+    if (r.left < v.right && r.right > v.left && r.top > v.top + 40) lim = Math.min(lim, r.top); });
+  const mh = Math.max(96, Math.floor(lim - v.top - 8)) + 'px'; if (vt.style.maxHeight !== mh) vt.style.maxHeight = mh;
+}
+{ let q = 0; const later = () => { if (!q) q = requestAnimationFrame(() => { q = 0; vtFit(); }); };
+  if (window.ResizeObserver) { const ro = new ResizeObserver(later); document.querySelectorAll('.panel').forEach(p => ro.observe(p)); }
+  window.addEventListener('resize', later); document.addEventListener('transitionend', e => { if (e.target.classList && e.target.classList.contains('panel')) later(); }, true);
+  new MutationObserver(later).observe(document.body, { attributes: true, attributeFilter: ['class'], subtree: false }); later(); }
+let bdOpening = false;
 $('vtBg').onclick = async () => {
   if ($('bdPop')) { bdClose(); return; }
+  if (bdOpening) return;   /* v14.50: a second tap while the backdrop module loads opened two panels */
   if (VTP.open) vtPopClose();
-  const api = await featureLoad('backdrop');
+  let api; bdOpening = true; try { api = await featureLoad('backdrop'); } catch { return; } finally { bdOpening = false; }
+  if ($('bdPop')) return;
   const pop = h('div', { class: 'bdpop', id: 'bdPop', role: 'dialog', 'aria-label': 'Backdrop' },
     h('div', { class: 'bdhd' }, h('b', { text: 'Backdrop' }), h('button', { class: 'btn bdx', 'aria-label': 'Close', title: 'Close', onclick: bdClose }, '✕')),
     h('div', { class: 'bdgrid' }, ...api.LIST.map(b => h('button', { class: 'bdt', 'data-id': b.id, title: b.tip, 'aria-pressed': 'false', onclick: () => { BD.id = b.id; api.apply(b.id); bdSync(); } },

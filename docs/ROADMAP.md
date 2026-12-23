@@ -107,6 +107,8 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 - MP4 export works in Chrome and Edge; Safari and Firefox may get GIF only.
 - Part 18 is the buffer. If time runs short, parts 15–17 go first.
 
+**Phones and tablets (v14.50):** a mobile test run now ships with every release (`tests/mobile.py`, real touch on a phone and a tablet). Fixed in v14.50: pins, tools under an open panel, the camera after a missed touch, Advanced viewers, menus and Settings.
+
 **Later (not in the 7-day plan, kept below):**
 - AR on phones (Phase 6 Part 6).
 - The full version browser (Phase 3 Part 1 extras).
