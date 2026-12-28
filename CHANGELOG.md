@@ -4,6 +4,10 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.51 — 28 Dec 2026
+### Changed
+- **Zoom right into big scenes** (owner request). On a large environment map you can now zoom up to any spot, not just the middle. Scroll or pinch heads for whatever is under the pointer or between your fingers, and zoom goes far closer than before without the close-up being cut away. Settings → **Zoom toward the pointer** turns it off.
+
 ## 14.50 — 23 Dec 2026
 ### Fixed (phones and tablets, owner report and a mobile test run)
 - **Pins:** the note no longer closes when you tap its text box. Save, Cancel and other dialog buttons are 44 px tall on touch screens, and the note stays above the on-screen keyboard.

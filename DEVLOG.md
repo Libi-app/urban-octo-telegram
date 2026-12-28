@@ -4,6 +4,12 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.51 — Zoom into big scenes (owner request)
+- **Cause:** `minDistance` was `dist × 0.02` (50× closer than framing), measured to the orbit centre, which stays in the middle of a map; zoom always headed for it.
+- **Fix:** `minDistance = dist × 0.0005`; `controls.zoomToCursor` (Settings → Zoom toward the pointer, default on); at the start of a zoom (wheel after a 300 ms gap, or a second finger) `zoomPivot()` moves the orbit centre along the view line to the depth of what is under the pointer, so the view doesn't turn and zoom can reach it. `nearFit()` on controls change: near = distance/100, between `dist × 2e-6` and `dist / 200`; Home restores it.
+- **Speed:** the depth test is exact on ordinary meshes and uses the bounding box on a mesh over 250k triangles (an exact test on a 1–2M-triangle mesh took 45–100 ms): wheel handler ≤ 12 ms on 0.5–2M triangles. Startup +3.9 KB.
+- **Test:** new `zoom.py` (8 checks): 2 km map, 2 m hut near an edge — 70 scrolls get within 10 m (was stopped about 50 m away), hut stays under the pointer and inside the clipping planes; Home restores clipping; the setting off heads for the middle. smoke, touchcam, mobile, compose, view45, explode, section, shadows, turntable, artist pass.
+
 ## v14.50 — Phone and tablet fixes (owner report + mobile test run)
 - **Pins (owner: "annotate doesn't work, hard to press Save"):** on touch the drop's tap also fires a click on the new marker under the finger, which reopened the note before its outside-tap listener was armed (setTimeout 0); the stale listener then closed the next note on any tap. The listener now arms only while its note is open; a marker click doesn't reopen its own open note. `html[data-lay] .btn` made every button 32 px: dialog actions (`.macts`, `.pinpop`) are 44 px on `pointer:coarse`. The note follows `visualViewport` to stay above the keyboard; its text is 16 px (no iPhone zoom).
 - **Backdrop (owner: "can't press it, needs refreshing"):** a phone's bottom panel covered the lower half of the tool column. `vtFit()` limits the column to above any open panel (ResizeObserver on `.panel`), and it scrolls. Short landscape screens: the column starts below the top bar. A second tap while backdrop.js loads can't open two panels.

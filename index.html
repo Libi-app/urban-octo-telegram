@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-BGbXU6oE7z2wA+9GH8fPg1/qdWIKtefWh+nVHFZ+O5Q=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-6NHzZo3jzS1lx0f6whnpABuw4jzLY7gpjLdMSvDcnHY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://libi-relay.huangswork.workers.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-BGbXU6oE7z2wA+9GH8fPg1/qdWIKtefWh+nVHFZ+O5Q=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-shGh+9+JHTAraWhXb12pmqlSp4NG/o9Q1+FjzYq/vIM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://libi-relay.huangswork.workers.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
 <meta name="libi-relay" content="wss://libi-relay.huangswork.workers.dev">
 <meta charset="utf-8">
-<meta name="release" content="14.50">
+<meta name="release" content="14.51">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Libi — 3D asset library</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -1931,6 +1931,42 @@ camera.add(headlight); headlight.position.set(0.5, 1, 1);
 scene.add(camera);
 
 const controls = new OrbitControls(camera, renderer.domElement);
+/* v14.51 (owner report: "for huge environment maps I can only zoom in this close"). Zoom went at most 50x closer than the framing
+   distance, always toward the middle of the model. It now goes 2,000x closer, heads for whatever is under the pointer or pinch
+   (Settings → Zoom toward the pointer), and the near clipping plane follows the camera so close-ups aren't cut away. */
+controls.zoomToCursor = true;
+function nearFit() {
+  if (!home || !home.dist) return;
+  const d = camera.position.distanceTo(controls.target), lo = home.dist * 2e-6, hi = home.dist / 200;
+  const want = Math.min(hi, Math.max(lo, d / 100));
+  if (Math.abs(want - camera.near) > camera.near * 0.15) { camera.near = want; camera.updateProjectionMatrix(); }
+}
+controls.addEventListener('change', nearFit);
+/* The orbit centre stays in the middle of a big map, and zoom measures its distance to it, so zooming at a far corner still stopped early.
+   When a zoom starts (scroll or a second finger), the centre moves along the view line to the depth of what is under the pointer:
+   the view doesn't turn, and zoom can now reach that spot. */
+function zoomPivot(cx, cy) {
+  if (!controls.zoomToCursor || currentView !== 'viewer' || !currentModel) return;
+  /* exact test on ordinary meshes; a mesh over 250k triangles uses its box (an exact test there took 45–100 ms, a visible freeze) */
+  const r = renderer.domElement.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height * 2 - 1)), camera);
+  let best = Infinity; const sph = new THREE.Sphere(), box = new THREE.Box3(), pt = new THREE.Vector3(), hits = [];
+  currentModel.traverseVisible(o => { if (!o.isMesh || isOv(o) || !o.geometry) return; const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere();
+    sph.copy(g.boundingSphere).applyMatrix4(o.matrixWorld); if (!ray.ray.intersectsSphere(sph)) return;
+    const tris = (g.index ? g.index.count : (g.attributes.position ? g.attributes.position.count : 0)) / 3;
+    if (tris > 250000) { if (!g.boundingBox) g.computeBoundingBox(); box.copy(g.boundingBox).applyMatrix4(o.matrixWorld); if (ray.ray.intersectBox(box, pt)) best = Math.min(best, pt.distanceTo(ray.ray.origin)); return; }
+    hits.length = 0; o.raycast(ray, hits); for (const h of hits) best = Math.min(best, h.distance); });
+  if (!isFinite(best)) return;
+  const point = ray.ray.at(best, new THREE.Vector3());
+  const fwd = camera.getWorldDirection(new THREE.Vector3()), depth = point.clone().sub(camera.position).dot(fwd), cur = controls.target.clone().sub(camera.position).dot(fwd);
+  if (!(depth > camera.near) || Math.abs(depth - cur) < cur * 0.05) return;
+  controls.target.copy(camera.position).addScaledVector(fwd, depth); controls.update();
+}
+{ let last = 0; const el = renderer.domElement;
+  el.addEventListener('wheel', e => { const t = performance.now(); if (t - last > 300) zoomPivot(e.clientX, e.clientY); last = t; }, { capture: true, passive: true });
+  const fingers = new Map();
+  el.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; fingers.set(e.pointerId, [e.clientX, e.clientY]);
+    if (fingers.size === 2) { const [a, b] = [...fingers.values()]; zoomPivot((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); } }, true);
+  const lift = e => fingers.delete(e.pointerId); window.addEventListener('pointerup', lift, true); window.addEventListener('pointercancel', lift, true); }
 /* v14.50 (owner report: "camera breaks after many swipes, freezing the screen"). A phone sometimes never reports a finger lifting (an edge swipe,
    a notification pulled down, an app switch). The camera then believed a finger was still down and ignored every swipe after it. The first
    finger of a new touch means no other finger is down, so anything left over is cleared before the camera sees it. */
@@ -2092,7 +2128,7 @@ function frameBox(box, move = true, target) {
   let dist = radius / Math.sin(eff / 2) * 0.9;
   home = { pos: target.clone().add(new THREE.Vector3(1, 0.7, 1).normalize().multiplyScalar(dist)), target, dist, size: radius * 2 };
   camera.near = dist / 200; camera.far = dist * 200; camera.updateProjectionMatrix();
-  controls.minDistance = dist * 0.02; controls.maxDistance = dist * 30;
+  controls.minDistance = dist * 0.0005; controls.maxDistance = dist * 30;
   if (move) { camera.position.copy(home.pos); controls.target.copy(target); controls.update(); }
   rebuildHelpers(radius * 2);
   needsRender = shDirty = true;
@@ -5671,7 +5707,7 @@ function tuneAO() {
 }
 
 const SETTINGS_KEY = 'viewer.settings';
-const DEFAULT_SETTINGS = { keepVersions: 5, theme: 'dark', wireColor: '#2ecc71', vtxColor: '#ffd633', edgColor: '#ff9f1a', defUnit: '', shotRes: '2048', shotAlpha: false, shotHelpers: false, preset: 'studio', bg: '#1f2227', hudColor: '#35e0ff', hudColor2: '#8b5cff', wireBright: 0.7, tourOnStart: true };   /* v14.41: tutorial at every startup unless turned off */
+const DEFAULT_SETTINGS = { zoomCursor: true, keepVersions: 5, theme: 'dark', wireColor: '#2ecc71', vtxColor: '#ffd633', edgColor: '#ff9f1a', defUnit: '', shotRes: '2048', shotAlpha: false, shotHelpers: false, preset: 'studio', bg: '#1f2227', hudColor: '#35e0ff', hudColor2: '#8b5cff', wireBright: 0.7, tourOnStart: true };   /* v14.41: tutorial at every startup unless turned off */
 let settings = { ...DEFAULT_SETTINGS };
 function loadSettings() {
   settings = { ...DEFAULT_SETTINGS };
@@ -5706,7 +5742,7 @@ function applyAccent() {
   r.setProperty('--ac1', '#' + a1.getHexString()); r.setProperty('--ac1r', rgb(a1)); r.setProperty('--ac2', '#' + a2.getHexString()); r.setProperty('--ac2r', rgb(a2)); r.setProperty('--ac3r', rgb(a3)); r.setProperty('--accent', '#' + ac.getHexString());
 }
 function applySettings() {
-  applyTheme(); applyHud();
+  applyTheme(); applyHud(); controls.zoomToCursor = settings.zoomCursor !== false;
   $('wireBright').value = settings.wireBright; wireCP.set(settings.wireColor); vtxCP.set(settings.vtxColor); edgCP.set(settings.edgColor);
   $('shotRes').value = settings.shotRes; $('shotAlpha').checked = settings.shotAlpha; $('shotHelpers').checked = settings.shotHelpers; updateShotDims();
   BD.quiet = true; try { bgCP.set(settings.bg); } finally { BD.quiet = false; }   /* the default background; a saved backdrop (v14.30) is put back after this */
@@ -5752,6 +5788,7 @@ function openSettings(focus) { let qh;
     h('div', { class: 'row' }, h('button', { class: 'btn', id: 'offSave', onclick: offlineSaveNow }, 'Save for offline now')),
     h('p', { class: 'hint', text: 'Once saved, Libi opens in this browser without internet. To get an app icon, use your browser’s “Install app” / “Add to Home screen”.' }),
     sec('Help & diagnostics'),
+    h('div', { class: 'row', id: 'zoomCurRow', title: 'Scroll or pinch zooms toward what is under the pointer or between your fingers, so you can zoom right into one corner of a big scene. Off: zoom heads for the centre.' }, h('label', { text: 'Zoom toward the pointer' }), chk(settings.zoomCursor !== false, v => { set('zoomCursor', v); controls.zoomToCursor = v; })),
     h('div', { class: 'row', id: 'tourRow', title: 'A short tutorial of the key features each time Libi starts. Skip closes it for that time only.' }, h('label', { text: 'Show the tutorial at startup' }), chk(settings.tourOnStart, v => set('tourOnStart', v))),
     h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => { close(); welcomeStart(); } }, 'Show the tutorial now'), h('button', { class: 'btn', title: 'Every key and gesture (also the ? key)', onclick: () => { close(); shortcutsOpen(); } }, 'Key binds')),
     h('p', { class: 'hint', text: 'If something looks wrong on a device or browser, copy this and paste it in your report. It lists the device, browser, graphics card, settings and recent errors — no model files or names of your models.' }),
@@ -6873,7 +6910,7 @@ async function loadCompare(id) {
     const u = new THREE.Box3().setFromObject(holder).union(new THREE.Box3().setFromObject(grp)), ctr = u.getCenter(new THREE.Vector3()), r = Math.max(u.getSize(new THREE.Vector3()).length() / 2, 1e-6);
     let dist = r / Math.sin(THREE.MathUtils.degToRad(camera.fov) / 2) * 0.95; if (camera.aspect < 1) dist /= Math.max(camera.aspect, 0.45) * 0.9;
     const pos = ctr.clone().add(new THREE.Vector3(1, 0.7, 1).normalize().multiplyScalar(dist));
-    home = { pos, target: ctr, dist, size: r * 2 }; camera.near = dist / 200; camera.far = dist * 200; camera.updateProjectionMatrix(); controls.minDistance = dist * 0.02; controls.maxDistance = dist * 30;
+    home = { pos, target: ctr, dist, size: r * 2 }; camera.near = dist / 200; camera.far = dist * 200; camera.updateProjectionMatrix(); controls.minDistance = dist * 0.0005; controls.maxDistance = dist * 30;
     rebuildHelpers(r * 2); flyTo(pos, ctr); renderCmpTable(A, b); applyShading(); reapplyPreset();
   } catch (err) { logErr('compare', err); toast('Could not load that asset for comparison.', 'err'); $('cmpSel').value = ''; }
   finally { loading(false); needsRender = shDirty = true; }
