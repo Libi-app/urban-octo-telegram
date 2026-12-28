@@ -4,6 +4,13 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v14.52 — Textures beside a dropped model (owner report, Substance Painter truck)
+- **Cause:** a folder drop / multi-file import passed the pictures as side files, but only files the model links are used. A model that links none (Substance Painter exports: textures per texture set, not written into the FBX/OBJ) stayed grey, and its texture list was empty because nothing was asked for. Zips already connected loose pictures by name (`zipConnect`); folders didn't.
+- **Fix:** `importFiles` remembers each record's group; when the opened model has no textures of its own, its side pictures go through `smartImport(…, { auto: true })` (name matching per material), with a toast saying how many were connected. `parseModel` registers `TGALoader` for formats that link files (OBJ, FBX, DAE, glTF), loaded only then; a linked TGA was skipped before.
+- **Test:** new `foldertex.py` (7): model + loose PBR pictures connected and kept after reopening; an MTL-linked TGA in a sub-folder read and counted; a 3-material model with Substance-named sets (`M142_<set>_BaseColor/Normal/Roughness/Metallic/Height`) — each set on its own material. smoke, imports, textures, zips pass.
+- **14.51 follow-up (CI caught it):** zoom stalled about 20 m short when scrolling without a pause: the orbit centre was measured once, from far away, where a 2 m hut is a pixel and the ground in front of it was hit. It is measured again whenever zoom is about to run out of room (within 3× the closest distance), for scroll and pinch. `zoom.py` now scrolls until close (up to 200) instead of a fixed 70.
+- **Speed:** nothing at startup beyond +1.3 KB; the TGA loader loads only with those formats; the name matching runs once after such an import.
+
 ## v14.51 — Zoom into big scenes (owner request)
 - **Cause:** `minDistance` was `dist × 0.02` (50× closer than framing), measured to the orbit centre, which stays in the middle of a map; zoom always headed for it.
 - **Fix:** `minDistance = dist × 0.0005`; `controls.zoomToCursor` (Settings → Zoom toward the pointer, default on); at the start of a zoom (wheel after a 300 ms gap, or a second finger) `zoomPivot()` moves the orbit centre along the view line to the depth of what is under the pointer, so the view doesn't turn and zoom can reach it. `nearFit()` on controls change: near = distance/100, between `dist × 2e-6` and `dist / 200`; Home restores it.

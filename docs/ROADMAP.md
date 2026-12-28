@@ -111,6 +111,8 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 
 **Big scenes (v14.51):** zoom heads for the pointer and reaches any spot of a large map (owner request).
 
+**Textures beside a model (v14.52):** dropped folders and Substance Painter exports are connected by name; linked TGA textures are read (owner report).
+
 **Later (not in the 7-day plan, kept below):**
 - AR on phones (Phase 6 Part 6).
 - The full version browser (Phase 3 Part 1 extras).

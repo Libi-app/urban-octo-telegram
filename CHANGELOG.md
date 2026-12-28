@@ -4,6 +4,12 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.52 — 28 Dec 2026
+### Fixed
+- **Textures beside a model** (owner report). Dropping a folder, or a model with its pictures, left the model grey when the model file itself links no textures, which is typical of Substance Painter exports. The pictures are now connected by name, each texture set to its own material (base colour, normal, roughness, metallic…), as zip imports already did.
+- **TGA textures** a model links (common in game assets) are read instead of being skipped.
+- **Zoom into big scenes:** steady scrolling no longer stalls short of a small object far away.
+
 ## 14.51 — 28 Dec 2026
 ### Changed
 - **Zoom right into big scenes** (owner request). On a large environment map you can now zoom up to any spot, not just the middle. Scroll or pinch heads for whatever is under the pointer or between your fingers, and zoom goes far closer than before without the close-up being cut away. Settings → **Zoom toward the pointer** turns it off.

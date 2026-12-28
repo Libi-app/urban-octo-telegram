@@ -1,1 +1,1 @@
-{"release": "14.51", "note": "Zoom right into big scenes: zoom heads for what is under the pointer and goes much closer."}
+{"release": "14.52", "note": "Drop a model with its textures beside it (a folder, Substance Painter exports): they are connected by name. TGA textures are read."}

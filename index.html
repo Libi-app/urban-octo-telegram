@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-BGbXU6oE7z2wA+9GH8fPg1/qdWIKtefWh+nVHFZ+O5Q=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-shGh+9+JHTAraWhXb12pmqlSp4NG/o9Q1+FjzYq/vIM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://libi-relay.huangswork.workers.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-BGbXU6oE7z2wA+9GH8fPg1/qdWIKtefWh+nVHFZ+O5Q=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-58/Eukwvp9KNRc3bdrnAfjDsvR+kpwQMzvUR/UvV/xw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://libi-relay.huangswork.workers.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
 <meta name="libi-relay" content="wss://libi-relay.huangswork.workers.dev">
 <meta charset="utf-8">
-<meta name="release" content="14.51">
+<meta name="release" content="14.52">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Libi — 3D asset library</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -1961,9 +1961,12 @@ function zoomPivot(cx, cy) {
   if (!(depth > camera.near) || Math.abs(depth - cur) < cur * 0.05) return;
   controls.target.copy(camera.position).addScaledVector(fwd, depth); controls.update();
 }
-{ let last = 0; const el = renderer.domElement;
-  el.addEventListener('wheel', e => { const t = performance.now(); if (t - last > 300) zoomPivot(e.clientX, e.clientY); last = t; }, { capture: true, passive: true });
-  const fingers = new Map();
+{ let last = 0; const el = renderer.domElement, fingers = new Map();
+  const tight = () => camera.position.distanceTo(controls.target) < controls.minDistance * 3;   /* about to run out of room: measure again (what was a pixel away may now be big) */
+  el.addEventListener('wheel', e => { const t = performance.now(); if (t - last > 300 || (e.deltaY < 0 && tight())) zoomPivot(e.clientX, e.clientY); last = t; }, { capture: true, passive: true });
+  let lastPinch = 0;
+  el.addEventListener('pointermove', e => { if (e.pointerType !== 'touch' || !fingers.has(e.pointerId)) return; fingers.set(e.pointerId, [e.clientX, e.clientY]);
+    const t = performance.now(); if (fingers.size === 2 && t - lastPinch > 200 && tight()) { lastPinch = t; const [a, b] = [...fingers.values()]; zoomPivot((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); } }, true);
   el.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; fingers.set(e.pointerId, [e.clientX, e.clientY]);
     if (fingers.size === 2) { const [a, b] = [...fingers.values()]; zoomPivot((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); } }, true);
   const lift = e => fingers.delete(e.pointerId); window.addEventListener('pointerup', lift, true); window.addEventListener('pointercancel', lift, true); }
@@ -2324,6 +2327,8 @@ async function parseModel(main, side = [], job = null) {
     map.set(base(f.name), u); urlInfo.set(u, { name: f.name, bytes: f.size });
   }
   const manager = new THREE.LoadingManager();
+  /* v14.52: a TGA texture the model links (common in game assets) was skipped with no word; it is read now. Loaded only for formats that link files. */
+  if (['obj', 'fbx', 'dae', 'gltf'].includes(ext(main.name))) { try { const { TGALoader } = await import('three/addons/loaders/TGALoader.js'); manager.addHandler(/\.tga$/i, new TGALoader(manager)); } catch (err) { logErr('TGA loader', err); } }
   const missing = new Map(), decodeSafe = t => { try { return decodeURIComponent(t); } catch { return t; } };
   const kindOf = n => { const x = ext(n); return IMG_EXT.includes(x) ? 'texture' : x === 'mtl' ? 'mtl' : 'resource'; };
   let pending = 0; const waiters = [];
@@ -2905,12 +2910,12 @@ async function importFiles(fileList, opts = {}) {
     if (free != null && tot * 1.2 > free && !(await confirmBox('Not enough storage space?', `These files need about ${fmtBytes(tot)}, but only ${fmtBytes(Math.max(0, free))} of browser storage is free. The model will open, but it may not be saved to your library.`, 'Try anyway'))) return;
   }
   importing = true;
-  const fromViewer = currentView === 'viewer', added = [], errors = [];
+  const fromViewer = currentView === 'viewer', added = [], errors = [], groupOf = new Map();
   try {
     for (let i = 0; i < groups.length; i++) {
       const label = `Importing ${i + 1} of ${groups.length}: ${groups[i].main.name}`;
       loading(true, label); await nextFrame();
-      try { const rec = await importOne(groups[i], label); if (groups[i].zip) await zipDetails(rec, groups[i].zip); added.push(rec); }
+      try { const rec = await importOne(groups[i], label); if (groups[i].zip) await zipDetails(rec, groups[i].zip); added.push(rec); groupOf.set(rec, groups[i]); }
       catch (err) { const m = err && err.message ? err.message : String(err); errors.push(`${groups[i].main.name}: ${m}`); if (/^(Cancelled|Stopped after)/.test(m)) { if (i < groups.length - 1) errors.push(`${groups.length - 1 - i} more not imported`); break; } }
     }
   } finally { importing = false; loading(false); }
@@ -2921,6 +2926,14 @@ async function importFiles(fileList, opts = {}) {
     if (!opts.quiet) await openAsset(added[added.length - 1].id);          // v9.5: a new import opens straight away (not the first-run sample: v14.3)
     const zg = zipGroups.length ? groups.find(g => g.zip && g.zip.rec === added[added.length - 1]) : null;
     if (zg && !opts.quiet) await zipConnect(zg.zip);
+    /* v14.52 (owner report): a dropped folder or several files: when the model links none of its textures, the pictures that came with it
+       are connected by name, as a zip's already were (base colour, normal, roughness…). */
+    const last = added[added.length - 1], lg = groupOf.get(last);
+    if (!opts.quiet && lg && !lg.zip && !(last.textures > 0) && currentAsset && currentAsset.id === last.id) {
+      const pics = lg.side.filter(f => IMG_EXT.includes(ext(f.name)) && ext(f.name) !== 'tga');
+      if (pics.length) { let n = 0; try { n = await smartImport(pics, { auto: true }) || 0; } catch (err) { logErr('folder textures', err); }
+        if (n && !errors.length) { toast(`Imported “${last.name}” and connected ${plural(n, 'texture')} from beside it by name. Check them in Material.`, 'ok', 8000); return; } }
+    }
     if (zipGroups.length && !opts.quiet && !errors.length) { zipSummary(zipGroups.map(g => g.zip).filter(z => z.rec)); return; }
   }
   /* v14.16: one model imported under the same file name as a model already here: offer to make it a new version of that one */

@@ -11,9 +11,10 @@ MAP = """(async () => { const V = window.__viewer, T = await import('three'); co
   V.testShow(g, 'map'); await new Promise(r => setTimeout(r, 800)); return V.controls.minDistance; })()"""
 HUT = "(() => { const V = window.__viewer, T = V.camera.position.constructor; const p = new T(620, 1, 380); const s = p.clone().project(V.camera); const r = V.renderer.domElement.getBoundingClientRect(); return [r.left + (s.x + 1) / 2 * r.width, r.top + (1 - s.y) / 2 * r.height, V.camera.position.distanceTo(p), V.camera.near, V.controls.minDistance]; })()"
 
-async def zoom_in(pg, n):
+async def zoom_in(pg, n, stop=None):
     for _ in range(n):
         h = await pg.evaluate(HUT)
+        if stop and h[2] < stop: break   # slow runners cover less per scroll: keep going until close
         await pg.mouse.move(h[0], h[1]); await pg.mouse.wheel(0, -240); await pg.wait_for_timeout(40)
     await pg.wait_for_timeout(600); return await pg.evaluate(HUT)
 
@@ -28,8 +29,8 @@ async def main():
         dist = await pg.evaluate(MAP)
         h0 = await pg.evaluate(HUT)
         ok('a 2 km map frames whole (the 2 m hut starts far away)', h0[2] > 500, h0)
-        h1 = await zoom_in(pg, 70)
-        ok('zooming at the hut gets within 10 m of it (was stopped at about 50 m)', h1[2] < 10, h1)
+        h1 = await zoom_in(pg, 200, stop=8)
+        ok('zooming at the hut gets within 10 m of it (was stopped at about 50 m, however long you scrolled)', h1[2] < 10, h1)
         ok('…and the hut is still under the pointer, on screen', 0 < h1[0] < 1280 and 0 < h1[1] < 800, h1)
         ok('the near clipping plane follows the camera in (close-ups aren’t cut away)', h1[3] < 0.2, h1[3])
         vis = await pg.evaluate("(() => { const V = window.__viewer, T = V.camera.position.constructor; const p = new T(620, 1, 380); const s = p.clone().project(V.camera); return s.z > -1 && s.z < 1; })()")
