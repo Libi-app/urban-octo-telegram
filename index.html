@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-BGbXU6oE7z2wA+9GH8fPg1/qdWIKtefWh+nVHFZ+O5Q=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-58/Eukwvp9KNRc3bdrnAfjDsvR+kpwQMzvUR/UvV/xw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://libi-relay.huangswork.workers.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-Hw9SrgBQC9mx1GuLjZtOTuWnfQi/FUexBb8j2/WG2eo=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-sRG8MOF8KufLyQtQTkN92Wp21iwcLQzxlrp2n/9xG5I='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://libi-relay.huangswork.workers.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
 <meta name="libi-relay" content="wss://libi-relay.huangswork.workers.dev">
 <meta charset="utf-8">
-<meta name="release" content="14.52">
+<meta name="release" content="14.53">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Libi — 3D asset library</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -35,7 +35,7 @@
   "./features/command-search.js": "./features/command-search.js?v=qTTf2TeKAZ",
   "./features/compose.js": "./features/compose.js?v=hvfdBbdcho",
   "./features/explode.js": "./features/explode.js?v=dy88iRZj5F",
-  "./features/export.js": "./features/export.js?v=5mLUbQNbjf",
+  "./features/export.js": "./features/export.js?v=oWuJiENCaw",
   "./features/link.js": "./features/link.js?v=TaMSCnQ5mJ",
   "./features/meshcheck.js": "./features/meshcheck.js?v=LAJ9IE5AV2",
   "./features/readymade.js": "./features/readymade.js?v=fBi5A4Hxwo",
@@ -44,7 +44,7 @@
   "./features/turntable.js": "./features/turntable.js?v=TaMPSodACp",
   "./features/variants.js": "./features/variants.js?v=T1r3IAzV2h",
   "./features/vdiff.js": "./features/vdiff.js?v=R8QPsS3pgz",
-  "./features/versions.js": "./features/versions.js?v=naJ9ZBvl63",
+  "./features/versions.js": "./features/versions.js?v=0sXUvZMWx7",
   "./features/welcome.js": "./features/welcome.js?v=1RVpBa6ZTl",
   "./workers/fbx.js": "./workers/fbx.js?v=tijvutFgk9",
   "./workers/gif.js": "./workers/gif.js?v=AxgyJegYJs",
@@ -75,7 +75,7 @@
   "./features/command-search.js": "sha256-qTTf2TeKAZE5Pph3/UliTSgwz+GGhc/dmS8qrkEllFE=",
   "./features/compose.js": "sha256-hvf/dBbdchoY2/H7g4y4oyDtVSRyW5GSSPd/8PbWvO8=",
   "./features/explode.js": "sha256-dy88iRZj5FDwcBaJ5BcN4dYIwD8oiZBlmBcgUprYQYo=",
-  "./features/export.js": "sha256-5mLUbQNbjf3Dt5rZRS19tLtBP/luh8tS8tpTYBX5uqo=",
+  "./features/export.js": "sha256-oW/uJiENCawGaXNrRTJKn9DGhL4f1yZKdGqkPO5oO3s=",
   "./features/link.js": "sha256-TaMSCnQ5mJfuYMPCLC1HjjAdjflh03mvx991HAjthRk=",
   "./features/meshcheck.js": "sha256-LAJ9IE5AV2PE125HRCvb0VMrmqsJM7tHeAJtufUohk4=",
   "./features/readymade.js": "sha256-fBi5A4Hxwo2dQNS73mdqO3uB/kp6ZFXR3pEEGF12hs8=",
@@ -84,7 +84,7 @@
   "./features/turntable.js": "sha256-TaM+PS+odACpIoCMOtynMoZeV4x5lZxZA0OhudMZa5o=",
   "./features/variants.js": "sha256-T1r3IAzV2hZNhg5kxli5/XjO4RizvAH7+da5PWCRyFY=",
   "./features/vdiff.js": "sha256-R8QPsS3pgzvNevf0NXMMyIqKTKttjqbpXBW/cNab5Hs=",
-  "./features/versions.js": "sha256-naJ9ZBvl6+3qbyIzjl5FIjvlZGmIbW0D0bTDKOL7U4s=",
+  "./features/versions.js": "sha256-0sXUvZMWx7lsizqCCSK7GGeJ6YL4ZlV8JFaCt2E7Dxs=",
   "./features/welcome.js": "sha256-1RVpBa6ZTlNxuuSJPcPboApu+3E+ISDvsuoCCht5lX0=",
   "./vendor/three/build/three.core.js": "sha256-YT43D3Zjj974OSZkK/JW3JYVaEki3hzh9jqFg+XXhXg=",
   "./vendor/three/build/three.module.js": "sha256-EE9WFFiZciCUVWSQ14eq4GF8wvwzgvMd8C1yTqGu40E=",
@@ -168,7 +168,7 @@
   "./features/command-search.js?v=qTTf2TeKAZ": "sha256-qTTf2TeKAZE5Pph3/UliTSgwz+GGhc/dmS8qrkEllFE=",
   "./features/compose.js?v=hvfdBbdcho": "sha256-hvf/dBbdchoY2/H7g4y4oyDtVSRyW5GSSPd/8PbWvO8=",
   "./features/explode.js?v=dy88iRZj5F": "sha256-dy88iRZj5FDwcBaJ5BcN4dYIwD8oiZBlmBcgUprYQYo=",
-  "./features/export.js?v=5mLUbQNbjf": "sha256-5mLUbQNbjf3Dt5rZRS19tLtBP/luh8tS8tpTYBX5uqo=",
+  "./features/export.js?v=oWuJiENCaw": "sha256-oW/uJiENCawGaXNrRTJKn9DGhL4f1yZKdGqkPO5oO3s=",
   "./features/link.js?v=TaMSCnQ5mJ": "sha256-TaMSCnQ5mJfuYMPCLC1HjjAdjflh03mvx991HAjthRk=",
   "./features/meshcheck.js?v=LAJ9IE5AV2": "sha256-LAJ9IE5AV2PE125HRCvb0VMrmqsJM7tHeAJtufUohk4=",
   "./features/readymade.js?v=fBi5A4Hxwo": "sha256-fBi5A4Hxwo2dQNS73mdqO3uB/kp6ZFXR3pEEGF12hs8=",
@@ -177,7 +177,7 @@
   "./features/turntable.js?v=TaMPSodACp": "sha256-TaM+PS+odACpIoCMOtynMoZeV4x5lZxZA0OhudMZa5o=",
   "./features/variants.js?v=T1r3IAzV2h": "sha256-T1r3IAzV2hZNhg5kxli5/XjO4RizvAH7+da5PWCRyFY=",
   "./features/vdiff.js?v=R8QPsS3pgz": "sha256-R8QPsS3pgzvNevf0NXMMyIqKTKttjqbpXBW/cNab5Hs=",
-  "./features/versions.js?v=naJ9ZBvl63": "sha256-naJ9ZBvl6+3qbyIzjl5FIjvlZGmIbW0D0bTDKOL7U4s=",
+  "./features/versions.js?v=0sXUvZMWx7": "sha256-0sXUvZMWx7lsizqCCSK7GGeJ6YL4ZlV8JFaCt2E7Dxs=",
   "./features/welcome.js?v=1RVpBa6ZTl": "sha256-1RVpBa6ZTlNxuuSJPcPboApu+3E+ISDvsuoCCht5lX0=",
   "./workers/fbx.js?v=tijvutFgk9": "sha256-tijvutFgk9ImaWQEY6il1Uys4Xh66bvLppxAzqLy6cI=",
   "./workers/gif.js?v=AxgyJegYJs": "sha256-Axg/yJegYJsDNKR+uR4iIVJcRwQMTCM2Wmbu2Qr56B0=",
@@ -772,6 +772,7 @@ body.rzing{cursor:ew-resize;user-select:none;-webkit-user-select:none}body.rzing
 #library .badge{background:rgba(var(--ac1r),.9);color:#08141f;border-radius:6px}
 #library .lrow{background:rgba(10,15,22,.55);border-radius:6px}#library .lrow:hover{background:rgba(var(--ac1r),.16);border-color:transparent}
 .steamhome{display:flex;flex-direction:column;gap:24px}
+.copynote{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;border-radius:10px;background:var(--acc-soft,rgba(53,224,255,.08));border:1px solid var(--accent);font-size:13px}.copynote span{flex:1;min-width:200px}   /* v14.53 */
 .shero{position:relative;min-height:300px;border-radius:8px;overflow:hidden;display:flex;align-items:flex-end;background:#101820;box-shadow:0 16px 44px rgba(0,0,0,.55);isolation:isolate}
 .shero .hbg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(30px) brightness(.55) saturate(1.35);z-index:-2}
 .shero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,18,26,.95) 0%,rgba(11,18,26,.55) 55%,rgba(11,18,26,.15) 100%),linear-gradient(0deg,rgba(11,18,26,.7),transparent 45%);z-index:-1}
@@ -1480,6 +1481,7 @@ body.in-comp #measBtn,body.in-comp #pinBtn,body.in-comp #toolClear,body.in-comp 
 body.in-comp:not(.comp-sc) .cpanel{display:none!important}   /* v14.42 (owner request): the scene panel is the right toolbar's Scene section, so the view stays clear when it's closed */body.in-comp #panel .tabs>[data-tab]:not([data-tab=light]){display:none!important}
 body.in-comp .cpanel{right:calc(var(--railR,0px) + 12px)}body.in-comp.comp-lg .cpanel{right:calc(var(--panelW,400px) + 12px)}
 html[data-lay=phone] body.in-comp.comp-lg .cpanel{display:none}
+.xfdetail{margin:4px 0 10px}.xftex{display:flex;align-items:center;gap:8px;margin:10px 0 2px;font-size:13px}   /* v14.53 export: detail and textures */
 .xfgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:6px 0 4px}.xf{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--text);font:inherit;cursor:pointer}.xf b{font-size:15px}.xf small{opacity:.6;font-size:11px}.xf:hover{border-color:rgba(var(--ac1r),.5)}.xf.on{border-color:var(--ac1);background:rgba(var(--ac1r),.14);box-shadow:0 0 0 1px var(--ac1) inset}.xfnote{min-height:2.6em;margin:6px 0 0}html[data-lay=phone] .xfgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
 details.advgrp{margin-top:6px}details.advgrp>summary{display:flex;align-items:center;justify-content:space-between;list-style:none}details.advgrp>summary::-webkit-details-marker{display:none}details.advgrp>summary::before{content:none!important}
 details.advgrp>summary::after{content:'';width:8px;height:8px;margin-right:4px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .18s;opacity:.75}details.advgrp[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
@@ -1685,7 +1687,7 @@ html[data-lay=phone] .cpanel .cic{width:34px;height:34px}html[data-lay=phone] .c
   <div id="pfDetailBox" hidden>
     <div class="row"><label>Model detail</label><span class="seg" id="pfDetail"><button data-v="orig">Original</button><button data-v="opt">Optimized</button></span></div>
     <p class="hint" id="pfDetailInfo"></p>
-    <div class="row"><button class="btn" id="pfOptNow" hidden>Make an optimized copy</button><button class="btn" id="pfFree" hidden>Delete original, keep only optimized…</button></div>
+    <div class="row"><button class="btn" id="pfOptNow" hidden>Make an optimized copy</button><button class="btn" id="pfExpOpt" hidden title="Download the optimized model as a file. The original stays in your library.">Export optimized…</button><button class="btn" id="pfFree" hidden>Delete original, keep only optimized…</button></div>
   </div>
     <div class="row"><label for="pfMode">Graphics quality</label><select id="pfMode"><option value="auto">Auto (this device)</option><option value="light">Low — older phones</option><option value="balanced">Medium</option><option value="quality">High</option></select></div>
     <div class="row"><label for="pfLod">Smart detail (simplify distant heavy meshes)</label><span class="sw2"><input type="checkbox" id="pfLod" checked><i></i></span></div>
@@ -2886,6 +2888,48 @@ function unpackObj(r, mtl) {
   }
   return grp;
 }
+const pluralW = (n, one, many) => `${fmtN(n)} ${n === 1 ? one : many}`;
+/* v14.53: two stored models hold byte-for-byte the same files */
+async function sameStoredFiles(idA, idB) {
+  try { const [x, y] = await Promise.all([db.get('blobs', idA), db.get('blobs', idB)]); if (!x || !y || x.files.length !== y.files.length) return false;
+    const key = r => r.files.map(f => f.name.toLowerCase() + ':' + (f.data ? (f.data.byteLength ?? f.data.size) : f.blob ? f.blob.size : 0)).sort().join('|');
+    if (key(x) !== key(y)) return false;
+    const dig = async r => { const parts = []; for (const f of [...r.files].sort((p, q) => p.name.localeCompare(q.name))) { const d = f.data || f.blob; const buf = d instanceof Blob ? await d.arrayBuffer() : d; parts.push(new Uint8Array(await crypto.subtle.digest('SHA-256', buf)).join(',')); } return parts.join('|'); };
+    return (await dig(x)) === (await dig(y));
+  } catch (e) { logErr('same files', e); return false; }
+}
+/* what one copy had (collections, favourite, tags, pins count as data elsewhere) carries over to the model it joins */
+function mergeMeta(into, from) {
+  into.collectionIds = [...new Set([...(into.collectionIds || []), ...(from.collectionIds || [])])];
+  if (from.favorite) into.favorite = true;
+  if (from.tags && from.tags.length) into.tags = [...new Set([...(into.tags || []), ...from.tags])];
+  if ((from.lastOpenedAt || 0) > (into.lastOpenedAt || 0)) into.lastOpenedAt = from.lastOpenedAt;
+}
+/* v14.53: models in the library that are copies of each other (same file name): identical ones become one, changed ones become
+   versions of one model, oldest first so the newest file is the one shown */
+function copyGroups() {
+  const G = new Map(); lib.assets.forEach(a => { if (MEM_ONLY.has(a.id) || !a.mainName) return; const k = a.mainName.toLowerCase(); (G.get(k) || G.set(k, []).get(k)).push(a); });
+  return [...G.values()].filter(g => g.length > 1).map(g => g.sort((p, q) => (p.importedAt || 0) - (q.importedAt || 0)));
+}
+async function combineCopies(groups = copyGroups()) {
+  if (!groups.length) { toast('No copies to combine: every model in the library is there once.', 'info', 4000); return 0; }
+  const n = groups.reduce((t, g) => t + g.length - 1, 0), vers = settings.keepVersions > 0;
+  const ok = await confirmBox(`Combine ${pluralW(n, 'copy', 'copies')}?`, `${plural(groups.length, 'model')} ${groups.length === 1 ? 'is' : 'are'} in your library more than once: ${groups.slice(0, 4).map(g => '“' + g[0].name + '”').join(', ')}${groups.length > 4 ? '…' : ''}. Identical copies become one. Copies with changes become versions of one model (newest shown, the rest under Versions).${vers ? '' : ' Earlier versions are switched off in Settings, so only identical copies are combined.'} Collections, favourites and tags are kept.`, 'Combine');
+  if (!ok) return 0;
+  const api = vers ? await featureLoad('versions') : null; let done = 0, kept = 0;
+  loading(true, 'Combining copies…');
+  try {
+    for (const g of groups) { const target = g[0];
+      for (const o of g.slice(1)) {
+        loading(true, `Combining copies of “${target.name}”…`);
+        if (await sameStoredFiles(target.id, o.id)) { mergeMeta(target, o); await saveAsset(target); await histQuietRun(() => removeAssets([o])); done++; }
+        else if (api) { mergeMeta(target, o); await saveAsset(target); if (await api.fold(target.id, o.id, { quiet: true, noOpen: true })) done++; else kept++; }
+        else kept++;
+      } }
+  } finally { loading(false); renderLibrary(); }
+  toast(`Combined ${pluralW(done, 'copy', 'copies')}.` + (kept ? ` ${pluralW(kept, 'copy', 'copies')} kept as ${kept === 1 ? 'it was' : 'they were'}.` : ''), 'ok', 6000);
+  return done;
+}
 async function importFiles(fileList, opts = {}) {
   const files = [...fileList];                       // copy before the input is reset
   console.info('[import] files received:', files.map(f => f.name + ' (' + f.size + ')'));
@@ -2938,7 +2982,15 @@ async function importFiles(fileList, opts = {}) {
   }
   /* v14.16: one model imported under the same file name as a model already here: offer to make it a new version of that one */
   const twin = added.length === 1 && !opts.quiet ? lib.assets.find(x => x.id !== added[0].id && (x.mainName || '').toLowerCase() === (added[0].mainName || '').toLowerCase() && !MEM_ONLY.has(x.id)) : null;
-  if (twin && !errors.length) { toast(`“${added[0].mainName}” is already in your library.`, 'info', 12000, { label: `Make it a new version of “${twin.name}”`, fn: () => featureLoad('versions').then(api => api.fold(twin.id, added[0].id)) }); return; }
+  /* v14.53 (owner: "multiple copies of the same model clog the Library"): the same file again opens the one already here; a changed
+     file with the same name becomes its newest version (the previous one stays under Versions), with a way back to two models. */
+  if (twin && !errors.length) {
+    const nw = added[0];
+    if (await sameStoredFiles(twin.id, nw.id)) { mergeMeta(twin, nw); await histQuietRun(() => removeAssets([nw])); await saveAsset(twin); renderLibrary(); await openAsset(twin.id); toast(`“${twin.name}” is already in your library, so it wasn’t added again. Opened it.`, 'info', 6000); return; }
+    if (settings.keepVersions > 0) { const api = await featureLoad('versions'); mergeMeta(twin, nw); await saveAsset(twin);
+      if (await api.fold(twin.id, nw.id, { quiet: true })) { toast(`“${twin.name}” was already here, so this file is now its version ${twin.version}. The previous one is under Versions.`, 'ok', 12000, { label: 'Keep as a separate model', fn: () => api.separate(twin.id) }); return; } }
+    toast(`“${nw.mainName}” is already in your library.`, 'info', 12000, { label: `Make it a new version of “${twin.name}”`, fn: () => featureLoad('versions').then(api => api.fold(twin.id, nw.id)) }); return;
+  }
   const stopped = errors.filter(m => /: Cancelled\.$/.test(m)), real = errors.filter(m => !/: Cancelled\.$/.test(m) && !/ more not imported$/.test(m));
   if (real.length) toast(`Import problem — ${real.join(' | ')}`, 'err', 12000);
   else if (stopped.length) toast('Import cancelled.' + (added.length ? ` ${plural(added.length, 'model')} imported before that.` : ''), 'info', 4000);
@@ -5396,9 +5448,30 @@ async function assetObject(a) {
   const files = rec.files.map(f => new File([f.data || f.blob], f.name, { type: f.type })), main = files.find(f => f.name === a.mainName) || files[0];
   const { obj, anims } = await jobRun(j => parseModel(main, files.filter(f => f !== main), j)); if (anims && anims.length) obj.animations = anims; obj.name = a.name; return obj;
 }
+/* v14.53 (owner): the optimized copy as a file, without deleting the original. The model opens in the Viewer (its optimized copy is
+   stored with it, so this is quick), the optimized parts are swapped in only while the file is written, then put back. */
+async function exportOptimized(a, fmt) {
+  const api = await featureLoad('export');
+  if (!fmt) { if (!(await licenceGate([a], 'file'))) return; fmt = await api.pick(`Export optimized “${a.name}”`, 'The optimized model as a file. The original stays in your library.'); if (!fmt) return; }
+  if (!currentAsset || currentAsset.id !== a.id) { await openAsset(a.id); }
+  loading(true, 'Getting the optimized copy ready…');
+  try {
+    for (let t = 0; t < 600 && OPT.state === 'building'; t++) await new Promise(r => setTimeout(r, 100));
+    if (OPT.state !== 'ready' || !currentAsset || currentAsset.id !== a.id) throw new Error('this model has no optimized copy right now. Open it and make one under View → Advanced viewers → Performance.');
+    loading(true, 'Exporting the optimized ' + a.name);
+    const swapped = []; fxEmit('beforeExport');
+    try { OPT.entries.forEach(e => { if (e.geo && e.mesh.geometry === e.orig) { e.mesh.geometry = e.geo; swapped.push(e); } });
+      const r = await api.exportAs(fmt, currentModel, a.name + ' (optimized)', a.unit || DEFAULT_UNIT[a.ext] || 'm');
+      await downloadBlob(r.filename, r.blob); toast(`Exported “${r.filename}” (${fmtBytes(r.blob.size)}, ${Math.round(OPT.shown).toLocaleString('en-US')} triangles). The original is still in your library.`, 'ok', 6000); return r; }
+    finally { swapped.forEach(e => { if (e.mesh.geometry === e.geo) e.mesh.geometry = e.orig; }); needsRender = true; }
+  } catch (e) { logErr('export optimized', e); toast('Could not export: ' + (e && e.message ? e.message : e), 'err', 8000); }
+  finally { loading(false); }
+}
 async function exportAsset(a) {
   const api = await featureLoad('export'); if (!(await licenceGate([a], 'file'))) return;
-  const fmt = await api.pick(`Export “${a.name}”`, 'Pick a format. The file is made on this device and downloaded.'); if (!fmt) return;
+  const hasOpt = a.optTris && a.optTris < (a.tris || 0) * 0.9;   /* v14.53: an optimized copy can be exported too; the original stays */
+  const pk = await api.pick(`Export “${a.name}”`, 'Pick a format. The file is made on this device and downloaded.', hasOpt ? { detail: { orig: a.tris, opt: a.optTris } } : {}); if (!pk) return;
+  const fmt = hasOpt ? pk.fmt : pk; if (hasOpt && pk.detail === 'opt') return exportOptimized(a, fmt);
   let obj = null; loading(true, 'Exporting ' + a.name);
   try { obj = await assetObject(a); const r = await api.exportAs(fmt, obj, a.name, a.unit || DEFAULT_UNIT[a.ext] || 'm'); await downloadBlob(r.filename, r.blob); toast(`Exported “${r.filename}” (${fmtBytes(r.blob.size)}).`, 'ok', 4000); return r; }
   catch (e) { logErr('export', e); toast('Could not export: ' + (e && e.message ? e.message : e), 'err', 8000); }
@@ -5459,6 +5532,8 @@ function steamHome(host) {
   const opened = A.filter(x => x.lastOpenedAt).sort((p, q) => q.lastOpenedAt - p.lastOpenedAt), added = [...A].sort((p, q) => q.importedAt - p.importedAt);
   const dp = dashParts();
   host.append(heroBanner(opened[0] || added[0]), dp.strip);
+  { const cg = copyGroups(); if (cg.length) { const n = cg.reduce((t, g) => t + g.length - 1, 0);   /* v14.53: copies of the same model, one tap to combine */
+    host.append(h('div', { class: 'copynote' }, h('span', { text: `${plural(cg.length, 'model')} ${cg.length === 1 ? 'is' : 'are'} in your library more than once (${pluralW(n, 'extra copy', 'extra copies')}).` }), h('button', { class: 'btn primary', id: 'combineBtn', onclick: () => combineCopies() }, 'Combine copies'))); } }
   [shelf('Recently opened', opened.slice(0, 14), 'recent'), shelf('Favorites', A.filter(x => x.favorite).slice(0, 14), 'fav')].forEach(e => e && host.append(e));
   host.append(dp.cols);
 }
@@ -7834,7 +7909,7 @@ function perfDetailUI() {
   $('pfDetailInfo').textContent = st === 'building' ? 'Optimizing… the original is shown until the optimized version is ready.'
     : st === 'replaced' ? `The original was deleted to save space${OPT.rec && OPT.rec.origSize ? ' (' + fmtBytes(OPT.rec.origSize) + ' freed)' : ''}. “Original” shows the screenshot taken before deleting${OPT.rec && OPT.rec.origTris ? ' (' + fmt(OPT.rec.origTris) + ' triangles)' : ''}.`
     : `Original ${fmt(PERF.total)} triangles · Optimized ${fmt(OPT.shown)} (${Math.round(100 * OPT.shown / Math.max(1, PERF.total))}%). Exports use the original until you delete it.`;
-  const fr = $('pfFree'); if (fr) fr.hidden = !(st === 'ready' && currentAsset);
+  const fr = $('pfFree'); if (fr) fr.hidden = !(st === 'ready' && currentAsset); { const xo = $('pfExpOpt'); if (xo) xo.hidden = !(st === 'ready' && currentAsset); }
   let im = $('optShot'); if (!im) { im = document.createElement('img'); im.id = 'optShot'; im.alt = 'Original (screenshot)'; stage.appendChild(im); const cap = document.createElement('div'); cap.id = 'optShotCap'; cap.textContent = 'Original — screenshot taken before it was deleted'; stage.appendChild(cap); }
   const showShot = st === 'replaced' && PERF.view === 'orig' && !!OPT.shotUrl; if (showShot && im.dataset.u !== OPT.shotUrl) { im.src = OPT.shotUrl; im.dataset.u = OPT.shotUrl; }
   im.classList.toggle('on', showShot); $('optShotCap').classList.toggle('on', showShot);
@@ -7962,6 +8037,7 @@ $('pfKeep').oninput = e => { $('pfKeepV').textContent = e.target.value + '%'; };
 $('pfKeep').onchange = e => { PERF.keep = +e.target.value / 100; perfSave(); perfRebuild(); };
 $('pfReopt').onclick = () => perfReopt(OPT.state === 'ready'); $('pfOptNow').onclick = () => perfReopt(true);
 $('pfFree').onclick = () => perfReplace();
+$('pfExpOpt').onclick = () => currentAsset && exportOptimized(currentAsset);
 document.querySelectorAll('#pfDetail button').forEach(b => { b.onclick = () => { if (!b.disabled) perfSetView(b.dataset.v); }; });
 $('pfAdapt').onchange = e => { PERF.adapt = e.target.checked; perfSave(); if (!PERF.adapt) { PERF.scale = 1; perfApplyRatio(); } };
 typeof setInterval === 'function' && setInterval(() => { const g = document.querySelector('details[data-g=perf]'); if (!g || !g.open || !g.offsetParent) return; perfUI(); }, 1000);
@@ -8208,6 +8284,8 @@ LC.register({ id: 'revert', group: 'Materials', where: ['viewer'], kind: 'edit',
 LC.register({ id: 'textures', group: 'Materials', where: ['viewer'], kind: 'read', title: 'Smart texture import…', summary: 'Pick texture files; Libi sorts them into the right materials and shows you before applying.', available: lcNeedAsset,
   run: () => { impMode = 'smart'; $('impInput').click(); return { title: 'Smart texture import', items: [], note: 'Choose the texture files in the window that opened. Libi shows its plan before anything is applied, and “Revert last material change” takes it back.' }; } });
 /* ---- Library tools ---- */
+LC.register({ id: 'combine', group: 'Organise', where: ['lib'], kind: 'read', title: 'Combine copies', summary: 'Models in the library more than once (same file name) become one: identical copies merge, changed ones become versions.', available: () => copyGroups().length ? true : 'No model is in the library more than once.',
+  run: async () => { const n = await combineCopies(); return { title: n ? `Combined ${pluralW(n, 'copy', 'copies')}` : 'Nothing combined', items: [] }; } });
 LC.register({ id: 'dupes', group: 'Organise', where: ['lib'], kind: 'read', title: 'Find exact duplicates', summary: 'Compares the stored files byte for byte (certain, takes a moment).', available: () => lib.assets.length > 1 ? true : 'Needs at least two models.',
   run: async () => { const G = new Map(), A = lib.assets; loading(true, 'Comparing files 0 / ' + A.length);
     try { for (let i = 0; i < A.length; i++) { const rec = await db.get('blobs', A[i].id); loading(true, `Comparing files ${i + 1} / ${A.length}`); if (!rec) continue; const buf = await new Blob(rec.files.map(f => f.data || f.blob)).arrayBuffer(), d = new Uint8Array(await crypto.subtle.digest('SHA-256', buf)), k = [...d.slice(0, 16)].map(b => b.toString(16).padStart(2, '0')).join(''); (G.get(k) || G.set(k, []).get(k)).push(A[i]); } } finally { loading(false); }
@@ -8978,7 +9056,7 @@ window.addEventListener('keydown', e => {
   if (document.querySelector('.modal-ov') || recording) return;
   e.preventDefault(); e.stopPropagation(); cmdOpen();
 }, true);
-window.__viewer = { model: () => currentModel, shadowRefreshes: () => SHD.total, core: LC, ui: VUI, hist: HIST, welcome: () => welcomeStart(), welcomeMaybe: f => welcomeMaybe(f), settings: () => ({ ...settings }), shortcuts: () => shortcutsOpen(), commands: () => cmdList(), cmdk: q => cmdOpen(q), lighting: { swatch: k => lgSwatch(LPRESETS[k].lights(), LPRESETS[k].amb), mood: on => moodSet(on), presets: () => Object.keys(LPRESETS) }, info: appInfo, offline: () => offlineStatus(), backupCheck: () => { renderStatus(); return { due: backupDue(), banner: !$('bkNag').hidden, bannerText: $('bkNag').textContent.slice(0, 120), footer: $('libStat').textContent }; }, setQuality: m => perfSetMode(m), features: FX, featureLoad, mck: () => { const a = FX.api.get('meshcheck'); return a ? a.state() : null; }, mckRun: async () => (await featureLoad('meshcheck')).run(), loading, clearViewer: () => { clearViewer(); vEmptySync(); }, testShow: (o, name) => { showView('viewer'); const st = computeStats(o); show(o, [], name, 0, { id: null, name, ext: 'glb', fileCount: 1, size: 0, unit: 'm', importedAt: Date.now(), openCount: 0, tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size, test: true }); }, gpu: () => ({ IS_GPU, why: GPU.why }), fbx: { off: fbxOff, unpack: fbxUnpack }, ao: () => ao, setRigOn: o => setRigOn(o), loadLightPreset: k => loadLightPreset(k), errs: () => errLog.slice(), importLim: IMPORT_LIM, feature: id => featureLoad(id), relay: () => RELAY_URL, lt: { exportAsset: a => exportAsset(a), assetObject: a => assetObject(a), render: () => renderLibrary(), licence: ids => editLicence(lib.assets.filter(a => ids.includes(a.id))), remove: ids => removeAssets(lib.assets.filter(x => ids.includes(x.id))), put: a => db.put('assets', a), putCol: c => { if (!lib.cols.some(x => x.id === c.id)) lib.cols.push(c); return db.put('collections', c); }, cols: () => lib.cols.slice(), blob: id => db.get('blobs', id), thumbs: id => db.get('thumbs', id) }, bk: { make: async (files, password) => { let out = null; await createBackup(files, { real: false, write: async b => { out = b; return 'library.a3dlib'; } }, { password }); return out; }, read: f => unpackContainer(f), unlock: (f, pw) => decryptBackup(f, pw), snapNow: r => snapshotNow(r), snaps: () => snapList(), snapRestore: sn => restoreSnapshot(sn), safe: (st) => safeOp(st, 'readonly', x => x.getAll()), restore: (b, m) => histQuietRun(() => restoreBackup(b, m)), pack: (hdr, payload) => packContainer(hdr, payload) }, ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, applyRigAll, SHD, HUDP, renderer, sceneSel: () => scn.sel, ghostCount: () => GHOST.hidden.length, perf: { PERF, LOD, OPT, PF_MODES, tickOnce: () => { if (lightCompileWait()) return 'wait'; drawScene(); needsRender = false; return 'drawn'; }, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
+window.__viewer = { model: () => currentModel, shadowRefreshes: () => SHD.total, core: LC, ui: VUI, hist: HIST, welcome: () => welcomeStart(), welcomeMaybe: f => welcomeMaybe(f), settings: () => ({ ...settings }), shortcuts: () => shortcutsOpen(), commands: () => cmdList(), cmdk: q => cmdOpen(q), lighting: { swatch: k => lgSwatch(LPRESETS[k].lights(), LPRESETS[k].amb), mood: on => moodSet(on), presets: () => Object.keys(LPRESETS) }, info: appInfo, offline: () => offlineStatus(), backupCheck: () => { renderStatus(); return { due: backupDue(), banner: !$('bkNag').hidden, bannerText: $('bkNag').textContent.slice(0, 120), footer: $('libStat').textContent }; }, setQuality: m => perfSetMode(m), features: FX, featureLoad, mck: () => { const a = FX.api.get('meshcheck'); return a ? a.state() : null; }, mckRun: async () => (await featureLoad('meshcheck')).run(), loading, clearViewer: () => { clearViewer(); vEmptySync(); }, testShow: (o, name) => { showView('viewer'); const st = computeStats(o); show(o, [], name, 0, { id: null, name, ext: 'glb', fileCount: 1, size: 0, unit: 'm', importedAt: Date.now(), openCount: 0, tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size, test: true }); }, gpu: () => ({ IS_GPU, why: GPU.why }), fbx: { off: fbxOff, unpack: fbxUnpack }, ao: () => ao, setRigOn: o => setRigOn(o), loadLightPreset: k => loadLightPreset(k), errs: () => errLog.slice(), importLim: IMPORT_LIM, feature: id => featureLoad(id), relay: () => RELAY_URL, lt: { exportOptimized: (a, f) => exportOptimized(a, f), copyGroups: () => copyGroups().map(g => g.map(a => a.id)), combineCopies: () => combineCopies(), dupAsset: async id => { const a = lib.assets.find(x => x.id === id), b = await db.get('blobs', id), t = await db.get('thumbs', id); const n = { ...JSON.parse(JSON.stringify(a)), id: 'dup' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), importedAt: (a.importedAt || 0) + 1000, collectionIds: [] }; await db.putMany([['assets', n], ['blobs', { ...b, id: n.id }], ...(t ? [['thumbs', { ...t, id: n.id }]] : [])]); lib.assets.push(n); if (t) registerThumbs({ ...t, id: n.id }); renderLibrary(); return n.id; }, exportAsset: a => exportAsset(a), assetObject: a => assetObject(a), render: () => renderLibrary(), licence: ids => editLicence(lib.assets.filter(a => ids.includes(a.id))), remove: ids => removeAssets(lib.assets.filter(x => ids.includes(x.id))), put: a => db.put('assets', a), putCol: c => { if (!lib.cols.some(x => x.id === c.id)) lib.cols.push(c); return db.put('collections', c); }, cols: () => lib.cols.slice(), blob: id => db.get('blobs', id), thumbs: id => db.get('thumbs', id) }, bk: { make: async (files, password) => { let out = null; await createBackup(files, { real: false, write: async b => { out = b; return 'library.a3dlib'; } }, { password }); return out; }, read: f => unpackContainer(f), unlock: (f, pw) => decryptBackup(f, pw), snapNow: r => snapshotNow(r), snaps: () => snapList(), snapRestore: sn => restoreSnapshot(sn), safe: (st) => safeOp(st, 'readonly', x => x.getAll()), restore: (b, m) => histQuietRun(() => restoreBackup(b, m)), pack: (hdr, payload) => packContainer(hdr, payload) }, ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, applyRigAll, SHD, HUDP, renderer, sceneSel: () => scn.sel, ghostCount: () => GHOST.hidden.length, perf: { PERF, LOD, OPT, PF_MODES, tickOnce: () => { if (lightCompileWait()) return 'wait'; drawScene(); needsRender = false; return 'drawn'; }, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
 
 
 /* ---------- v5.0: floating HUD windows (drag, minimise, remember position) ---------- */

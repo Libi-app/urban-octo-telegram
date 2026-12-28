@@ -4,6 +4,12 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.53 — 28 Dec 2026
+### Added (owner requests)
+- **Export with every texture.** Base colour, normal, roughness, metallic, AO, emissive and opacity now travel with the model, named `<material>_<map>.png`. FBX downloads as a zip with the .fbx and a `textures` folder, all linked inside the FBX, ready for Unreal, Unity or Blender. Untick "Textures as separate files" for one .fbx with them inside. OBJ links them all in its MTL. GLB and glTF can add them as files. glTF's packed roughness/metallic picture is split into one picture each.
+- **Export the optimized copy.** The Export window offers Original or Optimized when a model has an optimized copy, and Performance has **Export optimized…**. The original stays in your library.
+- **One model, not copies.** Importing the same file again opens the one you have instead of adding a copy. A changed file with the same name becomes the model's newest version automatically, with **Keep as a separate model** to undo. Copies already in the library are listed on Home with **Combine copies**: identical ones merge, changed ones become versions, and collections, favourites and tags are kept.
+
 ## 14.52 — 28 Dec 2026
 ### Fixed
 - **Textures beside a model** (owner report). Dropping a folder, or a model with its pictures, left the model grey when the model file itself links no textures, which is typical of Substance Painter exports. The pictures are now connected by name, each texture set to its own material (base colour, normal, roughness, metallic…), as zip imports already did.

@@ -46,7 +46,7 @@ async function become(a, next) {
 }
 
 /* a model that was just imported becomes the new version of another one */
-async function fold(targetId, newId) {
+async function fold(targetId, newId, opts = {}) {
   const a = asset(targetId), n = asset(newId); if (!a || !n || a.id === n.id) return;
   S.loading(true, `Making it version ${(a.version || 1) + 1} of ${a.name}`);
   try {
@@ -57,8 +57,9 @@ async function fold(targetId, newId) {
     await S.histQuietRun(() => S.removeAssets([n]));   // the temporary import goes first, so the library never shows it twice
     await become(a, next);
     S.renderLibrary();
-    X.toast(`“${a.name}” is now version ${a.version}.` + (S.settings.keepVersions > 0 ? ' The previous one is under Versions.' : ''), 'ok', 5000);
-    const cur = S.currentAsset(); if (!cur || cur.id === n.id) await S.openAsset(a.id);
+    if (!opts.quiet) X.toast(`“${a.name}” is now version ${a.version}.` + (S.settings.keepVersions > 0 ? ' The previous one is under Versions.' : ''), 'ok', 5000);
+    const cur = S.currentAsset(); if (!opts.noOpen && (!cur || cur.id === n.id)) await S.openAsset(a.id);
+    return true;
   } catch (e) { X.logErr('versions fold', e); X.toast('Could not add the version: ' + (e.message || e), 'err'); }
   finally { S.loading(false); }
 }
@@ -79,6 +80,22 @@ function addFromFiles(id) {
   document.body.append(inp); inp.click();
 }
 
+/* v14.53: undo an automatic fold: the newest version becomes a model of its own again, and the one before comes back here */
+async function separate(id) {
+  const a = asset(id); if (!a) return false; const n = a.version || 1, prev = await S.db.get('versions', vid(id, n - 1)), b = await S.db.get('blobs', id);
+  if (!prev || !b) { X.toast('The earlier version is no longer kept, so this can’t be split.', 'err'); return false; }
+  S.loading(true, 'Keeping it as a separate model');
+  try {
+    const files = b.files.map(f => new File([f.data || f.blob], f.name, { type: f.type || '' }));
+    await become(a, { from: prev.from, files: prev.files, thumbs: prev.thumbs, extras: prev.extras });
+    await S.db.delMany([['versions', vid(id, n)]]);   /* it is its own model now, not an earlier version of this one */
+    const added = await X.libx.importQuiet(files);
+    S.renderLibrary(); X.toast(`Kept as a separate model.`, 'ok', 4000);
+    const c = added && added[0]; if (c) await S.openAsset(c.id);
+    return true;
+  } catch (e) { X.logErr('versions separate', e); X.toast('Could not split it: ' + (e.message || e), 'err'); return false; }
+  finally { S.loading(false); }
+}
 async function restore(id, n) {
   const a = asset(id), v = await S.db.get('versions', vid(id, n)); if (!a || !v) return;
   if (!(await S.confirmBox(`Restore version ${n}?`, `Version ${n} comes back as version ${(a.version || 1) + 1}, the newest.` + (S.settings.keepVersions > 0 ? ` The current one (version ${a.version || 1}) is kept under Versions.` : ' The current one is not kept (Settings → Library → Earlier versions to keep).'), 'Restore'))) return false;
@@ -148,6 +165,6 @@ async function dialog(id) {
 
 export async function mount(ctx) {
   X = ctx; S = ctx.libx;
-  return { dialog, fold, addFromFiles, restore, view, download, list, prune,
+  return { dialog, fold, separate, addFromFiles, restore, view, download, list, prune,
     replace: (id, next) => become(asset(id), next), details: a => details(a) };   /* v14.37: batch tools save a converted or optimised file as the newest version */
 }

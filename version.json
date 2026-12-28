@@ -1,1 +1,1 @@
-{"release": "14.52", "note": "Drop a model with its textures beside it (a folder, Substance Painter exports): they are connected by name. TGA textures are read."}
+{"release": "14.53", "note": "Export with every texture (FBX zip with a textures folder), export the optimized copy and keep the original, and no more copies of the same model."}

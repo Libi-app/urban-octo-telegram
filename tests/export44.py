@@ -9,7 +9,7 @@ async def cs(pg, js): return await pg.evaluate("(async () => { const a = await w
 BACK = """async ([fmt, unit]) => {
   const T = await import('three'), E = await window.__viewer.feature('export'), a = window.__viewer.lib.assets.find(a => /duck/i.test(a.name));
   const stat = o => { o.updateMatrixWorld(true); let tris = 0, tex = 0; const mats = new Set(); o.traverse(m => { if (!m.isMesh) return; const g = m.geometry; tris += (g.index ? g.index.count : g.attributes.position.count) / 3; (Array.isArray(m.material) ? m.material : [m.material]).forEach(x => { mats.add(x); if (x.map) tex++; }); }); const s = new T.Box3().setFromObject(o).getSize(new T.Vector3()); return { tris: Math.round(tris), mats: mats.size, tex, size: [s.x, s.y, s.z] }; };
-  const o = await window.__viewer.lt.assetObject(a), before = stat(o), r = await E.exportAs(fmt, o, 'Duck', unit), buf = await r.blob.arrayBuffer(); let back;
+  const o = await window.__viewer.lt.assetObject(a), before = stat(o), r = await E.exportAs(fmt, o, 'Duck', unit, fmt === 'fbx' ? { textures: false } : {}), buf = await r.blob.arrayBuffer(); let back;
   if (fmt === 'glb' || fmt === 'gltf') { const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js'); back = stat((await new GLTFLoader().parseAsync(fmt === 'glb' ? buf : new TextDecoder().decode(buf), '')).scene); }
   else if (fmt === 'fbx') { const { FBXLoader } = await import('three/addons/loaders/FBXLoader.js'); back = stat(new FBXLoader().parse(buf, '')); }
   else if (fmt === 'stl') { const { STLLoader } = await import('three/addons/loaders/STLLoader.js'); back = stat(new T.Mesh(new STLLoader().parse(buf), new T.MeshBasicMaterial())); }
@@ -43,7 +43,7 @@ async def main():
                 await pg.evaluate("[...document.querySelectorAll('.modal-ov .macts .btn')].pop().click()")
             d = await dl.value; path = await d.path(); got[f] = (d.suggested_filename, open(path, 'rb').read()); await pg.wait_for_timeout(300)
         names = {f: n for f, (n, _) in got.items()}
-        ok('each one downloads with the right file name', names == {'glb': 'duck.glb', 'gltf': 'duck.gltf', 'fbx': 'duck.fbx', 'obj': 'duck.zip', 'stl': 'duck.stl', '3mf': 'duck.3mf', 'step': 'duck.step'}, names)
+        ok('each one downloads with the right file name (v14.53: FBX comes as a zip with its textures folder)', names == {'glb': 'duck.glb', 'gltf': 'duck.gltf', 'fbx': 'duck.zip', 'obj': 'duck.zip', 'stl': 'duck.stl', '3mf': 'duck.3mf', 'step': 'duck.step'}, names)
         z = zipfile.ZipFile(io.BytesIO(got['obj'][1])); zn = z.namelist(); objt = z.read('duck.obj').decode(); mtl = z.read('duck.mtl').decode()
         ok('OBJ: a zip with the OBJ, its MTL and the texture', 'duck.obj' in zn and 'duck.mtl' in zn and any(n.startswith('textures/') and n.endswith('.png') for n in zn), zn)
         ok('OBJ: 4212 faces, UVs, normals, and the material linked to its texture', objt.count('\nf ') == 4212 and '\nvt ' in objt and '\nvn ' in objt and 'mtllib duck.mtl' in objt and re.search(r'^map_Kd textures/.+\.png$', mtl, re.M))
@@ -84,7 +84,9 @@ async def main():
         async with pg.expect_download(timeout=60000) as dl:
             await pg.evaluate("[...document.querySelectorAll('.modal-ov .macts .btn')].pop().click()")
         d = await dl.value; data = open(await d.path(), 'rb').read()
-        ok('Composition exports the scene as FBX', d.suggested_filename.endswith('.fbx') and data[:20] == b'Kaydara FBX Binary  ', d.suggested_filename)
+        if d.suggested_filename.endswith('.zip'):   # v14.53: FBX comes with its textures folder
+            zz = zipfile.ZipFile(io.BytesIO(data)); fx = [n for n in zz.namelist() if n.endswith('.fbx')]; data = zz.read(fx[0]) if fx else b''
+        ok('Composition exports the scene as FBX (a zip with the .fbx and its textures)', data[:20] == b'Kaydara FBX Binary  ', d.suggested_filename)
         ok('…with both copies in it', await pg.evaluate("async b => { const { FBXLoader } = await import('three/addons/loaders/FBXLoader.js'); let n = 0; new FBXLoader().parse(new Uint8Array(b).buffer, '').traverse(m => { if (m.isMesh) n++; }); return n; }", list(data)) == 2)
         ok('the scene is put back as it was', (await cs(pg, "return a.state().items.length;")) == 2 and await cs(pg, "return a.root().children.length;") >= 2)
         # hiding the menu folds everything

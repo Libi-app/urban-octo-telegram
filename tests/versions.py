@@ -93,14 +93,18 @@ async def main():
         sub = await until(lambda: pg.evaluate("(() => { const t = (document.getElementById('subtitle') || {}).textContent || ''; return /My Duck/.test(t) ? t : ''; })()"), 20)
         ok('the new version opens', bool(sub), sub)
 
-        # importing a file with the same name offers to make it a new version
-        await import_and_wait(pg, [STORK]); await pg.wait_for_timeout(600)
-        t = await pg.evaluate("(() => { const b = document.querySelector('.toast .toastact'); return b ? b.textContent : ''; })()")
-        ok('importing a file with the same name offers "Make it a new version"', 'Make it a new version of “My Duck”' in t, t)
-        await pg.evaluate("document.querySelector('.toast .toastact').click()")
+        # v14.53: the same file again is not added twice; a changed file with the same name becomes the next version by itself
+        await pg.set_input_files('#fileInput', [STORK]); await pg.wait_for_timeout(2500 * _TS)
+        t = await until(lambda: pg.evaluate("(() => { const t = [...document.querySelectorAll('.toast')].map(x => x.textContent).join(' | '); return /already in your library/.test(t) ? t : ''; })()"), 30)
+        n = await pg.evaluate("window.__viewer.lib.assets.filter(x => !/^Sample/.test(x.name)).length")
+        ok('importing the identical file again adds nothing and says it is already there', n == 1 and await A(pg, 'v', 'a => a.version') == 2 and 'wasn’t added again' in t, (n, t[:120]))
+        import tempfile, shutil
+        tmpd = tempfile.mkdtemp(); changed = _os.path.join(tmpd, _os.path.basename(STORK)); shutil.copy(STORK, changed); open(changed, 'ab').write(b'\0' * 64)
+        await import_and_wait(pg, [changed]); await pg.wait_for_timeout(600)
         await until(lambda: A(pg, 'v', 'a => (a.version || 1) === 3'), 30)
         n = await pg.evaluate("window.__viewer.lib.assets.filter(x => !/^Sample/.test(x.name)).length")
-        ok('…which makes it version 3 instead of a second model', n == 1 and await A(pg, 'v', 'a => a.version') == 3, n)
+        t = await pg.evaluate("(() => { const b = [...document.querySelectorAll('.toast .toastact')].pop(); return b ? b.textContent : ''; })()")
+        ok('a changed file with the same name becomes version 3 by itself, not a second model, with a way to keep it separate', n == 1 and await A(pg, 'v', 'a => a.version') == 3 and 'Keep as a separate model' in t, (n, t))
 
         # view an old version, then go back
         await pg.evaluate("(id => { window.__viewer.feature('versions').then(api => api.view(id, 1)); return null; })(" + json.dumps(aid) + ")")

@@ -180,8 +180,10 @@ async def main():
         await asyncio.sleep(6); st1 = (await status(A))[0]['peers'][0]['stats']
         ok('opening a model is not sent as an edit', not (st1 or {}).get('sent'), st1)
 
-        # a second model, sent later; then deleted on the phone
-        await import_and_wait(A, [FIX + 'bad/Stork.glb']); await A.wait_for_timeout(800)
+        # a second model, sent later; then deleted on the phone (v14.53: the identical file again is not added twice, so a copy under another name)
+        import tempfile, shutil
+        s2 = _os.path.join(tempfile.mkdtemp(), 'Stork second.glb'); shutil.copy(FIX + 'bad/Stork.glb', s2)
+        await import_and_wait(A, [s2]); await A.wait_for_timeout(800)
         sid = next(a['id'] for a in await assets(A) if a['id'] != did)
         r = await until(lambda: B.evaluate("(id => !!window.__viewer.lib.assets.find(x => x.id === id))(" + json.dumps(sid) + ")"), 40)
         ok('a model imported later on the computer arrives on the phone', r)

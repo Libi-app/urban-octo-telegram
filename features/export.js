@@ -1,7 +1,8 @@
 /* Libi feature module: export a model or a scene in other formats (v14.44, owner request: "export through a wide range of
    formats"). Library → a model's ⋯ → Export…, and Composition → Export…
    GLB / glTF use three.js's exporter (already in Libi). The others are written here, from the model as it is drawn:
-     OBJ  .zip with OBJ + MTL + textures (PNG)          FBX  binary FBX 7.4, textures embedded
+     OBJ  .zip with OBJ + MTL + every texture (PNG)    FBX  binary FBX 7.4: every texture embedded, or (default) a zip with a textures folder
+   v14.53: every texture travels (normal, roughness, metallic, AO, emissive, opacity, height), named <material>_<map>.png.
      STL  binary, millimetres (3D printing)             3MF  meshes with colours and the model's units (3D printing)
      STEP faceted surfaces (every triangle a flat face; CAD tools import it as a surface model, not smooth CAD geometry)
    Loaded only when an export starts. */
@@ -10,12 +11,15 @@ let X = null, THREE = null;
 export const FORMATS = [
   { id: 'glb', name: 'GLB', ext: 'glb', tip: 'glTF binary: one file with materials, textures and animation. Best for the web, Blender, Unity, Unreal' },
   { id: 'gltf', name: 'glTF', ext: 'gltf', tip: 'The same as GLB in one readable .gltf file (data embedded)' },
-  { id: 'fbx', name: 'FBX', ext: 'fbx', tip: 'For Maya, 3ds Max, Blender, Unity and Unreal: meshes, materials and textures (binary FBX 7.4)' },
-  { id: 'obj', name: 'OBJ', ext: 'zip', tip: 'OBJ + MTL + textures in a zip. Opens in almost every 3D program' },
+  { id: 'fbx', name: 'FBX', ext: 'fbx', tip: 'For Maya, 3ds Max, Blender, Unity and Unreal: meshes, materials and every texture (binary FBX 7.4). With textures as files: a zip with the .fbx and a textures folder; unzip it and import the .fbx' },
+  { id: 'obj', name: 'OBJ', ext: 'zip', tip: 'OBJ + MTL + every texture (base colour, normal, roughness, metallic…) in a zip. Opens in almost every 3D program' },
   { id: 'stl', name: 'STL', ext: 'stl', tip: 'For 3D printing: the shape only, in millimetres' },
   { id: '3mf', name: '3MF', ext: '3mf', tip: 'For 3D printing with colours and real units (Bambu, Prusa, Cura)' },
   { id: 'step', name: 'STEP', ext: 'step', tip: 'For CAD (Fusion, SolidWorks, FreeCAD): the surface as flat faces, a mesh rather than smooth CAD surfaces' },
 ];
+/* textures as separate files by default where an engine import needs them (FBX), off where the file already holds them */
+const TEX_DEFAULT = { glb: false, gltf: false, fbx: true, obj: true, stl: false, '3mf': false, step: false };
+const TEX_OPT = new Set(['glb', 'gltf', 'fbx']), TEX_CHOICE = {};   /* what the export window last said, per format */
 const PER_M = { m: 1, cm: 0.01, mm: 0.001, in: 0.0254, ft: 0.3048 };
 const unitOf = u => (u in PER_M ? u : 'm');
 const safe = s => (String(s || 'model').replace(/[^\w\- .]+/g, '_').replace(/\s+/g, ' ').trim() || 'model').slice(0, 80);
@@ -57,27 +61,46 @@ function material(m, i) {
   const c = m && m.color ? m.color.clone() : new THREE.Color(0.8, 0.8, 0.8), e = m && m.emissive ? m.emissive.clone().multiplyScalar(m.emissiveIntensity ?? 1) : new THREE.Color(0, 0, 0);
   const s = c.clone().convertLinearToSRGB();   /* files store colours as seen (sRGB); OBJ's Kd too */
   return { name: safe((m && m.name) || 'Material_' + (i + 1)).replace(/ /g, '_'), color: [s.r, s.g, s.b].map(v => Math.min(1, v)), c8: [s.r, s.g, s.b].map(v => Math.round(Math.min(1, v) * 255)),
-    emissive: [e.r, e.g, e.b], opacity: m && m.transparent ? (m.opacity ?? 1) : 1, rough: m && 'roughness' in m ? m.roughness : 0.6, metal: m && 'metalness' in m ? m.metalness : 0, map: m && m.map && m.map.image ? m.map : null };
+    emissive: [e.r, e.g, e.b], opacity: m && m.transparent ? (m.opacity ?? 1) : 1, rough: m && 'roughness' in m ? m.roughness : 0.6, metal: m && 'metalness' in m ? m.metalness : 0, map: m && m.map && m.map.image ? m.map : null, src: m || null };
 }
-/* a texture as PNG (null when its picture can't be read back, e.g. GPU-compressed KTX2) */
-async function png(tex) {
+/* a texture as PNG (null when its picture can't be read back, e.g. GPU-compressed KTX2). ch: one channel (0 R, 1 G, 2 B) as grey,
+   for maps glTF packs together (occlusion R, roughness G, metallic B) */
+async function png(tex, ch = -1) {
   const im = tex.image; if (!im || tex.isCompressedTexture) return null;
   const w = im.width || im.videoWidth || 0, h = im.height || im.videoHeight || 0; if (!w || !h) return null;
-  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: ch >= 0 });
   try {
-    if (im.data) { const d = new ImageData(new Uint8ClampedArray(im.data.buffer ? im.data.buffer.slice(0) : im.data), w, h); g.putImageData(d, 0, 0); }
+    if (im.data) { const src = im.data, n = w * h, rgba = src.length === n * 4 ? new Uint8ClampedArray(src.buffer ? src.buffer.slice(src.byteOffset || 0, (src.byteOffset || 0) + n * 4) : src) : null;
+      if (!rgba) return null; g.putImageData(new ImageData(rgba, w, h), 0, 0); }
     else g.drawImage(im, 0, 0, w, h);
+    if (ch >= 0) { const d = g.getImageData(0, 0, w, h), p = d.data; for (let i = 0; i < p.length; i += 4) { const v = p[i + ch]; p[i] = p[i + 1] = p[i + 2] = v; p[i + 3] = 255; } g.putImageData(d, 0, 0); }
   } catch { return null; }
   return await new Promise(r => c.toBlob(r, 'image/png'));
+}
+/* v14.53 (owner: "export the textures too, so a model goes through to Unreal"): every texture of a material, as PNG files named the way
+   game engines and DCC tools expect. Packed glTF maps are split into one picture each. */
+const SLOTS = [['map', 'BaseColor'], ['normalMap', 'Normal'], ['roughnessMap', 'Roughness', 1], ['metalnessMap', 'Metallic', 2], ['aoMap', 'AO', 0], ['emissiveMap', 'Emissive'], ['alphaMap', 'Opacity', 1], ['bumpMap', 'Height']];
+async function textureSet(m, i, cache) {
+  const src = m.src, out = []; if (!src) return out;
+  for (const [key, label, ch] of SLOTS) {
+    const t = src[key]; if (!t || !t.image) continue;
+    const packed = ch != null && ['roughnessMap', 'metalnessMap', 'aoMap'].some(k => k !== key && src[k] === t);
+    const ck = (t.uuid || '') + ':' + (packed ? ch : -1);
+    let b = cache.get(ck); if (b === undefined) { b = await png(t, packed ? ch : -1); cache.set(ck, b); }
+    if (b) out.push({ key, label, file: `textures/${m.name}_${label}.png`, blob: b });
+  }
+  return out;
 }
 const enc = new TextEncoder(), f6 = v => (Math.abs(v) < 1e-9 ? 0 : +v.toFixed(6));
 
 /* ---------- OBJ + MTL + textures (zip) ---------- */
 async function toOBJ(D, base) {
+  const cache = new Map();
   const out = [`# Exported by Libi\nmtllib ${base}.mtl\n`], mtl = ['# Exported by Libi\n'], files = []; let vo = 1, to = 1, no = 1;
   for (const [i, m] of D.mats.entries()) {
     mtl.push(`newmtl ${m.name}\nKd ${m.color.map(f6).join(' ')}\nKa 0 0 0\nKs ${m.metal > 0.5 ? '0.5 0.5 0.5' : '0.04 0.04 0.04'}\nNs ${Math.round((1 - m.rough) * 900 + 10)}\nKe ${m.emissive.map(f6).join(' ')}\nd ${f6(m.opacity)}\nillum 2\n`);
-    if (m.map) { const b = await png(m.map); if (b) { const f = `textures/${m.name}_${i + 1}.png`; files.push([f, b]); mtl.push(`map_Kd ${f}\n`); } }
+    const MTL = { map: 'map_Kd', normalMap: 'norm', roughnessMap: 'map_Pr', metalnessMap: 'map_Pm', aoMap: 'map_Ka', emissiveMap: 'map_Ke', alphaMap: 'map_d', bumpMap: 'map_bump' };
+    for (const t of await textureSet(m, i, cache)) { files.push([t.file, t.blob]); mtl.push(`${MTL[t.key]} ${t.file}\n`); }
     mtl.push('\n');
   }
   for (const M of D.meshes) {
@@ -202,25 +225,32 @@ function writeNode(w, nd) {
   if (nd.kids) { for (const k of nd.kids) writeNode(w, k); w.bytes(new Uint8Array(13)); }
   w.dv.setUint32(start, w.n, true);
 }
-async function toFBX(D, unit, title) {
+async function toFBX(D, unit, title, opts = {}, files = [], cache = new Map()) {
   let nextId = 1000000; const id = () => nextId++;
   const objects = [], conns = [], cmUnit = CM_PER[unit];
-  const matIds = await Promise.all(D.mats.map(async m => {
+  const matIds = [];
+  for (const [i, m] of D.mats.entries()) { matIds.push(await (async () => {
     const mid = id();
     objects.push(node('Material', [['L', mid], ['S', m.name + '\x00\x01Material'], ['S', '']], [node('Version', [['I', 102]]), node('ShadingModel', [['S', 'phong']]), node('MultiLayer', [['I', 0]]),
       node('Properties70', [], [P('DiffuseColor', 'Color', '', 'A', ['D', m.c8[0] / 255], ['D', m.c8[1] / 255], ['D', m.c8[2] / 255]), P('DiffuseFactor', 'Number', '', 'A', ['D', 1]),
         P('EmissiveColor', 'Color', '', 'A', ...m.emissive.map(v => ['D', Math.min(1, v)])), P('SpecularColor', 'Color', '', 'A', ['D', 0.2], ['D', 0.2], ['D', 0.2]), P('Shininess', 'Number', '', 'A', ['D', Math.round((1 - m.rough) * 100)]),
         P('TransparencyFactor', 'Number', '', 'A', ['D', 1 - m.opacity]), P('Opacity', 'Number', '', 'A', ['D', m.opacity])])]));
-    if (m.map) { const b = await png(m.map); if (b) {
-      const tid = id(), vid = id(), fn = `${m.name}.png`, data = new Uint8Array(await b.arrayBuffer());
-      objects.push(node('Video', [['L', vid], ['S', m.name + '\x00\x01Video'], ['S', 'Clip']], [node('Type', [['S', 'Clip']]), node('Properties70', [], [P('Path', 'KString', 'XRefUrl', '', ['S', fn])]), node('UseMipMap', [['I', 0]]), node('Filename', [['S', fn]]), node('RelativeFilename', [['S', fn]]), node('Content', [['R', data]])]));
-      objects.push(node('Texture', [['L', tid], ['S', m.name + '\x00\x01Texture'], ['S', '']], [node('Type', [['S', 'TextureVideoClip']]), node('Version', [['I', 202]]), node('TextureName', [['S', m.name + '\x00\x01Texture']]),
-        node('Properties70', [], [P('UseMaterial', 'bool', '', '', ['I', 1])]), node('Media', [['S', m.name + '\x00\x01Video']]), node('FileName', [['S', fn]]), node('RelativeFilename', [['S', fn]]),
+    /* every texture: linked in the FBX by the property engines read (DiffuseColor, NormalMap, …); embedded in a single .fbx,
+       or referenced from the textures folder beside it when exported as a zip */
+    const PROP = { map: 'DiffuseColor', normalMap: 'NormalMap', roughnessMap: 'ShininessExponent', metalnessMap: 'ReflectionFactor', aoMap: 'AmbientColor', emissiveMap: 'EmissiveColor', alphaMap: 'TransparentColor', bumpMap: 'Bump' };
+    for (const t of await textureSet(m, i, cache)) {
+      const tid = id(), vid = id(), fn = opts.folder ? t.file : t.file.replace(/^textures\//, ''), nm = `${m.name}_${t.label}`;
+      const vk = [node('Type', [['S', 'Clip']]), node('Properties70', [], [P('Path', 'KString', 'XRefUrl', '', ['S', fn])]), node('UseMipMap', [['I', 0]]), node('Filename', [['S', fn]]), node('RelativeFilename', [['S', fn]])];
+      if (!opts.folder) vk.push(node('Content', [['R', new Uint8Array(await t.blob.arrayBuffer())]]));
+      objects.push(node('Video', [['L', vid], ['S', nm + '\x00\x01Video'], ['S', 'Clip']], vk));
+      objects.push(node('Texture', [['L', tid], ['S', nm + '\x00\x01Texture'], ['S', '']], [node('Type', [['S', 'TextureVideoClip']]), node('Version', [['I', 202]]), node('TextureName', [['S', nm + '\x00\x01Texture']]),
+        node('Properties70', [], [P('UseMaterial', 'bool', '', '', ['I', 1])]), node('Media', [['S', nm + '\x00\x01Video']]), node('FileName', [['S', fn]]), node('RelativeFilename', [['S', fn]]),
         node('ModelUVTranslation', [['D', 0], ['D', 0]]), node('ModelUVScaling', [['D', 1], ['D', 1]]), node('Texture_Alpha_Source', [['S', 'None']]), node('Cropping', [['I', 0], ['I', 0], ['I', 0], ['I', 0]])]));
-      conns.push(node('C', [['S', 'OP'], ['L', tid], ['L', mid], ['S', 'DiffuseColor']]), node('C', [['S', 'OO'], ['L', vid], ['L', tid]]));
-    } }
+      conns.push(node('C', [['S', 'OP'], ['L', tid], ['L', mid], ['S', PROP[t.key]]]), node('C', [['S', 'OO'], ['L', vid], ['L', tid]]));
+      if (opts.folder) files.push([t.file, t.blob]);
+    }
     return mid;
-  }));
+  })()); }
   let nModels = 0, nGeo = 0;
   for (const M of D.meshes) {
     const gid = id(), mdl = id(), used = [...new Set(M.groups.map(g => g.mat))], local = new Map(used.map((m, i) => [m, i]));
@@ -275,10 +305,16 @@ async function toGLTF(root, binary, unit) {
 }
 
 /* the file, in the format asked for. root: the model or scene (left as it was); unit: the model's length unit */
-export async function exportAs(fmt, root, name, unit) {
+export async function exportAs(fmt, root, name, unit, opts = {}) {
   unit = unitOf(unit); const base = safe(name), F = FORMATS.find(f => f.id === fmt); if (!F) throw new Error('unknown format');
+  const tex = opts.textures !== undefined ? !!opts.textures : fmt in TEX_CHOICE ? TEX_CHOICE[fmt] : TEX_DEFAULT[fmt];   /* v14.53: textures as files beside the model */
   let blob;
-  if (fmt === 'glb' || fmt === 'gltf') blob = await toGLTF(root, fmt === 'glb', unit);
+  if (fmt === 'glb' || fmt === 'gltf') {
+    blob = await toGLTF(root, fmt === 'glb', unit);
+    if (tex) { const D = flatten(root), cache = new Map(), files = [[`${base}.${F.ext}`, blob]];
+      for (const [i, m] of D.mats.entries()) for (const t of await textureSet(m, i, cache)) files.push([t.file, t.blob]);
+      if (files.length > 1) { const batch = await X.load('batch'); return { blob: await batch.zip(files), filename: `${base}.zip`, textures: files.length - 1 }; } }
+  }
   else {
     const D = flatten(root, fmt === 'stl' ? PER_M[unit] * 1000 : 1);   /* STL: millimetres */
     if (!D.meshes.length) throw new Error('there are no surfaces to export');
@@ -288,19 +324,33 @@ export async function exportAs(fmt, root, name, unit) {
     else if (fmt === 'stl') blob = toSTL(D);
     else if (fmt === '3mf') blob = await to3MF(D, unit, base);
     else if (fmt === 'step') blob = toSTEP(D, unit, base, unit === 'in' || unit === 'ft' ? PER_M[unit] * 1000 : 1);
-    else if (fmt === 'fbx') blob = await toFBX(D, unit, base);
+    else if (fmt === 'fbx') { const files = [];
+      blob = await toFBX(D, unit, base, { folder: tex }, files);
+      if (tex && files.length) { const batch = await X.load('batch'); return { blob: await batch.zip([[`${base}.fbx`, blob], ...files]), filename: `${base}.zip`, textures: files.length }; } }
   }
   return { blob, filename: `${base}.${F.ext}` };
 }
 
 /* the format picker: resolves to a format id, or null */
-export function pick(title, sub) {
-  let chosen = 'glb', ov = null;
+export function pick(title, sub, opts = {}) {
+  let chosen = 'glb', ov = null, detail = opts.detail ? opts.detail.def || 'orig' : null;
   const grid = X.h('div', { class: 'xfgrid', role: 'radiogroup', 'aria-label': 'Format' });
-  const draw = () => { grid.querySelectorAll('.xf').forEach(b => { const on = b.dataset.f === chosen; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }); ov && (ov.querySelector('.xfnote').textContent = FORMATS.find(f => f.id === chosen).tip); };
+  let texHook = () => {};
+  const draw = () => { texHook(); grid.querySelectorAll('.xf').forEach(b => { const on = b.dataset.f === chosen; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }); ov && (ov.querySelector('.xfnote').textContent = FORMATS.find(f => f.id === chosen).tip); };
   for (const f of FORMATS) grid.append(X.h('button', { class: 'xf', role: 'radio', 'data-f': f.id, onclick: () => { chosen = f.id; draw(); }, ondblclick: () => { chosen = f.id; const b = ov && ov.querySelector('.macts .btn.primary'); if (b) b.click(); } }, X.h('b', { text: f.name }), X.h('small', { text: '.' + f.ext })));
-  const body = X.h('div', { class: 'xfwrap' }, sub ? X.h('p', { class: 'hint', text: sub }) : null, grid, X.h('p', { class: 'hint xfnote' }));
-  const p = X.libx.modal({ title, body, buttons: [{ label: 'Cancel', value: null }, { label: 'Export', kind: 'primary', value: () => chosen }] });
+  /* v14.53 (owner): a model with an optimized copy can be exported either way; the original always stays in the library */
+  let seg = null;
+  if (opts.detail) { const D = opts.detail, fmtT = n => Math.round(n).toLocaleString('en-US');
+    seg = X.h('div', { class: 'row xfdetail' }, X.h('label', { text: 'Detail' }), X.h('span', { class: 'seg', role: 'radiogroup', 'aria-label': 'Detail' },
+      ...[['orig', `Original · ${fmtT(D.orig)}`], ['opt', `Optimized · ${fmtT(D.opt)}`]].map(([v, l]) => X.h('button', { 'data-v': v, role: 'radio', onclick: () => { detail = v; drawSeg(); } }, l))));
+  }
+  const drawSeg = () => seg && seg.querySelectorAll('button').forEach(b => { const on = b.dataset.v === detail; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+  const tcb = X.h('input', { type: 'checkbox', onchange: e => { TEX_CHOICE[chosen] = e.target.checked; } });
+  const texRow = X.h('label', { class: 'chk xftex', title: 'Every texture (base colour, normal, roughness, metallic, AO, emissive, opacity) as PNG files in a textures folder, zipped with the model. Unreal, Unity and Blender pick them up when you import the model from the unzipped folder.' }, tcb, X.h('span', { text: 'Textures as separate files (zip with a textures folder)' }));
+  const drawTex = () => { const on = TEX_OPT.has(chosen); texRow.hidden = !on; tcb.checked = chosen in TEX_CHOICE ? TEX_CHOICE[chosen] : TEX_DEFAULT[chosen]; };
+  const body = X.h('div', { class: 'xfwrap' }, sub ? X.h('p', { class: 'hint', text: sub }) : null, seg, grid, texRow, X.h('p', { class: 'hint xfnote' }));
+  const p = X.libx.modal({ title, body, buttons: [{ label: 'Cancel', value: null }, { label: 'Export', kind: 'primary', value: () => (opts.detail ? { fmt: chosen, detail } : chosen) }] });
+  drawSeg();
   ov = [...document.querySelectorAll('.modal-ov')].pop(); draw();
   return p;
 }

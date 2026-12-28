@@ -113,6 +113,8 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 
 **Textures beside a model (v14.52):** dropped folders and Substance Painter exports are connected by name; linked TGA textures are read (owner report).
 
+**Export and library tidiness (v14.53):** every texture exports (FBX zip with a textures folder for engines), the optimized copy exports without losing the original, and copies of a model combine into one (owner requests).
+
 **Later (not in the 7-day plan, kept below):**
 - AR on phones (Phase 6 Part 6).
 - The full version browser (Phase 3 Part 1 extras).
