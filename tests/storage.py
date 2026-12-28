@@ -146,7 +146,9 @@ async def main():
         ok('storage full: clear message, and the import says it is session-only', 'storage is full' in t and 'kept for this session only' in t, t)
         ok('storage full: storage stays on for later saves', await ev("!/⚠/.test(document.getElementById('libWarn').textContent)"))
         await ev("IDBObjectStore.prototype.put = window.__put; 0")
-        await import_wait(pg, [BAD + 'Stork.glb'])
+        import tempfile, shutil   # v14.53: the identical file again is not added twice, so a copy under another name
+        s2 = _os.path.join(tempfile.mkdtemp(), 'Stork again.glb'); shutil.copy(BAD + 'Stork.glb', s2)
+        await import_wait(pg, [s2])
         stored = await ev("(async () => { const db = await new Promise(r => { const q = indexedDB.open('asset-library-v1'); q.onsuccess = () => r(q.result); }); const n = await new Promise(r => { const q = db.transaction('blobs').objectStore('blobs').count(); q.onsuccess = () => r(q.result); }); db.close(); return n; })()")
         ok('after space frees up, the next import is stored normally', stored == n0 + 1, stored)
         # --- dropped connection: reopen once and save

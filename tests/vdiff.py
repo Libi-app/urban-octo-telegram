@@ -26,7 +26,7 @@ async def main():
             await pg.evaluate("document.getElementById('lbStart') && document.getElementById('lbStart').click()"); await pg.wait_for_timeout(2500)
             await import_and_wait(pg, [f1]); await pg.wait_for_timeout(600)
             await import_and_wait(pg, [f2]); await pg.wait_for_timeout(600)
-            await pg.evaluate("document.querySelector('.toast .toastact') && document.querySelector('.toast .toastact').click()")
+            await pg.evaluate("(() => { const b = [...document.querySelectorAll('.toast .toastact')].find(b => /Make it a new version/.test(b.textContent)); b && b.click(); })()")   # v14.53: it becomes version 2 by itself
             aid = await until(lambda: pg.evaluate("(() => { const a = window.__viewer.lib.assets.find(a => a.name.startsWith('Diff test') && (a.version || 1) === 2); return a ? a.id : null; })()"), 30)
             ok(f'the second file became version 2 ({tag})', bool(aid))
             if tag == 'desktop':
