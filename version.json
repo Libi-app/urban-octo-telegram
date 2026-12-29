@@ -1,1 +1,1 @@
-{"release": "14.53", "note": "Export with every texture (FBX zip with a textures folder), export the optimized copy and keep the original, and no more copies of the same model."}
+{"release": "14.54", "note": "Textures beside a model are applied even when the model links its base colour: normal, roughness, metallic, emissive, opacity, height."}

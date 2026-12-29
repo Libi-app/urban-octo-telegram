@@ -24,6 +24,11 @@ def make(d):
     open(f'{d}/s/truck.mtl', 'w').write(''.join(f'newmtl {m}\nKd 0.8 0.8 0.8\n' for m in mats))
     for i, m in enumerate(mats):
         png(f'{d}/s/M142_{m}_BaseColor.png', (60 + 60 * i, 140, 80)); png(f'{d}/s/M142_{m}_Normal.png', (128, 128, 255)); png(f'{d}/s/M142_{m}_Roughness.png', (150, 150, 150)); png(f'{d}/s/M142_{m}_Metallic.png', (0, 0, 0)); png(f'{d}/s/M142_{m}_Height.png', (128, 128, 128))
+    _os.makedirs(f'{d}/c', exist_ok=True)
+    open(f'{d}/c/box.obj', 'w').write('mtllib box.mtl\no box\nusemtl Container1\n' + body)
+    open(f'{d}/c/box.mtl', 'w').write('newmtl Container1\nKd 1 1 1\nmap_Kd Container1_BaseColor.png\n')
+    png(f'{d}/c/Container1_BaseColor.png', (90, 120, 60)); png(f'{d}/c/Container1_Normal.png', (128, 128, 255)); png(f'{d}/c/Container1_Roughness.png', (170, 170, 170))
+    png(f'{d}/c/Container1_Metallic.png', (30, 30, 30)); png(f'{d}/c/Container1_Emissive.png', (250, 200, 40)); png(f'{d}/c/Container1_Opacity.png', (255, 255, 255)); png(f'{d}/c/Container1_Height.png', (128, 128, 128))
     w = h = 32; open(f'{d}/b/textures/barrel_diffuse.tga', 'wb').write(struct.pack('<BBBHHBHHHHBB', 0, 0, 2, 0, 0, 0, 0, 0, w, h, 32, 8) + bytes((60, 200, 20, 255)) * (w * h))
 
 SETS = "(() => { if (!window.__viewer.model() || !/truck/i.test(document.getElementById('subtitle').textContent)) return null; const out = {}; window.__viewer.model().traverse(o => { if (!o.isMesh) return; (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { const r = out[m.name] = out[m.name] || {}; for (const k of ['map', 'normalMap']) if (m[k]) { const n = (m[k].name || m[k].userData && m[k].userData.file || '') + ''; const hit = ['Roter', 'Container1', 'back_and_flaps1'].find(x => n.toLowerCase().includes(x.toLowerCase())); r[k] = hit || n || 'unnamed'; } }); }); return out; })()"
@@ -69,6 +74,14 @@ async def main():
         await pg.wait_for_timeout(800); st = await pg.evaluate(SETS)
         ok('Substance Painter sets: each material gets its own base colour', st and len(st) == 3 and all(v.get('map') == k for k, v in st.items()), st)
         ok('…and its own normal map', st and all(v.get('normalMap') == k for k, v in st.items()), st)
+        # 4. the model links only its base colour; the other maps sit beside it (owner: "only the base colour is applied")
+        await pg.set_input_files('#fileInput', [f'{d}/c/box.obj', f'{d}/c/box.mtl'] + [f'{d}/c/{n}' for n in sorted(_os.listdir(f'{d}/c')) if n.endswith('.png')])
+        ALL = "(() => { if (!window.__viewer.model() || !/box/i.test(document.getElementById('subtitle').textContent)) return null; let r = null; window.__viewer.model().traverse(o => { if (o.isMesh && !r) { const m = Array.isArray(o.material) ? o.material[0] : o.material; r = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'alphaMap', 'bumpMap'].filter(k => m[k]); } }); return r; })()"
+        for _ in range(80):
+            await pg.wait_for_timeout(250); got = await pg.evaluate(ALL)
+            if got and len(got) >= 6: break
+        await pg.wait_for_timeout(800); got = await pg.evaluate(ALL) or []
+        ok('the model links only its base colour: normal, roughness, metallic, emissive and opacity beside it are applied too', all(k in got for k in ('map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'alphaMap')), got)
         ok('no page errors', not errs, errs)
         await b.close()
     n = sum(CHECKS); print(f"\nfoldertex: {n}/{len(CHECKS)}"); sys.exit(0 if n == len(CHECKS) else 1)

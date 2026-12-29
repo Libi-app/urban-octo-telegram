@@ -4,6 +4,10 @@ Notable changes to Libi, newest first. **Security** sections list fixes and prot
 `docs/SECURITY-FIXES.md`). Stable releases are GitHub Releases with the same number; the full engineering log is `DEVLOG.md`.
 Report security problems privately — see `SECURITY.md`.
 
+## 14.54 — 29 Dec 2026
+### Fixed
+- **Only the base colour was applied** (owner report). When a model linked some of its textures itself (often just the base colour), the other pictures beside it (normal, roughness, metallic, emissive, opacity, height) were ignored. Every picture the model doesn't use itself is now matched to its material by name, without replacing what the model linked. Metallic, AO and displacement links, and the PBR slots 3ds Max and Maya write into FBX, are now recognised too.
+
 ## 14.53 — 28 Dec 2026
 ### Added (owner requests)
 - **Export with every texture.** Base colour, normal, roughness, metallic, AO, emissive and opacity now travel with the model, named `<material>_<map>.png`. FBX downloads as a zip with the .fbx and a `textures` folder, all linked inside the FBX, ready for Unreal, Unity or Blender. Untick "Textures as separate files" for one .fbx with them inside. OBJ links them all in its MTL. GLB and glTF can add them as files. glTF's packed roughness/metallic picture is split into one picture each.

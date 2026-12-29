@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-Hw9SrgBQC9mx1GuLjZtOTuWnfQi/FUexBb8j2/WG2eo=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-sRG8MOF8KufLyQtQTkN92Wp21iwcLQzxlrp2n/9xG5I='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://libi-relay.huangswork.workers.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-Hw9SrgBQC9mx1GuLjZtOTuWnfQi/FUexBb8j2/WG2eo=' 'sha256-EgknY6Rw//bxIQl66PlRRWQcdV9mP1grBTlSQBnPqz4=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-fQUsoY6jSi2Asm0h6gRUAweIYk1dzkcLH7/+DFEqmm0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://libi-relay.huangswork.workers.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default libi-parse">
 <meta name="libi-relay" content="wss://libi-relay.huangswork.workers.dev">
 <meta charset="utf-8">
-<meta name="release" content="14.53">
+<meta name="release" content="14.54">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Libi — 3D asset library</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -2337,10 +2337,11 @@ async function parseModel(main, side = [], job = null) {
   const iStart = manager.itemStart, iEnd = manager.itemEnd;
   manager.itemStart = u => { pending++; iStart(u); };
   manager.itemEnd = u => { pending--; iEnd(u); if (pending <= 0) { pending = 0; waiters.splice(0).forEach(f => f()); } };
+  const usedSide = new Set();   /* v14.54: which side files the model itself asked for */
   manager.setURLModifier(url => {
     if (!url || /^(data:|blob:)/.test(url)) return url;
     let key; try { key = base(url); } catch { key = url.toLowerCase(); }
-    const hit = map.get(key); if (hit) return hit;
+    const hit = map.get(key); if (hit) { usedSide.add(key); return hit; }
     const nm = decodeSafe(url.split(/[\\/]/).pop().split('?')[0]); missing.set(key, { name: nm, kind: kindOf(nm) });   // referenced but not supplied
     return blankFor(nm);                                                                                                // v14.6: never fetched from the network
   });
@@ -2436,6 +2437,7 @@ async function parseModel(main, side = [], job = null) {
   // Z-up formats → rotate to Y-up so the model sits on the grid
   if (['stl', '3mf', 'ply'].includes(e)) obj.rotation.x = -Math.PI / 2;
   obj.updateMatrixWorld(true);
+  if (obj && obj.userData) obj.userData.usedSide = [...usedSide];
   return { obj, anims, ext: e, missing: [...missing.values()].slice(0, 50) };
 }
 
@@ -2973,10 +2975,13 @@ async function importFiles(fileList, opts = {}) {
     /* v14.52 (owner report): a dropped folder or several files: when the model links none of its textures, the pictures that came with it
        are connected by name, as a zip's already were (base colour, normal, roughness…). */
     const last = added[added.length - 1], lg = groupOf.get(last);
-    if (!opts.quiet && lg && !lg.zip && !(last.textures > 0) && currentAsset && currentAsset.id === last.id) {
-      const pics = lg.side.filter(f => IMG_EXT.includes(ext(f.name)) && ext(f.name) !== 'tga');
+    /* v14.54 (owner: "only the base colour is applied"): also when the model links some of its textures (an FBX that names only
+       its base colour), the pictures it didn't use itself (normal, roughness, metallic, emissive, opacity, height…) are matched too */
+    if (!opts.quiet && lg && !lg.zip && currentAsset && currentAsset.id === last.id) {
+      const used = new Set(((currentModel && currentModel.userData.usedSide) || []));
+      const pics = lg.side.filter(f => IMG_EXT.includes(ext(f.name)) && ext(f.name) !== 'tga' && !used.has(base(f.name)));
       if (pics.length) { let n = 0; try { n = await smartImport(pics, { auto: true }) || 0; } catch (err) { logErr('folder textures', err); }
-        if (n && !errors.length) { toast(`Imported “${last.name}” and connected ${plural(n, 'texture')} from beside it by name. Check them in Material.`, 'ok', 8000); return; } }
+        if (n && !errors.length) { toast(`Imported “${last.name}” and connected ${plural(n, 'more texture')} from beside it by name (normal, roughness and the like). Check them in Material.`, 'ok', 8000); return; } }
     }
     if (zipGroups.length && !opts.quiet && !errors.length) { zipSummary(zipGroups.map(g => g.zip).filter(z => z.rec)); return; }
   }
@@ -9382,7 +9387,11 @@ async function aiTexPlan(files) {
   /* 1) the model itself says which map belongs to which material (FBX): that beats guessing from names */
   const refs = currentModel && currentModel.userData && currentModel.userData.fbxRefs, refIdx = new Map();
   if (refs) mats.forEach((x, i) => (refs[x.mat.name] || []).forEach(r => { const k = aiRefKey(r.file); (refIdx.get(k) || refIdx.set(k, []).get(k)).push({ i, prop: r.prop }); }));
-  const PROP = { DiffuseColor: ['Base Color', 0], Bump: ['Height', 1], NormalMap: ['Normal', 1], EmissiveColor: ['Emissive', 2], SpecularColor: ['Specular', 3], TransparentColor: ['Opacity', 4], ShininessExponent: ['Roughness', 3] };
+  const PROP = { DiffuseColor: ['Base Color', 0], Bump: ['Height', 1], NormalMap: ['Normal', 1], EmissiveColor: ['Emissive', 2], SpecularColor: ['Specular', 3], TransparentColor: ['Opacity', 4], ShininessExponent: ['Roughness', 3],
+    /* v14.54: links three's FBX reader skips (so they reached nothing): metallic, AO, displacement, and 3ds Max / Maya PBR slots */
+    ReflectionFactor: ['Metallic', 3], AmbientColor: ['AO', 3], DisplacementColor: ['Height', 3],
+    '3dsMax|Parameters|base_color_map': ['Base Color', 0], '3dsMax|Parameters|roughness_map': ['Roughness', 3], '3dsMax|Parameters|metalness_map': ['Metallic', 3], '3dsMax|Parameters|bump_map': ['Normal', 1], '3dsMax|Parameters|emission_map': ['Emissive', 2], '3dsMax|Parameters|cutout_map': ['Opacity', 4], '3dsMax|Parameters|transparency_map': ['Opacity', 4], '3dsMax|Parameters|displacement_map': ['Height', 3],
+    'Maya|TEX_color_map': ['Base Color', 0], 'Maya|TEX_normal_map': ['Normal', 1], 'Maya|TEX_roughness_map': ['Roughness', 3], 'Maya|TEX_metallic_map': ['Metallic', 3], 'Maya|TEX_ao_map': ['AO', 3], 'Maya|TEX_emissive_map': ['Emissive', 2] };
   entries.forEach(e => {
     const hits = refIdx.get(aiRefKey(e.f.name)); if (!hits) return;
     const best = hits.filter(h => PROP[h.prop]).sort((a, b) => PROP[a.prop][1] - PROP[b.prop][1])[0]; if (!best) return;
